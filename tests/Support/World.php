@@ -26,6 +26,16 @@ class World
     public Child $childB;      // halaqa B, parent B
     public Child $familyChild; // no halaqa, familyParent teaches
 
+    /** Import the real Quran tables into the in-memory DB (~1–2 s; words optional). */
+    public static function quran(bool $words = false): void
+    {
+        $f = app(\App\Services\Quran\QuranImporter::class)->import(force: true, withWords: $words);
+        if ($f) {
+            throw new \RuntimeException(implode('; ', $f));
+        }
+        \Illuminate\Support\Facades\Cache::flush();
+    }
+
     public static function make(): self
     {
         (new PermissionSeeder)->run();

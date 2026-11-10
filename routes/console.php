@@ -11,3 +11,4 @@ Schedule::call(function () {
 })->name('scheduler-heartbeat')->everyFifteenMinutes()->withoutOverlapping();
 
 Schedule::command('quran:verify')->dailyAt('04:10')->name('quran-verify')->withoutOverlapping();
+Schedule::command('khota:strength-snapshot')->dailyAt('02:50')->name('strength-snapshot')->withoutOverlapping();
