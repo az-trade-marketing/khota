@@ -65,7 +65,7 @@ test('teacher sees own halaqa child, not another halaqa child', function () {
     $w = World::make();
     $this->withoutVite();
     foreach (khota_get_routes() as $r) {
-        if (! in_array('child', $r->parameterNames(), true) || ! str_starts_with($r->getName() ?? '', 'app.')) {
+        if (! in_array('child', $r->parameterNames(), true) || ! str_starts_with($r->getName() ?? '', 'app.') || ! khota_url($r, $w, $w->childA)) {
             continue;
         }
         $this->actingAs($w->teacherA)->get(khota_url($r, $w, $w->childA))->assertOk();

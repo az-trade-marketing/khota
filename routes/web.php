@@ -15,6 +15,9 @@ Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest')
 Route::get('/dar-logo', [FileController::class, 'darLogo'])->name('dar.logo');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
 
+// Weekly report public link (signed, 14 days, read-only, noindex)
+Route::get('/r/{report}', [App\Http\Controllers\WeeklyReportController::class, 'public'])->middleware('signed')->name('reports.public');
+
 // Recitation audio (signed, cacheable, Range) + manifest/log for logged-in users or kid sessions
 Route::get('/audio/{slug}/{q}/{surah}/{ayah}.mp3', [App\Http\Controllers\AudioController::class, 'file'])->whereNumber(['surah', 'ayah'])->middleware('signed')->name('audio.file');
 Route::get('/audio-manifest/{surah}', [App\Http\Controllers\AudioController::class, 'manifest'])->whereNumber('surah')->name('audio.manifest');
@@ -82,6 +85,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/reports', Livewire\Admin\Reports::class)->name('reports');
         Route::get('/export/{list}', App\Http\Controllers\ExportController::class)->name('export');
         Route::get('/audio', Livewire\Admin\AudioLibrary::class)->name('audio');
+        Route::get('/whatsapp', Livewire\Admin\WhatsappNumbers::class)->name('whatsapp');
         Route::get('/evaluations', Livewire\Admin\Evaluations::class)->name('evaluations');
         Route::get('/attendance', Livewire\Admin\AttendanceIndex::class)->name('attendance');
         Route::get('/recordings', fn () => redirect()->route('app.recordings'))->name('recordings');
@@ -95,6 +99,11 @@ Route::middleware('auth')->group(function () {
             Route::get('/mushaf', Livewire\App\Mushaf::class)->name('mushaf');
             Route::get('/split/{surah}', Livewire\App\SplitEditor::class)->whereNumber('surah')->name('split');
             Route::get('/plan', Livewire\App\Plan::class)->name('plan');
+            Route::get('/reports', [App\Http\Controllers\WeeklyReportController::class, 'index'])->name('reports');
+            Route::post('/reports', [App\Http\Controllers\WeeklyReportController::class, 'build'])->name('reports.build');
+            Route::get('/reports/{report}', [App\Http\Controllers\WeeklyReportController::class, 'show'])->name('reports.show');
+            Route::post('/reports/{report}/note', [App\Http\Controllers\WeeklyReportController::class, 'note'])->name('reports.note');
+            Route::post('/reports/{report}/share', [App\Http\Controllers\WeeklyReportController::class, 'logShare'])->name('reports.share');
             Route::get('/evaluation', Livewire\App\EvaluationTab::class)->name('eval');
             Route::get('/home-recording', Livewire\App\Recordings::class)->name('record');
             Route::get('/tasmee', [App\Http\Controllers\TasmeeController::class, 'show'])->name('tasmee');

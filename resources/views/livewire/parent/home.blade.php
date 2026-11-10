@@ -24,7 +24,7 @@
                 <a href="{{ route('app.eval', $c) }}" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">التقييم</a>
                 <a href="{{ route('app.record', $c) }}" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">سجّل من البيت</a>
             </div>
-            @if (Route::has('reports.weekly'))<a href="{{ route('reports.weekly', $c) }}" class="block text-xs font-bold text-green">التقارير الأسبوعية ←</a>@endif
+            @if (Route::has('app.reports'))<a href="{{ route('app.reports', $c) }}" class="block text-xs font-bold text-green">التقارير الأسبوعية ←</a>@endif
         </div>
     @empty
         <div class="bg-white rounded-card p-4 text-sm text-muted">مفيش أطفال مربوطين بحسابك. كلم إدارة الدار.</div>

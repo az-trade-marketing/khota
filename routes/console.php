@@ -15,3 +15,4 @@ Schedule::command('khota:strength-snapshot')->dailyAt('02:50')->name('strength-s
 Schedule::command('khota:plans')->dailyAt('03:00')->timezone('Africa/Cairo')->name('daily-plans')->withoutOverlapping();
 Schedule::command('khota:purge-recordings')->dailyAt('04:30')->name('purge-recordings');
 Schedule::command('khota:evaluate')->monthlyOn(1, '02:00')->name('monthly-evaluations');
+Schedule::command('khota:weekly-reports')->everyMinute()->name('weekly-reports')->withoutOverlapping();
