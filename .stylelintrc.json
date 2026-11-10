@@ -1,0 +1,14 @@
+{
+  "plugins": ["stylelint-no-unsupported-browser-features"],
+  "rules": {
+    "plugin/no-unsupported-browser-features": [true, {
+      "severity": "error",
+      "ignorePartialSupport": true,
+      "ignore": ["css-touch-action", "extended-system-fonts", "css-resize"]
+    }],
+    "selector-pseudo-class-disallowed-list": ["has"],
+    "function-disallowed-list": ["color-mix"],
+    "property-disallowed-list": ["inset", "backdrop-filter", "-webkit-backdrop-filter", "aspect-ratio", "container-type", "container"],
+    "at-rule-disallowed-list": ["layer", "container"]
+  }
+}

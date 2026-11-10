@@ -1,18 +1,19 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
-import tailwindcss from '@tailwindcss/vite';
 
+// PERFORMANCE-BUDGET §2: Chrome 80 floor.
 export default defineConfig({
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.js'],
-            refresh: true,
+            refresh: false,
         }),
-        tailwindcss(),
     ],
-    server: {
-        watch: {
-            ignored: ['**/storage/framework/views/**'],
-        },
+    build: {
+        target: 'chrome80',
+        cssTarget: 'chrome80',
+        modulePreload: { polyfill: false },
+        reportCompressedSize: true,
     },
+    esbuild: { target: 'chrome80' },
 });

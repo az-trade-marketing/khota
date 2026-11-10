@@ -65,7 +65,12 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Africa/Cairo'),
+
+    // SemVer from the VERSION file (CLAUDE.md §10)
+    'version' => trim((string) @file_get_contents(base_path('VERSION'))) ?: '0.0.0',
+    'build_date' => env('APP_BUILD_DATE', date('Y-m-d', (int) @filemtime(base_path('VERSION')))),
+    'instance' => env('SYSTEM_INSTANCE', 'test'),
 
     /*
     |--------------------------------------------------------------------------
@@ -78,7 +83,7 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'ar'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
