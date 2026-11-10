@@ -55,6 +55,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/settings', Livewire\Admin\Settings::class)->name('settings');
         Route::get('/audit', Livewire\Admin\Audit::class)->name('audit');
         Route::get('/adjusted', Livewire\Admin\Adjusted::class)->name('adjusted');
+        Route::get('/attendance', Livewire\Admin\AttendanceIndex::class)->name('attendance');
+        Route::get('/recordings', fn () => redirect()->route('app.recordings'))->name('recordings');
     });
 
     // ---------- Teacher / parent mobile app ----------
@@ -65,10 +67,14 @@ Route::middleware('auth')->group(function () {
             Route::get('/mushaf', Livewire\App\Mushaf::class)->name('mushaf');
             Route::get('/split/{surah}', Livewire\App\SplitEditor::class)->whereNumber('surah')->name('split');
             Route::get('/plan', Livewire\App\Plan::class)->name('plan');
+            Route::get('/home-recording', Livewire\App\Recordings::class)->name('record');
             Route::get('/tasmee', [App\Http\Controllers\TasmeeController::class, 'show'])->name('tasmee');
             Route::post('/tasmee', [App\Http\Controllers\TasmeeController::class, 'store'])->name('tasmee.store')->middleware('throttle:60,1');
         });
         Route::get('/parent', Livewire\Parent\Home::class)->name('parent.home');
+        Route::get('/attendance/{halaqa}', Livewire\App\AttendanceSheet::class)->name('attendance.sheet');
+        Route::get('/recordings', Livewire\App\ReviewQueue::class)->name('app.recordings');
+        Route::get('/recordings/{recording}/audio', [FileController::class, 'recording'])->name('recordings.audio')->middleware('signed');
         Route::post('/app/recitations/{recitation}/adjust', [App\Http\Controllers\TasmeeController::class, 'adjust'])->name('app.recitations.adjust');
     });
 });

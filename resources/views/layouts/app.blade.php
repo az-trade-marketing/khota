@@ -99,6 +99,13 @@
         <div class="border-t border-line mt-4 pt-3 grid grid-cols-2 gap-2 text-sm">
             @if ($child && Route::has('app.plan'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.plan', $child) }}">خطة النهارده والهدف</a>@endif
             @if ($child && Route::has('kid.enter') && \App\Policies\ChildPolicy::guardianLink($u, $child))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('kid.enter', $child) }}">افتح بستان {{ $child->name }}</a>@endif
+            @if ($u->hasRole('teacher'))
+                @foreach ($u->halaqat()->where('active', true)->get() as $h)
+                    <a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('attendance.sheet', $h) }}">حضور {{ $h->name }}</a>
+                @endforeach
+                <a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.recordings') }}">تسجيلات البيت</a>
+            @endif
+            @if ($child && \App\Policies\ChildPolicy::guardianLink($u, $child))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.record', $child) }}">سجّل تسميع من البيت</a>@endif
             @if ($u->hasRole('parent') && Route::has('parent.home'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('parent.home') }}">أولادي</a>@endif
             @if ($u->hasAnyRole(['owner', 'admin', 'supervisor']))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('admin.dashboard') }}">لوحة الإدارة</a>@endif
             @if (Route::has('help'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('help', ['screen' => $tab ?? 'home']) }}">إزاي أستخدم الشاشة دي</a>@endif

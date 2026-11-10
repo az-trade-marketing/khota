@@ -52,7 +52,7 @@ window.khotaTasmee = (cfg) => ({
             errors: this.errs.map((e) => ({ ayah: e.a, word: e.w, type_id: e.t })),
             final_score: this.adj !== 0 ? this.score() : null, adjust_reason: this.adj !== 0 ? this.reason || null : null,
             adjust_note: this.adj !== 0 ? this.note || null : null, notes: this.notes || null,
-            offline_uuid: this.uuid, recorded_at: new Date().toISOString(),
+            offline_uuid: this.uuid, recorded_at: new Date().toISOString(), recording_id: this.cfg.recording || null,
         };
     },
     async save() {

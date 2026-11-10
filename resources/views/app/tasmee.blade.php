@@ -17,6 +17,13 @@
         </div>
     </div>
 
+    @if ($recordingUrl)
+        <div class="bg-white rounded-btn p-2.5 space-y-1 sticky top-[84px] z-10 border border-gold">
+            <div class="text-sm font-bold">تسجيل من البيت — اسمع واضغط الأخطاء زي العادة</div>
+            <audio src="{{ $recordingUrl }}" controls preload="metadata" class="w-full"></audio>
+        </div>
+    @endif
+
     {{-- range --}}
     <form method="GET" action="{{ route('app.tasmee', $child) }}" class="bg-white rounded-btn p-2.5 space-y-2">
         <div class="flex items-center">

@@ -13,3 +13,4 @@ Schedule::call(function () {
 Schedule::command('quran:verify')->dailyAt('04:10')->name('quran-verify')->withoutOverlapping();
 Schedule::command('khota:strength-snapshot')->dailyAt('02:50')->name('strength-snapshot')->withoutOverlapping();
 Schedule::command('khota:plans')->dailyAt('03:00')->timezone('Africa/Cairo')->name('daily-plans')->withoutOverlapping();
+Schedule::command('khota:purge-recordings')->dailyAt('04:30')->name('purge-recordings');

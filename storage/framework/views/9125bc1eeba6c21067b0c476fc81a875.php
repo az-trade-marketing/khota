@@ -16,6 +16,13 @@
         </div>
     </div>
 
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($recordingUrl): ?>
+        <div class="bg-white rounded-btn p-2.5 space-y-1 sticky top-[84px] z-10 border border-gold">
+            <div class="text-sm font-bold">تسجيل من البيت — اسمع واضغط الأخطاء زي العادة</div>
+            <audio src="<?php echo e($recordingUrl); ?>" controls preload="metadata" class="w-full"></audio>
+        </div>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
     
     <form method="GET" action="<?php echo e(route('app.tasmee', $child)); ?>" class="bg-white rounded-btn p-2.5 space-y-2">
         <div class="flex items-center">

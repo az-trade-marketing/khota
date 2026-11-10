@@ -17,6 +17,18 @@ class FileController extends Controller
         return response()->file(Storage::disk('local')->path($p), ['Cache-Control' => 'public, max-age=86400']);
     }
 
+    /** Private home recording, signed URL + access check; BinaryFileResponse supports Range requests. */
+    public function recording(\App\Models\HomeRecording $recording)
+    {
+        $u = auth()->user();
+        abort_unless($u->can('view', $recording->child) || $u->can('recordings.review_all'), 403);
+        abort_unless(Storage::disk('local')->exists($recording->file_path), 404);
+
+        return response()->file(Storage::disk('local')->path($recording->file_path), [
+            'Content-Type' => $recording->mime ?: 'audio/webm', 'Cache-Control' => 'private, max-age=3600', 'X-Robots-Tag' => 'noindex',
+        ]);
+    }
+
     public function childrenTemplate()
     {
         abort_unless(auth()->user()->can('children.manage'), 403);

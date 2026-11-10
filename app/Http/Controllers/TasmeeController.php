@@ -54,6 +54,10 @@ class TasmeeController extends Controller
             }
         }
         $limit = $rec->limitFor($request->user());
+        $recording = null;
+        if ($rid = (int) $request->query('recording')) {
+            $recording = \App\Models\HomeRecording::where('child_id', $child->id)->where('status', 'pending')->find($rid);
+        }
 
         return view('app.tasmee', [
             'child' => $child, 'tab' => 'tasmee', 'title' => 'تسميع', 'quranFont' => true,
@@ -67,7 +71,9 @@ class TasmeeController extends Controller
                 'limit' => $limit, 'reasons' => self::REASONS,
                 'saveUrl' => route('app.tasmee.store', $child), 'adjustUrl' => url('/app/recitations/__ID__/adjust'),
                 'kind' => $request->query('kind', 'new'),
+                'recording' => $recording?->id,
             ],
+            'recordingUrl' => $recording?->signedUrl(),
             'surahs' => collect($quran->surahs())->map(fn ($s) => ['n' => (int) $s['id'], 'name' => $s['name_ar'], 'ayat' => (int) $s['ayat_count']])->values(),
         ]);
     }
@@ -82,9 +88,21 @@ class TasmeeController extends Controller
             'errors.*.ayah' => 'required|integer', 'errors.*.word' => 'nullable|integer', 'errors.*.type_id' => 'required|integer',
             'final_score' => 'nullable|numeric|min:0|max:10', 'offline_uuid' => 'nullable|uuid', 'notes' => 'nullable|string|max:1000',
             'recorded_at' => 'nullable|date', 'adjust_reason' => 'nullable|string|max:60', 'adjust_note' => 'nullable|string|max:255',
+            'recording_id' => 'nullable|integer',
         ]);
-        $r = $rec->record($child, $request->user(), $request->only(['kind', 'surah', 'ayah_from', 'word_from', 'ayah_to', 'word_to', 'errors', 'final_score',
-            'adjust_reason', 'adjust_note', 'notes', 'recorded_at', 'offline_uuid', 'duration_sec']) + ['source' => 'halaqa']);
+        $recording = $request->input('recording_id') ? \App\Models\HomeRecording::where('child_id', $child->id)->find($request->input('recording_id')) : null;
+        $r = \Illuminate\Support\Facades\DB::transaction(function () use ($rec, $child, $request, $recording) {
+            $r = $rec->record($child, $request->user(), $request->only(['kind', 'surah', 'ayah_from', 'word_from', 'ayah_to', 'word_to', 'errors', 'final_score',
+                'adjust_reason', 'adjust_note', 'notes', 'recorded_at', 'offline_uuid', 'duration_sec']) + ['source' => $recording ? 'audio_review' : 'halaqa']);
+            if ($recording && $recording->status === 'pending') {
+                $recording->forceFill(['status' => 'reviewed', 'reviewed_recitation_id' => $r->id, 'reviewed_at' => now()])->save();
+                foreach ($child->guardians as $g) {
+                    $g->notify(new \App\Notifications\SimpleNotice('المحفظ راجع تسجيل '.$child->name.': '.\App\Support\Ar::num($r->final_score).' — '.$r->grade, route('app.map', $child)));
+                }
+            }
+
+            return $r;
+        });
 
         return response()->json(['id' => $r->id, 'auto' => $r->auto_score, 'final' => $r->final_score, 'grade' => $r->grade]);
     }
