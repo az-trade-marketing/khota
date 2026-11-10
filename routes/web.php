@@ -56,6 +56,16 @@ Route::middleware('auth')->group(function () {
         Route::get('/audit', Livewire\Admin\Audit::class)->name('audit');
         Route::get('/adjusted', Livewire\Admin\Adjusted::class)->name('adjusted');
         Route::get('/rubric', Livewire\Admin\Rubric::class)->name('rubric');
+        Route::get('/reports/halaqa.pdf', [App\Http\Controllers\ReportController::class, 'halaqa'])->name('evaluations.pdf');
+        Route::get('/certificates', Livewire\Admin\Certificates::class)->name('certificates');
+        Route::get('/certificates/print.pdf', function (Illuminate\Http\Request $r, App\Services\Reports\PdfReports $p) {
+            abort_unless($r->user()->can('certificates.manage'), 403);
+            $c = App\Models\Child::findOrFail((int) $r->query('child'));
+            activity('certificates')->causedBy($r->user())->performedOn($c)->withProperties(['what' => $r->query('what')])->log('certificate printed');
+
+            return response($p->certificate($c, mb_substr((string) $r->query('what'), 0, 60)), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="certificate.pdf"']);
+        })->name('certificates.pdf');
+        Route::get('/reports', Livewire\Admin\Reports::class)->name('reports');
         Route::get('/evaluations', Livewire\Admin\Evaluations::class)->name('evaluations');
         Route::get('/attendance', Livewire\Admin\AttendanceIndex::class)->name('attendance');
         Route::get('/recordings', fn () => redirect()->route('app.recordings'))->name('recordings');
@@ -76,6 +86,8 @@ Route::middleware('auth')->group(function () {
         });
         Route::get('/parent', Livewire\Parent\Home::class)->name('parent.home');
         Route::get('/attendance/{halaqa}', Livewire\App\AttendanceSheet::class)->name('attendance.sheet');
+        Route::get('/attendance/{halaqa}/sheet.pdf', [App\Http\Controllers\ReportController::class, 'attendance'])->name('attendance.pdf');
+        Route::get('/children/{child}/report.pdf', [App\Http\Controllers\ReportController::class, 'child'])->name('admin.children.pdf');
         Route::get('/recordings', Livewire\App\ReviewQueue::class)->name('app.recordings');
         Route::get('/recordings/{recording}/audio', [FileController::class, 'recording'])->name('recordings.audio')->middleware('signed');
         Route::post('/app/recitations/{recitation}/adjust', [App\Http\Controllers\TasmeeController::class, 'adjust'])->name('app.recitations.adjust');
