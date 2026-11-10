@@ -1,6 +1,10 @@
 // Khota app entry. Livewire (with Alpine) is bundled here so Vite transpiles it to chrome80.
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
-import { normalizeAr } from './ar';
+import { normalizeAr, arDigits } from './ar';
+
+// helpers used by inline Alpine expressions (must exist before Alpine starts)
+window.khotaNorm = normalizeAr;
+window.khotaDigits = arDigits;
 
 // THE searchable select (see components/searchable-select.blade.php)
 Alpine.data('khotaSelect', (options, nullable) => ({

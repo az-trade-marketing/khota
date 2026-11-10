@@ -5,7 +5,7 @@ import fs from 'node:fs';
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= '/opt/khota-playwright/browsers';
 const { chromium } = await import('/opt/khota-playwright/node_modules/playwright/index.mjs');
 const pos = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
+const opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), true] : [a.slice(2, i), a.slice(i + 1)]; }));
 const [path, out, role] = pos;
 const BASE = opt.base || 'https://test.khota.app';
 const widths = (opt.w || '390,1440').split(',').map(Number);

@@ -1,7 +1,44 @@
 [
-  {"name": "login", "path": "/login", "role": "guest", "kind": "guest"},
-  {"name": "kid-login", "path": "/kid", "role": "guest", "kind": "guest"},
-  {"name": "teacher-map", "path": "/app", "role": "teacher", "kind": "mobile"},
-  {"name": "parent-home", "path": "/parent", "role": "parent", "kind": "mobile"},
-  {"name": "admin-children", "path": "/admin/children", "role": "admin", "kind": "admin"}
+  {
+    "name": "login",
+    "path": "/login",
+    "role": "guest",
+    "kind": "guest"
+  },
+  {
+    "name": "kid-login",
+    "path": "/kid",
+    "role": "guest",
+    "kind": "guest"
+  },
+  {
+    "name": "parent-home",
+    "path": "/parent",
+    "role": "parent",
+    "kind": "mobile"
+  },
+  {
+    "name": "admin-children",
+    "path": "/admin/children",
+    "role": "admin",
+    "kind": "admin"
+  },
+  {
+    "name": "map-j30",
+    "path": "/app",
+    "role": "teacher",
+    "kind": "mobile"
+  },
+  {
+    "name": "mushaf-baqarah",
+    "path": "/app/1/mushaf?surah=2",
+    "role": "parent",
+    "kind": "mushaf"
+  },
+  {
+    "name": "mushaf-page562",
+    "path": "/app/1/mushaf?mode=page&page=562",
+    "role": "parent",
+    "kind": "mushaf"
+  }
 ]

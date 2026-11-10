@@ -1,5 +1,111 @@
-<div class="space-y-3">
-    <div class="flex justify-between items-baseline"><h1 class="text-xl font-bold">خريطة السور</h1><span class="text-[13px] text-muted">كل مربع = مقطع</span></div>
-    <div class="bg-white rounded-card p-4 text-sm text-muted">الخريطة بتتجهز.</div>
+<div x-data="{ sel: <?php echo e($sel); ?> }" class="space-y-3">
+    <div class="flex justify-between items-baseline">
+        <h1 class="m-0 text-xl font-bold">خريطة السور</h1>
+        <span class="text-[13px] text-muted">كل مربع = مقطع</span>
+    </div>
+
+    <div class="flex flex-wrap -m-[3px]">
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = \App\Livewire\App\SurahMap::FILTERS; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k => $label): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+            <?php if (isset($component)) { $__componentOriginalba50127835a1acb6a4b9a6fac0dd3a67 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginalba50127835a1acb6a4b9a6fac0dd3a67 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.pill','data' => ['class' => 'm-[3px]','on' => $filter === $k,'wire:click' => 'setFilter(\''.e($k).'\')']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('pill'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['class' => 'm-[3px]','on' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($filter === $k),'wire:click' => 'setFilter(\''.e($k).'\')']); ?><?php echo e($label); ?> <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginalba50127835a1acb6a4b9a6fac0dd3a67)): ?>
+<?php $attributes = $__attributesOriginalba50127835a1acb6a4b9a6fac0dd3a67; ?>
+<?php unset($__attributesOriginalba50127835a1acb6a4b9a6fac0dd3a67); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginalba50127835a1acb6a4b9a6fac0dd3a67)): ?>
+<?php $component = $__componentOriginalba50127835a1acb6a4b9a6fac0dd3a67; ?>
+<?php unset($__componentOriginalba50127835a1acb6a4b9a6fac0dd3a67); ?>
+<?php endif; ?>
+        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        <select aria-label="اختار جزء" class="m-[3px] min-h-[36px] rounded-full text-[13px] font-bold border-[1.5px] px-2 <?php echo e(str_starts_with($filter, 'juz') ? 'bg-deep border-deep text-paper' : 'bg-white border-pill-line'); ?>"
+                x-on:change="$wire.setFilter('juz' + $event.target.value)">
+            <option value="">جزء…</option>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php for($j = 1; $j <= 30; $j++): ?><option value="<?php echo e($j); ?>" <?php if($filter === 'juz'.$j): echo 'selected'; endif; ?>>الجزء <?php echo e(ar($j)); ?></option><?php endfor; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        </select>
+    </div>
+
+    <div class="grid grid-cols-4 gap-1.5">
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = ['strong' => ['bg-green', 'متين'], 'review' => ['bg-gold', 'يراجَع'], 'weak' => ['bg-red', 'بيتنسي'], 'none' => ['bg-sand', 'لسه']]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k => [$bg, $l]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+            <div class="bg-white rounded-tile py-2 px-1 flex flex-col items-center">
+                <span class="w-3 h-3 rounded-[3px] <?php echo e($bg); ?>"></span>
+                <strong class="text-base mt-0.5"><?php echo e(ar($counts[$k])); ?></strong>
+                <span class="text-[11px] text-muted"><?php echo e($l); ?></span>
+            </div>
+        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+    </div>
+
+    <div id="surah-card">
+        <?php
+$__split = function ($name, $params = []) {
+    return [$name, $params];
+};
+[$__name, $__params] = $__split('app.surah-card', ['child' => $child,'surah' => $sel]);
+
+$__key = 'card-'.$child->id;
+
+$__key ??= \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::generateKey('lw-3749426061-0', $__key);
+
+$__html = app('livewire')->mount($__name, $__params, $__key);
+
+echo $__html;
+
+unset($__html);
+unset($__key);
+unset($__name);
+unset($__params);
+unset($__split);
+if (isset($__slots)) unset($__slots);
+?>
+    </div>
+
+    <div class="bg-white rounded-card p-1.5">
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $rows; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $r): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+            <button type="button" wire:key="row-<?php echo e($r['n']); ?>" aria-label="سورة <?php echo e($r['name']); ?>"
+                    x-on:click="sel = <?php echo e($r['n']); ?>; Livewire.dispatch('pick-surah', { surah: <?php echo e($r['n']); ?> }); document.getElementById('surah-card').scrollIntoView({ block: 'nearest' })"
+                    :class="sel === <?php echo e($r['n']); ?> ? 'bg-mint' : ''"
+                    class="w-full flex items-center p-2 rounded-tile text-ink text-right <?php echo e($sel === $r['n'] ? 'bg-mint' : ''); ?>">
+                <span class="w-[74px] flex-shrink-0 flex flex-col text-right ml-2">
+                    <span class="text-sm font-bold"><?php echo e($r['name']); ?></span>
+                    <span class="text-[11px] text-muted"><?php echo e(ar($r['n'])); ?> · <?php echo e(ar($r['ayat'])); ?> آية</span>
+                </span>
+                <span class="flex-1 grid gap-[3px]" style="grid-template-columns: repeat(auto-fill, 15px)">
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $r['cells']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $c): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if (isset($component)) { $__componentOriginal5e690f0f6336822c3bc86a57cff633e0 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal5e690f0f6336822c3bc86a57cff633e0 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.seg-cell','data' => ['c' => $c]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('seg-cell'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['c' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($c)]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal5e690f0f6336822c3bc86a57cff633e0)): ?>
+<?php $attributes = $__attributesOriginal5e690f0f6336822c3bc86a57cff633e0; ?>
+<?php unset($__attributesOriginal5e690f0f6336822c3bc86a57cff633e0); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal5e690f0f6336822c3bc86a57cff633e0)): ?>
+<?php $component = $__componentOriginal5e690f0f6336822c3bc86a57cff633e0; ?>
+<?php unset($__componentOriginal5e690f0f6336822c3bc86a57cff633e0); ?>
+<?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                </span>
+            </button>
+        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canMore): ?>
+            <div x-data x-init="if ('IntersectionObserver' in window) { const o = new IntersectionObserver((e) => { if (e[0].isIntersecting) { $wire.more(); } }); o.observe($el); }">
+                <button type="button" wire:click="more" class="w-full min-h-[44px] text-sm font-bold text-deep">المزيد</button>
+            </div>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+    </div>
 </div>
 <?php /**PATH /home/test.khota.app/app/resources/views/livewire/app/surah-map.blade.php ENDPATH**/ ?>

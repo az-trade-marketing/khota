@@ -61,6 +61,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/app', [HomeController::class, 'app'])->name('app.home');
         Route::prefix('app/{child}')->name('app.')->middleware('can:view,child')->group(function () {
             Route::get('/', Livewire\App\SurahMap::class)->name('map');
+            Route::get('/mushaf', Livewire\App\Mushaf::class)->name('mushaf');
+            Route::get('/split/{surah}', Livewire\App\SplitEditor::class)->whereNumber('surah')->name('split');
         });
         Route::get('/parent', Livewire\Parent\Home::class)->name('parent.home');
     });

@@ -106,9 +106,43 @@ class SegmentationService
         return 'parent';
     }
 
-    private function authorize(User $u, Child $c): string
+    /** «مين بيحدد» (prototype): teacher|parent. Default: teacher when the child has a halaqa, else parent. */
+    public static function owner(Child $c): string
+    {
+        $o = ($c->prefs ?? [])['seg_owner'] ?? null;
+        if ($o === 'parent' || $o === 'teacher') {
+            return $o === 'teacher' && ! $c->halaqa_id ? 'parent' : $o;
+        }
+
+        return $c->halaqa_id ? 'teacher' : 'parent';
+    }
+
+    public function setOwner(Child $c, string $owner, User $by): void
+    {
+        if (! $by->can('teach', $c) || ! in_array($owner, ['teacher', 'parent'], true)) {
+            throw new \Illuminate\Auth\Access\AuthorizationException('غير مسموح');
+        }
+        $prefs = $c->prefs ?? [];
+        $old = self::owner($c);
+        $prefs['seg_owner'] = $owner;
+        $c->forceFill(['prefs' => $prefs])->save();
+        activity('segmentation')->causedBy($by)->performedOn($c)->withProperties(['old' => $old, 'new' => $owner, 'role' => self::roleFor($by, $c)])->log('segmentation owner changed');
+    }
+
+    /** May this user edit plans/splits now? (teach permission + «مين بيحدد»; admin always). */
+    public static function canEdit(User $u, Child $c): bool
     {
         if (! $u->can('teach', $c)) {
+            return false;
+        }
+        $role = self::roleFor($u, $c);
+
+        return $role === 'admin' || $role === self::owner($c);
+    }
+
+    private function authorize(User $u, Child $c): string
+    {
+        if (! self::canEdit($u, $c)) {
             throw new \Illuminate\Auth\Access\AuthorizationException('غير مسموح');
         }
 

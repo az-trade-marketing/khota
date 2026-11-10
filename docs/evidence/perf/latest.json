@@ -1,27 +1,161 @@
 {
   "base": "https://test.khota.app",
-  "at": "2026-11-10T15:43:34.611Z",
+  "at": "2026-11-10T15:52:22.223Z",
   "results": [
     {
-      "name": "teacher-map",
+      "name": "login",
+      "path": "/login",
+      "role": "guest",
+      "kind": "guest",
+      "status": 200,
+      "html": 3148,
+      "css": 4545,
+      "js": 0,
+      "fontMax": 55727,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51744",
+        "ibm-plex-sans-arabic-600.woff2:55727"
+      ],
+      "imgs": 0,
+      "requests": 4,
+      "dom": 60,
+      "ttiMs": 3910,
+      "finalUrl": "https://test.khota.app/login",
+      "ttfb": 49,
+      "fails": []
+    },
+    {
+      "name": "kid-login",
+      "path": "/kid",
+      "role": "guest",
+      "kind": "guest",
+      "status": 200,
+      "html": 3129,
+      "css": 4272,
+      "js": 0,
+      "fontMax": 55729,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51744",
+        "ibm-plex-sans-arabic-600.woff2:55729"
+      ],
+      "imgs": 0,
+      "requests": 4,
+      "dom": 57,
+      "ttiMs": 3731,
+      "finalUrl": "https://test.khota.app/kid",
+      "ttfb": 44,
+      "fails": []
+    },
+    {
+      "name": "parent-home",
+      "path": "/parent",
+      "role": "parent",
+      "kind": "mobile",
+      "status": 200,
+      "html": 3951,
+      "css": 4214,
+      "js": 62340,
+      "fontMax": 55752,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51665",
+        "ibm-plex-sans-arabic-600.woff2:55752"
+      ],
+      "imgs": 0,
+      "requests": 5,
+      "dom": 87,
+      "ttiMs": 4944,
+      "finalUrl": "https://test.khota.app/parent",
+      "ttfb": 79,
+      "fails": []
+    },
+    {
+      "name": "admin-children",
+      "path": "/admin/children",
+      "role": "admin",
+      "kind": "admin",
+      "status": 200,
+      "html": 7401,
+      "css": 4222,
+      "js": 62308,
+      "fontMax": 55697,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51710",
+        "ibm-plex-sans-arabic-600.woff2:55697"
+      ],
+      "imgs": 0,
+      "requests": 5,
+      "dom": 339,
+      "ttiMs": 4912,
+      "finalUrl": "https://test.khota.app/admin/children",
+      "ttfb": 88,
+      "fails": []
+    },
+    {
+      "name": "map-j30",
       "path": "/app",
       "role": "teacher",
       "kind": "mobile",
       "status": 200,
-      "html": 3838,
-      "css": 3704,
-      "js": 62225,
-      "fontMax": 55698,
+      "html": 7647,
+      "css": 4246,
+      "js": 62308,
+      "fontMax": 55697,
       "fonts": [
         "ibm-plex-sans-arabic-400.woff2:51710",
-        "ibm-plex-sans-arabic-600.woff2:55698"
+        "ibm-plex-sans-arabic-600.woff2:55697"
       ],
       "imgs": 0,
       "requests": 5,
-      "dom": 101,
-      "ttiMs": 5353,
-      "finalUrl": "https://test.khota.app/app/5",
-      "ttfb": 84,
+      "dom": 444,
+      "ttiMs": 6118,
+      "finalUrl": "https://test.khota.app/app/5?s=114",
+      "ttfb": 222,
+      "fails": []
+    },
+    {
+      "name": "mushaf-baqarah",
+      "path": "/app/1/mushaf?surah=2",
+      "role": "parent",
+      "kind": "mushaf",
+      "status": 200,
+      "html": 9932,
+      "css": 4323,
+      "js": 62366,
+      "fontMax": 62289,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51689",
+        "ibm-plex-sans-arabic-600.woff2:55701",
+        "amiri-quran.woff2:62289"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 243,
+      "ttiMs": 6218,
+      "finalUrl": "https://test.khota.app/app/1/mushaf?surah=2",
+      "ttfb": 151,
+      "fails": []
+    },
+    {
+      "name": "mushaf-page562",
+      "path": "/app/1/mushaf?mode=page&page=562",
+      "role": "parent",
+      "kind": "mushaf",
+      "status": 200,
+      "html": 8609,
+      "css": 4246,
+      "js": 62308,
+      "fontMax": 62254,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51733",
+        "ibm-plex-sans-arabic-600.woff2:55695",
+        "amiri-quran.woff2:62254"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 218,
+      "ttiMs": 6192,
+      "finalUrl": "https://test.khota.app/app/1/mushaf?mode=page&page=562",
+      "ttfb": 124,
       "fails": []
     }
   ]

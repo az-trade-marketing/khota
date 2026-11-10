@@ -104,8 +104,11 @@ class StagingDemoSeeder extends Seeder
                 Consent::firstOrCreate(['user_id' => $teachers[2]->id, 'child_id' => $child->id, 'policy_version' => $v], ['accepted_at' => now()]);
             }
         }
-        // Yusuf's child PIN for the shared-device demo
+        // Yusuf's child PIN for the shared-device demo; his father decides the segmentation (prototype story)
         $yusuf = Child::where('name', 'يوسف أحمد')->first();
+        if ($yusuf && empty(($yusuf->prefs ?? [])['seg_owner'])) {
+            $yusuf->forceFill(['prefs' => array_merge($yusuf->prefs ?? [], ['seg_owner' => 'parent'])])->save();
+        }
         if ($yusuf && ! $yusuf->child_pin_hash) {
             $pin = \App\Services\PinService::generate();
             $yusuf->forceFill(['child_pin_hash' => bcrypt($pin)])->save();
