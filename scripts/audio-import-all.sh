@@ -1,6 +1,8 @@
 #!/bin/bash
 # Imports every downloaded pack (status=done) that is not imported yet. Safe to re-run (resumable).
 cd /home/test.khota.app/app
+exec 9>/tmp/khota-audio-import.lock
+flock -n 9 || exit 0            # one importer at a time (cron + manual runs)
 PHP=/usr/local/lsws/lsphp83/bin/php
 LOG=storage/logs/audio-import.log
 declare -A TIMING=( [husary]=Husary_64kbps [afasy]=Alafasy_128kbps [abdulbasit-murattal]=Abdul_Basit_Murattal_64kbps [shatri]=Abu_Bakr_Ash-Shaatree_128kbps [abdulbasit-mujawwad]=Abdul_Basit_Mujawwad_128kbps )
@@ -15,3 +17,8 @@ for slug in husary afasy abdulbasit-murattal shatri abdulbasit-mujawwad ajmi; do
     touch $D/.imported; echo "[$(date '+%F %T')] imported $slug" >> $LOG
   else echo "[$(date '+%F %T')] FAILED $slug" >> $LOG; fi
 done
+# all decided packs imported → remove the hourly cron
+if [ "$(ls /home/khota.app/shared/audio-src/*/.imported 2>/dev/null | wc -l)" -ge 6 ]; then
+  crontab -l 2>/dev/null | grep -v 'scripts/audio-import-all.sh' | crontab -
+  echo "[$(date '+%F %T')] all packs imported — cron removed" >> $LOG
+fi
