@@ -1,19 +1,19 @@
 {{-- Shared mini player (AUDIO.md §4): 56px bar above the bottom nav + settings sheet («كرّر واحفظ»). Rendered only when a reciter exists. --}}
 @if (\App\Services\Audio\Audio::available())
-<div x-data="khotaPlayer()" x-cloak>
-    <div x-show="on" class="bg-deep text-paper h-14 px-2 flex items-center sticky bottom-[70px] z-20 max-w-[640px] mx-auto" role="region" aria-label="المشغل">
+<div x-data="khotaPlayer()" x-cloak x-effect="document.body.style.paddingBottom = on ? '56px' : ''">
+    <div x-show="on" class="bg-deep text-paper h-14 px-2 flex items-center fixed bottom-[70px] left-0 right-0 z-30 max-w-[640px] mx-auto" role="region" aria-label="المشغل">
         <button type="button" class="w-11 h-11 flex items-center justify-center rounded-full bg-white bg-opacity-10" x-on:click="toggle()" :aria-label="playing ? 'إيقاف مؤقت' : 'تشغيل'">
             <svg x-show="!playing" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>
             <svg x-show="playing" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
         </button>
-        <button type="button" class="w-10 h-11 mr-1" x-on:click="next()" aria-label="الآية الجاية">⏮</button>
-        <button type="button" class="w-10 h-11" x-on:click="prev()" aria-label="الآية اللي فاتت">⏭</button>
+        <button type="button" class="w-10 h-11 mr-1 flex items-center justify-center" x-on:click="prev()" aria-label="الآية اللي فاتت"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM9 12l10-7v14z" transform="rotate(180 12 12)"/></svg></button>
+        <button type="button" class="w-10 h-11 flex items-center justify-center" x-on:click="next()" aria-label="الآية الجاية"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM9 12l10-7v14z"/></svg></button>
         <div class="flex-1 min-w-0 mr-1 leading-4" x-on:click="open = true">
             <div class="text-[13px] font-bold truncate" x-text="err || label()"></div>
             <div class="text-[11px] text-head-sub truncate"><span x-text="m ? m.reciter.name : ''"></span><span x-show="wait > 0" x-text="' · ردّد… ' + ar(wait)"></span></div>
         </div>
-        <button type="button" class="w-10 h-11" x-on:click="open = !open" aria-label="إعدادات كرّر واحفظ">⌃</button>
-        <button type="button" class="w-10 h-11" x-on:click="close()" aria-label="قفل المشغل">✕</button>
+        <button type="button" class="w-10 h-11 flex items-center justify-center" x-on:click="open = !open" aria-label="إعدادات كرّر واحفظ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+        <button type="button" class="w-10 h-11 flex items-center justify-center" x-on:click="close()" aria-label="قفل المشغل"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div x-show="open && on" class="fixed top-0 bottom-0 left-0 right-0 z-40 bg-ink bg-opacity-30" x-on:click="open = false"></div>
     <div x-show="open && on" role="dialog" aria-modal="true" aria-label="كرّر واحفظ" class="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-2xl p-4 max-w-[640px] mx-auto max-h-[80vh] overflow-y-auto space-y-3 text-ink">

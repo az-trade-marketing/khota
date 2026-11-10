@@ -126,6 +126,15 @@ window.khotaPlayer = () => ({
         if (x.t && !lite()) {
             const w = x.t.find((z) => ms >= z[1] && ms < z[2]);
             if (w && w[0] !== this.lastW) { this.lastW = w[0]; markWord(this.m.surah + ':' + x.a, w[3], w[4]); }
+            // timeupdate fires ~4×/s: schedule the next word boundary precisely (one timer, no rAF loop)
+            const nx = x.t.find((z) => z[1] > ms);
+            clearTimeout(this.wt);
+            if (nx && nx[1] - ms < 400) {
+                this.wt = setTimeout(() => {
+                    if (audio.paused || this.ayah() !== x) return;
+                    this.lastW = nx[0]; markWord(this.m.surah + ':' + x.a, nx[3], nx[4]);
+                }, Math.max(0, (nx[1] - ms) / (audio.playbackRate || 1)));
+            }
         }
         if (this.sleepAt && Date.now() > this.sleepAt) { this.close(); }
     },

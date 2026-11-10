@@ -22,7 +22,7 @@ Route::view('/about', 'pages.about')->name('about');
 Route::get('/r/{report}', [App\Http\Controllers\WeeklyReportController::class, 'public'])->middleware('signed')->name('reports.public');
 
 // Recitation audio (signed, cacheable, Range) + manifest/log for logged-in users or kid sessions
-Route::get('/audio/{slug}/{q}/{surah}/{ayah}.mp3', [App\Http\Controllers\AudioController::class, 'file'])->whereNumber(['surah', 'ayah'])->middleware('signed')->name('audio.file');
+Route::get('/audio/{slug}/{q}/{surah}/{ayah}.mp3', [App\Http\Controllers\AudioController::class, 'file'])->whereNumber(['surah', 'ayah'])->middleware('signed:relative')->name('audio.file');
 Route::get('/audio-manifest/{surah}', [App\Http\Controllers\AudioController::class, 'manifest'])->whereNumber('surah')->name('audio.manifest');
 Route::post('/audio-log', [App\Http\Controllers\AudioController::class, 'log'])->middleware('throttle:120,1')->name('audio.log');
 Route::post('/audio-reciter', [App\Http\Controllers\AudioController::class, 'setReciter'])->name('audio.reciter');
