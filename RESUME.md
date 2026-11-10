@@ -1,6 +1,6 @@
 # RESUME.md — Khota autopilot state
 
-**ACTIVE INSTRUCTION:** Build Khota per docs/AUTOPILOT-PROTOCOL.md + docs/BUILD-PLAN.md, top to bottom, full autonomy. Never type Quran text. Never run artisan optimize/config:cache/route:cache on staging. Perf budget binding.
+**ACTIVE INSTRUCTION:** TERMINAL — v1.0.0 released, ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Never run artisan optimize/config:cache on staging. Never type Quran text.
 
 ## State
 - 2026-11-10: kickoff run. Machine IP verified 209.74.95.30. State files created.
@@ -9,6 +9,9 @@
 - Phase 2 DONE → MILESTONE_2.flag, v0.3.0. Segmentation owner rule («مين بيحدد») = child.prefs.seg_owner (DECISIONS D013).
 - Phase 3 DONE → MILESTONE_3.flag, v0.4.0. Demo history seeded (2766 recitations); evaluations 2026-08..11 calculated.
 - Phase 4 DONE → MILESTONE_4.flag, v0.5.0. PDF evidence: `php artisan khota:render-pdfs /tmp --period=YYYY-MM` then pdftoppm.
+- Phase 5 DONE → MILESTONE_5.flag, HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag (2026-11-10).
+- Background: audio packs (afasy, abdulbasit x2, shatri, ajmi) importing via scripts/audio-import-all.sh (hourly cron `17 * * * *`, flock). Check storage/logs/audio-import.log.
+- Open (Nasser): GitHub repo + deploy key (BLOCKED.md), BACKUP_REMOTE, WhatsApp Cloud API number/templates, go-live decision (GO_LIVE=yes bash scripts/deploy-live.sh v1.0.0), real old-Android test.
 - A5 note: StagingDemoSeeder seeds people only; DemoHistorySeeder (segments/recitations/attendance/evals, 3 months) must be
   written in Phase 3 and is auto-called by StagingDemoSeeder when the class exists.
 - Staging https://test.khota.app serves Laravel 12 login (LE cert). Playwright+Chromium+Lighthouse in /opt/khota-playwright.
@@ -76,10 +79,7 @@
 - [x] N6b Help sheets + quick guides + privacy page
 - [x] N6c Performance pass (numbers in DECISIONS.md)
 - [x] N7 scripts/deploy-live.sh (do not run)
-- [ ] P5.ACC HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag
+- [x] P5.ACC HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag
 
 ## Next step
-N3 weekly parent report (in-app + signed public link 14 d + wa.me share; WhatsApp Cloud API sender behind «ربط واتساب»), N4 PWA (SW, icons),
-N5 fees, N6 security, N6b help + guides PDF, N6c perf, N7 deploy-live.sh, final HANDOVER + v1.0.0 + ALL_DONE.
-Audio: scripts/audio-download.sh + scripts/audio-import-all.sh run in background (logs storage/logs/audio-*.log); re-run import-all after
-downloads finish (idempotent, marks .imported). Verify AU acceptance (Playwright word-sync ±150 ms on 20 words) once husary is imported.
+None (terminal). On a new UPDATE: read docs/inbox/UPDATE-*.md, execute in order, bump MINOR version, recreate ALL_DONE.flag.

@@ -1,14 +1,68 @@
 {
-  "at": "2026-11-10T17:04:54.478Z",
+  "at": "2026-11-10T17:31:08.517Z",
   "out": {
+    "login": {
+      "score": 99,
+      "fcp": "0.8 s",
+      "lcp": "1.4 s",
+      "tbt": "110 ms",
+      "cls": "0",
+      "si": "1.0 s",
+      "final": "https://test.khota.app/login"
+    },
     "map": {
-      "score": 95,
+      "score": 96,
       "fcp": "1.4 s",
       "lcp": "1.8 s",
-      "tbt": "250 ms",
+      "tbt": "200 ms",
       "cls": "0",
       "si": "1.4 s",
       "final": "https://test.khota.app/app/1?s=114"
+    },
+    "mushaf": {
+      "score": 97,
+      "fcp": "1.4 s",
+      "lcp": "2.2 s",
+      "tbt": "150 ms",
+      "cls": "0",
+      "si": "1.5 s",
+      "final": "https://test.khota.app/app/1/mushaf?surah=67"
+    },
+    "tasmee": {
+      "score": 92,
+      "fcp": "1.4 s",
+      "lcp": "2.3 s",
+      "tbt": "300 ms",
+      "cls": "0",
+      "si": "1.6 s",
+      "final": "https://test.khota.app/app/1/tasmee?surah=67&from=1&to=10"
+    },
+    "plan": {
+      "score": 97,
+      "fcp": "1.4 s",
+      "lcp": "1.9 s",
+      "tbt": "170 ms",
+      "cls": "0",
+      "si": "1.4 s",
+      "final": "https://test.khota.app/app/1/plan"
+    },
+    "parent-home": {
+      "score": 99,
+      "fcp": "1.3 s",
+      "lcp": "1.7 s",
+      "tbt": "70 ms",
+      "cls": "0",
+      "si": "1.3 s",
+      "final": "https://test.khota.app/parent"
+    },
+    "garden": {
+      "score": 95,
+      "fcp": "1.3 s",
+      "lcp": "1.7 s",
+      "tbt": "230 ms",
+      "cls": "0",
+      "si": "1.3 s",
+      "final": "https://test.khota.app/kid/home/garden"
     }
   }
 }

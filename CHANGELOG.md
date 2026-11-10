@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0 — 2026-11-10 (ALL_DONE)
+- Audio library (EveryAyah packs, pack-level loudness, quran-align word timings), signed Range route, shared player, «كرّر واحفظ» (buildQueue), listening tasks + log, offline audio, lite mode.
+- Parent home, child garden + badges + streak, kid plan/mushaf, weekly parent report (signed link, wa.me, Cloud API sender), notifications list.
+- PWA (service worker, icons, install), fees module, security pass (HSTS, Permissions-Policy, private disk, optional admin TOTP), help sheets + guides, about/credits, deploy-live.sh.
+
 ## 0.5.0 — 2026-11-10 (Milestone 4)
 - Rubric admin (bands, weights, levels) with queued recalc of unlocked evaluations; evaluation tab (prototype); admin evaluations (calc/comment/lock).
 - Percentiles (age/halaqa/dar, min group 5), visibility rules.
