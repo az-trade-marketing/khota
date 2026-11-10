@@ -50,4 +50,5 @@
             </div>
         @endif
     </div>
+    <livewire:app.history :child="$child" :key="'hist-'.$child->id" lazy />
 </div>
