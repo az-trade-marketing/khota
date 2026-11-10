@@ -22,6 +22,9 @@ class AudioLibrary extends Component
     public function makeDefault(int $id, Settings $s): void
     {
         $r = Reciter::findOrFail($id);
+        if ($r->ayat_available === 0) {
+            return;
+        }
         Reciter::query()->update(['is_default' => false]);
         $r->forceFill(['is_default' => true, 'active' => true])->save();
         $s->set('default_reciter', $r->slug);
@@ -31,6 +34,9 @@ class AudioLibrary extends Component
     public function toggle(int $id): void
     {
         $r = Reciter::findOrFail($id);
+        if (! $r->active && $r->ayat_available === 0) {
+            return; // still importing
+        }
         $r->forceFill(['active' => ! $r->active])->save();
         Cache::forget('audio:available');
     }
@@ -47,7 +53,7 @@ class AudioLibrary extends Component
         }
 
         return view('livewire.admin.audio-library', [
-            'rows' => Reciter::orderBy('sort')->get(), 'pending' => $pending,
+            'rows' => Reciter::where('ayat_available', '>', 0)->orderBy('sort')->get(), 'pending' => $pending,
             'show' => $this->report ? Reciter::find($this->report) : null,
         ]);
     }

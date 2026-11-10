@@ -24,7 +24,8 @@ test('mushaf page 562 renders Al-Mulk with basmala header; overlay toggles; At-T
     $this->actingAs($w->parentA);
     $basmala = app(\App\Services\Settings::class)->get('quran_basmala');
     $t = Livewire::test(Mushaf::class, ['child' => $w->childA])->call('goPage', 562)
-        ->assertSee('سورة الملك')->assertSee($basmala)->assertSee('﴿١﴾');
+        ->assertSee('سورة الملك')->assertSee($basmala)->assertSee('﴿١﴾')
+        ->assertDontSee('شغّل السورة')->assertDontSee('نزّل السورة');   // no reciter installed → no listen buttons
     $t->call('toggleOverlay')->assertSee('لون الحفظ: مقفول')->call('toggleOverlay')->assertSee('لون الحفظ: شغال');
     $ayah1 = \DB::table('ayat')->where(['surah_no' => 9, 'ayah_no' => 1])->value('text_uthmani');
     $html = Livewire::test(Mushaf::class, ['child' => $w->childA])->call('goSurah', 9)->html();
