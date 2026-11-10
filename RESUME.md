@@ -42,14 +42,14 @@
 - [x] M5 Mushaf reader
 - [x] P2.ACC Acceptance + HANDOVER-PHASE-2.md + MILESTONE_2.flag
 ### Phase 3 — Tasmee, plans, goals → MILESTONE_3
-- [ ] T1 Tasmee screen + per-segment scoring test
-- [ ] T1b Word-precision errors + split-ayah part blocks
-- [ ] T1c Manual score adjustment (+ replay, report, 4 tests) — service + 4 tests DONE; UI stepper + admin report pending
-- [ ] T2 Offline queue (IndexedDB, offline_uuid)
-- [ ] T3 Daily plan + scheduler 03:00
-- [ ] T4 Goals + forecast + alerts
-- [ ] T5 Attendance
-- [ ] T6 Home recordings + review queue
+- [x] T1 Tasmee screen + per-segment scoring test
+- [x] T1b Word-precision errors + split-ayah part blocks
+- [x] T1c Manual score adjustment (+ replay, report, 4 tests)
+- [x] T2 Offline queue (IndexedDB, offline_uuid)
+- [x] T3 Daily plan + scheduler 03:00
+- [x] T4 Goals + forecast + alerts
+- [x] T5 Attendance
+- [x] T6 Home recordings + review queue
 - [ ] P3.ACC Acceptance + HANDOVER-PHASE-3.md + MILESTONE_3.flag
 ### Phase 4 — Evaluation & reports → MILESTONE_4
 - [ ] E1 Admin rubric pages
@@ -77,7 +77,7 @@
 - [ ] P5.ACC HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag
 
 ## Next step
-Phase 3 T1: RecitationService (score per segment §5.2, apply reviews → stability, segment_reviews rows), tasmee Livewire screen
-(route app.tasmee /app/{child}/tasmee?surah=&from=), per-segment scoring test (3 segs, 2 errors in seg 2 → 8.5).
-Then T1b word precision + split part blocks, T1c adjustment + replay, T2 offline queue, T3 plan, T4 goals, T5 attendance, T6 home recordings,
-then DemoHistorySeeder (3 months of recitations).
+DemoHistorySeeder running/ran (3 months via real services). Then P3.ACC: verify map colours after history, plan-next-day test,
+attendance timing e2e (<30 s / 15 children), perf gate incl. tasmee/plan/attendance → HANDOVER-PHASE-3 + MILESTONE_3 (v0.4.0).
+Then Phase 4 (E1 rubric pages, E2 monthly calc + eval screen, E3 percentiles, E4 dashboard, E5 PDFs, E6 exports).
+Notes: tasmee = plain controller + Alpine (resources/js/tasmee.js, offline-queue.js); recordings → tasmee?recording=ID.
