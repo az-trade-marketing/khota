@@ -40,5 +40,29 @@
     "path": "/app/1/mushaf?mode=page&page=562",
     "role": "parent",
     "kind": "mushaf"
+  },
+  {
+    "name": "tasmee",
+    "path": "/app/1/tasmee?surah=67&from=1&to=10",
+    "role": "parent",
+    "kind": "mobile"
+  },
+  {
+    "name": "plan",
+    "path": "/app/1/plan",
+    "role": "parent",
+    "kind": "mobile"
+  },
+  {
+    "name": "attendance",
+    "path": "/attendance/1",
+    "role": "teacher",
+    "kind": "mobile"
+  },
+  {
+    "name": "admin-adjusted",
+    "path": "/admin/adjusted",
+    "role": "admin",
+    "kind": "admin"
   }
 ]

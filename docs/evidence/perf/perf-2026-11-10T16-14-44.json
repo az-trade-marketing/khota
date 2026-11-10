@@ -1,0 +1,251 @@
+{
+  "base": "https://test.khota.app",
+  "at": "2026-11-10T16:14:44.492Z",
+  "results": [
+    {
+      "name": "login",
+      "path": "/login",
+      "role": "guest",
+      "kind": "guest",
+      "status": 200,
+      "html": 3330,
+      "css": 4651,
+      "js": 0,
+      "fontMax": 55729,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51744",
+        "ibm-plex-sans-arabic-600.woff2:55729"
+      ],
+      "imgs": 0,
+      "requests": 4,
+      "dom": 66,
+      "ttiMs": 4085,
+      "finalUrl": "https://test.khota.app/login",
+      "ttfb": 55,
+      "fails": []
+    },
+    {
+      "name": "kid-login",
+      "path": "/kid",
+      "role": "guest",
+      "kind": "guest",
+      "status": 200,
+      "html": 3315,
+      "css": 4637,
+      "js": 0,
+      "fontMax": 56015,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51767",
+        "ibm-plex-sans-arabic-600.woff2:56015"
+      ],
+      "imgs": 0,
+      "requests": 4,
+      "dom": 63,
+      "ttiMs": 3815,
+      "finalUrl": "https://test.khota.app/kid",
+      "ttfb": 53,
+      "fails": []
+    },
+    {
+      "name": "parent-home",
+      "path": "/parent",
+      "role": "parent",
+      "kind": "mobile",
+      "status": 200,
+      "html": 4069,
+      "css": 4666,
+      "js": 63098,
+      "fontMax": 55695,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51669",
+        "ibm-plex-sans-arabic-600.woff2:55695"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 94,
+      "ttiMs": 4982,
+      "finalUrl": "https://test.khota.app/parent",
+      "ttfb": 60,
+      "fails": []
+    },
+    {
+      "name": "admin-children",
+      "path": "/admin/children",
+      "role": "admin",
+      "kind": "admin",
+      "status": 200,
+      "html": 7832,
+      "css": 4601,
+      "js": 63098,
+      "fontMax": 55695,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51710",
+        "ibm-plex-sans-arabic-600.woff2:55695"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 356,
+      "ttiMs": 4988,
+      "finalUrl": "https://test.khota.app/admin/children",
+      "ttfb": 89,
+      "fails": []
+    },
+    {
+      "name": "map-j30",
+      "path": "/app",
+      "role": "teacher",
+      "kind": "mobile",
+      "status": 200,
+      "html": 8948,
+      "css": 4601,
+      "js": 63098,
+      "fontMax": 55695,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51733",
+        "ibm-plex-sans-arabic-600.woff2:55695"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 460,
+      "ttiMs": 5405,
+      "finalUrl": "https://test.khota.app/app/5?s=114",
+      "ttfb": 177,
+      "fails": []
+    },
+    {
+      "name": "mushaf-baqarah",
+      "path": "/app/1/mushaf?surah=2",
+      "role": "parent",
+      "kind": "mushaf",
+      "status": 200,
+      "html": 10241,
+      "css": 4601,
+      "js": 63098,
+      "fontMax": 62257,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51710",
+        "ibm-plex-sans-arabic-600.woff2:55695",
+        "amiri-quran.woff2:62257"
+      ],
+      "imgs": 0,
+      "requests": 7,
+      "dom": 257,
+      "ttiMs": 6453,
+      "finalUrl": "https://test.khota.app/app/1/mushaf?surah=2",
+      "ttfb": 139,
+      "fails": []
+    },
+    {
+      "name": "mushaf-page562",
+      "path": "/app/1/mushaf?mode=page&page=562",
+      "role": "parent",
+      "kind": "mushaf",
+      "status": 200,
+      "html": 9012,
+      "css": 4601,
+      "js": 63104,
+      "fontMax": 62260,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51710",
+        "ibm-plex-sans-arabic-600.woff2:55697",
+        "amiri-quran.woff2:62260"
+      ],
+      "imgs": 0,
+      "requests": 7,
+      "dom": 232,
+      "ttiMs": 6231,
+      "finalUrl": "https://test.khota.app/app/1/mushaf?mode=page&page=562",
+      "ttfb": 156,
+      "fails": []
+    },
+    {
+      "name": "tasmee",
+      "path": "/app/1/tasmee?surah=67&from=1&to=10",
+      "role": "parent",
+      "kind": "mobile",
+      "status": 200,
+      "html": 9916,
+      "css": 4593,
+      "js": 64801,
+      "fontMax": 62289,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51689",
+        "ibm-plex-sans-arabic-600.woff2:55775",
+        "amiri-quran.woff2:62289"
+      ],
+      "imgs": 0,
+      "requests": 8,
+      "dom": 376,
+      "ttiMs": 6279,
+      "finalUrl": "https://test.khota.app/app/1/tasmee?surah=67&from=1&to=10",
+      "ttfb": 94,
+      "fails": []
+    },
+    {
+      "name": "plan",
+      "path": "/app/1/plan",
+      "role": "parent",
+      "kind": "mobile",
+      "status": 200,
+      "html": 6042,
+      "css": 4641,
+      "js": 63157,
+      "fontMax": 55775,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51665",
+        "ibm-plex-sans-arabic-600.woff2:55775"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 178,
+      "ttiMs": 4988,
+      "finalUrl": "https://test.khota.app/app/1/plan",
+      "ttfb": 90,
+      "fails": []
+    },
+    {
+      "name": "attendance",
+      "path": "/attendance/1",
+      "role": "teacher",
+      "kind": "mobile",
+      "status": 200,
+      "html": 5434,
+      "css": 4601,
+      "js": 63098,
+      "fontMax": 55695,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51710",
+        "ibm-plex-sans-arabic-600.woff2:55695"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 169,
+      "ttiMs": 4965,
+      "finalUrl": "https://test.khota.app/attendance/1",
+      "ttfb": 79,
+      "fails": []
+    },
+    {
+      "name": "admin-adjusted",
+      "path": "/admin/adjusted",
+      "role": "admin",
+      "kind": "admin",
+      "status": 200,
+      "html": 5840,
+      "css": 4601,
+      "js": 63100,
+      "fontMax": 55695,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51710",
+        "ibm-plex-sans-arabic-600.woff2:55695"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 298,
+      "ttiMs": 5013,
+      "finalUrl": "https://test.khota.app/admin/adjusted",
+      "ttfb": 81,
+      "fails": []
+    }
+  ]
+}

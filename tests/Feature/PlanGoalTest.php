@@ -94,3 +94,18 @@ test('not enough data → «لسه بدري نتوقع»', function () {
     $f = app(GoalService::class)->forecast($g);
     expect($f['status'])->toBeNull()->and(GoalService::statusLabel($f['status']))->toBe('لسه بدري نتوقع');
 });
+
+test('acceptance: after a tasmee the next day plan changes (new moves on, near review gains the segment)', function () {
+    Carbon::setTestNow('2026-11-09 16:00:00');
+    World::quran();
+    $w = World::make();
+    $ps = app(PlanService::class);
+    $before = $ps->build($w->childA, now());
+    expect($before['new']['surah'])->toBe(1);
+    $nis = \App\Models\ErrorType::where('name_ar', 'نسيان')->value('id');
+    app(\App\Services\Memory\RecitationService::class)->record($w->childA, $w->teacherA, ['kind' => 'new', 'surah' => 1, 'ayah_from' => 1, 'ayah_to' => 7, 'errors' => [['ayah' => 2, 'type_id' => $nis]]]);
+    Carbon::setTestNow('2026-11-10 03:00:00');
+    $after = $ps->build($w->childA, now());
+    expect($after['new']['surah'])->toBe(114)->and(array_column($after['near'], 'surah'))->toBe([1]);
+    Carbon::setTestNow();
+});

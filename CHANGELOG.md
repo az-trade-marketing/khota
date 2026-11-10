@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-11-10 (Milestone 3)
+- Recitation service: per-segment scoring, review state machine, manual adjustment (limits, permissions, window) with stability replay; adjusted-scores report.
+- Tasmee screen (Alpine): ayah/part blocks, word precision, kind, notes, adjust stepper + reasons, IndexedDB offline queue (idempotent offline_uuid).
+- Daily plan (03:00), goals + forecast + alerts, plan screen; attendance sheet; home recordings + review queue; demo history (3 months).
+- Evaluation service (§5.5) + monthly job (Phase 4 screens next).
+
 ## 0.3.0 — 2026-11-10 (Milestone 2)
 - Segment builder (even distribution, manual, word-level ayah splits), strength model (§5.2), inherit-weakest re-segmentation, nightly strength snapshot.
 - Surah map + selected-surah card + segmentation panel («مين بيحدد»), split editor with waqf-based suggestions.
