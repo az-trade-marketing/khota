@@ -1,0 +1,118 @@
+{
+  "base": "https://test.khota.app",
+  "at": "2026-11-10T15:43:19.363Z",
+  "results": [
+    {
+      "name": "login",
+      "path": "/login",
+      "role": "guest",
+      "kind": "guest",
+      "status": 200,
+      "html": 2959,
+      "css": 3735,
+      "js": 0,
+      "fontMax": 55727,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51744",
+        "ibm-plex-sans-arabic-600.woff2:55727"
+      ],
+      "imgs": 0,
+      "requests": 4,
+      "dom": 54,
+      "ttiMs": 3943,
+      "finalUrl": "https://test.khota.app/login",
+      "ttfb": 55,
+      "fails": []
+    },
+    {
+      "name": "kid-login",
+      "path": "/kid",
+      "role": "guest",
+      "kind": "guest",
+      "status": 200,
+      "html": 2922,
+      "css": 3730,
+      "js": 0,
+      "fontMax": 55729,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51767",
+        "ibm-plex-sans-arabic-600.woff2:55729"
+      ],
+      "imgs": 0,
+      "requests": 4,
+      "dom": 51,
+      "ttiMs": 3785,
+      "finalUrl": "https://test.khota.app/kid",
+      "ttfb": 49,
+      "fails": []
+    },
+    {
+      "name": "teacher-map",
+      "path": "/app",
+      "role": "teacher",
+      "kind": "mobile",
+      "status": 200,
+      "html": 3841,
+      "css": 3704,
+      "js": 62223,
+      "fontMax": 55695,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51710",
+        "ibm-plex-sans-arabic-600.woff2:55695"
+      ],
+      "imgs": 0,
+      "requests": 5,
+      "dom": 101,
+      "ttiMs": 5358,
+      "finalUrl": "https://test.khota.app/app/5",
+      "ttfb": 377,
+      "fails": [
+        "ttfb 377ms > 300ms"
+      ]
+    },
+    {
+      "name": "parent-home",
+      "path": "/parent",
+      "role": "parent",
+      "kind": "mobile",
+      "status": 200,
+      "html": 3642,
+      "css": 3704,
+      "js": 62223,
+      "fontMax": 55695,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51733",
+        "ibm-plex-sans-arabic-600.woff2:55695"
+      ],
+      "imgs": 0,
+      "requests": 5,
+      "dom": 81,
+      "ttiMs": 4906,
+      "finalUrl": "https://test.khota.app/parent",
+      "ttfb": 85,
+      "fails": []
+    },
+    {
+      "name": "admin-children",
+      "path": "/admin/children",
+      "role": "admin",
+      "kind": "admin",
+      "status": 200,
+      "html": 7254,
+      "css": 3680,
+      "js": 62219,
+      "fontMax": 55701,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51710",
+        "ibm-plex-sans-arabic-600.woff2:55701"
+      ],
+      "imgs": 0,
+      "requests": 5,
+      "dom": 333,
+      "ttiMs": 4929,
+      "finalUrl": "https://test.khota.app/admin/children",
+      "ttfb": 105,
+      "fails": []
+    }
+  ]
+}

@@ -1,1 +1,7 @@
-[{"name":"login","path":"/login","role":"guest","kind":"guest"}]
+[
+  {"name": "login", "path": "/login", "role": "guest", "kind": "guest"},
+  {"name": "kid-login", "path": "/kid", "role": "guest", "kind": "guest"},
+  {"name": "teacher-map", "path": "/app", "role": "teacher", "kind": "mobile"},
+  {"name": "parent-home", "path": "/parent", "role": "parent", "kind": "mobile"},
+  {"name": "admin-children", "path": "/admin/children", "role": "admin", "kind": "admin"}
+]

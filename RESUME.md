@@ -4,7 +4,10 @@
 
 ## State
 - 2026-11-10: kickoff run. Machine IP verified 209.74.95.30. State files created.
-- Phase 0 done except P0.6 push (deploy key pending) and the scheduler heartbeat confirmation.
+- Phase 0 done except P0.6 push (deploy key pending).
+- Phase 1 DONE → MILESTONE_1.flag, HANDOVER-PHASE-1.md, VERSION 0.2.0. From now: ADDITIVE migrations only, never migrate:fresh on MySQL.
+- A5 note: StagingDemoSeeder seeds people only; DemoHistorySeeder (segments/recitations/attendance/evals, 3 months) must be
+  written in Phase 3 and is auto-called by StagingDemoSeeder when the class exists.
 - Staging https://test.khota.app serves Laravel 12 login (LE cert). Playwright+Chromium+Lighthouse in /opt/khota-playwright.
 - Tools: perf gate `node scripts/perf-check.mjs` (screens in scripts/perf-screens.json); screenshots: see scripts/shot.mjs.
 - PHP = /usr/local/lsws/lsphp83/bin/php ; tests: `php vendor/bin/pest` (sqlite :memory: guard).
@@ -19,16 +22,16 @@
 - [x] P0.5 Redis, queue worker watchdog, scheduler cron, nightly backup with sanity
 - [~] P0.6 GitHub repo + deploy key flow (key generated, BLOCKED until Nasser adds it; retry push each run)
 - [x] P0.7 SSL test + prod (retry cron)
-- [ ] P0.ACC Acceptance: login page on staging; queue job; Arabic mPDF PNG; backup sanity; perf-check green
+- [x] P0.ACC Acceptance: login page on staging; queue job; Arabic mPDF PNG; backup sanity; perf-check green
 ### Phase 1 — Quran data, auth, roles, people → MILESTONE_1
 - [x] Q1 Quran import + integrity test (ayah_words derived too — M1b import part done)
-- [ ] A1 Auth, forced password change, roles & permissions, route-crawler tests, Gate::before
-- [ ] A2 Layouts admin shell + mobile shell; AZ footer + VERSION
-- [ ] A3 Settings pages
-- [ ] A4 Halaqat, teachers, children (+Excel import), parents & guardian links, child PIN, child view
-- [ ] A4b Invites, set-password, mobile login, rate limits, consent, child export/delete
-- [ ] A5 Staging demo seed
-- [ ] P1.ACC Acceptance + HANDOVER-PHASE-1.md + MILESTONE_1.flag
+- [x] A1 Auth, forced password change, roles & permissions, route-crawler tests, Gate::before
+- [x] A2 Layouts admin shell + mobile shell; AZ footer + VERSION
+- [x] A3 Settings pages
+- [x] A4 Halaqat, teachers, children (+Excel import), parents & guardian links, child PIN, child view
+- [x] A4b Invites, set-password, mobile login, rate limits, consent, child export/delete
+- [x] A5 Staging demo seed
+- [x] P1.ACC Acceptance + HANDOVER-PHASE-1.md + MILESTONE_1.flag
 ### Phase 2 — Surah map, segmentation, Mushaf → MILESTONE_2
 - [ ] M1 Segments service + unit tests
 - [ ] M1b ayah_words import + split editor
@@ -73,4 +76,5 @@
 - [ ] P5.ACC HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag
 
 ## Next step
-P0.ACC: confirm scheduler heartbeat (cache scheduler:last_run set) → HANDOVER-PHASE-0 not required (milestones start at 1) → tick P0.ACC → Phase 1 Q1 (Quran import).
+Phase 2 M1: Segments service (app/Services/Segmentation) pure functions + unit tests (Fatiha 1, Mulk 3x10, Baqarah 29 = 25x10+4x9, 2:282 split in 4 → 34).
+Then migrations: segment_plans, ayah_splits, segments, segment_reviews (+ strength_snapshots).

@@ -1,0 +1,28 @@
+{
+  "base": "https://test.khota.app",
+  "at": "2026-11-10T15:43:34.611Z",
+  "results": [
+    {
+      "name": "teacher-map",
+      "path": "/app",
+      "role": "teacher",
+      "kind": "mobile",
+      "status": 200,
+      "html": 3838,
+      "css": 3704,
+      "js": 62225,
+      "fontMax": 55698,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51710",
+        "ibm-plex-sans-arabic-600.woff2:55698"
+      ],
+      "imgs": 0,
+      "requests": 5,
+      "dom": 101,
+      "ttiMs": 5353,
+      "finalUrl": "https://test.khota.app/app/5",
+      "ttfb": 84,
+      "fails": []
+    }
+  ]
+}

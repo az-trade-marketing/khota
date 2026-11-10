@@ -106,7 +106,7 @@ async function measure(browser, screen, throttle) {
     return res;
 }
 
-async function ttfb(browser, screen) {
+async function ttfb(browser, screen, finalUrl) {
     // Server time measured unthrottled, warm (median of 3).
     const context = await browser.newContext({ ignoreHTTPSErrors: true });
     if (screen.role && screen.role !== 'guest') await login(context, screen.role);
@@ -114,7 +114,7 @@ async function ttfb(browser, screen) {
     const times = [];
     for (let i = 0; i < 3; i++) {
         const t = Date.now();
-        const r = await page.request.get(BASE + screen.path);
+        const r = await page.request.get(finalUrl || BASE + screen.path);
         await r.body();
         times.push(Date.now() - t);
     }
@@ -132,7 +132,7 @@ for (const s of screens) {
     let r;
     try {
         r = await measure(browser, s, !args['no-throttle']);
-        r.ttfb = await ttfb(browser, s);
+        r.ttfb = await ttfb(browser, s, r.finalUrl);
     } catch (e) {
         r = { name: s.name, path: s.path, error: String(e) };
     }
