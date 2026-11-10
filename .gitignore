@@ -1,0 +1,16 @@
+/vendor/
+/node_modules/
+.env
+.env.*
+!.env.example
+ACCOUNTS-*.txt
+GITHUB-KEY.txt
+/storage/*.key
+/storage/backups/
+*.sql
+*.sql.gz
+.autopilot_started
+.milestone_*.notified
+/storage/logs/*.log
+/storage/app/audio-src/
+GITHUB-KEY.txt

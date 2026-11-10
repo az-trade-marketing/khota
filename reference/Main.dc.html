@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تطبيق المحفظ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Amiri:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1E6B47}a:hover{color:#123B2E}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #F7F5EF; color: #13261F; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="padding: 18px 20px 12px; background: #123B2E; color: #F7F5EF; display: flex; align-items: center; gap: 12px">
+    <div style="width: 46px; height: 46px; border-radius: 23px; background: #E3A53A; color: #123B2E; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px">ي</div>
+    <div style="display: flex; flex-direction: column; gap: 2px; flex: 1">
+      <div style="font-size: 18px; font-weight: 700">يوسف أحمد</div>
+      <div style="font-size: 13px; color: #CFE3D8">٩ سنين · حلقة الفجر · الشيخ محمود</div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; background: #1E6B47; border-radius: 12px; padding: 6px 10px">
+      <div style="font-size: 18px; font-weight: 700">{{memSurahs}}</div>
+      <div style="font-size: 11px; color: #CFE3D8">سورة</div>
+    </div>
+  </header>
+
+  <main style="flex: 1; overflow-y: auto; padding: 16px">
+
+    <!-- ===== خريطة السور ===== -->
+    <sc-if value="{{isMap}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <h1 style="margin: 0; font-size: 20px; font-weight: 700">خريطة السور</h1>
+          <span style="font-size: 13px; color: #55645D">كل مربع = مقطع</span>
+        </div>
+
+        <div style="display: flex; gap: 6px; flex-wrap: wrap">
+          <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+            <button onClick="{{f.go}}" style="{{f.style}}">{{f.label}}</button>
+          </sc-for>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+          <div style="background: #FFFFFF; border-radius: 10px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #1E6B47"></span><strong style="font-size: 16px">{{nStrong}}</strong><span style="font-size: 11px; color: #55645D">متين</span></div>
+          <div style="background: #FFFFFF; border-radius: 10px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #E3A53A"></span><strong style="font-size: 16px">{{nReview}}</strong><span style="font-size: 11px; color: #55645D">يراجَع</span></div>
+          <div style="background: #FFFFFF; border-radius: 10px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #B4310A"></span><strong style="font-size: 16px">{{nWeak}}</strong><span style="font-size: 11px; color: #55645D">بيتنسي</span></div>
+          <div style="background: #FFFFFF; border-radius: 10px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #DDD9CE"></span><strong style="font-size: 16px">{{nNone}}</strong><span style="font-size: 11px; color: #55645D">لسه</span></div>
+        </div>
+
+        <!-- تفاصيل السورة المختارة -->
+        <div style="background: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; border: 2px solid #123B2E">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <strong style="font-size: 17px">سورة {{sel.name}}</strong>
+            <span style="font-size: 12px; color: #55645D">{{sel.ayat}} آية · {{sel.segCount}} مقطع</span>
+          </div>
+          <div style="max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px">
+            <sc-for list="{{sel.segs}}" as="g" hint-placeholder-count="3">
+              <div style="display: flex; align-items: center; gap: 8px; font-size: 13px">
+                <span style="width: 88px; color: #3D4A44">الآيات {{g.range}}</span>
+                <div style="flex: 1; height: 8px; background: #EDEAE2; border-radius: 4px; overflow: hidden"><div style="height: 8px; width: {{g.pct}}%; background: {{g.color}}"></div></div>
+                <span style="width: 72px; font-size: 12px; font-weight: 600; color: {{g.textColor}}">{{g.label}}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="background: #F7F5EF; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+            <div style="font-size: 13px; font-weight: 700">تقسيم السور الطويلة</div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+              <span style="font-size: 12px; color: #55645D; width: 70px">حجم المقطع</span>
+              <sc-for list="{{segOpts}}" as="o" hint-placeholder-count="4">
+                <button onClick="{{o.go}}" style="{{o.style}}">{{o.label}}</button>
+              </sc-for>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+              <span style="font-size: 12px; color: #55645D; width: 70px">مين بيحدد</span>
+              <sc-for list="{{ownerOpts}}" as="o" hint-placeholder-count="2">
+                <button onClick="{{o.go}}" style="{{o.style}}">{{o.label}}</button>
+              </sc-for>
+            </div>
+            <div style="font-size: 12px; color: #55645D; line-height: 1.6">التقسيم ده خاص بيوسف بس، وحدده {{ownerName}}. السور القصيرة بتفضل مقطع واحد.</div>
+          </div>
+          <button onClick="{{openMushaf}}" style="min-height: 44px; border: none; border-radius: 10px; background: #123B2E; color: #F7F5EF; font-size: 14px; font-weight: 600">افتح السورة في المصحف</button>
+        </div>
+
+        <div style="background: #FFFFFF; border-radius: 14px; padding: 6px; display: flex; flex-direction: column; gap: 2px">
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="12">
+            <button onClick="{{r.pick}}" aria-label="{{r.aria}}" style="{{r.style}}">
+              <span style="width: 74px; text-align: right; display: flex; flex-direction: column">
+                <span style="font-size: 14px; font-weight: 600">{{r.name}}</span>
+                <span style="font-size: 11px; color: #55645D">{{r.num}} · {{r.ayat}} آية</span>
+              </span>
+              <span style="flex: 1; display: flex; flex-wrap: wrap; gap: 3px">
+                <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="3">
+                  <span style="width: 15px; height: 15px; border-radius: 3px; background: {{c}}"></span>
+                </sc-for>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ===== المصحف ===== -->
+    <sc-if value="{{isMushaf}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <h1 style="margin: 0; font-size: 20px; font-weight: 700">المصحف</h1>
+          <button onClick="{{toggleOverlay}}" style="{{overlayStyle}}">لون الحفظ: {{overlayLabel}}</button>
+        </div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap">
+          <sc-for list="{{readSurahs}}" as="s" hint-placeholder-count="3">
+            <button onClick="{{s.go}}" style="{{s.style}}">{{s.label}}</button>
+          </sc-for>
+        </div>
+
+        <div style="background: #FFFDF6; border: 3px double #B7862B; border-radius: 6px; padding: 14px 14px 18px; display: flex; flex-direction: column; gap: 10px">
+          <div style="background: #123B2E; color: #F2D9A0; border-radius: 4px; text-align: center; padding: 6px; font-family: 'Amiri', serif; font-size: 20px; font-weight: 700">سورة {{read.name}}</div>
+          <div style="text-align: center; font-family: 'Amiri', serif; font-size: 22px">بسم الله الرحمن الرحيم</div>
+          <div style="font-family: 'Amiri', serif; font-size: 24px; line-height: 2.1; text-align: justify">
+            <sc-for list="{{read.ayat}}" as="a" hint-placeholder-count="5">
+              <button onClick="{{a.pick}}" style="{{a.style}}">{{a.text}} <span style="color: #B7862B; font-size: 18px">﴿{{a.num}}﴾</span></button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background: #FFFFFF; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #3D4A44">{{readInfo}}</div>
+
+        <div style="display: flex; gap: 8px">
+          <button aria-label="استماع للتلاوة" style="min-height: 48px; flex: 1; border: 1.5px solid #123B2E; background: transparent; color: #123B2E; border-radius: 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l12 8-12 8z"></path></svg>استماع
+          </button>
+          <button onClick="{{startTasmee}}" style="min-height: 48px; flex: 2; border: none; background: #123B2E; color: #F7F5EF; border-radius: 12px; font-size: 14px; font-weight: 700">سمّع السورة دي</button>
+        </div>
+        <div style="font-size: 12px; color: #55645D; line-height: 1.7">نص تجريبي بدون تشكيل للعرض بس. في التطبيق الحقيقي: الرسم العثماني برواية حفص من مصدر معتمد، وبخط مجمع الملك فهد.</div>
+      </div>
+    </sc-if>
+
+    <!-- ===== التسميع ===== -->
+    <sc-if value="{{isTasmee}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <h1 style="margin: 0; font-size: 20px; font-weight: 700">تسميع: سورة {{read.name}}</h1>
+            <span style="font-size: 13px; color: #55645D">اضغط الآية ثم نوع الخطأ</span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; background: {{scoreBg}}; color: #FFFFFF; border-radius: 14px; padding: 8px 12px; min-width: 64px">
+            <span style="font-size: 22px; font-weight: 700">{{score}}</span>
+            <span style="font-size: 11px">{{grade}}</span>
+            <sc-if value="{{adjusted}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px">آلي {{autoScore}}</span></sc-if>
+          </div>
+        </div>
+
+        <div style="background: #FFFFFF; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px">
+          <sc-for list="{{tAyat}}" as="a" hint-placeholder-count="5">
+            <button onClick="{{a.pick}}" style="{{a.style}}">
+              <span style="font-family: 'Amiri', serif; font-size: 22px; line-height: 1.8">{{a.text}} <span style="font-size: 15px; color: #B7862B">﴿{{a.num}}﴾</span></span>
+              <span style="display: flex; flex-wrap: wrap; gap: 4px">
+                <sc-for list="{{a.errs}}" as="e" hint-placeholder-count="0">
+                  <span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: {{e.color}}; border-radius: 999px; padding: 2px 8px">{{e.label}}</span>
+                </sc-for>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{errTypes}}" as="t" hint-placeholder-count="4">
+            <button onClick="{{t.add}}" style="min-height: 52px; border: none; border-radius: 12px; background: {{t.color}}; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+              <span>{{t.label}}</span><span style="font-size: 11px; opacity: .9">{{t.cost}}</span>
+            </button>
+          </sc-for>
+        </div>
+
+        <div style="background: #FFFFFF; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 8px">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 600">تعديل الدرجة</span>
+            <span style="font-size: 12px; color: #55645D">المحفظ أو ولي الأمر يقدر يعدّل لحد درجتين</span>
+          </div>
+          <button onClick="{{adjDown}}" aria-label="تقليل الدرجة" style="width: 44px; height: 44px; border: 1.5px solid #123B2E; background: #FFFFFF; color: #123B2E; border-radius: 12px; font-size: 20px; font-weight: 700">−</button>
+          <span style="min-width: 68px; text-align: center; font-size: 14px; font-weight: 600">{{adjLabel}}</span>
+          <button onClick="{{adjUp}}" aria-label="زيادة الدرجة" style="width: 44px; height: 44px; border: 1.5px solid #123B2E; background: #FFFFFF; color: #123B2E; border-radius: 12px; font-size: 20px; font-weight: 700">+</button>
+        </div>
+
+        <div style="display: flex; gap: 8px">
+          <button onClick="{{undo}}" style="min-height: 48px; flex: 1; border: 1.5px solid #123B2E; background: transparent; color: #123B2E; border-radius: 12px; font-size: 15px; font-weight: 600">تراجع</button>
+          <button onClick="{{save}}" style="min-height: 48px; flex: 2; border: none; background: #123B2E; color: #F7F5EF; border-radius: 12px; font-size: 15px; font-weight: 700">حفظ التسميع</button>
+        </div>
+        <sc-if value="{{saved}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="background: #E3F0E8; color: #123B2E; border-radius: 12px; padding: 12px; font-size: 14px">اتسجل التسميع ✓ — الخريطة والتقييم اتحدثوا، وولي الأمر هيوصله التقرير.</div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- ===== التقييم ===== -->
+    <sc-if value="{{isEval}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <h1 style="margin: 0; font-size: 20px; font-weight: 700">التقييم الشهري</h1>
+
+        <div style="background: #123B2E; color: #F7F5EF; border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 14px">
+          <div style="width: 78px; height: 78px; border-radius: 39px; background: {{levelColor}}; display: flex; flex-direction: column; align-items: center; justify-content: center">
+            <span style="font-size: 26px; font-weight: 700">{{final}}</span><span style="font-size: 11px">من ١٠٠</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px; flex: 1">
+            <span style="font-size: 12px; color: #CFE3D8">المستوى حسب لائحة الدار</span>
+            <span style="font-size: 20px; font-weight: 700">{{level}}</span>
+            <span style="font-size: 13px; color: #CFE3D8">فئة السن ٨–١٠ سنين</span>
+          </div>
+        </div>
+
+        <div style="background: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <strong style="font-size: 15px">مكونات الدرجة</strong>
+            <span style="font-size: 11px; color: #55645D">الأوزان تعدّلها الإدارة</span>
+          </div>
+          <sc-for list="{{comps}}" as="c" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <div style="display: flex; align-items: center; gap: 6px">
+                <span style="flex: 1; font-size: 14px; font-weight: 600">{{c.label}}</span>
+                <span style="font-size: 14px; font-weight: 700; width: 34px; text-align: center">{{c.score}}</span>
+                <button onClick="{{c.dec}}" aria-label="تقليل وزن {{c.label}}" style="width: 30px; height: 30px; border: 1px solid #C9C4B6; background: #FFFFFF; border-radius: 8px; font-size: 16px">−</button>
+                <span style="font-size: 12px; width: 40px; text-align: center; color: #3D4A44">وزن {{c.w}}٪</span>
+                <button onClick="{{c.inc}}" aria-label="زيادة وزن {{c.label}}" style="width: 30px; height: 30px; border: 1px solid #C9C4B6; background: #FFFFFF; border-radius: 8px; font-size: 16px">+</button>
+              </div>
+              <div style="height: 6px; background: #EDEAE2; border-radius: 3px; overflow: hidden"><div style="height: 6px; width: {{c.score}}%; background: #1E6B47"></div></div>
+              <span style="font-size: 12px; color: #55645D">{{c.note}}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="background: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+          <strong style="font-size: 15px">المتوقع حسب السن (لائحة الدار)</strong>
+          <sc-for list="{{ageBands}}" as="b" hint-placeholder-count="4">
+            <div style="{{b.style}}">
+              <span style="flex: 1">{{b.band}}</span><span style="font-weight: 600">{{b.expect}}</span>
+            </div>
+          </sc-for>
+          <span style="font-size: 12px; color: #55645D">يوسف حفظ ٧ صفحات الشهر ده = ١١٧٪ من المتوقع لسنه</span>
+        </div>
+
+        <div style="background: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+          <strong style="font-size: 15px">مقارنة بالأقران</strong>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+              <button onClick="{{g.go}}" style="{{g.style}}">{{g.label}}</button>
+            </sc-for>
+          </div>
+          <div style="position: relative; height: 44px; background: #F7F5EF; border-radius: 10px">
+            <sc-for list="{{dots}}" as="d" hint-placeholder-count="20">
+              <span style="{{d.style}}"></span>
+            </sc-for>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 11px; color: #55645D"><span>٥٠</span><span>٧٥</span><span>١٠٠</span></div>
+          <div style="font-size: 14px; line-height: 1.7">يوسف أعلى من <strong style="color: #1E6B47">{{pct}}٪</strong> من {{groupName}} ({{groupSize}} طفل).</div>
+          <div style="font-size: 12px; color: #55645D; line-height: 1.6">المقارنة دي بتظهر للإدارة والمحفظ وولي الأمر بس. الطفل بيشوف مقارنته بنفسه.</div>
+        </div>
+      </div>
+    </sc-if>
+
+  </main>
+
+  <nav style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #E4E1D8; padding: 6px 6px 10px">
+    <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="4">
+      <button onClick="{{tab.go}}" aria-label="{{tab.label}}" style="{{tab.style}}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tab.icon}}"></path></svg>
+        <span style="font-size: 12px; font-weight: 600">{{tab.label}}</span>
+      </button>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var COLORS = { strong: '#1E6B47', review: '#E3A53A', weak: '#B4310A', none: '#DDD9CE' };
+var TEXTC = { strong: '#1E6B47', review: '#8A5A0B', weak: '#B4310A', none: '#55645D' };
+var LABELS = { strong: 'متين', review: 'يراجَع', weak: 'بيتنسي', none: 'لسه' };
+var NAMES = 'الفاتحة،البقرة،آل عمران،النساء،المائدة،الأنعام،الأعراف،الأنفال،التوبة،يونس،هود،يوسف،الرعد،إبراهيم،الحجر،النحل،الإسراء،الكهف،مريم،طه،الأنبياء،الحج،المؤمنون،النور،الفرقان،الشعراء،النمل،القصص،العنكبوت،الروم،لقمان،السجدة،الأحزاب،سبأ،فاطر،يس،الصافات،ص،الزمر،غافر،فصلت،الشورى،الزخرف،الدخان،الجاثية،الأحقاف،محمد،الفتح،الحجرات،ق،الذاريات،الطور،النجم،القمر،الرحمن،الواقعة،الحديد،المجادلة،الحشر،الممتحنة،الصف،الجمعة،المنافقون،التغابن،الطلاق،التحريم،الملك،القلم،الحاقة،المعارج،نوح،الجن،المزمل،المدثر،القيامة،الإنسان،المرسلات،النبأ،النازعات،عبس،التكوير،الانفطار،المطففين،الانشقاق،البروج،الطارق،الأعلى،الغاشية،الفجر،البلد،الشمس،الليل،الضحى،الشرح،التين،العلق،القدر،البينة،الزلزلة،العاديات،القارعة،التكاثر،العصر،الهمزة،الفيل،قريش،الماعون،الكوثر،الكافرون،النصر،المسد،الإخلاص،الفلق،الناس'.split('،');
+var AYAT = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+var TEXTS = {
+  112: ['قل هو الله أحد', 'الله الصمد', 'لم يلد ولم يولد', 'ولم يكن له كفوا أحد'],
+  113: ['قل أعوذ برب الفلق', 'من شر ما خلق', 'ومن شر غاسق إذا وقب', 'ومن شر النفاثات في العقد', 'ومن شر حاسد إذا حسد'],
+  114: ['قل أعوذ برب الناس', 'ملك الناس', 'إله الناس', 'من شر الوسواس الخناس', 'الذي يوسوس في صدور الناس', 'من الجنة والناس']
+};
+var ERR = [
+  { label: 'نسيان', cost: 1, color: '#B4310A' },
+  { label: 'تردد', cost: 0.5, color: '#8A5A0B' },
+  { label: 'لحن جلي', cost: 1, color: '#6B2E8F' },
+  { label: 'لحن خفي', cost: 0.25, color: '#2C5E8A' }
+];
+var FILTERS = [
+  { k: 'j30', label: 'جزء عمّ', from: 78, to: 114 },
+  { k: 'j29', label: 'تبارك', from: 67, to: 77 },
+  { k: 'j28', label: 'قد سمع', from: 58, to: 66 },
+  { k: 'all', label: 'كل السور', from: 1, to: 114 }
+];
+var GROUPS = [
+  { k: 'age', label: 'نفس السن', name: 'أقرانه في نفس السن بالدار', n: 24, mean: 76 },
+  { k: 'halaqa', label: 'نفس الحلقة', name: 'زملائه في الحلقة', n: 12, mean: 81 },
+  { k: 'all', label: 'كل الدار', name: 'كل أطفال الدار', n: 40, mean: 72 }
+];
+function rnd(n) { var x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); }
+function segStrength(n, i, cnt) {
+  var r = rnd(n * 97 + i * 13 + 5);
+  if (n >= 78) return 0.6 + 0.4 * r;
+  if (n >= 67) return 0.25 + 0.75 * r;
+  if (n === 65) return 0.78 + 0.22 * r;
+  if (n === 66 && i < Math.ceil(cnt / 2)) return 0.8 + 0.2 * r;
+  return -1;
+}
+function cat(s) { if (s < 0) return 'none'; if (s >= 0.75) return 'strong'; if (s >= 0.5) return 'review'; return 'weak'; }
+function pill(on) {
+  return 'min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1.5px solid ' + (on ? '#123B2E' : '#C9C4B6') + '; background: ' + (on ? '#123B2E' : '#FFFFFF') + '; color: ' + (on ? '#F7F5EF' : '#13261F') + ';';
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'map', filter: 'j29', selN: 67, segSize: 10, owner: 'parent', readN: 113, overlay: true, readAyah: -1, ayah: -1, errs: [], saved: false, adj: 0, w: { q: 40, a: 30, r: 20, c: 10 }, group: 'age' };
+  }
+  segsOf(n) {
+    var ay = AYAT[n - 1], size = this.state.segSize, cnt = ay <= size + 4 ? 1 : Math.ceil(ay / size), out = [];
+    for (var i = 0; i < cnt; i++) {
+      var a = i * Math.ceil(ay / cnt) + 1, b = Math.min(ay, (i + 1) * Math.ceil(ay / cnt));
+      var s = segStrength(n, i, cnt);
+      out.push({ from: a, to: b, s: s, c: cat(s) });
+    }
+    return out;
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var counts = { strong: 0, review: 0, weak: 0, none: 0 }, memSurahs = 0, sumS = 0, nS = 0;
+    var rowsAll = [];
+    for (var n = 114; n >= 1; n--) {
+      var segs = this.segsOf(n), full = true;
+      segs.forEach(function (g) { counts[g.c]++; if (g.s < 0) full = false; else { sumS += g.s; nS++; } });
+      if (full) memSurahs++;
+      rowsAll.push({ n: n, segs: segs });
+    }
+    var F = FILTERS.filter(function (f) { return f.k === st.filter; })[0];
+    var rows = rowsAll.filter(function (r) { return r.n >= F.from && r.n <= F.to; }).map(function (r) {
+      var on = r.n === st.selN;
+      return {
+        name: NAMES[r.n - 1], num: r.n, ayat: AYAT[r.n - 1],
+        aria: 'سورة ' + NAMES[r.n - 1],
+        cells: r.segs.map(function (g) { return COLORS[g.c]; }),
+        style: 'display: flex; align-items: center; gap: 8px; padding: 8px; border: none; border-radius: 10px; color: #13261F; background: ' + (on ? '#E3F0E8' : 'transparent') + ';',
+        pick: function () { self.setState({ selN: r.n }); }
+      };
+    });
+    var selSegs = this.segsOf(st.selN);
+    var sel = {
+      name: NAMES[st.selN - 1], ayat: AYAT[st.selN - 1], segCount: selSegs.length,
+      segs: selSegs.map(function (g) {
+        return { range: g.from + '–' + g.to, pct: g.s < 0 ? 0 : Math.round(g.s * 100), color: COLORS[g.c], textColor: TEXTC[g.c], label: g.s < 0 ? 'لسه' : LABELS[g.c] + ' ' + Math.round(g.s * 100) + '٪' };
+      })
+    };
+
+    var rN = st.readN, rText = TEXTS[rN];
+    var readAyat = rText.map(function (t, i) {
+      var s = 0.45 + 0.55 * rnd(rN * 7 + i), c = cat(s), on = st.readAyah === i;
+      var bg = on ? '#FBF0DA' : (st.overlay ? (c === 'strong' ? '#E3F0E8' : c === 'review' ? '#FBF0DA' : '#FBE5DC') : 'transparent');
+      return {
+        text: t, num: i + 1,
+        style: 'display: inline; font: inherit; color: #13261F; border: none; padding: 0 3px; margin: 0 1px; border-radius: 4px; background: ' + bg + ';' + (on ? ' box-shadow: inset 0 -2px 0 #B7862B;' : ''),
+        pick: function () { self.setState({ readAyah: i }); },
+        s: s, c: c
+      };
+    });
+    var ra = st.readAyah >= 0 ? readAyat[st.readAyah] : null;
+    var readInfo = ra ? ('الآية ' + (st.readAyah + 1) + ' · قوة الحفظ ' + Math.round(ra.s * 100) + '٪ (' + LABELS[ra.c] + ') · اضغط مطولًا في التطبيق لإضافة علامة أو ملاحظة') : 'اضغط على أي آية تشوف قوة حفظها. الألوان بتظهر بس لو «لون الحفظ» شغال.';
+    var readSurahs = [114, 113, 112].map(function (k) {
+      return { label: NAMES[k - 1], style: pill(k === rN), go: function () { self.setState({ readN: k, readAyah: -1 }); } };
+    });
+
+    var errs = st.errs, total = 0;
+    var tAyat = rText.map(function (t, i) {
+      var mine = errs.filter(function (e) { return e.a === i; });
+      mine.forEach(function (e) { total += e.cost; });
+      var on = st.ayah === i;
+      return {
+        text: t, num: i + 1,
+        errs: mine.map(function (e) { return { label: e.label, color: e.color }; }),
+        style: 'text-align: right; border: none; border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; color: #13261F; background: ' + (on ? '#FBF0DA; box-shadow: inset 0 0 0 2px #E3A53A' : (mine.length ? '#FBEDE7' : '#FFFFFF')),
+        pick: function () { self.setState({ ayah: i, saved: false }); }
+      };
+    });
+    var auto = Math.max(0, 10 - total);
+    var score = Math.max(0, Math.min(10, auto + st.adj));
+    var grade = score >= 9 ? 'ممتاز' : score >= 7.5 ? 'جيد جدًا' : score >= 6 ? 'جيد' : 'يعاد';
+    var errTypes = ERR.map(function (e) {
+      return {
+        label: e.label, color: e.color, cost: '−' + e.cost,
+        add: function () {
+          var a = self.state.ayah < 0 ? 0 : self.state.ayah;
+          self.setState({ errs: self.state.errs.concat([{ a: a, label: e.label, cost: e.cost, color: e.color }]), ayah: a, saved: false });
+        }
+      };
+    });
+
+    var w = st.w, retention = nS ? Math.round(sumS / nS * 100) : 0;
+    var compDefs = [
+      { k: 'q', label: 'جودة التلاوة', score: 88, note: 'متوسط درجات التسميع الشهر ده' },
+      { k: 'a', label: 'الإنجاز مقابل سنه', score: 100, note: '١١٧٪ من المتوقع لفئة ٨–١٠ (أقصى درجة ١٠٠)' },
+      { k: 'r', label: 'التثبيت', score: retention, note: 'متوسط قوة الحفظ في الخريطة' },
+      { k: 'c', label: 'الالتزام والحضور', score: 92, note: '٢٢ من ٢٤ حصة' }
+    ];
+    var wSum = w.q + w.a + w.r + w.c, fin = 0;
+    var comps = compDefs.map(function (c) {
+      fin += c.score * w[c.k];
+      var set = function (d) { var nw = Object.assign({}, self.state.w); nw[c.k] = Math.max(0, Math.min(70, nw[c.k] + d)); self.setState({ w: nw }); };
+      return { label: c.label, score: c.score, note: c.note, w: Math.round(w[c.k] / wSum * 100), dec: function () { set(-5); }, inc: function () { set(5); } };
+    });
+    var final = wSum ? Math.round(fin / wSum) : 0;
+    var level = final >= 90 ? 'ممتاز' : final >= 80 ? 'جيد جدًا' : final >= 65 ? 'جيد' : 'يحتاج متابعة';
+    var levelColor = final >= 90 ? '#1E6B47' : final >= 80 ? '#3E7A2E' : final >= 65 ? '#8A5A0B' : '#B4310A';
+
+    var ageBands = [['٥–٧ سنين', 'صفحتين / شهر'], ['٨–١٠ سنين', '٦ صفحات / شهر'], ['١١–١٣ سنة', '١٠ صفحات / شهر'], ['١٤ سنة وأكبر', '١٥ صفحة / شهر']].map(function (b, i) {
+      var on = i === 1;
+      return { band: b[0], expect: b[1], style: 'display: flex; font-size: 13px; padding: 8px 10px; border-radius: 8px; background: ' + (on ? '#E3F0E8' : '#F7F5EF') + '; color: ' + (on ? '#123B2E' : '#3D4A44') + ';' + (on ? ' font-weight: 600;' : '') };
+    });
+
+    var G = GROUPS.filter(function (g) { return g.k === st.group; })[0];
+    var peers = [], below = 0;
+    for (var i = 0; i < G.n; i++) {
+      var v = Math.max(50, Math.min(99, Math.round(G.mean + (rnd(i * 3.7 + G.n) - 0.5) * 36)));
+      peers.push(v); if (v < final) below++;
+    }
+    var pos = function (v) { return Math.max(0, Math.min(100, (v - 50) * 2)); };
+    var dots = peers.map(function (v, i) {
+      return { style: 'position: absolute; width: 10px; height: 10px; border-radius: 5px; background: #9AA59F; top: ' + (8 + (i % 3) * 10) + 'px; left: calc(' + pos(v) + '% - 5px);' };
+    });
+    dots.push({ style: 'position: absolute; width: 18px; height: 18px; border-radius: 9px; background: #E3A53A; border: 3px solid #123B2E; top: 10px; left: calc(' + pos(final) + '% - 12px);' });
+    var groups = GROUPS.map(function (g) { return { label: g.label, style: pill(g.k === st.group), go: function () { self.setState({ group: g.k }); } }; });
+
+    var tabDefs = [
+      { k: 'map', label: 'السور', icon: 'M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z' },
+      { k: 'mushaf', label: 'المصحف', icon: 'M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zM21 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z' },
+      { k: 'tasmee', label: 'تسميع', icon: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3' },
+      { k: 'eval', label: 'التقييم', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' }
+    ];
+    var tabs = tabDefs.map(function (t) {
+      var on = st.tab === t.k;
+      return {
+        label: t.label, icon: t.icon,
+        style: 'min-height: 52px; border: none; border-radius: 12px; background: ' + (on ? '#E3F0E8' : 'transparent') + '; color: ' + (on ? '#123B2E' : '#55645D') + '; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px',
+        go: function () { self.setState({ tab: t.k }); }
+      };
+    });
+
+    return {
+      isMap: st.tab === 'map', isMushaf: st.tab === 'mushaf', isTasmee: st.tab === 'tasmee', isEval: st.tab === 'eval',
+      memSurahs: memSurahs,
+      nStrong: counts.strong, nReview: counts.review, nWeak: counts.weak, nNone: counts.none,
+      filters: FILTERS.map(function (f) { return { label: f.label, style: pill(f.k === st.filter), go: function () { self.setState({ filter: f.k }); } }; }),
+      rows: rows, sel: sel,
+      segOpts: [5, 10, 15, 20].map(function (k) { return { label: k + ' آيات', style: pill(k === st.segSize), go: function () { self.setState({ segSize: k }); } }; }),
+      ownerOpts: [['teacher', 'المحفظ'], ['parent', 'ولي الأمر']].map(function (o) { return { label: o[1], style: pill(o[0] === st.owner), go: function () { self.setState({ owner: o[0] }); } }; }),
+      ownerName: st.owner === 'parent' ? 'ولي الأمر (وهو المحفظ في البيت)' : 'الشيخ محمود',
+      openMushaf: function () { if (TEXTS[self.state.selN]) self.setState({ readN: self.state.selN }); self.setState({ tab: 'mushaf' }); },
+      read: { name: NAMES[rN - 1], ayat: readAyat }, readInfo: readInfo, readSurahs: readSurahs,
+      overlayLabel: st.overlay ? 'شغال' : 'مقفول',
+      overlayStyle: pill(st.overlay),
+      toggleOverlay: function () { self.setState({ overlay: !self.state.overlay }); },
+      startTasmee: function () { self.setState({ tab: 'tasmee', errs: [], ayah: -1, saved: false, adj: 0 }); },
+      tAyat: tAyat, errTypes: errTypes,
+      score: (Math.round(score * 100) / 100).toString(), grade: grade,
+      scoreBg: score >= 9 ? '#1E6B47' : score >= 7.5 ? '#8A5A0B' : '#B4310A',
+      autoScore: (Math.round(auto * 100) / 100).toString(), adjusted: st.adj !== 0,
+      adjLabel: st.adj === 0 ? 'بدون تعديل' : (st.adj > 0 ? '+' : '−') + Math.abs(st.adj),
+      adjUp: function () { self.setState({ adj: Math.min(2, self.state.adj + 0.5), saved: false }); },
+      adjDown: function () { self.setState({ adj: Math.max(-2, self.state.adj - 0.5), saved: false }); },
+      undo: function () { self.setState({ errs: self.state.errs.slice(0, -1), saved: false }); },
+      save: function () { self.setState({ saved: true }); },
+      saved: st.saved,
+      comps: comps, final: final, level: level, levelColor: levelColor, ageBands: ageBands,
+      groups: groups, dots: dots, pct: Math.round(below / G.n * 100), groupName: G.name, groupSize: G.n,
+      tabs: tabs
+    };
+  }
+}
+</script>
+</body>
+</html>

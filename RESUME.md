@@ -1,0 +1,72 @@
+# RESUME.md — Khota autopilot state
+
+**ACTIVE INSTRUCTION:** Build Khota per docs/AUTOPILOT-PROTOCOL.md + docs/BUILD-PLAN.md, top to bottom, full autonomy. Never type Quran text. Never run artisan optimize/config:cache/route:cache on staging. Perf budget binding.
+
+## State
+- 2026-11-10: kickoff run. Machine IP verified 209.74.95.30. State files created. Phase 0 in progress.
+
+## Checklist
+### Phase 0 — Server & skeleton
+- [ ] P0.1 Staging + parked production sites verified; docRoot app/public; headers; LSWS restarted
+- [ ] P0.2 DNS zone + A records; NS check
+- [ ] P0.3b Performance tooling (browserslist, Vite chrome80, eslint-plugin-compat, stylelint gate, perf-check.mjs, ffmpeg)
+- [ ] P0.3 Laravel scaffold, packages, Tailwind 3.4 tokens, self-hosted fonts, Pest, TestCase guard
+- [ ] P0.4 DBs khota_test + khota_prod; .env never committed
+- [ ] P0.5 Redis, queue worker watchdog, scheduler cron, nightly backup with sanity
+- [ ] P0.6 GitHub repo + deploy key flow
+- [ ] P0.7 SSL test + prod (retry cron)
+- [ ] P0.ACC Acceptance: login page on staging; queue job; Arabic mPDF PNG; backup sanity; perf-check green
+### Phase 1 — Quran data, auth, roles, people → MILESTONE_1
+- [ ] Q1 Quran import + integrity test
+- [ ] A1 Auth, forced password change, roles & permissions, route-crawler tests, Gate::before
+- [ ] A2 Layouts admin shell + mobile shell; AZ footer + VERSION
+- [ ] A3 Settings pages
+- [ ] A4 Halaqat, teachers, children (+Excel import), parents & guardian links, child PIN, child view
+- [ ] A4b Invites, set-password, mobile login, rate limits, consent, child export/delete
+- [ ] A5 Staging demo seed
+- [ ] P1.ACC Acceptance + HANDOVER-PHASE-1.md + MILESTONE_1.flag
+### Phase 2 — Surah map, segmentation, Mushaf → MILESTONE_2
+- [ ] M1 Segments service + unit tests
+- [ ] M1b ayah_words import + split editor
+- [ ] M2 Strength service + tests + nightly snapshot
+- [ ] M3 خريطة السور screen
+- [ ] M4 Re-segmentation inherit-weakest + test
+- [ ] M5 Mushaf reader
+- [ ] P2.ACC Acceptance + HANDOVER-PHASE-2.md + MILESTONE_2.flag
+### Phase 3 — Tasmee, plans, goals → MILESTONE_3
+- [ ] T1 Tasmee screen + per-segment scoring test
+- [ ] T1b Word-precision errors + split-ayah part blocks
+- [ ] T1c Manual score adjustment (+ replay, report, 4 tests)
+- [ ] T2 Offline queue (IndexedDB, offline_uuid)
+- [ ] T3 Daily plan + scheduler 03:00
+- [ ] T4 Goals + forecast + alerts
+- [ ] T5 Attendance
+- [ ] T6 Home recordings + review queue
+- [ ] P3.ACC Acceptance + HANDOVER-PHASE-3.md + MILESTONE_3.flag
+### Phase 4 — Evaluation & reports → MILESTONE_4
+- [ ] E1 Admin rubric pages
+- [ ] E2 Monthly calc job + evaluation screen + worked test
+- [ ] E3 Peer percentiles + visibility
+- [ ] E4 Admin dashboard
+- [ ] E5 PDFs
+- [ ] E6 Excel exports
+- [ ] P4.ACC Acceptance + HANDOVER-PHASE-4.md + MILESTONE_4.flag
+### Phase 5 — Parents, garden, notifications, PWA → MILESTONE_5 / ALL_DONE
+- [ ] AU1 Audio library + import + signed route + admin page
+- [ ] AU2 Mini player + sync
+- [ ] AU3 Repeat mode + buildQueue tests
+- [ ] AU4 Entry points, listening tasks + log
+- [ ] AU5 Offline audio + وضع خفيف
+- [ ] N1 Parent home
+- [ ] N2 Child garden + streak + badges
+- [ ] N3 Weekly parent report + WhatsApp
+- [ ] N4 PWA manifest/install/offline shell/icons
+- [ ] N5 Fees module
+- [ ] N6 Security pass
+- [ ] N6b Help sheets + quick guides + privacy page
+- [ ] N6c Performance pass (numbers in DECISIONS.md)
+- [ ] N7 scripts/deploy-live.sh (do not run)
+- [ ] P5.ACC HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag
+
+## Next step
+P0.1 — verify sites/vhost docRoot.
