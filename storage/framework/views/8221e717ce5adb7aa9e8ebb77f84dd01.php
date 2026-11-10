@@ -1,6 +1,25 @@
 <div class="space-y-4">
     <div class="flex items-center"><label class="text-sm font-bold ml-2" for="pm">الشهر</label>
-        <input id="pm" type="month" wire:model.live="period" class="min-h-[44px] rounded-btn border border-pill-line px-3 bg-white"></div>
+        <input id="pm" type="month" wire:model.live="period" class="min-h-[44px] rounded-btn border border-pill-line px-3 bg-white">
+        <?php if (isset($component)) { $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.btn','data' => ['variant' => 'ghost','class' => 'mr-2','href' => route('admin.export', ['list' => 'adjusted', 'period' => $period])]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('btn'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['variant' => 'ghost','class' => 'mr-2','href' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(route('admin.export', ['list' => 'adjusted', 'period' => $period]))]); ?>تصدير Excel <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19)): ?>
+<?php $attributes = $__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19; ?>
+<?php unset($__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19)): ?>
+<?php $component = $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19; ?>
+<?php unset($__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19); ?>
+<?php endif; ?></div>
     <?php if (isset($component)) { $__componentOriginal53747ceb358d30c0105769f8471417f6 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal53747ceb358d30c0105769f8471417f6 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.card','data' => ['title' => 'مين بيعدّل الدرجات','sub' => 'متوسط الفرق موجب = تعديل لفوق']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>

@@ -1,7 +1,7 @@
 <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between">
         <x-search placeholder="ابحث بالاسم أو الموبايل" />
-        <x-btn wire:click="create" class="mt-2 lg:mt-0">{{ $newLabel }}</x-btn>
+        <div class="flex mt-2 lg:mt-0"><x-btn variant="ghost" :href="route('admin.export', ['list' => $kind === 'teacher' ? 'teachers' : 'parents'])">تصدير Excel</x-btn><x-btn wire:click="create" class="mr-2">{{ $newLabel }}</x-btn></div>
     </div>
     <x-table>
         <thead class="bg-paper text-muted"><tr>

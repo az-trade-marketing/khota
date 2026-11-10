@@ -100,7 +100,7 @@
 <?php $component->withAttributes(['title' => 'أطفال محتاجين متابعة']); ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $risk; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $r): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                 <a href="<?php echo e(route('admin.children.show', $r['child'])); ?>" class="flex items-center border-t border-line py-2 first:border-0">
-                    <span class="w-8 h-8 rounded-full bg-gold text-deep flex items-center justify-center font-bold text-sm ml-2"><?php echo e($r['child']->initial()); ?></span>
+                    <span class="w-8 h-8 flex-shrink-0 rounded-full bg-gold text-deep flex items-center justify-center font-bold text-sm ml-2"><?php echo e($r['child']->initial()); ?></span>
                     <span class="flex-1"><span class="font-bold"><?php echo e($r['child']->name); ?></span> <span class="text-xs text-muted">· <?php echo e($r['child']->halaqa?->name ?? 'مع الأسرة'); ?></span></span>
                     <span class="text-xs text-red"><?php echo e($r['why']); ?></span>
                 </a>
@@ -132,14 +132,14 @@
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $halaqat; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $h): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                 <?php ($v = $byHalaqa->get($h->id)); ?>
                 <div class="flex items-center text-sm">
-                    <span class="w-32 flex-shrink-0 font-bold"><?php echo e($h->name); ?></span>
+                    <span class="w-32 flex-shrink-0 font-bold ml-3"><?php echo e($h->name); ?></span>
                     <div class="flex-1 h-6 bg-track rounded overflow-hidden"><div class="h-6 bg-green" style="width: <?php echo e($v ? (int) round($v->a) : 0); ?>%"></div></div>
                     <span class="w-28 flex-shrink-0 mr-3"><strong><?php echo e($v ? ar((int) round($v->a)) : '—'); ?></strong> <span class="text-xs text-muted">من ١٠٠ · <?php echo e(ar($v->n ?? 0)); ?> طفل</span></span>
                 </div>
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($family): ?>
                 <div class="flex items-center text-sm">
-                    <span class="w-32 flex-shrink-0 font-bold">مع الأسرة</span>
+                    <span class="w-32 flex-shrink-0 font-bold ml-3">مع الأسرة</span>
                     <div class="flex-1 h-6 bg-track rounded overflow-hidden"><div class="h-6 bg-gold" style="width: <?php echo e((int) round($family->a)); ?>%"></div></div>
                     <span class="w-28 flex-shrink-0 mr-3"><strong><?php echo e(ar((int) round($family->a))); ?></strong> <span class="text-xs text-muted">من ١٠٠ · <?php echo e(ar($family->n)); ?> طفل</span></span>
                 </div>

@@ -67,6 +67,25 @@
 <?php unset($__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19); ?>
 <?php endif; ?>
         <?php endif; ?>
+        <?php if (isset($component)) { $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.btn','data' => ['class' => 'm-1','variant' => 'ghost','href' => route('admin.export', ['list' => 'children'])]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('btn'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['class' => 'm-1','variant' => 'ghost','href' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(route('admin.export', ['list' => 'children']))]); ?>تصدير Excel <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19)): ?>
+<?php $attributes = $__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19; ?>
+<?php unset($__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19)): ?>
+<?php $component = $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19; ?>
+<?php unset($__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19); ?>
+<?php endif; ?>
     </div>
     <?php if (isset($component)) { $__componentOriginal163c8ba6efb795223894d5ffef5034f5 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal163c8ba6efb795223894d5ffef5034f5 = $attributes; } ?>

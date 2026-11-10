@@ -66,6 +66,7 @@ Route::middleware('auth')->group(function () {
             return response($p->certificate($c, mb_substr((string) $r->query('what'), 0, 60)), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="certificate.pdf"']);
         })->name('certificates.pdf');
         Route::get('/reports', Livewire\Admin\Reports::class)->name('reports');
+        Route::get('/export/{list}', App\Http\Controllers\ExportController::class)->name('export');
         Route::get('/evaluations', Livewire\Admin\Evaluations::class)->name('evaluations');
         Route::get('/attendance', Livewire\Admin\AttendanceIndex::class)->name('attendance');
         Route::get('/recordings', fn () => redirect()->route('app.recordings'))->name('recordings');

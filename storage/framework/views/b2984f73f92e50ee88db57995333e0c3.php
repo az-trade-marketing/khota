@@ -55,7 +55,7 @@
             <strong class="text-[15px]">المتوقع حسب السن (لائحة الدار)</strong>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $bands; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $b): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                 <div class="flex text-[13px] px-2.5 py-2 rounded-lg <?php echo e($b->id === $e->age_band_id ? 'bg-mint text-deep font-bold' : 'bg-paper text-text-2'); ?>">
-                    <span class="flex-1"><?php echo e($b->name); ?></span><span class="font-bold"><?php echo e(\App\Support\Ar::num($b->expected_pages_month)); ?> <?php echo e($b->expected_pages_month == 2 ? 'صفحتين' : 'صفحات'); ?> / شهر</span>
+                    <span class="flex-1"><?php echo e($b->name); ?></span><span class="font-bold"><?php echo e($b->expected_pages_month == 2 ? 'صفحتين' : ($b->expected_pages_month == 1 ? 'صفحة' : \App\Support\Ar::num($b->expected_pages_month).' '.($b->expected_pages_month > 10 ? 'صفحة' : 'صفحات'))); ?> / شهر</span>
                 </div>
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <span class="text-xs text-muted"><?php echo e($first); ?> حفظ <?php echo e(\App\Support\Ar::num($d['pages'] ?? 0, 1)); ?> صفحة الشهر ده = <?php echo e(\App\Support\Ar::pct($d['achievement_raw'] ?? 0)); ?> من المتوقع لسنه</span>
@@ -88,13 +88,13 @@
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
             <?php ($pos = fn ($v) => max(0, min(100, ($v - 50) * 2))); ?>
-            <div class="relative h-11 bg-paper rounded-tile">
+            <div class="relative h-11 bg-paper rounded-tile" dir="ltr">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $peers; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $i => $v): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                     <span class="absolute w-2.5 h-2.5 rounded-full" style="background: #9AA59F; top: <?php echo e(8 + ($i % 3) * 10); ?>px; left: calc(<?php echo e($pos($v)); ?>% - 5px)"></span>
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 <span class="absolute w-[18px] h-[18px] rounded-full bg-gold border-[3px] border-deep" style="top: 10px; left: calc(<?php echo e($pos($e->final_score)); ?>% - 12px)" aria-label="<?php echo e($first); ?>"></span>
             </div>
-            <div class="flex justify-between text-[11px] text-muted"><span>٥٠</span><span>٧٥</span><span>١٠٠</span></div>
+            <div class="flex justify-between text-[11px] text-muted" dir="ltr"><span>٥٠</span><span>٧٥</span><span>١٠٠</span></div>
             <?php ($pct = ['age' => $e->percentile_age, 'halaqa' => $e->percentile_halaqa, 'dar' => $e->percentile_dar][$group]); ?>
             <?php ($gname = ['age' => 'أقرانه في نفس السن بالدار', 'halaqa' => 'زملائه في الحلقة', 'dar' => 'كل أطفال الدار'][$group]); ?>
             <div class="text-sm leading-[1.7]">

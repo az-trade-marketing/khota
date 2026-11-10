@@ -12,6 +12,7 @@
             <x-btn class="m-1" wire:click="create">+ طفل جديد</x-btn>
             <x-btn class="m-1" variant="outline" wire:click="$set('showImport', true)">استيراد من Excel</x-btn>
         @endcan
+        <x-btn class="m-1" variant="ghost" :href="route('admin.export', ['list' => 'children'])">تصدير Excel</x-btn>
     </div>
     <x-table>
         <thead class="bg-paper text-muted"><tr>

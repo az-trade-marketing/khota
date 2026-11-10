@@ -20,16 +20,16 @@
 <?php $component = $__componentOriginal9b33c063a2222f59546ad2a2a9a94bc6; ?>
 <?php unset($__componentOriginal9b33c063a2222f59546ad2a2a9a94bc6); ?>
 <?php endif; ?>
-        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('halaqat.manage')): ?><?php if (isset($component)) { $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $component; } ?>
+        <div class="flex mt-2 lg:mt-0"><?php if (isset($component)) { $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.btn','data' => ['wire:click' => 'create','class' => 'mt-2 lg:mt-0']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.btn','data' => ['variant' => 'ghost','href' => route('admin.export', ['list' => 'halaqat'])]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('btn'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['wire:click' => 'create','class' => 'mt-2 lg:mt-0']); ?>+ حلقة جديدة <?php echo $__env->renderComponent(); ?>
+<?php $component->withAttributes(['variant' => 'ghost','href' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(route('admin.export', ['list' => 'halaqat']))]); ?>تصدير Excel <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19)): ?>
 <?php $attributes = $__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19; ?>
@@ -38,7 +38,25 @@
 <?php if (isset($__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19)): ?>
 <?php $component = $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19; ?>
 <?php unset($__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19); ?>
-<?php endif; ?><?php endif; ?>
+<?php endif; ?><?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('halaqat.manage')): ?><?php if (isset($component)) { $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.btn','data' => ['wire:click' => 'create','class' => 'mr-2']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('btn'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['wire:click' => 'create','class' => 'mr-2']); ?>+ حلقة جديدة <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19)): ?>
+<?php $attributes = $__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19; ?>
+<?php unset($__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19)): ?>
+<?php $component = $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19; ?>
+<?php unset($__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19); ?>
+<?php endif; ?><?php endif; ?></div>
     </div>
     <?php if (isset($component)) { $__componentOriginal163c8ba6efb795223894d5ffef5034f5 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal163c8ba6efb795223894d5ffef5034f5 = $attributes; } ?>

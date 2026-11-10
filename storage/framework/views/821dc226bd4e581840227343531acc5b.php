@@ -1,5 +1,24 @@
 <div class="space-y-4">
-    <input type="date" wire:model.live="date" class="min-h-[44px] rounded-btn border border-pill-line bg-white px-3" aria-label="التاريخ">
+    <div class="flex items-center"><input type="date" wire:model.live="date" class="min-h-[44px] rounded-btn border border-pill-line bg-white px-3" aria-label="التاريخ">
+    <?php if (isset($component)) { $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.btn','data' => ['variant' => 'ghost','class' => 'mr-2','href' => route('admin.export', ['list' => 'attendance', 'period' => substr($date, 0, 7)])]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('btn'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['variant' => 'ghost','class' => 'mr-2','href' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(route('admin.export', ['list' => 'attendance', 'period' => substr($date, 0, 7)]))]); ?>تصدير Excel للشهر <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19)): ?>
+<?php $attributes = $__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19; ?>
+<?php unset($__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19)): ?>
+<?php $component = $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19; ?>
+<?php unset($__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19); ?>
+<?php endif; ?></div>
     <?php if (isset($component)) { $__componentOriginal163c8ba6efb795223894d5ffef5034f5 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal163c8ba6efb795223894d5ffef5034f5 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.table','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>

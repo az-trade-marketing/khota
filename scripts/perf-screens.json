@@ -64,5 +64,23 @@
     "path": "/admin/adjusted",
     "role": "admin",
     "kind": "admin"
+  },
+  {
+    "name": "eval",
+    "path": "/app/1/evaluation?period=2026-10",
+    "role": "parent",
+    "kind": "mobile"
+  },
+  {
+    "name": "admin-dashboard",
+    "path": "/admin",
+    "role": "admin",
+    "kind": "admin"
+  },
+  {
+    "name": "admin-evaluations",
+    "path": "/admin/evaluations",
+    "role": "admin",
+    "kind": "admin"
   }
 ]

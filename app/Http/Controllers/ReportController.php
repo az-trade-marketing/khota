@@ -26,14 +26,19 @@ class ReportController extends Controller
     public function halaqa(Request $r, PdfReports $p)
     {
         abort_unless($r->user()->can('reports.view'), 403);
+        $period = (string) $r->query('period', now()->subMonthNoOverflow()->format('Y-m'));
+        abort_unless(preg_match('/^\d{4}-\d{2}$/', $period), 404);
 
-        return $this->pdf($p->halaqaReport((string) $r->query('period'), $r->query('halaqa') ?: null), 'halaqa-'.$r->query('period').'.pdf');
+        return $this->pdf($p->halaqaReport($period, $r->query('halaqa') ?: null), 'halaqa-'.$period.'.pdf');
     }
 
     public function attendance(Request $r, Halaqa $halaqa, PdfReports $p)
     {
         abort_unless((int) $halaqa->teacher_id === (int) $r->user()->id || $r->user()->can('attendance.view_all'), 403);
 
-        return $this->pdf($p->attendanceSheet($halaqa, (string) $r->query('period', now()->format('Y-m'))), 'attendance.pdf');
+        $period = (string) $r->query('period', now()->format('Y-m'));
+        abort_unless(preg_match('/^\d{4}-\d{2}$/', $period), 404);
+
+        return $this->pdf($p->attendanceSheet($halaqa, $period), 'attendance.pdf');
     }
 }

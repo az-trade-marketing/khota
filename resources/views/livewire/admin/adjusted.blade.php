@@ -1,6 +1,7 @@
 <div class="space-y-4">
     <div class="flex items-center"><label class="text-sm font-bold ml-2" for="pm">الشهر</label>
-        <input id="pm" type="month" wire:model.live="period" class="min-h-[44px] rounded-btn border border-pill-line px-3 bg-white"></div>
+        <input id="pm" type="month" wire:model.live="period" class="min-h-[44px] rounded-btn border border-pill-line px-3 bg-white">
+        <x-btn variant="ghost" class="mr-2" :href="route('admin.export', ['list' => 'adjusted', 'period' => $period])">تصدير Excel</x-btn></div>
     <x-card title="مين بيعدّل الدرجات" sub="متوسط الفرق موجب = تعديل لفوق">
         <x-table>
             <thead class="bg-paper text-muted"><tr><th class="text-right p-3">الاسم</th><th class="text-right p-3">الصفة</th><th class="text-right p-3">عدد التسميع</th><th class="text-right p-3">المعدّل</th><th class="text-right p-3">النسبة</th><th class="text-right p-3">متوسط الفرق</th></tr></thead>

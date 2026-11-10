@@ -1,6 +1,6 @@
 {
   "base": "https://test.khota.app",
-  "at": "2026-11-10T16:14:44.492Z",
+  "at": "2026-11-10T16:28:26.845Z",
   "results": [
     {
       "name": "login",
@@ -8,8 +8,8 @@
       "role": "guest",
       "kind": "guest",
       "status": 200,
-      "html": 3330,
-      "css": 4651,
+      "html": 3566,
+      "css": 4754,
       "js": 0,
       "fontMax": 55729,
       "fonts": [
@@ -18,10 +18,10 @@
       ],
       "imgs": 0,
       "requests": 4,
-      "dom": 66,
-      "ttiMs": 4085,
+      "dom": 72,
+      "ttiMs": 4179,
       "finalUrl": "https://test.khota.app/login",
-      "ttfb": 55,
+      "ttfb": 67,
       "fails": []
     },
     {
@@ -30,20 +30,20 @@
       "role": "guest",
       "kind": "guest",
       "status": 200,
-      "html": 3315,
-      "css": 4637,
+      "html": 3549,
+      "css": 4754,
       "js": 0,
-      "fontMax": 56015,
+      "fontMax": 55729,
       "fonts": [
         "ibm-plex-sans-arabic-400.woff2:51767",
-        "ibm-plex-sans-arabic-600.woff2:56015"
+        "ibm-plex-sans-arabic-600.woff2:55729"
       ],
       "imgs": 0,
       "requests": 4,
-      "dom": 63,
-      "ttiMs": 3815,
+      "dom": 69,
+      "ttiMs": 3759,
       "finalUrl": "https://test.khota.app/kid",
-      "ttfb": 53,
+      "ttfb": 61,
       "fails": []
     },
     {
@@ -52,20 +52,20 @@
       "role": "parent",
       "kind": "mobile",
       "status": 200,
-      "html": 4069,
-      "css": 4666,
+      "html": 4327,
+      "css": 4704,
       "js": 63098,
-      "fontMax": 55695,
+      "fontMax": 55697,
       "fonts": [
-        "ibm-plex-sans-arabic-400.woff2:51669",
-        "ibm-plex-sans-arabic-600.woff2:55695"
+        "ibm-plex-sans-arabic-400.woff2:51733",
+        "ibm-plex-sans-arabic-600.woff2:55697"
       ],
       "imgs": 0,
       "requests": 6,
-      "dom": 94,
-      "ttiMs": 4982,
+      "dom": 100,
+      "ttiMs": 4989,
       "finalUrl": "https://test.khota.app/parent",
-      "ttfb": 60,
+      "ttfb": 87,
       "fails": []
     },
     {
@@ -74,8 +74,8 @@
       "role": "admin",
       "kind": "admin",
       "status": 200,
-      "html": 7832,
-      "css": 4601,
+      "html": 8296,
+      "css": 4704,
       "js": 63098,
       "fontMax": 55695,
       "fonts": [
@@ -84,10 +84,10 @@
       ],
       "imgs": 0,
       "requests": 6,
-      "dom": 356,
-      "ttiMs": 4988,
+      "dom": 375,
+      "ttiMs": 4962,
       "finalUrl": "https://test.khota.app/admin/children",
-      "ttfb": 89,
+      "ttfb": 128,
       "fails": []
     },
     {
@@ -96,20 +96,20 @@
       "role": "teacher",
       "kind": "mobile",
       "status": 200,
-      "html": 8948,
-      "css": 4601,
-      "js": 63098,
-      "fontMax": 55695,
+      "html": 9261,
+      "css": 4704,
+      "js": 63104,
+      "fontMax": 55697,
       "fonts": [
-        "ibm-plex-sans-arabic-400.woff2:51733",
-        "ibm-plex-sans-arabic-600.woff2:55695"
+        "ibm-plex-sans-arabic-400.woff2:51710",
+        "ibm-plex-sans-arabic-600.woff2:55697"
       ],
       "imgs": 0,
       "requests": 6,
-      "dom": 460,
-      "ttiMs": 5405,
+      "dom": 470,
+      "ttiMs": 5374,
       "finalUrl": "https://test.khota.app/app/5?s=114",
-      "ttfb": 177,
+      "ttfb": 164,
       "fails": []
     },
     {
@@ -118,21 +118,21 @@
       "role": "parent",
       "kind": "mushaf",
       "status": 200,
-      "html": 10241,
-      "css": 4601,
-      "js": 63098,
-      "fontMax": 62257,
+      "html": 10512,
+      "css": 4704,
+      "js": 63101,
+      "fontMax": 62254,
       "fonts": [
-        "ibm-plex-sans-arabic-400.woff2:51710",
+        "ibm-plex-sans-arabic-400.woff2:51733",
         "ibm-plex-sans-arabic-600.woff2:55695",
-        "amiri-quran.woff2:62257"
+        "amiri-quran.woff2:62254"
       ],
       "imgs": 0,
       "requests": 7,
-      "dom": 257,
-      "ttiMs": 6453,
+      "dom": 267,
+      "ttiMs": 6262,
       "finalUrl": "https://test.khota.app/app/1/mushaf?surah=2",
-      "ttfb": 139,
+      "ttfb": 122,
       "fails": []
     },
     {
@@ -141,21 +141,21 @@
       "role": "parent",
       "kind": "mushaf",
       "status": 200,
-      "html": 9012,
-      "css": 4601,
-      "js": 63104,
-      "fontMax": 62260,
+      "html": 9269,
+      "css": 4704,
+      "js": 63098,
+      "fontMax": 62251,
       "fonts": [
         "ibm-plex-sans-arabic-400.woff2:51710",
-        "ibm-plex-sans-arabic-600.woff2:55697",
-        "amiri-quran.woff2:62260"
+        "ibm-plex-sans-arabic-600.woff2:55695",
+        "amiri-quran.woff2:62251"
       ],
       "imgs": 0,
       "requests": 7,
-      "dom": 232,
-      "ttiMs": 6231,
+      "dom": 242,
+      "ttiMs": 6247,
       "finalUrl": "https://test.khota.app/app/1/mushaf?mode=page&page=562",
-      "ttfb": 156,
+      "ttfb": 182,
       "fails": []
     },
     {
@@ -164,21 +164,21 @@
       "role": "parent",
       "kind": "mobile",
       "status": 200,
-      "html": 9916,
-      "css": 4593,
-      "js": 64801,
-      "fontMax": 62289,
+      "html": 10164,
+      "css": 4704,
+      "js": 64723,
+      "fontMax": 62251,
       "fonts": [
-        "ibm-plex-sans-arabic-400.woff2:51689",
-        "ibm-plex-sans-arabic-600.woff2:55775",
-        "amiri-quran.woff2:62289"
+        "ibm-plex-sans-arabic-400.woff2:51715",
+        "ibm-plex-sans-arabic-600.woff2:55695",
+        "amiri-quran.woff2:62251"
       ],
       "imgs": 0,
       "requests": 8,
-      "dom": 376,
-      "ttiMs": 6279,
+      "dom": 386,
+      "ttiMs": 6308,
       "finalUrl": "https://test.khota.app/app/1/tasmee?surah=67&from=1&to=10",
-      "ttfb": 94,
+      "ttfb": 124,
       "fails": []
     },
     {
@@ -187,20 +187,20 @@
       "role": "parent",
       "kind": "mobile",
       "status": 200,
-      "html": 6042,
-      "css": 4641,
+      "html": 6304,
+      "css": 4696,
       "js": 63157,
-      "fontMax": 55775,
+      "fontMax": 55752,
       "fonts": [
         "ibm-plex-sans-arabic-400.woff2:51665",
-        "ibm-plex-sans-arabic-600.woff2:55775"
+        "ibm-plex-sans-arabic-600.woff2:55752"
       ],
       "imgs": 0,
       "requests": 6,
-      "dom": 178,
-      "ttiMs": 4988,
+      "dom": 188,
+      "ttiMs": 4998,
       "finalUrl": "https://test.khota.app/app/1/plan",
-      "ttfb": 90,
+      "ttfb": 92,
       "fails": []
     },
     {
@@ -209,20 +209,20 @@
       "role": "teacher",
       "kind": "mobile",
       "status": 200,
-      "html": 5434,
-      "css": 4601,
-      "js": 63098,
-      "fontMax": 55695,
+      "html": 5748,
+      "css": 4696,
+      "js": 63157,
+      "fontMax": 55775,
       "fonts": [
-        "ibm-plex-sans-arabic-400.woff2:51710",
-        "ibm-plex-sans-arabic-600.woff2:55695"
+        "ibm-plex-sans-arabic-400.woff2:51689",
+        "ibm-plex-sans-arabic-600.woff2:55775"
       ],
       "imgs": 0,
       "requests": 6,
-      "dom": 169,
-      "ttiMs": 4965,
+      "dom": 175,
+      "ttiMs": 4989,
       "finalUrl": "https://test.khota.app/attendance/1",
-      "ttfb": 79,
+      "ttfb": 87,
       "fails": []
     },
     {
@@ -231,9 +231,9 @@
       "role": "admin",
       "kind": "admin",
       "status": 200,
-      "html": 5840,
-      "css": 4601,
-      "js": 63100,
+      "html": 6339,
+      "css": 4704,
+      "js": 63103,
       "fontMax": 55695,
       "fonts": [
         "ibm-plex-sans-arabic-400.woff2:51710",
@@ -241,10 +241,76 @@
       ],
       "imgs": 0,
       "requests": 6,
-      "dom": 298,
-      "ttiMs": 5013,
+      "dom": 317,
+      "ttiMs": 4962,
       "finalUrl": "https://test.khota.app/admin/adjusted",
-      "ttfb": 81,
+      "ttfb": 121,
+      "fails": []
+    },
+    {
+      "name": "eval",
+      "path": "/app/1/evaluation?period=2026-10",
+      "role": "parent",
+      "kind": "mobile",
+      "status": 200,
+      "html": 6765,
+      "css": 4704,
+      "js": 63098,
+      "fontMax": 55695,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51733",
+        "ibm-plex-sans-arabic-600.woff2:55695"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 192,
+      "ttiMs": 4951,
+      "finalUrl": "https://test.khota.app/app/1/evaluation?period=2026-10",
+      "ttfb": 110,
+      "fails": []
+    },
+    {
+      "name": "admin-dashboard",
+      "path": "/admin",
+      "role": "admin",
+      "kind": "admin",
+      "status": 200,
+      "html": 6136,
+      "css": 4704,
+      "js": 63098,
+      "fontMax": 55695,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51710",
+        "ibm-plex-sans-arabic-600.woff2:55695"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 270,
+      "ttiMs": 4964,
+      "finalUrl": "https://test.khota.app/admin",
+      "ttfb": 115,
+      "fails": []
+    },
+    {
+      "name": "admin-evaluations",
+      "path": "/admin/evaluations",
+      "role": "admin",
+      "kind": "admin",
+      "status": 200,
+      "html": 7963,
+      "css": 4704,
+      "js": 63098,
+      "fontMax": 55695,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51710",
+        "ibm-plex-sans-arabic-600.woff2:55695"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 452,
+      "ttiMs": 4999,
+      "finalUrl": "https://test.khota.app/admin/evaluations",
+      "ttfb": 105,
       "fails": []
     }
   ]

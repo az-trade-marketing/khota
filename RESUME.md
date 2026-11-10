@@ -8,6 +8,7 @@
 - Phase 1 DONE → MILESTONE_1.flag, HANDOVER-PHASE-1.md, VERSION 0.2.0. From now: ADDITIVE migrations only, never migrate:fresh on MySQL.
 - Phase 2 DONE → MILESTONE_2.flag, v0.3.0. Segmentation owner rule («مين بيحدد») = child.prefs.seg_owner (DECISIONS D013).
 - Phase 3 DONE → MILESTONE_3.flag, v0.4.0. Demo history seeded (2766 recitations); evaluations 2026-08..11 calculated.
+- Phase 4 DONE → MILESTONE_4.flag, v0.5.0. PDF evidence: `php artisan khota:render-pdfs /tmp --period=YYYY-MM` then pdftoppm.
 - A5 note: StagingDemoSeeder seeds people only; DemoHistorySeeder (segments/recitations/attendance/evals, 3 months) must be
   written in Phase 3 and is auto-called by StagingDemoSeeder when the class exists.
 - Staging https://test.khota.app serves Laravel 12 login (LE cert). Playwright+Chromium+Lighthouse in /opt/khota-playwright.
@@ -53,13 +54,13 @@
 - [x] T6 Home recordings + review queue
 - [x] P3.ACC Acceptance + HANDOVER-PHASE-3.md + MILESTONE_3.flag
 ### Phase 4 — Evaluation & reports → MILESTONE_4
-- [ ] E1 Admin rubric pages
-- [ ] E2 Monthly calc job + evaluation screen + worked test
-- [ ] E3 Peer percentiles + visibility
-- [ ] E4 Admin dashboard
-- [ ] E5 PDFs
-- [ ] E6 Excel exports
-- [ ] P4.ACC Acceptance + HANDOVER-PHASE-4.md + MILESTONE_4.flag
+- [x] E1 Admin rubric pages
+- [x] E2 Monthly calc job + evaluation screen + worked test
+- [x] E3 Peer percentiles + visibility
+- [x] E4 Admin dashboard
+- [x] E5 PDFs
+- [x] E6 Excel exports
+- [x] P4.ACC Acceptance + HANDOVER-PHASE-4.md + MILESTONE_4.flag
 ### Phase 5 — Parents, garden, notifications, PWA → MILESTONE_5 / ALL_DONE
 - [ ] AU1 Audio library + import + signed route + admin page
 - [ ] AU2 Mini player + sync
@@ -78,6 +79,7 @@
 - [ ] P5.ACC HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag
 
 ## Next step
-Phase 4: EvaluationService exists (app/Services/Eval). Build E1 admin rubric page (bands/weights ±/levels → recalcUnlocked),
-E2 evaluation screen (prototype tab التقييم, app.eval route) + admin evaluations page (calc, comment, lock, print), E3 visibility,
-E4 dashboard, E5 PDFs (mPDF, rasterise + LOOK), E6 Excel exports on every list. Acceptance: weights change → unlocked recalc, locked unchanged; child PDF PNG.
+Phase 5 AU1: audio library — tables (reciters, ayah_audio, ayah_audio_words, listening_tasks, listening_log), quran:audio-import
+(ffmpeg 32/64 kbps mono, -16 LUFS), signed cacheable Range route, admin «مكتبة التلاوات». Download per AUDIO.md §9 (EveryAyah, one
+connection, ≥200 ms between files, resume) into /home/khota.app/shared/audio — run downloads in the background (long), build the rest meanwhile.
+Then AU2–AU5, N1–N7, final HANDOVER + v1.0.0 + ALL_DONE.flag.

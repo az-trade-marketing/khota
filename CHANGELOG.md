@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 — 2026-11-10 (Milestone 4)
+- Rubric admin (bands, weights, levels) with queued recalc of unlocked evaluations; evaluation tab (prototype); admin evaluations (calc/comment/lock).
+- Percentiles (age/halaqa/dar, min group 5), visibility rules.
+- Admin dashboard; PDFs (child report, halaqa report, attendance sheet, certificate) via mPDF; Excel exports on every list.
+
 ## 0.4.0 — 2026-11-10 (Milestone 3)
 - Recitation service: per-segment scoring, review state machine, manual adjustment (limits, permissions, window) with stability replay; adjusted-scores report.
 - Tasmee screen (Alpine): ayah/part blocks, word precision, kind, notes, adjust stepper + reasons, IndexedDB offline queue (idempotent offline_uuid).
