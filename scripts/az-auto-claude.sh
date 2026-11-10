@@ -1,5 +1,6 @@
 #!/bin/bash
 set -u
+[ -f /home/nasser/.secrets/claude-oauth.env ] && . /home/nasser/.secrets/claude-oauth.env
 PROJECT_DIR="/home/test.khota.app/app"
 LOG="$PROJECT_DIR/storage/logs/supervisor.log"
 KICKOFF="$PROJECT_DIR/docs/KICKOFF-PROMPT.md"
