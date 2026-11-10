@@ -1,6 +1,7 @@
 // Shared recitation player (AUDIO.md §4–5): ONE HTMLAudioElement, ayah sync, word underline, «كرّر واحفظ».
 import { buildQueue } from './queue';
 import { post } from './offline-queue';
+import { cachedUrl } from './offline-audio';
 
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const ar = (n) => String(n).replace(/[0-9]/g, (d) => AR[d]);
@@ -96,8 +97,13 @@ window.khotaPlayer = () => ({
         clearTimeout(this.timer); this.wait = 0; this.seq = (this.seq || 0) + 1;
         const it = this.item(), x = this.ayah();
         if (!it || !x || !audio) return;
-        const src = lite() ? x.l : x.u;
-        if (!audio.src.endsWith(src)) audio.src = src;
+        const src = lite() || !navigator.onLine ? x.l : x.u;
+        if (audio.dataset.src !== src) {
+            audio.dataset.src = src;
+            audio.src = src;
+            // offline copy (Cache Storage) wins when present
+            cachedUrl(x.l).then((u) => { if (u && audio.dataset.src === src && (!navigator.onLine || lite())) { const t = audio.currentTime; audio.src = u; audio.currentTime = t; audio.play().catch(() => {}); } });
+        }
         audio.playbackRate = this.s.speed; audio.preservesPitch = true;
         if (it.from !== null) audio.currentTime = it.from / 1000; else if (audio.currentTime > 0.2 && audio.ended === false && this.retry === 0) audio.currentTime = 0;
         audio.play().catch(() => {});

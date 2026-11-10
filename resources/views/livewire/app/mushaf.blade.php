@@ -77,6 +77,15 @@
             @if ($surah > 1)<button type="button" class="min-h-[44px] px-2 font-bold text-deep" wire:click="goSurah({{ $surah - 1 }})">سورة {{ app(\App\Services\Quran\QuranRepo::class)->name($surah - 1) }} →</button>@endif
         </div>
     @endif
+    @if ($audio && $mode === 'surah')
+        <div x-data="{ st: '', n: 0, t: 0 }" class="text-sm">
+            <button type="button" class="min-h-[44px] font-bold text-deep" x-show="!st"
+                    x-on:click="st = 'run'; window.khotaOffline.downloadSurah({{ $surah }}, {{ $child->id }}, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')">⬇ نزّل السورة للاستماع بدون نت</button>
+            <span x-show="st === 'run'" x-text="'بيتنزل… ' + window.khotaDigits(n) + ' من ' + window.khotaDigits(t)"></span>
+            <span x-show="st === 'done'" class="text-green" x-text="'اتنزلت ✓ — التلاوات المحفوظة: ' + window.khotaDigits(window.khotaOffline.usageMb()) + ' ميجا'"></span>
+            <span x-show="st === 'err'" class="text-red">التنزيل فشل — جرّب تاني.</span>
+        </div>
+    @endif
     <p class="text-xs text-muted leading-[1.7]">نص المصحف: مشروع تنزيل <a href="http://tanzil.net" target="_blank" rel="noopener" class="underline">tanzil.net</a> — نُسخ كما هو بدون تعديل. الخط: Amiri Quran.</p>
 
     {{-- Surah picker sheet (search with Arabic normalisation) --}}

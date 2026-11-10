@@ -46,6 +46,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/consent', [ConsentController::class, 'show'])->name('consent.show');
     Route::post('/consent', [ConsentController::class, 'accept'])->name('consent.accept');
     Route::get('/kid/enter/{child}', [KidController::class, 'enter'])->name('kid.enter');
+    Route::post('/prefs/lite', function (Illuminate\Http\Request $r) {
+        $r->user()->setPref('lite', ! $r->user()->pref('lite', false));
+
+        return back();
+    })->name('prefs.lite');
 
     // ---------- Admin (owner/admin/supervisor) ----------
     Route::prefix('admin')->name('admin.')->middleware('role:owner|admin|supervisor')->group(function () {

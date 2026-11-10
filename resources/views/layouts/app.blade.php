@@ -7,7 +7,7 @@
     $chip = $child ? app(\App\Services\ChildSummary::class)->memorisedSurahs($child) : null;
 @endphp
 <!doctype html>
-<html lang="ar" dir="rtl" data-lite="{{ auth()->user()?->pref('lite') ? 1 : 0 }}">
+<html lang="ar" dir="rtl" data-lite="{{ auth()->user()?->pref('lite') ? 1 : 0 }}" data-audio-cap="{{ (int) $settings->get('audio_offline_cap_mb', 150) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -46,6 +46,14 @@
     </header>
 
     <main class="flex-1 px-4 py-4" id="main">
+        @if ($u && $u->pref('lite') === null)
+            <div x-data="{ show: false }" x-init="show = ((navigator.deviceMemory || 4) <= 1 || (navigator['connection'] && navigator['connection'].saveData)) && !localStorage.getItem('khota-lite-asked')" x-show="show" x-cloak
+                 class="mb-3 bg-gold-soft text-gold-ink rounded-btn p-3 text-sm flex items-center">
+                <span class="flex-1">الموبايل ده إمكانياته بسيطة — تشغّل «الوضع الخفيف»؟</span>
+                <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="font-bold text-deep min-h-[40px] px-2">شغّله</button></form>
+                <button type="button" class="min-h-[40px] px-2" x-on:click="localStorage.setItem('khota-lite-asked', '1'); show = false">لا</button>
+            </div>
+        @endif
         @if (session('status'))
             <div role="status" class="mb-3 bg-mint text-deep rounded-btn px-4 py-3 text-sm">{{ session('status') }}</div>
         @endif
@@ -109,6 +117,7 @@
             @if ($u->hasRole('parent') && Route::has('parent.home'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('parent.home') }}">أولادي</a>@endif
             @if ($u->hasAnyRole(['owner', 'admin', 'supervisor']))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('admin.dashboard') }}">لوحة الإدارة</a>@endif
             @if (Route::has('help'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('help', ['screen' => $tab ?? 'home']) }}">إزاي أستخدم الشاشة دي</a>@endif
+            <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper">وضع خفيف: {{ $u->pref('lite') ? 'شغال' : 'مقفول' }}</button></form>
             <a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('password.change') }}">كلمة السر</a>
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper text-red">خروج</button></form>
         </div>
