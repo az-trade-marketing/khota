@@ -24,4 +24,15 @@ Alpine.data('khotaSelect', (options, nullable) => ({
     pickFirst() { const f = this.filtered(); if (f.length) this.pick(f[0].v); },
 }));
 
+// PWA (N4): service worker + install prompt (progressive enhancement: older browsers simply skip this)
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); });
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    window.khotaInstall = e;
+    document.querySelectorAll('[data-install]').forEach((b) => { b.hidden = false; });
+});
+window.khotaDoInstall = () => { if (window.khotaInstall) { window.khotaInstall.prompt(); window.khotaInstall = null; } };
+
 Livewire.start();

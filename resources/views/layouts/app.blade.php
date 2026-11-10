@@ -20,6 +20,7 @@
         <link rel="preload" href="/fonts/amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
     @endif
     <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     @stack('head')
     @livewireScriptConfig
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -119,6 +120,7 @@
             @if ($u->hasAnyRole(['owner', 'admin', 'supervisor']))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('admin.dashboard') }}">لوحة الإدارة</a>@endif
             @if (Route::has('help'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('help', ['screen' => $tab ?? 'home']) }}">إزاي أستخدم الشاشة دي</a>@endif
             <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper">وضع خفيف: {{ $u->pref('lite') ? 'شغال' : 'مقفول' }}</button></form>
+            <button type="button" data-install hidden class="min-h-[44px] flex items-center px-3 rounded-btn bg-mint text-deep font-bold" onclick="window.khotaDoInstall()">ثبّت التطبيق على الموبايل</button>
             <a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('password.change') }}">كلمة السر</a>
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper text-red">خروج</button></form>
         </div>

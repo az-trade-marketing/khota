@@ -12,6 +12,8 @@ use App\Livewire;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest');
+Route::get('/sw.js', App\Http\Controllers\ServiceWorkerController::class)->name('sw');
+Route::view('/offline', 'pwa.offline')->name('offline');
 Route::get('/dar-logo', [FileController::class, 'darLogo'])->name('dar.logo');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
 

@@ -20,6 +20,7 @@
         <link rel="preload" href="/fonts/amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <?php echo $__env->yieldPushContent('head'); ?>
     <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::scriptConfig(); ?>
 
@@ -216,6 +217,7 @@
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($u->hasAnyRole(['owner', 'admin', 'supervisor'])): ?><a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('admin.dashboard')); ?>">لوحة الإدارة</a><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Route::has('help')): ?><a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('help', ['screen' => $tab ?? 'home'])); ?>">إزاي أستخدم الشاشة دي</a><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <form method="POST" action="<?php echo e(route('prefs.lite')); ?>"><?php echo csrf_field(); ?><button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper">وضع خفيف: <?php echo e($u->pref('lite') ? 'شغال' : 'مقفول'); ?></button></form>
+            <button type="button" data-install hidden class="min-h-[44px] flex items-center px-3 rounded-btn bg-mint text-deep font-bold" onclick="window.khotaDoInstall()">ثبّت التطبيق على الموبايل</button>
             <a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('password.change')); ?>">كلمة السر</a>
             <form method="POST" action="<?php echo e(route('logout')); ?>"><?php echo csrf_field(); ?><button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper text-red">خروج</button></form>
         </div>

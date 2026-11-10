@@ -1,0 +1,21 @@
+// E2E: service worker caches a visited Mushaf page; offline reload still renders it; unknown page → offline page.
+import fs from 'node:fs';
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= '/opt/khota-playwright/browsers';
+const { chromium } = await import('/opt/khota-playwright/node_modules/playwright/index.mjs');
+const line = fs.readFileSync(new URL('../ACCOUNTS-STAGING.txt', import.meta.url), 'utf8').split('\n').find((l) => l.includes('role: parent') && l.includes('أحمد'));
+const [, login, pw] = line.match(/login: (\S+) \| password: (\S+)/);
+const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage();
+await p.goto('https://test.khota.app/login'); await p.fill('input[name=login]', login); await p.fill('input[name=password]', pw);
+await Promise.all([p.waitForNavigation(), p.click('button[type=submit]')]);
+await p.goto('https://test.khota.app/app/1/mushaf?surah=112', { waitUntil: 'networkidle' });
+await p.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller !== null, null, { timeout: 15000 }).catch(() => {});
+await p.reload({ waitUntil: 'networkidle' });
+const controlled = await p.evaluate(() => !!navigator.serviceWorker.controller);
+await ctx.setOffline(true);
+await p.reload({ waitUntil: 'domcontentloaded' });
+const offlineMushaf = await p.locator('text=سورة الإخلاص').count();
+await p.screenshot({ path: 'docs/evidence/phase-5/offline-mushaf-390.png' });
+await p.goto('https://test.khota.app/app/1/plan?never=' + Date.now(), { waitUntil: 'domcontentloaded' }).catch(() => {});
+const offlinePage = await p.locator('text=مفيش نت دلوقتي').count();
+console.log(JSON.stringify({ controlled, offlineMushaf, offlinePage }));
+await b.close();
