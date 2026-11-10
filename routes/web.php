@@ -36,6 +36,9 @@ Route::get('/kid', [KidController::class, 'loginForm'])->name('kid.login');
 Route::post('/kid', [KidController::class, 'login'])->name('kid.login.post')->middleware('throttle:20,1');
 Route::middleware('kid')->prefix('kid/home')->group(function () {
     Route::get('/', [KidController::class, 'home'])->name('kid.home');
+    Route::get('/garden', Livewire\Kid\Garden::class)->name('kid.garden');
+    Route::get('/plan', Livewire\Kid\Plan::class)->name('kid.plan');
+    Route::get('/mushaf', Livewire\Kid\Mushaf::class)->name('kid.mushaf');
     Route::post('/exit', [KidController::class, 'exit'])->name('kid.exit');
 });
 

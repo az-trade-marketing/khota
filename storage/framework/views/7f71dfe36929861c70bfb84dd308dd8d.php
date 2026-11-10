@@ -94,7 +94,7 @@
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($cur !== null): ?></div><div class="font-quran text-[24px] leading-[2.1] text-justify text-ink"><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     <div class="bg-deep text-banner-gold rounded text-center py-1.5 my-2 font-quran text-xl font-bold relative" role="heading" aria-level="2">سورة <?php echo e(app(\App\Services\Quran\QuranRepo::class)->name($a['s'])); ?>
 
-                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($audio): ?><button type="button" class="absolute top-0 bottom-0 left-2 w-10 font-sans text-base" aria-label="شغّل السورة" x-on:click.stop="$dispatch('khota-play', { surah: <?php echo e($a['s']); ?>, child: <?php echo e($child->id); ?> })">▶</button><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?></div>
+                        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($audio): ?><button type="button" class="absolute top-0 bottom-0 left-2 w-10 font-sans text-base" aria-label="شغّل السورة" x-on:click.stop="$dispatch('khota-play', { surah: <?php echo e($a['s']); ?>, child: <?php echo e(auth()->check() ? $child->id : 'null'); ?> })">▶</button><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?></div>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($a['s'] !== 1 && $a['s'] !== 9): ?>
                         <div class="text-center font-quran text-[22px] my-1"><?php echo e($basmala); ?></div>
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
@@ -131,6 +131,15 @@
         <div class="flex justify-between text-sm">
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($surah < 114): ?><button type="button" class="min-h-[44px] px-2 font-bold text-deep" wire:click="goSurah(<?php echo e($surah + 1); ?>)">← سورة <?php echo e(app(\App\Services\Quran\QuranRepo::class)->name($surah + 1)); ?></button><?php else: ?><span></span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($surah > 1): ?><button type="button" class="min-h-[44px] px-2 font-bold text-deep" wire:click="goSurah(<?php echo e($surah - 1); ?>)">سورة <?php echo e(app(\App\Services\Quran\QuranRepo::class)->name($surah - 1)); ?> →</button><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+        </div>
+    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($audio && $mode === 'surah'): ?>
+        <div x-data="{ st: '', n: 0, t: 0 }" class="text-sm">
+            <button type="button" class="min-h-[44px] font-bold text-deep" x-show="!st"
+                    x-on:click="st = 'run'; window.khotaOffline.downloadSurah(<?php echo e($surah); ?>, <?php echo e(auth()->check() ? $child->id : 'null'); ?>, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')">⬇ نزّل السورة للاستماع بدون نت</button>
+            <span x-show="st === 'run'" x-text="'بيتنزل… ' + window.khotaDigits(n) + ' من ' + window.khotaDigits(t)"></span>
+            <span x-show="st === 'done'" class="text-green" x-text="'اتنزلت ✓ — التلاوات المحفوظة: ' + window.khotaDigits(window.khotaOffline.usageMb()) + ' ميجا'"></span>
+            <span x-show="st === 'err'" class="text-red">التنزيل فشل — جرّب تاني.</span>
         </div>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     <p class="text-xs text-muted leading-[1.7]">نص المصحف: مشروع تنزيل <a href="http://tanzil.net" target="_blank" rel="noopener" class="underline">tanzil.net</a> — نُسخ كما هو بدون تعديل. الخط: Amiri Quran.</p>
@@ -178,16 +187,16 @@
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($audio): ?>
             <div class="flex">
                 <button type="button" class="flex-1 min-h-[48px] rounded-btn border-[1.5px] border-deep text-deep text-sm font-bold" wire:click="$set('sheet', null)"
-                        x-on:click="sel = null; $dispatch('khota-play', { surah: <?php echo e($info['s']); ?>, from: <?php echo e($info['a']); ?>, child: <?php echo e($child->id); ?> })">▶ استمع</button>
+                        x-on:click="sel = null; $dispatch('khota-play', { surah: <?php echo e($info['s']); ?>, from: <?php echo e($info['a']); ?>, child: <?php echo e(auth()->check() ? $child->id : 'null'); ?> })">▶ استمع</button>
                 <button type="button" class="flex-1 mr-2 min-h-[48px] rounded-btn border-[1.5px] border-deep text-deep text-sm font-bold" wire:click="$set('sheet', null)"
-                        x-on:click="sel = null; $dispatch('khota-play', { surah: <?php echo e($info['s']); ?>, from: <?php echo e($info['a']); ?>, to: <?php echo e($info['a']); ?>, child: <?php echo e($child->id); ?>, sheet: true, preset: { each: 5, pause: 1 } })">كرّر واحفظ</button>
+                        x-on:click="sel = null; $dispatch('khota-play', { surah: <?php echo e($info['s']); ?>, from: <?php echo e($info['a']); ?>, to: <?php echo e($info['a']); ?>, child: <?php echo e(auth()->check() ? $child->id : 'null'); ?>, sheet: true, preset: { each: 5, pause: 1 } })">كرّر واحفظ</button>
             </div>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <div class="flex">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canTeach && \Illuminate\Support\Facades\Route::has('app.tasmee')): ?>
                     <a href="<?php echo e(route('app.tasmee', [$child, 'surah' => $info['s'], 'from' => $info['a']])); ?>" class="flex-1 min-h-[48px] flex items-center justify-center rounded-btn bg-deep text-paper text-sm font-bold">سمّع من هنا</a>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(\App\Services\Memory\SegmentationService::canEdit(auth()->user(), $child) && \Illuminate\Support\Facades\Route::has('app.split')): ?>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->check() && \App\Services\Memory\SegmentationService::canEdit(auth()->user(), $child) && \Illuminate\Support\Facades\Route::has('app.split')): ?>
                     <a href="<?php echo e(route('app.split', [$child, $info['s'], 'ayah' => $info['a']])); ?>" class="mr-2 min-h-[48px] px-4 flex items-center justify-center rounded-btn border-[1.5px] border-deep text-deep text-sm font-bold">قسّم الآية</a>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>

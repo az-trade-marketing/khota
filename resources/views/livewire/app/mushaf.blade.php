@@ -39,7 +39,7 @@
                 @if ($a['a'] === 1)
                     @if ($cur !== null)</div><div class="font-quran text-[24px] leading-[2.1] text-justify text-ink">@endif
                     <div class="bg-deep text-banner-gold rounded text-center py-1.5 my-2 font-quran text-xl font-bold relative" role="heading" aria-level="2">سورة {{ app(\App\Services\Quran\QuranRepo::class)->name($a['s']) }}
-                        @if ($audio)<button type="button" class="absolute top-0 bottom-0 left-2 w-10 font-sans text-base" aria-label="شغّل السورة" x-on:click.stop="$dispatch('khota-play', { surah: {{ $a['s'] }}, child: {{ $child->id }} })">▶</button>@endif</div>
+                        @if ($audio)<button type="button" class="absolute top-0 bottom-0 left-2 w-10 font-sans text-base" aria-label="شغّل السورة" x-on:click.stop="$dispatch('khota-play', { surah: {{ $a['s'] }}, child: {{ auth()->check() ? $child->id : 'null' }} })">▶</button>@endif</div>
                     @if ($a['s'] !== 1 && $a['s'] !== 9)
                         <div class="text-center font-quran text-[22px] my-1">{{ $basmala }}</div>
                     @endif
@@ -80,7 +80,7 @@
     @if ($audio && $mode === 'surah')
         <div x-data="{ st: '', n: 0, t: 0 }" class="text-sm">
             <button type="button" class="min-h-[44px] font-bold text-deep" x-show="!st"
-                    x-on:click="st = 'run'; window.khotaOffline.downloadSurah({{ $surah }}, {{ $child->id }}, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')">⬇ نزّل السورة للاستماع بدون نت</button>
+                    x-on:click="st = 'run'; window.khotaOffline.downloadSurah({{ $surah }}, {{ auth()->check() ? $child->id : 'null' }}, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')">⬇ نزّل السورة للاستماع بدون نت</button>
             <span x-show="st === 'run'" x-text="'بيتنزل… ' + window.khotaDigits(n) + ' من ' + window.khotaDigits(t)"></span>
             <span x-show="st === 'done'" class="text-green" x-text="'اتنزلت ✓ — التلاوات المحفوظة: ' + window.khotaDigits(window.khotaOffline.usageMb()) + ' ميجا'"></span>
             <span x-show="st === 'err'" class="text-red">التنزيل فشل — جرّب تاني.</span>
@@ -130,16 +130,16 @@
             @if ($audio)
             <div class="flex">
                 <button type="button" class="flex-1 min-h-[48px] rounded-btn border-[1.5px] border-deep text-deep text-sm font-bold" wire:click="$set('sheet', null)"
-                        x-on:click="sel = null; $dispatch('khota-play', { surah: {{ $info['s'] }}, from: {{ $info['a'] }}, child: {{ $child->id }} })">▶ استمع</button>
+                        x-on:click="sel = null; $dispatch('khota-play', { surah: {{ $info['s'] }}, from: {{ $info['a'] }}, child: {{ auth()->check() ? $child->id : 'null' }} })">▶ استمع</button>
                 <button type="button" class="flex-1 mr-2 min-h-[48px] rounded-btn border-[1.5px] border-deep text-deep text-sm font-bold" wire:click="$set('sheet', null)"
-                        x-on:click="sel = null; $dispatch('khota-play', { surah: {{ $info['s'] }}, from: {{ $info['a'] }}, to: {{ $info['a'] }}, child: {{ $child->id }}, sheet: true, preset: { each: 5, pause: 1 } })">كرّر واحفظ</button>
+                        x-on:click="sel = null; $dispatch('khota-play', { surah: {{ $info['s'] }}, from: {{ $info['a'] }}, to: {{ $info['a'] }}, child: {{ auth()->check() ? $child->id : 'null' }}, sheet: true, preset: { each: 5, pause: 1 } })">كرّر واحفظ</button>
             </div>
             @endif
             <div class="flex">
                 @if ($canTeach && \Illuminate\Support\Facades\Route::has('app.tasmee'))
                     <a href="{{ route('app.tasmee', [$child, 'surah' => $info['s'], 'from' => $info['a']]) }}" class="flex-1 min-h-[48px] flex items-center justify-center rounded-btn bg-deep text-paper text-sm font-bold">سمّع من هنا</a>
                 @endif
-                @if (\App\Services\Memory\SegmentationService::canEdit(auth()->user(), $child) && \Illuminate\Support\Facades\Route::has('app.split'))
+                @if (auth()->check() && \App\Services\Memory\SegmentationService::canEdit(auth()->user(), $child) && \Illuminate\Support\Facades\Route::has('app.split'))
                     <a href="{{ route('app.split', [$child, $info['s'], 'ayah' => $info['a']]) }}" class="mr-2 min-h-[48px] px-4 flex items-center justify-center rounded-btn border-[1.5px] border-deep text-deep text-sm font-bold">قسّم الآية</a>
                 @endif
             </div>

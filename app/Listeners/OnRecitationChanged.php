@@ -14,6 +14,9 @@ class OnRecitationChanged
         $r = Recitation::find($e->recitationId);
         if ($r) {
             RecalcEvaluation::dispatch($r->child_id, $r->recorded_at->format('Y-m'))->afterCommit();
+            if ($r->child) {
+                app(\App\Services\Kid\Garden::class)->awardBadges($r->child);
+            }
         }
     }
 }

@@ -38,12 +38,25 @@ class Mushaf extends Component
 
     public const CHUNK = 3;
 
+    protected function pref(string $k, mixed $d = null): mixed
+    {
+        return auth()->user() ? auth()->user()->pref($k, $d) : (($this->child->prefs ?? [])[$k] ?? $d);
+    }
+
+    protected function setPref(string $k, mixed $v): void
+    {
+        if (auth()->user()) {
+            auth()->user()->setPref($k, $v);
+        } else {
+            $this->child->forceFill(['prefs' => array_merge($this->child->prefs ?? [], [$k => $v])])->saveQuietly();
+        }
+    }
+
     public function mount(Child $child): void
     {
         $this->child = $child;
-        $u = auth()->user();
-        $last = $u->pref('mushaf_last', []);
-        $this->overlay = (bool) $u->pref('mushaf_overlay', true);
+        $last = $this->pref('mushaf_last', []);
+        $this->overlay = (bool) $this->pref('mushaf_overlay', true);
         if (! $this->surah && ! $this->page) {
             $this->mode = $last['mode'] ?? 'surah';
             $this->surah = (int) ($last['surah'] ?? 1);
@@ -60,7 +73,7 @@ class Mushaf extends Component
         $this->mode = $this->mode === 'page' ? 'page' : 'surah';
         $this->surah = max(1, min(114, $this->surah ?: 1));
         $this->page = max(1, min(604, $this->page ?: (int) (app(QuranRepo::class)->surah($this->surah)['page_start'] ?? 1)));
-        auth()->user()->setPref('mushaf_last', ['mode' => $this->mode, 'surah' => $this->surah, 'page' => $this->page]);
+        $this->setPref('mushaf_last', ['mode' => $this->mode, 'surah' => $this->surah, 'page' => $this->page]);
     }
 
     public function goSurah(int $n): void
@@ -108,7 +121,7 @@ class Mushaf extends Component
     public function toggleOverlay(): void
     {
         $this->overlay = ! $this->overlay;
-        auth()->user()->setPref('mushaf_overlay', $this->overlay);
+        $this->setPref('mushaf_overlay', $this->overlay);
     }
 
     public function openAyah(string $key): void
@@ -152,15 +165,20 @@ class Mushaf extends Component
         $surahs = array_values(array_unique(array_column($ayat, 's')));
         $overlay = $this->overlay ? $m->overlay($this->child, $surahs) : [];
         $u = auth()->user();
-        $lite = (bool) $u->pref('lite', false);
+        $lite = (bool) $this->pref('lite', false);
 
         return view('livewire.app.mushaf', [
             'ayat' => $ayat, 'basmala' => $basmala, 'overlayMap' => $overlay, 'canMore' => $canMore, 'lite' => $lite,
             'names' => collect($quran->surahs())->map(fn ($s) => ['n' => (int) $s['id'], 'name' => $s['name_ar']])->values()->all(),
             'info' => $this->sheetData(),
-            'canTeach' => $u->can('teach', $this->child),
+            'canTeach' => $u?->can('teach', $this->child) ?? false,
             'pageJuz' => $ayat[0]['juz'] ?? null,
             'audio' => \App\Services\Audio\Audio::available(),
-        ])->layout('layouts.app', ['child' => $this->child, 'tab' => 'mushaf', 'title' => 'المصحف', 'quranFont' => true]);
+        ])->layout($this->layoutName(), ['child' => $this->child, 'kid' => $this->child, 'tab' => 'mushaf', 'title' => 'المصحف', 'quranFont' => true]);
+    }
+
+    protected function layoutName(): string
+    {
+        return 'layouts.app';
     }
 }

@@ -62,13 +62,13 @@
 - [x] E6 Excel exports
 - [x] P4.ACC Acceptance + HANDOVER-PHASE-4.md + MILESTONE_4.flag
 ### Phase 5 — Parents, garden, notifications, PWA → MILESTONE_5 / ALL_DONE
-- [ ] AU1 Audio library + import + signed route + admin page
-- [ ] AU2 Mini player + sync
-- [ ] AU3 Repeat mode + buildQueue tests
-- [ ] AU4 Entry points, listening tasks + log
-- [ ] AU5 Offline audio + وضع خفيف
-- [ ] N1 Parent home
-- [ ] N2 Child garden + streak + badges
+- [x] AU1 Audio library + import + signed route + admin page
+- [x] AU2 Mini player + sync
+- [x] AU3 Repeat mode + buildQueue tests
+- [x] AU4 Entry points, listening tasks + log
+- [x] AU5 Offline audio + وضع خفيف
+- [x] N1 Parent home
+- [x] N2 Child garden + streak + badges
 - [ ] N3 Weekly parent report + WhatsApp
 - [ ] N4 PWA manifest/install/offline shell/icons
 - [ ] N5 Fees module
@@ -79,7 +79,7 @@
 - [ ] P5.ACC HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag
 
 ## Next step
-Phase 5 AU1: audio library — tables (reciters, ayah_audio, ayah_audio_words, listening_tasks, listening_log), quran:audio-import
-(ffmpeg 32/64 kbps mono, -16 LUFS), signed cacheable Range route, admin «مكتبة التلاوات». Download per AUDIO.md §9 (EveryAyah, one
-connection, ≥200 ms between files, resume) into /home/khota.app/shared/audio — run downloads in the background (long), build the rest meanwhile.
-Then AU2–AU5, N1–N7, final HANDOVER + v1.0.0 + ALL_DONE.flag.
+N3 weekly parent report (in-app + signed public link 14 d + wa.me share; WhatsApp Cloud API sender behind «ربط واتساب»), N4 PWA (SW, icons),
+N5 fees, N6 security, N6b help + guides PDF, N6c perf, N7 deploy-live.sh, final HANDOVER + v1.0.0 + ALL_DONE.
+Audio: scripts/audio-download.sh + scripts/audio-import-all.sh run in background (logs storage/logs/audio-*.log); re-run import-all after
+downloads finish (idempotent, marks .imported). Verify AU acceptance (Playwright word-sync ±150 ms on 20 words) once husary is imported.
