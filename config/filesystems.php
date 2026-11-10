@@ -33,7 +33,7 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false,   // private files only via our signed/authorised routes (N6)
             'throw' => false,
             'report' => false,
         ],

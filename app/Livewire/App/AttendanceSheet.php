@@ -35,7 +35,8 @@ class AttendanceSheet extends Component
     {
         abort_unless($this->canMark() && isset(Attendance::STATUSES[$status]), 403);
         abort_unless($this->halaqa->children()->whereKey($childId)->exists(), 404);
-        Attendance::updateOrCreate(['halaqa_id' => $this->halaqa->id, 'child_id' => $childId, 'date' => $this->date], ['status' => $status, 'marked_by' => auth()->id()]);
+        $a = Attendance::updateOrCreate(['halaqa_id' => $this->halaqa->id, 'child_id' => $childId, 'date' => $this->date], ['status' => $status, 'marked_by' => auth()->id()]);
+        activity('attendance')->causedBy(auth()->user())->performedOn($a)->withProperties(['child_id' => $childId, 'date' => $this->date, 'status' => $status])->log('attendance marked');
     }
 
     public function allPresent(): void

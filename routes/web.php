@@ -51,6 +51,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/', HomeController::class)->name('home');
     Route::get('/password/change', [PasswordController::class, 'show'])->name('password.change');
     Route::post('/password/change', [PasswordController::class, 'save'])->name('password.change.save');
+    Route::get('/2fa', [App\Http\Controllers\Auth\TwoFactorController::class, 'show'])->name('twofactor.show');
+    Route::post('/2fa', [App\Http\Controllers\Auth\TwoFactorController::class, 'verify'])->name('twofactor.verify')->middleware('throttle:10,1');
     Route::get('/consent', [ConsentController::class, 'show'])->name('consent.show');
     Route::post('/consent', [ConsentController::class, 'accept'])->name('consent.accept');
     Route::get('/kid/enter/{child}', [KidController::class, 'enter'])->name('kid.enter');
