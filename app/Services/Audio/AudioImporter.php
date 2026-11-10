@@ -99,14 +99,13 @@ class AudioImporter
 
                 continue;
             }
-            $dur = self::durationMs($std);
+            $dur = self::cbrDurationMs($std, 64000);
             $bytes += filesize($low) + filesize($std);
             $rows[] = ['reciter_id' => $reciter->id, 'surah_no' => $s, 'ayah_no' => $a, 'path_low' => "$slug/low/$name", 'path_std' => "$slug/std/$name",
                 'duration_ms' => $dur, 'bytes_low' => filesize($low), 'bytes_std' => filesize($std), 'sha256' => hash_file('sha256', $std),
                 'created_at' => now(), 'updated_at' => now()];
             if (isset($timings[$k])) {
-                $srcDur = self::durationMs($src);
-                $t = self::validateTimings($timings[$k], $wcs[$k] ?? 0, max($srcDur, $dur));
+                $t = self::validateTimings($timings[$k], $wcs[$k] ?? 0, $dur);
                 if ($t === null) {
                     $this->report['timings_dropped'][] = $k;
                 } else {
@@ -196,6 +195,14 @@ class AudioImporter
         }
 
         return $vals ? max(-20.0, min(20.0, -16.0 - array_sum($vals) / count($vals))) : 0.0;
+    }
+
+    /** Our std files are CBR 64 kbps mono (Xing header frame ≈ 26 ms): duration = (bytes − first frame) × 8 / bitrate. ±1 frame. */
+    public static function cbrDurationMs(string $file, int $bps): int
+    {
+        $bytes = max(0, filesize($file) - 209);
+
+        return (int) round($bytes * 8 / $bps * 1000);
     }
 
     public static function durationMs(string $file): int
