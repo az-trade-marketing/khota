@@ -57,6 +57,27 @@
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+ <?php
+$__split = function ($name, $params = []) {
+    return [$name, $params];
+};
+[$__name, $__params] = $__split('app.listening-tasks', ['child' => $child]);
+
+$__key = 'lt-'.$child->id;
+
+$__key ??= \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::generateKey('lw-1083497596-0', $__key);
+
+$__html = app('livewire')->mount($__name, $__params, $__key);
+
+echo $__html;
+
+unset($__html);
+unset($__key);
+unset($__name);
+unset($__params);
+unset($__split);
+if (isset($__slots)) unset($__slots);
+?>
     <button type="button" wire:click="refreshPlan" class="text-sm text-deep font-bold min-h-[44px]">تحديث الخطة</button>
     <div class="text-xs text-muted">الاتجاه: <?php echo e($plan['direction'] === 'forward' ? 'من الفاتحة للأمام' : 'من الناس للبقرة'); ?> · الخطة بتتحسب كل يوم الساعة ٣ الفجر.</div>
 

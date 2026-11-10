@@ -57,6 +57,7 @@
             @endforelse
         </div>
     @endforeach
+ <livewire:app.listening-tasks :child="$child" :key="'lt-'.$child->id" />
     <button type="button" wire:click="refreshPlan" class="text-sm text-deep font-bold min-h-[44px]">تحديث الخطة</button>
     <div class="text-xs text-muted">الاتجاه: {{ $plan['direction'] === 'forward' ? 'من الفاتحة للأمام' : 'من الناس للبقرة' }} · الخطة بتتحسب كل يوم الساعة ٣ الفجر.</div>
 
