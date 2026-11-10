@@ -88,6 +88,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/export/{list}', App\Http\Controllers\ExportController::class)->name('export');
         Route::get('/audio', Livewire\Admin\AudioLibrary::class)->name('audio');
         Route::get('/whatsapp', Livewire\Admin\WhatsappNumbers::class)->name('whatsapp');
+        Route::get('/fees', Livewire\Admin\Fees::class)->name('fees');
         Route::get('/evaluations', Livewire\Admin\Evaluations::class)->name('evaluations');
         Route::get('/attendance', Livewire\Admin\AttendanceIndex::class)->name('attendance');
         Route::get('/recordings', fn () => redirect()->route('app.recordings'))->name('recordings');

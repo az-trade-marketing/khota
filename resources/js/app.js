@@ -24,7 +24,7 @@ Alpine.data('khotaSelect', (options, nullable) => ({
     pickFirst() { const f = this.filtered(); if (f.length) this.pick(f[0].v); },
 }));
 
-// PWA (N4): service worker + install prompt (progressive enhancement: older browsers simply skip this)
+// PWA (N4): service worker + install banner — progressive enhancement, older browsers simply skip this
 if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); });
 }

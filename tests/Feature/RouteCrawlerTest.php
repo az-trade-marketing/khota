@@ -44,6 +44,7 @@ function khota_url($route, World $w, $child): ?string
 test('owner gets no 403/500 on any page', function () {
     World::quran();
     $w = World::make();
+    app(\App\Services\Settings::class)->set('fees_enabled', true);
     $this->withoutVite();
     $bad = [];
     foreach (khota_get_routes() as $r) {

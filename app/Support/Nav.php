@@ -41,6 +41,9 @@ class Nav
         foreach ($groups as $g) {
             $items = [];
             foreach ($g['items'] as [$label, $route, $perm, $icon]) {
+                if ($route === 'admin.fees' && ! app(\App\Services\Settings::class)->get('fees_enabled')) {
+                    continue;
+                }
                 if (\Illuminate\Support\Facades\Route::has($route) && ($perm === null || $u->can($perm))) {
                     $items[] = compact('label', 'route', 'icon');
                 }
