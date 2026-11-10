@@ -66,6 +66,13 @@ Route::middleware('auth')->group(function () {
     })->name('guide.pdf');
     Route::post('/consent', [ConsentController::class, 'accept'])->name('consent.accept');
     Route::get('/kid/enter/{child}', [KidController::class, 'enter'])->name('kid.enter');
+    Route::get('/notifications', Livewire\App\Notifications::class)->name('notifications');
+    Route::get('/my-halaqa-parents', Livewire\App\HalaqaParents::class)->name('halaqa.parents');
+    Route::post('/prefs/hijri', function (Illuminate\Http\Request $r) {
+        $r->user()->setPref('hijri', ! $r->user()->pref('hijri', false));
+
+        return back();
+    })->name('prefs.hijri');
     Route::post('/prefs/lite', function (Illuminate\Http\Request $r) {
         $r->user()->setPref('lite', ! $r->user()->pref('lite', false));
 

@@ -90,7 +90,11 @@
             <div x-data="{ show: false }" x-init="show = ((navigator.deviceMemory || 4) <= 1 || (navigator['connection'] && navigator['connection'].saveData)) && !localStorage.getItem('khota-lite-asked')" x-show="show" x-cloak
                  class="mb-3 bg-gold-soft text-gold-ink rounded-btn p-3 text-sm flex items-center">
                 <span class="flex-1">الموبايل ده إمكانياته بسيطة — تشغّل «الوضع الخفيف»؟</span>
-                <form method="POST" action="<?php echo e(route('prefs.lite')); ?>"><?php echo csrf_field(); ?><button class="font-bold text-deep min-h-[40px] px-2">شغّله</button></form>
+                <?php ($unread = $u->unreadNotifications()->count()); ?>
+            <a class="min-h-[44px] flex items-center px-3 rounded-btn <?php echo e($unread ? 'bg-mint text-deep font-bold' : 'bg-paper'); ?>" href="<?php echo e(route('notifications')); ?>">التنبيهات <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($unread): ?>(<?php echo e(ar($unread)); ?>)<?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?></a>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($u->hasRole('teacher')): ?><a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('halaqa.parents')); ?>">أولياء أمور حلقتي</a><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            <form method="POST" action="<?php echo e(route('prefs.hijri')); ?>"><?php echo csrf_field(); ?><button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper">التاريخ: <?php echo e($u->pref('hijri') ? 'هجري' : 'ميلادي'); ?></button></form>
+            <form method="POST" action="<?php echo e(route('prefs.lite')); ?>"><?php echo csrf_field(); ?><button class="font-bold text-deep min-h-[40px] px-2">شغّله</button></form>
                 <button type="button" class="min-h-[40px] px-2" x-on:click="localStorage.setItem('khota-lite-asked', '1'); show = false">لا</button>
             </div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>

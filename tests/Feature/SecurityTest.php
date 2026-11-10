@@ -36,3 +36,13 @@ test('help sheets and quick guide PDFs per role', function () {
     }
     $this->get('/privacy')->assertOk()->assertSee('مين يشوف البيانات دي');
 });
+
+test('notifications list + teacher issues a new login link only for his halaqa parents', function () {
+    $w = World::make();
+    $this->withoutVite();
+    $w->parentA->notify(new \App\Notifications\SimpleNotice('تجربة تنبيه', '/parent'));
+    $this->actingAs($w->parentA)->get('/notifications')->assertOk()->assertSee('تجربة تنبيه');
+    \Livewire\Livewire::actingAs($w->teacherA)->test(\App\Livewire\App\HalaqaParents::class)->assertSee($w->parentA->name)->assertDontSee($w->parentB->name)
+        ->call('link', $w->parentA->id)->assertSee('ابعت على واتساب');
+    \Livewire\Livewire::actingAs($w->teacherA)->test(\App\Livewire\App\HalaqaParents::class)->call('link', $w->parentB->id)->assertForbidden();
+});

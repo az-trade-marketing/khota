@@ -57,6 +57,8 @@
             </button>
             <h1 class="text-lg font-bold flex-1 truncate">{{ $title ?? 'لوحة الإدارة' }}</h1>
             {{ $actions ?? '' }}
+            @php($unread = auth()->user()->unreadNotifications()->count())
+            <a href="{{ route('notifications') }}" class="min-h-[44px] px-3 flex items-center rounded-btn text-sm {{ $unread ? 'bg-mint text-deep font-bold' : 'text-muted' }}" aria-label="التنبيهات"><x-icon d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" :size="20" class="ml-1" /> {{ $unread ? ar($unread) : '' }}</a>
         </header>
         <main class="flex-1 p-4 lg:p-8 max-w-[1280px] w-full">
             @if (session('status'))

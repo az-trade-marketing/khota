@@ -51,7 +51,11 @@
             <div x-data="{ show: false }" x-init="show = ((navigator.deviceMemory || 4) <= 1 || (navigator['connection'] && navigator['connection'].saveData)) && !localStorage.getItem('khota-lite-asked')" x-show="show" x-cloak
                  class="mb-3 bg-gold-soft text-gold-ink rounded-btn p-3 text-sm flex items-center">
                 <span class="flex-1">الموبايل ده إمكانياته بسيطة — تشغّل «الوضع الخفيف»؟</span>
-                <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="font-bold text-deep min-h-[40px] px-2">شغّله</button></form>
+                @php($unread = $u->unreadNotifications()->count())
+            <a class="min-h-[44px] flex items-center px-3 rounded-btn {{ $unread ? 'bg-mint text-deep font-bold' : 'bg-paper' }}" href="{{ route('notifications') }}">التنبيهات @if ($unread)({{ ar($unread) }})@endif</a>
+            @if ($u->hasRole('teacher'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('halaqa.parents') }}">أولياء أمور حلقتي</a>@endif
+            <form method="POST" action="{{ route('prefs.hijri') }}">@csrf<button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper">التاريخ: {{ $u->pref('hijri') ? 'هجري' : 'ميلادي' }}</button></form>
+            <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="font-bold text-deep min-h-[40px] px-2">شغّله</button></form>
                 <button type="button" class="min-h-[40px] px-2" x-on:click="localStorage.setItem('khota-lite-asked', '1'); show = false">لا</button>
             </div>
         @endif
