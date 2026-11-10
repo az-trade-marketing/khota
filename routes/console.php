@@ -9,3 +9,5 @@ Schedule::call(function () {
     Cache::forever('scheduler:last_run', now()->toIso8601String());
     Log::channel('daily')->info('scheduler heartbeat');
 })->name('scheduler-heartbeat')->everyFifteenMinutes()->withoutOverlapping();
+
+Schedule::command('quran:verify')->dailyAt('04:10')->name('quran-verify')->withoutOverlapping();

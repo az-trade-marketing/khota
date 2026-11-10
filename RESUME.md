@@ -21,7 +21,7 @@
 - [x] P0.7 SSL test + prod (retry cron)
 - [ ] P0.ACC Acceptance: login page on staging; queue job; Arabic mPDF PNG; backup sanity; perf-check green
 ### Phase 1 — Quran data, auth, roles, people → MILESTONE_1
-- [ ] Q1 Quran import + integrity test
+- [x] Q1 Quran import + integrity test (ayah_words derived too — M1b import part done)
 - [ ] A1 Auth, forced password change, roles & permissions, route-crawler tests, Gate::before
 - [ ] A2 Layouts admin shell + mobile shell; AZ footer + VERSION
 - [ ] A3 Settings pages

@@ -28,6 +28,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('surah_no');
             $table->unsignedSmallInteger('ayah_no');
             $table->text('text_uthmani');
+            $table->unsignedSmallInteger('text_offset')->default(0);   // codepoint index where the ayah proper starts (after a basmala prefix)
             $table->unsignedSmallInteger('page');
             $table->unsignedTinyInteger('juz');
             $table->unsignedSmallInteger('hizb_quarter');    // 1..240
