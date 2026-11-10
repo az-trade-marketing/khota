@@ -55,6 +55,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/settings', Livewire\Admin\Settings::class)->name('settings');
         Route::get('/audit', Livewire\Admin\Audit::class)->name('audit');
         Route::get('/adjusted', Livewire\Admin\Adjusted::class)->name('adjusted');
+        Route::get('/rubric', Livewire\Admin\Rubric::class)->name('rubric');
+        Route::get('/evaluations', Livewire\Admin\Evaluations::class)->name('evaluations');
         Route::get('/attendance', Livewire\Admin\AttendanceIndex::class)->name('attendance');
         Route::get('/recordings', fn () => redirect()->route('app.recordings'))->name('recordings');
     });
@@ -67,6 +69,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/mushaf', Livewire\App\Mushaf::class)->name('mushaf');
             Route::get('/split/{surah}', Livewire\App\SplitEditor::class)->whereNumber('surah')->name('split');
             Route::get('/plan', Livewire\App\Plan::class)->name('plan');
+            Route::get('/evaluation', Livewire\App\EvaluationTab::class)->name('eval');
             Route::get('/home-recording', Livewire\App\Recordings::class)->name('record');
             Route::get('/tasmee', [App\Http\Controllers\TasmeeController::class, 'show'])->name('tasmee');
             Route::post('/tasmee', [App\Http\Controllers\TasmeeController::class, 'store'])->name('tasmee.store')->middleware('throttle:60,1');
