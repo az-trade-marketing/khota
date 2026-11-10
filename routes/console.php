@@ -1,8 +1,11 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Scheduler heartbeat (Phase-0 acceptance + dashboard health).
+Schedule::call(function () {
+    Cache::forever('scheduler:last_run', now()->toIso8601String());
+    Log::channel('daily')->info('scheduler heartbeat');
+})->name('scheduler-heartbeat')->everyFifteenMinutes()->withoutOverlapping();

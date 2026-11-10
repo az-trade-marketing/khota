@@ -3,18 +3,22 @@
 **ACTIVE INSTRUCTION:** Build Khota per docs/AUTOPILOT-PROTOCOL.md + docs/BUILD-PLAN.md, top to bottom, full autonomy. Never type Quran text. Never run artisan optimize/config:cache/route:cache on staging. Perf budget binding.
 
 ## State
-- 2026-11-10: kickoff run. Machine IP verified 209.74.95.30. State files created. Phase 0 in progress.
+- 2026-11-10: kickoff run. Machine IP verified 209.74.95.30. State files created.
+- Phase 0 done except P0.6 push (deploy key pending) and the scheduler heartbeat confirmation.
+- Staging https://test.khota.app serves Laravel 12 login (LE cert). Playwright+Chromium+Lighthouse in /opt/khota-playwright.
+- Tools: perf gate `node scripts/perf-check.mjs` (screens in scripts/perf-screens.json); screenshots: see scripts/shot.mjs.
+- PHP = /usr/local/lsws/lsphp83/bin/php ; tests: `php vendor/bin/pest` (sqlite :memory: guard).
 
 ## Checklist
 ### Phase 0 — Server & skeleton
-- [ ] P0.1 Staging + parked production sites verified; docRoot app/public; headers; LSWS restarted
-- [ ] P0.2 DNS zone + A records; NS check
-- [ ] P0.3b Performance tooling (browserslist, Vite chrome80, eslint-plugin-compat, stylelint gate, perf-check.mjs, ffmpeg)
-- [ ] P0.3 Laravel scaffold, packages, Tailwind 3.4 tokens, self-hosted fonts, Pest, TestCase guard
-- [ ] P0.4 DBs khota_test + khota_prod; .env never committed
-- [ ] P0.5 Redis, queue worker watchdog, scheduler cron, nightly backup with sanity
-- [ ] P0.6 GitHub repo + deploy key flow
-- [ ] P0.7 SSL test + prod (retry cron)
+- [x] P0.1 Staging + parked production sites verified; docRoot app/public; headers; LSWS restarted
+- [x] P0.2 DNS zone + A records; NS check
+- [x] P0.3b Performance tooling (browserslist, Vite chrome80, eslint-plugin-compat, stylelint gate, perf-check.mjs, ffmpeg)
+- [x] P0.3 Laravel scaffold, packages, Tailwind 3.4 tokens, self-hosted fonts, Pest, TestCase guard
+- [x] P0.4 DBs khota_test + khota_prod; .env never committed
+- [x] P0.5 Redis, queue worker watchdog, scheduler cron, nightly backup with sanity
+- [~] P0.6 GitHub repo + deploy key flow (key generated, BLOCKED until Nasser adds it; retry push each run)
+- [x] P0.7 SSL test + prod (retry cron)
 - [ ] P0.ACC Acceptance: login page on staging; queue job; Arabic mPDF PNG; backup sanity; perf-check green
 ### Phase 1 — Quran data, auth, roles, people → MILESTONE_1
 - [ ] Q1 Quran import + integrity test
@@ -69,4 +73,4 @@
 - [ ] P5.ACC HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag
 
 ## Next step
-P0.1 — verify sites/vhost docRoot.
+P0.ACC: confirm scheduler heartbeat (cache scheduler:last_run set) → HANDOVER-PHASE-0 not required (milestones start at 1) → tick P0.ACC → Phase 1 Q1 (Quran import).

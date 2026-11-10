@@ -1,0 +1,28 @@
+{
+  "base": "https://test.khota.app",
+  "at": "2026-11-10T15:24:07.068Z",
+  "results": [
+    {
+      "name": "login",
+      "path": "/login",
+      "role": "guest",
+      "kind": "guest",
+      "status": 200,
+      "html": 2956,
+      "css": 3743,
+      "js": 0,
+      "fontMax": 55729,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51767",
+        "ibm-plex-sans-arabic-600.woff2:55729"
+      ],
+      "imgs": 0,
+      "requests": 4,
+      "dom": 54,
+      "ttiMs": 4428,
+      "finalUrl": "https://test.khota.app/login",
+      "ttfb": 60,
+      "fails": []
+    }
+  ]
+}
