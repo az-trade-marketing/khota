@@ -30,6 +30,7 @@ function khota_url($route, World $w, $child): ?string
     foreach ($route->parameterNames() as $p) {
         $params[$p] = match ($p) {
             'child' => $child->id,
+            'surah' => 67,
             default => null,
         };
         if ($params[$p] === null) {
@@ -41,6 +42,7 @@ function khota_url($route, World $w, $child): ?string
 }
 
 test('owner gets no 403/500 on any page', function () {
+    World::quran();
     $w = World::make();
     $this->withoutVite();
     $bad = [];
@@ -59,6 +61,7 @@ test('owner gets no 403/500 on any page', function () {
 });
 
 test('teacher sees own halaqa child, not another halaqa child', function () {
+    World::quran();
     $w = World::make();
     $this->withoutVite();
     foreach (khota_get_routes() as $r) {

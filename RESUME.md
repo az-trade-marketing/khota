@@ -6,6 +6,7 @@
 - 2026-11-10: kickoff run. Machine IP verified 209.74.95.30. State files created.
 - Phase 0 done except P0.6 push (deploy key pending).
 - Phase 1 DONE → MILESTONE_1.flag, HANDOVER-PHASE-1.md, VERSION 0.2.0. From now: ADDITIVE migrations only, never migrate:fresh on MySQL.
+- Phase 2 DONE → MILESTONE_2.flag, v0.3.0. Segmentation owner rule («مين بيحدد») = child.prefs.seg_owner (DECISIONS D013).
 - A5 note: StagingDemoSeeder seeds people only; DemoHistorySeeder (segments/recitations/attendance/evals, 3 months) must be
   written in Phase 3 and is auto-called by StagingDemoSeeder when the class exists.
 - Staging https://test.khota.app serves Laravel 12 login (LE cert). Playwright+Chromium+Lighthouse in /opt/khota-playwright.
@@ -33,13 +34,13 @@
 - [x] A5 Staging demo seed
 - [x] P1.ACC Acceptance + HANDOVER-PHASE-1.md + MILESTONE_1.flag
 ### Phase 2 — Surah map, segmentation, Mushaf → MILESTONE_2
-- [ ] M1 Segments service + unit tests
-- [ ] M1b ayah_words import + split editor
-- [ ] M2 Strength service + tests + nightly snapshot
-- [ ] M3 خريطة السور screen
-- [ ] M4 Re-segmentation inherit-weakest + test
-- [ ] M5 Mushaf reader
-- [ ] P2.ACC Acceptance + HANDOVER-PHASE-2.md + MILESTONE_2.flag
+- [x] M1 Segments service + unit tests
+- [x] M1b ayah_words import + split editor
+- [x] M2 Strength service + tests + nightly snapshot
+- [x] M3 خريطة السور screen
+- [x] M4 Re-segmentation inherit-weakest + test
+- [x] M5 Mushaf reader
+- [x] P2.ACC Acceptance + HANDOVER-PHASE-2.md + MILESTONE_2.flag
 ### Phase 3 — Tasmee, plans, goals → MILESTONE_3
 - [ ] T1 Tasmee screen + per-segment scoring test
 - [ ] T1b Word-precision errors + split-ayah part blocks
@@ -76,5 +77,7 @@
 - [ ] P5.ACC HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag
 
 ## Next step
-Phase 2 M1: Segments service (app/Services/Segmentation) pure functions + unit tests (Fatiha 1, Mulk 3x10, Baqarah 29 = 25x10+4x9, 2:282 split in 4 → 34).
-Then migrations: segment_plans, ayah_splits, segments, segment_reviews (+ strength_snapshots).
+Phase 3 T1: RecitationService (score per segment §5.2, apply reviews → stability, segment_reviews rows), tasmee Livewire screen
+(route app.tasmee /app/{child}/tasmee?surah=&from=), per-segment scoring test (3 segs, 2 errors in seg 2 → 8.5).
+Then T1b word precision + split part blocks, T1c adjustment + replay, T2 offline queue, T3 plan, T4 goals, T5 attendance, T6 home recordings,
+then DemoHistorySeeder (3 months of recitations).
