@@ -63,7 +63,10 @@ Route::middleware('auth')->group(function () {
             Route::get('/', Livewire\App\SurahMap::class)->name('map');
             Route::get('/mushaf', Livewire\App\Mushaf::class)->name('mushaf');
             Route::get('/split/{surah}', Livewire\App\SplitEditor::class)->whereNumber('surah')->name('split');
+            Route::get('/tasmee', [App\Http\Controllers\TasmeeController::class, 'show'])->name('tasmee');
+            Route::post('/tasmee', [App\Http\Controllers\TasmeeController::class, 'store'])->name('tasmee.store')->middleware('throttle:60,1');
         });
         Route::get('/parent', Livewire\Parent\Home::class)->name('parent.home');
+        Route::post('/app/recitations/{recitation}/adjust', [App\Http\Controllers\TasmeeController::class, 'adjust'])->name('app.recitations.adjust');
     });
 });

@@ -1,6 +1,7 @@
 // Khota app entry. Livewire (with Alpine) is bundled here so Vite transpiles it to chrome80.
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import { normalizeAr, arDigits } from './ar';
+import './offline-queue';
 
 // helpers used by inline Alpine expressions (must exist before Alpine starts)
 window.khotaNorm = normalizeAr;

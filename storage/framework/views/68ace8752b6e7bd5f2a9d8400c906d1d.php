@@ -20,6 +20,7 @@
         <link rel="preload" href="/fonts/amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     <link rel="manifest" href="/manifest.webmanifest">
+    <?php echo $__env->yieldPushContent('head'); ?>
     <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::scriptConfig(); ?>
 
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>

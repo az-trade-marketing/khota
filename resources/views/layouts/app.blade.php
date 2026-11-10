@@ -20,6 +20,7 @@
         <link rel="preload" href="/fonts/amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
     @endif
     <link rel="manifest" href="/manifest.webmanifest">
+    @stack('head')
     @livewireScriptConfig
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

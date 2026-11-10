@@ -44,7 +44,7 @@
 ### Phase 3 — Tasmee, plans, goals → MILESTONE_3
 - [ ] T1 Tasmee screen + per-segment scoring test
 - [ ] T1b Word-precision errors + split-ayah part blocks
-- [ ] T1c Manual score adjustment (+ replay, report, 4 tests)
+- [ ] T1c Manual score adjustment (+ replay, report, 4 tests) — service + 4 tests DONE; UI stepper + admin report pending
 - [ ] T2 Offline queue (IndexedDB, offline_uuid)
 - [ ] T3 Daily plan + scheduler 03:00
 - [ ] T4 Goals + forecast + alerts
