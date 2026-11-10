@@ -33,8 +33,8 @@ mv "$DUMP.part" "$DUMP"
 # --- sanity 1: non-empty and structurally complete
 SIZE=$(stat -c %s "$DUMP")
 [ "$SIZE" -gt 1024 ] || fail "dump too small ($SIZE bytes)"
-zcat "$DUMP" | grep -q 'CREATE TABLE `migrations`' || fail "dump has no migrations table"
-zcat "$DUMP" | tail -1 | grep -q 'Dump completed' || fail "dump not completed"
+zgrep -q 'CREATE TABLE `migrations`' "$DUMP" || fail "dump has no migrations table"
+[ "$(zcat "$DUMP" | tail -c 300 | grep -c 'Dump completed')" -ge 1 ] || fail "dump not completed"
 
 # --- sanity 2: size >= 50 % of the previous good dump
 PREV=$(ls -1t "$DEST"/db-"$DB"-*.sql.gz 2>/dev/null | grep -v "$TS" | head -1)
