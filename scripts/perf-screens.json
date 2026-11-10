@@ -82,5 +82,23 @@
     "path": "/admin/evaluations",
     "role": "admin",
     "kind": "admin"
+  },
+  {
+    "name": "kid-garden",
+    "path": "/kid/home/garden",
+    "role": "child",
+    "kind": "mobile"
+  },
+  {
+    "name": "kid-mushaf",
+    "path": "/kid/home/mushaf?surah=112",
+    "role": "child",
+    "kind": "mushaf"
+  },
+  {
+    "name": "weekly-reports",
+    "path": "/app/1/reports",
+    "role": "parent",
+    "kind": "mobile"
   }
 ]

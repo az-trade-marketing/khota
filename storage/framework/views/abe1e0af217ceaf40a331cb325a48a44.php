@@ -68,7 +68,7 @@
 <?php unset($__componentOriginal45c27ef3e6d5d72689a68e0d58751167); ?>
 <?php endif; ?>
     </div>
-    <button class="w-full min-h-[48px] rounded-btn bg-green text-white font-bold">ادخل البستان</button>
+    <button type="submit" class="w-full min-h-[48px] rounded-btn bg-green text-white font-bold">ادخل البستان</button>
 </form>
 <div class="text-center mt-4"><a href="<?php echo e(route('login')); ?>" class="text-sm text-muted">دخول الكبار</a></div>
 <?php $__env->stopSection(); ?>

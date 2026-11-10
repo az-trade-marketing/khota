@@ -1,0 +1,355 @@
+{
+  "base": "https://test.khota.app",
+  "at": "2026-11-10T16:59:38.509Z",
+  "results": [
+    {
+      "name": "login",
+      "path": "/login",
+      "role": "guest",
+      "kind": "guest",
+      "status": 200,
+      "html": 3868,
+      "css": 5206,
+      "js": 0,
+      "fontMax": 55737,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51744",
+        "ibm-plex-sans-arabic-600.woff2:55737"
+      ],
+      "imgs": 0,
+      "requests": 4,
+      "dom": 81,
+      "ttiMs": 3955,
+      "finalUrl": "https://test.khota.app/login",
+      "ttfb": 70,
+      "fails": []
+    },
+    {
+      "name": "kid-login",
+      "path": "/kid",
+      "role": "guest",
+      "kind": "guest",
+      "status": 200,
+      "html": 3836,
+      "css": 4938,
+      "js": 0,
+      "fontMax": 55727,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51768",
+        "ibm-plex-sans-arabic-600.woff2:55727"
+      ],
+      "imgs": 0,
+      "requests": 4,
+      "dom": 78,
+      "ttiMs": 3785,
+      "finalUrl": "https://test.khota.app/kid",
+      "ttfb": 57,
+      "fails": []
+    },
+    {
+      "name": "parent-home",
+      "path": "/parent",
+      "role": "parent",
+      "kind": "mobile",
+      "status": 200,
+      "html": 5589,
+      "css": 4899,
+      "js": 66528,
+      "fontMax": 55729,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51665",
+        "ibm-plex-sans-arabic-600.woff2:55729"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 178,
+      "ttiMs": 5003,
+      "finalUrl": "https://test.khota.app/parent",
+      "ttfb": 167,
+      "fails": []
+    },
+    {
+      "name": "admin-children",
+      "path": "/admin/children",
+      "role": "admin",
+      "kind": "admin",
+      "status": 200,
+      "html": 8713,
+      "css": 4901,
+      "js": 66528,
+      "fontMax": 55729,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51665",
+        "ibm-plex-sans-arabic-600.woff2:55729"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 389,
+      "ttiMs": 5861,
+      "finalUrl": "https://test.khota.app/admin/children",
+      "ttfb": 114,
+      "fails": []
+    },
+    {
+      "name": "map-j30",
+      "path": "/app",
+      "role": "teacher",
+      "kind": "mobile",
+      "status": 200,
+      "html": 0,
+      "css": 0,
+      "js": 0,
+      "fontMax": 0,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:0",
+        "ibm-plex-sans-arabic-600.woff2:0"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 488,
+      "ttiMs": 1593,
+      "finalUrl": "https://test.khota.app/app/5?s=114",
+      "ttfb": 209,
+      "fails": []
+    },
+    {
+      "name": "mushaf-baqarah",
+      "path": "/app/1/mushaf?surah=2",
+      "role": "parent",
+      "kind": "mushaf",
+      "status": 200,
+      "html": 11263,
+      "css": 4883,
+      "js": 66463,
+      "fontMax": 62255,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51715",
+        "ibm-plex-sans-arabic-600.woff2:55695",
+        "amiri-quran.woff2:62255"
+      ],
+      "imgs": 0,
+      "requests": 7,
+      "dom": 309,
+      "ttiMs": 6266,
+      "finalUrl": "https://test.khota.app/app/1/mushaf?surah=2",
+      "ttfb": 141,
+      "fails": []
+    },
+    {
+      "name": "mushaf-page562",
+      "path": "/app/1/mushaf?mode=page&page=562",
+      "role": "parent",
+      "kind": "mushaf",
+      "status": 200,
+      "html": 10020,
+      "css": 4883,
+      "js": 66466,
+      "fontMax": 62251,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51715",
+        "ibm-plex-sans-arabic-600.woff2:55695",
+        "amiri-quran.woff2:62251"
+      ],
+      "imgs": 0,
+      "requests": 7,
+      "dom": 272,
+      "ttiMs": 6304,
+      "finalUrl": "https://test.khota.app/app/1/mushaf?mode=page&page=562",
+      "ttfb": 125,
+      "fails": []
+    },
+    {
+      "name": "tasmee",
+      "path": "/app/1/tasmee?surah=67&from=1&to=10",
+      "role": "parent",
+      "kind": "mobile",
+      "status": 200,
+      "html": 10814,
+      "css": 4883,
+      "js": 68090,
+      "fontMax": 62251,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51715",
+        "ibm-plex-sans-arabic-600.woff2:55695",
+        "amiri-quran.woff2:62251"
+      ],
+      "imgs": 0,
+      "requests": 8,
+      "dom": 404,
+      "ttiMs": 6406,
+      "finalUrl": "https://test.khota.app/app/1/tasmee?surah=67&from=1&to=10",
+      "ttfb": 119,
+      "fails": []
+    },
+    {
+      "name": "plan",
+      "path": "/app/1/plan",
+      "role": "parent",
+      "kind": "mobile",
+      "status": 200,
+      "html": 8838,
+      "css": 4923,
+      "js": 66528,
+      "fontMax": 55729,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51690",
+        "ibm-plex-sans-arabic-600.woff2:55729"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 352,
+      "ttiMs": 5018,
+      "finalUrl": "https://test.khota.app/app/1/plan",
+      "ttfb": 92,
+      "fails": []
+    },
+    {
+      "name": "attendance",
+      "path": "/attendance/1",
+      "role": "teacher",
+      "kind": "mobile",
+      "status": 200,
+      "html": 6305,
+      "css": 4900,
+      "js": 66528,
+      "fontMax": 55729,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51666",
+        "ibm-plex-sans-arabic-600.woff2:55729"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 193,
+      "ttiMs": 5007,
+      "finalUrl": "https://test.khota.app/attendance/1",
+      "ttfb": 109,
+      "fails": []
+    },
+    {
+      "name": "admin-adjusted",
+      "path": "/admin/adjusted",
+      "role": "admin",
+      "kind": "admin",
+      "status": 200,
+      "html": 6696,
+      "css": 4883,
+      "js": 66466,
+      "fontMax": 55698,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51671",
+        "ibm-plex-sans-arabic-600.woff2:55698"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 331,
+      "ttiMs": 5037,
+      "finalUrl": "https://test.khota.app/admin/adjusted",
+      "ttfb": 112,
+      "fails": []
+    },
+    {
+      "name": "eval",
+      "path": "/app/1/evaluation?period=2026-10",
+      "role": "parent",
+      "kind": "mobile",
+      "status": 200,
+      "html": 7408,
+      "css": 4900,
+      "js": 66528,
+      "fontMax": 55729,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51664",
+        "ibm-plex-sans-arabic-600.woff2:55729"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 210,
+      "ttiMs": 5184,
+      "finalUrl": "https://test.khota.app/app/1/evaluation?period=2026-10",
+      "ttfb": 102,
+      "fails": []
+    },
+    {
+      "name": "admin-dashboard",
+      "path": "/admin",
+      "role": "admin",
+      "kind": "admin",
+      "status": 200,
+      "html": 6483,
+      "css": 4883,
+      "js": 66463,
+      "fontMax": 55695,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51715",
+        "ibm-plex-sans-arabic-600.woff2:55695"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 284,
+      "ttiMs": 5022,
+      "finalUrl": "https://test.khota.app/admin",
+      "ttfb": 101,
+      "fails": []
+    },
+    {
+      "name": "admin-evaluations",
+      "path": "/admin/evaluations",
+      "role": "admin",
+      "kind": "admin",
+      "status": 200,
+      "html": 8406,
+      "css": 4883,
+      "js": 66463,
+      "fontMax": 55697,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51669",
+        "ibm-plex-sans-arabic-600.woff2:55697"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 466,
+      "ttiMs": 5028,
+      "finalUrl": "https://test.khota.app/admin/evaluations",
+      "ttfb": 112,
+      "fails": []
+    },
+    {
+      "name": "kid-garden",
+      "path": "/kid/home/garden",
+      "error": "TimeoutError: page.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[type=submit]')\u001b[22m\n",
+      "fails": [
+        "TimeoutError: page.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[type=submit]')\u001b[22m\n"
+      ]
+    },
+    {
+      "name": "kid-mushaf",
+      "path": "/kid/home/mushaf?surah=112",
+      "error": "TimeoutError: page.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[type=submit]')\u001b[22m\n",
+      "fails": [
+        "TimeoutError: page.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[type=submit]')\u001b[22m\n"
+      ]
+    },
+    {
+      "name": "weekly-reports",
+      "path": "/app/1/reports",
+      "role": "parent",
+      "kind": "mobile",
+      "status": 200,
+      "html": 4939,
+      "css": 4883,
+      "js": 66463,
+      "fontMax": 55695,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51715",
+        "ibm-plex-sans-arabic-600.woff2:55695"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 126,
+      "ttiMs": 5011,
+      "finalUrl": "https://test.khota.app/app/1/reports",
+      "ttfb": 115,
+      "fails": []
+    }
+  ]
+}

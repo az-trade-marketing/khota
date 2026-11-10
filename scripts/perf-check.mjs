@@ -46,6 +46,14 @@ async function login(context, role) {
     const c = credentials(role);
     if (!c) throw new Error(`no credentials for role ${role}`);
     const page = await context.newPage();
+    if (role === 'child') {
+        await page.goto(`${BASE}/kid`, { waitUntil: 'domcontentloaded' });
+        await page.fill('input[name=code]', c.login);
+        await page.fill('input[name=pin]', c.password);
+        await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }).catch(() => {}), page.click('form button')]);
+        await page.close();
+        return;
+    }
     await page.goto(`${BASE}/login`, { waitUntil: 'domcontentloaded' });
     await page.fill('input[name=login]', c.login);
     await page.fill('input[name=password]', c.password);
@@ -55,7 +63,7 @@ async function login(context, role) {
 
 async function measure(browser, screen, throttle) {
     const context = await browser.newContext({
-        viewport: { width: 360, height: 640 }, deviceScaleFactor: 1, locale: 'ar-EG', ignoreHTTPSErrors: true,
+        viewport: { width: 360, height: 640 }, deviceScaleFactor: 1, locale: 'ar-EG', ignoreHTTPSErrors: true, serviceWorkers: 'block',
         userAgent: 'Mozilla/5.0 (Linux; Android 7.0; Low-end) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0 Mobile Safari/537.36 KhotaPerf',
     });
     if (screen.role && screen.role !== 'guest') await login(context, screen.role);

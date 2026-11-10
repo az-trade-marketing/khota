@@ -1,4 +1,4 @@
-<div x-data="{ sel: <?php echo e($sel); ?> }" class="space-y-3">
+<div class="space-y-3">
     <div class="flex justify-between items-baseline">
         <h1 class="m-0 text-xl font-bold">خريطة السور</h1>
         <span class="text-[13px] text-muted">كل مربع = مقطع</span>
@@ -67,11 +67,10 @@ if (isset($__slots)) unset($__slots);
 ?>
     </div>
 
-    <div class="bg-white rounded-card p-1.5">
+    <div class="bg-white rounded-card p-1.5"
+         x-data x-on:click="const b = $event.target.closest('[data-n]'); if (!b) return; $el.querySelectorAll('[data-n].bg-mint').forEach((x) => x.classList.remove('bg-mint')); b.classList.add('bg-mint'); Livewire.dispatch('pick-surah', { surah: +b.dataset.n }); document.getElementById('surah-card').scrollIntoView({ block: 'nearest' })">
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $rows; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $r): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <button type="button" wire:key="row-<?php echo e($r['n']); ?>" aria-label="سورة <?php echo e($r['name']); ?>"
-                    x-on:click="sel = <?php echo e($r['n']); ?>; Livewire.dispatch('pick-surah', { surah: <?php echo e($r['n']); ?> }); document.getElementById('surah-card').scrollIntoView({ block: 'nearest' })"
-                    :class="sel === <?php echo e($r['n']); ?> ? 'bg-mint' : ''"
+            <button type="button" wire:key="row-<?php echo e($r['n']); ?>" data-n="<?php echo e($r['n']); ?>" aria-label="سورة <?php echo e($r['name']); ?>"
                     class="w-full flex items-center p-2 rounded-tile text-ink text-right <?php echo e($sel === $r['n'] ? 'bg-mint' : ''); ?>">
                 <span class="w-[74px] flex-shrink-0 flex flex-col text-right ml-2">
                     <span class="text-sm font-bold"><?php echo e($r['name']); ?></span>

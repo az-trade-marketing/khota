@@ -12,7 +12,7 @@
                class="w-full min-h-[52px] rounded-btn border border-pill-line px-3 text-2xl tracking-[0.5em] text-center">
         <x-field-error name="pin" />
     </div>
-    <button class="w-full min-h-[48px] rounded-btn bg-green text-white font-bold">ادخل البستان</button>
+    <button type="submit" class="w-full min-h-[48px] rounded-btn bg-green text-white font-bold">ادخل البستان</button>
 </form>
 <div class="text-center mt-4"><a href="{{ route('login') }}" class="text-sm text-muted">دخول الكبار</a></div>
 @endsection
