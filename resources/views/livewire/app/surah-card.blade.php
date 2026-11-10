@@ -12,6 +12,8 @@
                 <span class="w-[88px] flex-shrink-0 text-text-2 leading-4 ml-2">{{ $g['label'] }}</span>
                 <div class="flex-1 h-2 bg-track rounded overflow-hidden"><div class="h-2" style="width: {{ $pct }}%; background: {{ $cat['color'] }}"></div></div>
                 <span class="w-[72px] flex-shrink-0 text-xs font-bold mr-2" style="color: {{ $cat['text'] }}">{{ $g['s'] === null ? 'لسه' : $cat['label'].' '.ar($pct).'٪' }}</span>
+                @if ($audio)<button type="button" class="w-8 h-8 flex-shrink-0 text-deep" aria-label="اسمع المقطع وكرّره"
+                    x-on:click="$dispatch('khota-play', { surah: {{ $surah }}, from: {{ $g['from'] }}, to: {{ $g['to'] }}, wf: {{ $g['part'] ? $g['wf'] : 'null' }}, wt: {{ $g['part'] ? $g['wt'] : 'null' }}, child: {{ $child->id }}, preset: { each: 3, pause: 1 } })">▶</button>@endif
             </div>
         @endforeach
     </div>

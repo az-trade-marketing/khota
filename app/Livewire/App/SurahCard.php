@@ -102,7 +102,8 @@ class SurahCard extends Component
         return view('livewire.app.surah-card', [
             'name' => $quran->name($this->surah),
             'ayat' => $quran->ayatCount($this->surah),
-            'segs' => array_map(fn ($g) => $g + ['label' => $map->label($this->surah, $g, $segs)], $segs),
+            'segs' => array_map(fn ($g) => $g + ['label' => $map->label($this->surah, $g, $segs),
+                'part' => $g['from'] === $g['to'] && count(array_filter($segs, fn ($x) => $x['from'] === $g['from'] && $x['to'] === $g['from'])) > 1], $segs),
             'plan' => $plan,
             'canTeach' => $u->can('teach', $this->child),
             'canEdit' => SegmentationService::canEdit($u, $this->child),
@@ -110,6 +111,7 @@ class SurahCard extends Component
             'hasFamily' => $this->child->guardians()->wherePivot('family_teacher', true)->exists(),
             'ownerName' => $owner === 'parent' ? 'ولي الأمر (وهو المحفظ في البيت)' : $teacher,
             'teacherName' => $teacher,
+            'audio' => \App\Services\Audio\Audio::available(),
         ]);
     }
 }

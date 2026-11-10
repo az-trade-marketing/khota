@@ -12,6 +12,8 @@
                 <span class="w-[88px] flex-shrink-0 text-text-2 leading-4 ml-2"><?php echo e($g['label']); ?></span>
                 <div class="flex-1 h-2 bg-track rounded overflow-hidden"><div class="h-2" style="width: <?php echo e($pct); ?>%; background: <?php echo e($cat['color']); ?>"></div></div>
                 <span class="w-[72px] flex-shrink-0 text-xs font-bold mr-2" style="color: <?php echo e($cat['text']); ?>"><?php echo e($g['s'] === null ? 'لسه' : $cat['label'].' '.ar($pct).'٪'); ?></span>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($audio): ?><button type="button" class="w-8 h-8 flex-shrink-0 text-deep" aria-label="اسمع المقطع وكرّره"
+                    x-on:click="$dispatch('khota-play', { surah: <?php echo e($surah); ?>, from: <?php echo e($g['from']); ?>, to: <?php echo e($g['to']); ?>, wf: <?php echo e($g['part'] ? $g['wf'] : 'null'); ?>, wt: <?php echo e($g['part'] ? $g['wt'] : 'null'); ?>, child: <?php echo e($child->id); ?>, preset: { each: 3, pause: 1 } })">▶</button><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>

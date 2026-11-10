@@ -43,6 +43,10 @@
                         <div class="font-bold">سورة <?php echo e($it['name']); ?></div>
                         <div class="text-xs text-muted"><?php echo e($range($it)); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(isset($it['s']) && $it['s'] !== null): ?> · قوة <?php echo e(ar((int) round($it['s'] * 100))); ?>٪<?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?></div>
                     </a>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($k === 'new' && \App\Services\Audio\Audio::available()): ?>
+                        <button type="button" class="min-h-[40px] px-2 rounded-btn border border-deep text-deep text-xs font-bold mr-2"
+                                x-on:click="$dispatch('khota-play', { surah: <?php echo e($it['surah']); ?>, from: <?php echo e($it['from']); ?>, to: <?php echo e($it['to']); ?>, child: <?php echo e($child->id); ?>, preset: { each: 5, pause: 1 } })">اسمع وردّد</button>
+                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canTeach): ?>
                         <a href="<?php echo e(route('app.tasmee', [$child, 'surah' => $it['surah'], 'from' => $it['from'], 'to' => $it['to'], 'kind' => ['new' => 'new', 'near' => 'near_review', 'far' => 'far_review'][$k]])); ?>"
                            class="min-h-[40px] px-3 flex items-center rounded-btn bg-deep text-paper text-sm font-bold mr-2">سمّع</a>

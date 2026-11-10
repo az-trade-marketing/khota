@@ -7,7 +7,7 @@
     $chip = $child ? app(\App\Services\ChildSummary::class)->memorisedSurahs($child) : null;
 ?>
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-lite="<?php echo e(auth()->user()?->pref('lite') ? 1 : 0); ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -120,7 +120,26 @@
             ['tasmee', 'تسميع', 'app.tasmee', 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],
             ['eval', 'التقييم', 'app.eval', 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
         ]); ?>
-        <div id="player-dock"></div>
+        <?php if (isset($component)) { $__componentOriginale9bc60fe7fd292ff9d7847a0341f23d7 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginale9bc60fe7fd292ff9d7847a0341f23d7 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.player','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('player'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginale9bc60fe7fd292ff9d7847a0341f23d7)): ?>
+<?php $attributes = $__attributesOriginale9bc60fe7fd292ff9d7847a0341f23d7; ?>
+<?php unset($__attributesOriginale9bc60fe7fd292ff9d7847a0341f23d7); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginale9bc60fe7fd292ff9d7847a0341f23d7)): ?>
+<?php $component = $__componentOriginale9bc60fe7fd292ff9d7847a0341f23d7; ?>
+<?php unset($__componentOriginale9bc60fe7fd292ff9d7847a0341f23d7); ?>
+<?php endif; ?>
         <nav class="grid grid-cols-4 bg-white border-t border-line px-1.5 pt-1.5 pb-2.5 sticky bottom-0 z-20" aria-label="التنقل">
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $tabs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as [$k, $label, $route, $icon]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Route::has($route)): ?>

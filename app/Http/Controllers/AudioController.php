@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Child;
+use App\Models\Reciter;
+use App\Policies\ChildPolicy;
+use App\Services\Audio\AudioStore;
+use App\Services\Settings;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
+
+/** Recitation audio (AUDIO.md §3–4): signed cacheable per-ayah files (Range), per-surah manifest, listening log. */
+class AudioController extends Controller
+{
+    /** Signed (no expiry → stable, cacheable) per-ayah file. BinaryFileResponse handles Range requests. */
+    public function file(Request $r, string $slug, string $q, int $surah, int $ayah)
+    {
+        abort_unless(in_array($q, ['low', 'std'], true), 404);
+        $rec = Reciter::where('slug', $slug)->where('active', true)->firstOrFail();
+        $row = DB::table('ayah_audio')->where(['reciter_id' => $rec->id, 'surah_no' => $surah, 'ayah_no' => $ayah])->first();
+        abort_unless($row, 404);
+        $path = AudioStore::path($q === 'low' ? $row->path_low : $row->path_std);
+        abort_unless(is_file($path), 404);
+
+        return response()->file($path, ['Content-Type' => 'audio/mpeg', 'Cache-Control' => 'private, max-age=31536000, immutable', 'Accept-Ranges' => 'bytes', 'X-Robots-Tag' => 'noindex']);
+    }
+
+    /** Which reciter a viewer uses: own pref → child's suggested → dar default. */
+    public static function reciterFor(?\App\Models\User $u, ?Child $c, ?string $asked = null): ?Reciter
+    {
+        $q = Reciter::where('active', true);
+        foreach ([$asked, $u?->pref('reciter'), $c?->prefs['reciter'] ?? null, $c?->suggested_reciter, app(Settings::class)->get('default_reciter')] as $slug) {
+            if ($slug && ($r = (clone $q)->where('slug', $slug)->first())) {
+                return $r;
+            }
+        }
+
+        return Reciter::default();
+    }
+
+    private function viewer(Request $r): array
+    {
+        $u = $r->user();
+        $kid = $r->session()->get('kid_child_id') ? Child::find($r->session()->get('kid_child_id')) : null;
+        abort_unless($u || $kid, 403);
+
+        return [$u, $kid];
+    }
+
+    public function manifest(Request $r, int $surah)
+    {
+        [$u, $kid] = $this->viewer($r);
+        $child = $kid ?? ($r->query('child') ? Child::find($r->query('child')) : null);
+        if ($child && $u && ! $kid) {
+            abort_unless($u->can('view', $child), 403);
+        }
+        $rec = self::reciterFor($kid ? null : $u, $child, $r->query('reciter'));
+        abort_unless($rec && $surah >= 1 && $surah <= 114, 404);
+        $from = max(1, (int) $r->query('from', 1));
+        $to = (int) $r->query('to', 999);
+        $audio = DB::table('ayah_audio')->where('reciter_id', $rec->id)->where('surah_no', $surah)->whereBetween('ayah_no', [$from, $to])->orderBy('ayah_no')->get(['ayah_no', 'duration_ms']);
+        $timings = $rec->has_word_timings ? DB::table('ayah_audio_words')->where('reciter_id', $rec->id)->where('surah_no', $surah)->whereBetween('ayah_no', [$from, $to])->pluck('timings', 'ayah_no') : collect();
+        $offsets = [];
+        if ($timings->isNotEmpty()) {
+            $tOff = DB::table('ayat')->where('surah_no', $surah)->whereBetween('ayah_no', [$from, $to])->pluck('text_offset', 'ayah_no');
+            foreach (DB::table('ayah_words')->where('surah_no', $surah)->whereBetween('ayah_no', [$from, $to])->orderBy('ayah_no')->orderBy('word_no')->get(['ayah_no', 'word_no', 'char_start', 'char_end']) as $w) {
+                $o = (int) ($tOff[$w->ayah_no] ?? 0);
+                $offsets[$w->ayah_no][$w->word_no] = [$w->char_start - $o, $w->char_end - $o];
+            }
+        }
+        $lite = $u?->pref('lite', false);
+        $items = $audio->map(function ($a) use ($rec, $surah, $timings, $offsets) {
+            $t = isset($timings[$a->ayah_no]) ? json_decode($timings[$a->ayah_no], true) : null;
+
+            return [
+                'a' => (int) $a->ayah_no, 'd' => (int) $a->duration_ms,
+                'u' => URL::signedRoute('audio.file', ['slug' => $rec->slug, 'q' => 'std', 'surah' => $surah, 'ayah' => $a->ayah_no], absolute: false),
+                'l' => URL::signedRoute('audio.file', ['slug' => $rec->slug, 'q' => 'low', 'surah' => $surah, 'ayah' => $a->ayah_no], absolute: false),
+                // [word, start, end, charStart, charEnd] (offsets in the DISPLAYED ayah text)
+                't' => $t ? array_map(fn ($x) => [$x[0], $x[1], $x[2], ...($offsets[$a->ayah_no][$x[0]] ?? [0, 0])], $t) : null,
+            ];
+        })->values();
+
+        return response()->json([
+            'reciter' => ['slug' => $rec->slug, 'name' => $rec->name_ar, 'timings' => $rec->has_word_timings, 'basmala' => $rec->includes_basmala],
+            'reciters' => Reciter::where('active', true)->orderBy('sort')->get(['slug', 'name_ar', 'has_word_timings'])->map(fn ($x) => [$x->slug, $x->name_ar, $x->has_word_timings]),
+            'surah' => $surah, 'name' => app(\App\Services\Quran\QuranRepo::class)->name($surah), 'lite' => (bool) $lite, 'items' => $items,
+        ], 200, ['Cache-Control' => 'private, max-age=600']);
+    }
+
+    public function setReciter(Request $r)
+    {
+        [$u, $kid] = $this->viewer($r);
+        $slug = (string) $r->input('reciter');
+        abort_unless(Reciter::where('slug', $slug)->where('active', true)->exists(), 422);
+        if ($kid) {
+            $kid->forceFill(['prefs' => array_merge($kid->prefs ?? [], ['reciter' => $slug])])->save();
+        } else {
+            $u->setPref('reciter', $slug);
+        }
+
+        return response()->noContent();
+    }
+
+    /** Listening log (one row per child/range/day) + listening task progress (completed range repeats). */
+    public function log(Request $r)
+    {
+        [$u, $kid] = $this->viewer($r);
+        $d = $r->validate(['child' => 'nullable|integer', 'surah' => 'required|integer|min:1|max:114', 'from' => 'required|integer|min:1', 'to' => 'required|integer|min:1',
+            'repeats' => 'required|integer|min:0|max:100', 'seconds' => 'required|integer|min:0|max:7200', 'task' => 'nullable|integer']);
+        $child = $kid ?? (isset($d['child']) ? Child::find($d['child']) : null);
+        if (! $child || ($u && ! $kid && ! $u->can('view', $child))) {
+            return response()->noContent();
+        }
+        $key = ['child_id' => $child->id, 'surah_no' => $d['surah'], 'ayah_from' => $d['from'], 'ayah_to' => $d['to'], 'day' => now()->toDateString()];
+        $row = DB::table('listening_log')->where($key)->first();
+        if ($row) {
+            DB::table('listening_log')->where('id', $row->id)->update(['repeats_completed' => $row->repeats_completed + $d['repeats'], 'seconds_listened' => $row->seconds_listened + $d['seconds'], 'updated_at' => now()]);
+        } else {
+            DB::table('listening_log')->insert($key + ['task_id' => $d['task'] ?? null, 'repeats_completed' => $d['repeats'], 'seconds_listened' => $d['seconds'], 'created_at' => now(), 'updated_at' => now()]);
+        }
+        if (! empty($d['task']) && $d['repeats'] > 0) {
+            $t = DB::table('listening_tasks')->where('id', $d['task'])->where('child_id', $child->id)->first();
+            if ($t && ! $t->completed_at) {
+                $done = $t->done_repeats + $d['repeats'];
+                DB::table('listening_tasks')->where('id', $t->id)->update(['done_repeats' => $done, 'completed_at' => $done >= $t->repeat_range ? now() : null, 'updated_at' => now()]);
+            }
+        }
+
+        return response()->noContent();
+    }
+}

@@ -2,6 +2,7 @@
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import { normalizeAr, arDigits } from './ar';
 import './offline-queue';
+import './player';
 
 // helpers used by inline Alpine expressions (must exist before Alpine starts)
 window.khotaNorm = normalizeAr;

@@ -43,6 +43,10 @@
                         <div class="font-bold">سورة {{ $it['name'] }}</div>
                         <div class="text-xs text-muted">{{ $range($it) }}@if (isset($it['s']) && $it['s'] !== null) · قوة {{ ar((int) round($it['s'] * 100)) }}٪@endif</div>
                     </a>
+                    @if ($k === 'new' && \App\Services\Audio\Audio::available())
+                        <button type="button" class="min-h-[40px] px-2 rounded-btn border border-deep text-deep text-xs font-bold mr-2"
+                                x-on:click="$dispatch('khota-play', { surah: {{ $it['surah'] }}, from: {{ $it['from'] }}, to: {{ $it['to'] }}, child: {{ $child->id }}, preset: { each: 5, pause: 1 } })">اسمع وردّد</button>
+                    @endif
                     @if ($canTeach)
                         <a href="{{ route('app.tasmee', [$child, 'surah' => $it['surah'], 'from' => $it['from'], 'to' => $it['to'], 'kind' => ['new' => 'new', 'near' => 'near_review', 'far' => 'far_review'][$k]]) }}"
                            class="min-h-[40px] px-3 flex items-center rounded-btn bg-deep text-paper text-sm font-bold mr-2">سمّع</a>

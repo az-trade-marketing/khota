@@ -15,6 +15,12 @@ Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest')
 Route::get('/dar-logo', [FileController::class, 'darLogo'])->name('dar.logo');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
 
+// Recitation audio (signed, cacheable, Range) + manifest/log for logged-in users or kid sessions
+Route::get('/audio/{slug}/{q}/{surah}/{ayah}.mp3', [App\Http\Controllers\AudioController::class, 'file'])->whereNumber(['surah', 'ayah'])->middleware('signed')->name('audio.file');
+Route::get('/audio-manifest/{surah}', [App\Http\Controllers\AudioController::class, 'manifest'])->whereNumber('surah')->name('audio.manifest');
+Route::post('/audio-log', [App\Http\Controllers\AudioController::class, 'log'])->middleware('throttle:120,1')->name('audio.log');
+Route::post('/audio-reciter', [App\Http\Controllers\AudioController::class, 'setReciter'])->name('audio.reciter');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:30,1');

@@ -7,7 +7,8 @@
         "lint:js": "eslint resources/js",
         "lint:css": "stylelint \"public/build/assets/*.css\"",
         "lint": "npm run lint:js && npm run lint:css",
-        "perf": "node scripts/perf-check.mjs"
+        "perf": "node scripts/perf-check.mjs",
+        "test:js": "node --test tests/js/*.test.mjs"
     },
     "browserslist": [
         "chrome >= 80",

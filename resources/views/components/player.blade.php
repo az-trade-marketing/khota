@@ -1,0 +1,46 @@
+{{-- Shared mini player (AUDIO.md §4): 56px bar above the bottom nav + settings sheet («كرّر واحفظ»). Rendered only when a reciter exists. --}}
+@if (\App\Services\Audio\Audio::available())
+<div x-data="khotaPlayer()" x-cloak>
+    <div x-show="on" class="bg-deep text-paper h-14 px-2 flex items-center sticky bottom-[70px] z-20 max-w-[640px] mx-auto" role="region" aria-label="المشغل">
+        <button type="button" class="w-11 h-11 flex items-center justify-center rounded-full bg-white bg-opacity-10" x-on:click="toggle()" :aria-label="playing ? 'إيقاف مؤقت' : 'تشغيل'">
+            <svg x-show="!playing" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>
+            <svg x-show="playing" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+        </button>
+        <button type="button" class="w-10 h-11 mr-1" x-on:click="next()" aria-label="الآية الجاية">⏮</button>
+        <button type="button" class="w-10 h-11" x-on:click="prev()" aria-label="الآية اللي فاتت">⏭</button>
+        <div class="flex-1 min-w-0 mr-1 leading-4" x-on:click="open = true">
+            <div class="text-[13px] font-bold truncate" x-text="err || label()"></div>
+            <div class="text-[11px] text-head-sub truncate"><span x-text="m ? m.reciter.name : ''"></span><span x-show="wait > 0" x-text="' · ردّد… ' + ar(wait)"></span></div>
+        </div>
+        <button type="button" class="w-10 h-11" x-on:click="open = !open" aria-label="إعدادات كرّر واحفظ">⌃</button>
+        <button type="button" class="w-10 h-11" x-on:click="close()" aria-label="قفل المشغل">✕</button>
+    </div>
+    <div x-show="open && on" class="fixed top-0 bottom-0 left-0 right-0 z-40 bg-ink bg-opacity-30" x-on:click="open = false"></div>
+    <div x-show="open && on" role="dialog" aria-modal="true" aria-label="كرّر واحفظ" class="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-2xl p-4 max-w-[640px] mx-auto max-h-[80vh] overflow-y-auto space-y-3 text-ink">
+        <div class="flex justify-between items-center"><strong>كرّر واحفظ</strong><button type="button" class="w-11 h-11 text-muted" x-on:click="open = false" aria-label="إغلاق">✕</button></div>
+        @php($pill = "m-[3px] min-h-[36px] px-3 rounded-full text-[13px] font-bold border-[1.5px]")
+        <template x-for="row in [['each','كرّر كل آية',[1,2,3,5,10,20,0]],['range','كرّر المدى كله',[1,2,3,5,10,20,0]],['pause','وقفة للترديد',[0,0.5,1,1.5,2]],['speed','السرعة',[0.75,1,1.25]],['sleep','إيقاف بعد (دقيقة)',[0,10,20,30]]]" :key="row[0]">
+            <div><div class="text-xs text-muted mb-1" x-text="row[1]"></div>
+                <div class="flex flex-wrap -m-[3px]">
+                    <template x-for="v in row[2]" :key="v">
+                        <button type="button" class="{{ $pill }}" :class="s[row[0]] === v ? 'bg-deep border-deep text-paper' : 'bg-white border-pill-line'" x-on:click="set(row[0], v)"
+                                x-text="row[0] === 'pause' ? (v === 0 ? 'بدون' : ar(v) + '×') : (row[0] === 'speed' ? ar(v) + '×' : (v === 0 ? (row[0] === 'sleep' ? 'لا' : '∞') : ar(v)))"></button>
+                    </template>
+                </div>
+            </div>
+        </template>
+        <div class="flex flex-wrap -m-[3px]">
+            <button type="button" class="{{ $pill }}" :class="s.cumulative ? 'bg-deep border-deep text-paper' : 'bg-white border-pill-line'" x-on:click="set('cumulative', !s.cumulative)">تراكمي</button>
+            <button type="button" class="{{ $pill }}" :class="s.hide ? 'bg-deep border-deep text-paper' : 'bg-white border-pill-line'" x-on:click="s.hide = !s.hide; s.hide ? applyHide() : document.querySelectorAll('.khota-hide').forEach((e) => e.classList.remove('khota-hide'))">اختبر نفسك</button>
+        </div>
+        <div x-show="m && m.reciters.length > 1">
+            <div class="text-xs text-muted mb-1">القارئ</div>
+            <div class="flex flex-wrap -m-[3px]">
+                <template x-for="r in (m ? m.reciters : [])" :key="r[0]">
+                    <button type="button" class="{{ $pill }}" :class="m && m.reciter.slug === r[0] ? 'bg-deep border-deep text-paper' : 'bg-white border-pill-line'" x-on:click="reciter(r[0])" x-text="r[1] + (r[2] ? '' : ' (بدون تعليم الكلمات)')"></button>
+                </template>
+            </div>
+        </div>
+    </div>
+</div>
+@endif

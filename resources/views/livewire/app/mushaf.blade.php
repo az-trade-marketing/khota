@@ -38,7 +38,8 @@
             @foreach ($ayat as $a)
                 @if ($a['a'] === 1)
                     @if ($cur !== null)</div><div class="font-quran text-[24px] leading-[2.1] text-justify text-ink">@endif
-                    <div class="bg-deep text-banner-gold rounded text-center py-1.5 my-2 font-quran text-xl font-bold" role="heading" aria-level="2">سورة {{ app(\App\Services\Quran\QuranRepo::class)->name($a['s']) }}</div>
+                    <div class="bg-deep text-banner-gold rounded text-center py-1.5 my-2 font-quran text-xl font-bold relative" role="heading" aria-level="2">سورة {{ app(\App\Services\Quran\QuranRepo::class)->name($a['s']) }}
+                        @if ($audio)<button type="button" class="absolute top-0 bottom-0 left-2 w-10 font-sans text-base" aria-label="شغّل السورة" x-on:click.stop="$dispatch('khota-play', { surah: {{ $a['s'] }}, child: {{ $child->id }} })">▶</button>@endif</div>
                     @if ($a['s'] !== 1 && $a['s'] !== 9)
                         <div class="text-center font-quran text-[22px] my-1">{{ $basmala }}</div>
                     @endif
@@ -47,7 +48,7 @@
                 @php($k = $a['s'].':'.$a['a'])
                 @php($c = $overlayMap[$k] ?? 'none')
                 <span data-k="{{ $k }}" class="cursor-pointer rounded px-[3px] mx-[1px] {{ ! $lite ? ($tint[$c] ?? '') : '' }}"
-                      :class="sel === '{{ $k }}' ? '!bg-gold-soft shadow-[inset_0_-2px_0_#B7862B]' : ''">{{ $a['t'] }}@if ($lite && $overlay)<span class="{{ $dot[$c] }} text-sm align-top">●</span>@endif <span class="text-ornament text-[18px]">﴿{{ ar($a['a']) }}﴾</span></span>
+                      :class="sel === '{{ $k }}' ? '!bg-gold-soft shadow-[inset_0_-2px_0_#B7862B]' : ''"><span data-t>{{ $a['t'] }}</span>@if ($lite && $overlay)<span class="{{ $dot[$c] }} text-sm align-top">●</span>@endif <span class="text-ornament text-[18px]">﴿{{ ar($a['a']) }}﴾</span></span>
             @endforeach
         </div>
         @if ($canMore)
@@ -117,6 +118,14 @@
                     <span class="text-xs text-muted">مفيش أخطاء متسجلة.</span>
                 @endforelse
             </div>
+            @if ($audio)
+            <div class="flex">
+                <button type="button" class="flex-1 min-h-[48px] rounded-btn border-[1.5px] border-deep text-deep text-sm font-bold" wire:click="$set('sheet', null)"
+                        x-on:click="sel = null; $dispatch('khota-play', { surah: {{ $info['s'] }}, from: {{ $info['a'] }}, child: {{ $child->id }} })">▶ استمع</button>
+                <button type="button" class="flex-1 mr-2 min-h-[48px] rounded-btn border-[1.5px] border-deep text-deep text-sm font-bold" wire:click="$set('sheet', null)"
+                        x-on:click="sel = null; $dispatch('khota-play', { surah: {{ $info['s'] }}, from: {{ $info['a'] }}, to: {{ $info['a'] }}, child: {{ $child->id }}, sheet: true, preset: { each: 5, pause: 1 } })">كرّر واحفظ</button>
+            </div>
+            @endif
             <div class="flex">
                 @if ($canTeach && \Illuminate\Support\Facades\Route::has('app.tasmee'))
                     <a href="{{ route('app.tasmee', [$child, 'surah' => $info['s'], 'from' => $info['a']]) }}" class="flex-1 min-h-[48px] flex items-center justify-center rounded-btn bg-deep text-paper text-sm font-bold">سمّع من هنا</a>

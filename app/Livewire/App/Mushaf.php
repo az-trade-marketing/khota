@@ -160,6 +160,7 @@ class Mushaf extends Component
             'info' => $this->sheetData(),
             'canTeach' => $u->can('teach', $this->child),
             'pageJuz' => $ayat[0]['juz'] ?? null,
+            'audio' => \App\Services\Audio\Audio::available(),
         ])->layout('layouts.app', ['child' => $this->child, 'tab' => 'mushaf', 'title' => 'المصحف', 'quranFont' => true]);
     }
 }
