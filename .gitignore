@@ -34,3 +34,6 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /storage/app/quran/
+/storage/framework/testing/
+/storage/framework/cache/laravel-excel/
+/storage/framework/mpdf/
