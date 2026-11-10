@@ -69,12 +69,12 @@
 - [x] AU5 Offline audio + وضع خفيف
 - [x] N1 Parent home
 - [x] N2 Child garden + streak + badges
-- [ ] N3 Weekly parent report + WhatsApp
-- [ ] N4 PWA manifest/install/offline shell/icons
-- [ ] N5 Fees module
-- [ ] N6 Security pass
-- [ ] N6b Help sheets + quick guides + privacy page
-- [ ] N6c Performance pass (numbers in DECISIONS.md)
+- [x] N3 Weekly parent report + WhatsApp
+- [x] N4 PWA manifest/install/offline shell/icons
+- [x] N5 Fees module
+- [x] N6 Security pass
+- [x] N6b Help sheets + quick guides + privacy page
+- [x] N6c Performance pass (numbers in DECISIONS.md)
 - [ ] N7 scripts/deploy-live.sh (do not run)
 - [ ] P5.ACC HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag
 
