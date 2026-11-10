@@ -1,9 +1,19 @@
 <?php
 
+use App\Http\Controllers\Auth\InviteController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\ConsentController;
+use App\Http\Controllers\FileController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KidController;
+use App\Http\Controllers\ManifestController;
+use App\Livewire;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest');
+Route::get('/dar-logo', [FileController::class, 'darLogo'])->name('dar.logo');
+Route::view('/privacy', 'pages.privacy')->name('privacy');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
@@ -11,17 +21,47 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-Route::get('/manifest.webmanifest', App\Http\Controllers\ManifestController::class)->name('manifest');
-Route::get('/kid', fn () => view('auth.login'))->name('kid.login'); // replaced in A4 (child PIN login)
-Route::get('/dar-logo', fn () => abort(404))->name('dar.logo');      // replaced in A3
+// One-time invite / reset links (72 h)
+Route::get('/invite/{token}', [InviteController::class, 'show'])->name('invite.show')->middleware('throttle:30,1');
+Route::post('/invite/{token}', [InviteController::class, 'accept'])->name('invite.accept')->middleware('throttle:10,1');
+
+// Child (kid) mode: PIN login on a shared device, or entered from the parent account
+Route::get('/kid', [KidController::class, 'loginForm'])->name('kid.login');
+Route::post('/kid', [KidController::class, 'login'])->name('kid.login.post')->middleware('throttle:20,1');
+Route::middleware('kid')->prefix('kid/home')->group(function () {
+    Route::get('/', [KidController::class, 'home'])->name('kid.home');
+    Route::post('/exit', [KidController::class, 'exit'])->name('kid.exit');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/', HomeController::class)->name('home');
     Route::get('/password/change', [PasswordController::class, 'show'])->name('password.change');
     Route::post('/password/change', [PasswordController::class, 'save'])->name('password.change.save');
+    Route::get('/consent', [ConsentController::class, 'show'])->name('consent.show');
+    Route::post('/consent', [ConsentController::class, 'accept'])->name('consent.accept');
+    Route::get('/kid/enter/{child}', [KidController::class, 'enter'])->name('kid.enter');
 
-    // Shells (A2) — temporary landing targets
-    Route::get('/admin', fn () => 'admin')->name('admin.dashboard');
-    Route::get('/app', fn () => 'app')->name('app.map');
-    Route::get('/parent', fn () => 'parent')->name('parent.home');
+    // ---------- Admin (owner/admin/supervisor) ----------
+    Route::prefix('admin')->name('admin.')->middleware('role:owner|admin|supervisor')->group(function () {
+        Route::get('/', Livewire\Admin\Dashboard::class)->name('dashboard');
+        Route::get('/halaqat', Livewire\Admin\Halaqat::class)->name('halaqat');
+        Route::get('/teachers', Livewire\Admin\Teachers::class)->name('teachers');
+        Route::get('/children', Livewire\Admin\Children::class)->name('children');
+        Route::get('/children/{child}', Livewire\Admin\ChildShow::class)->name('children.show');
+        Route::get('/children-template', [FileController::class, 'childrenTemplate'])->name('children.template');
+        Route::get('/children/{child}/export', [FileController::class, 'childExport'])->name('children.export');
+        Route::get('/parents', Livewire\Admin\Parents::class)->name('parents');
+        Route::get('/users', Livewire\Admin\Users::class)->name('users');
+        Route::get('/settings', Livewire\Admin\Settings::class)->name('settings');
+        Route::get('/audit', Livewire\Admin\Audit::class)->name('audit');
+    });
+
+    // ---------- Teacher / parent mobile app ----------
+    Route::middleware('consent')->group(function () {
+        Route::get('/app', [HomeController::class, 'app'])->name('app.home');
+        Route::prefix('app/{child}')->name('app.')->middleware('can:view,child')->group(function () {
+            Route::get('/', Livewire\App\SurahMap::class)->name('map');
+        });
+        Route::get('/parent', Livewire\Parent\Home::class)->name('parent.home');
+    });
 });

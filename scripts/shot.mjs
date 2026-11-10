@@ -1,11 +1,40 @@
-// usage: node scripts/shot.mjs <url> <out-prefix> [cookieJSON]
-import { chromium } from '/opt/khota-playwright/node_modules/playwright/index.mjs';
-const [url, out] = process.argv.slice(2);
+// Screenshot helper (visual verification rule). usage:
+//   node scripts/shot.mjs <path> <out-prefix> [role] [--w=390,1440] [--name=<login-name-substring>]
+// Logs in with ACCOUNTS-STAGING.txt credentials for [role] (first match, or the line containing --name).
+import fs from 'node:fs';
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= '/opt/khota-playwright/browsers';
+const { chromium } = await import('/opt/khota-playwright/node_modules/playwright/index.mjs');
+const pos = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
+const [path, out, role] = pos;
+const BASE = opt.base || 'https://test.khota.app';
+const widths = (opt.w || '390,1440').split(',').map(Number);
+function cred(role) {
+  const lines = fs.readFileSync(new URL('../ACCOUNTS-STAGING.txt', import.meta.url), 'utf8').split('\n');
+  for (const l of lines) {
+    const m = l.match(/role:\s*(\S+)\s*\|\s*login:\s*(\S+)\s*\|\s*password:\s*(\S+)/);
+    if (m && m[1] === role && (!opt.name || l.includes(opt.name))) return { login: m[2], password: m[3] };
+  }
+  throw new Error('no account for ' + role);
+}
 const b = await chromium.launch();
-for (const [w, h] of [[390, 844], [1440, 900]]) {
-  const p = await b.newPage({ viewport: { width: w, height: h } });
-  await p.goto(url, { waitUntil: 'networkidle' });
-  await p.screenshot({ path: `${out}-${w}.png`, fullPage: true });
-  await p.close();
+for (const w of widths) {
+  const ctx = await b.newContext({ viewport: { width: w, height: w < 800 ? 844 : 900 }, locale: 'ar-EG' });
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  p.on('pageerror', (e) => errors.push(String(e)));
+  if (role) {
+    const c = cred(role);
+    await p.goto(BASE + '/login');
+    await p.fill('input[name=login]', c.login);
+    await p.fill('input[name=password]', c.password);
+    await Promise.all([p.waitForNavigation(), p.click('button[type=submit]')]);
+  }
+  await p.goto(BASE + path, { waitUntil: 'networkidle' });
+  if (opt.click) { await p.click(opt.click); await p.waitForTimeout(600); }
+  await p.screenshot({ path: `${out}-${w}.png`, fullPage: opt.full !== '0' });
+  console.log(`${out}-${w}.png`, p.url(), errors.length ? 'CONSOLE ERRORS: ' + errors.join(' | ') : '');
+  await ctx.close();
 }
 await b.close();

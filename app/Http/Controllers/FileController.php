@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Child;
+use App\Services\ChildDataService;
+use App\Services\Settings;
+use Illuminate\Support\Facades\Storage;
+
+class FileController extends Controller
+{
+    public function darLogo(Settings $s)
+    {
+        $p = $s->get('dar_logo');
+        abort_unless($p && Storage::disk('local')->exists($p), 404);
+
+        return response()->file(Storage::disk('local')->path($p), ['Cache-Control' => 'public, max-age=86400']);
+    }
+
+    public function childrenTemplate()
+    {
+        abort_unless(auth()->user()->can('children.manage'), 403);
+
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\ChildrenTemplate, 'khota-children-template.xlsx');
+    }
+
+    /** Admin: download ALL data of one child as JSON (CLAUDE.md §3), audited. */
+    public function childExport(Child $child, ChildDataService $svc)
+    {
+        abort_unless(auth()->user()->can('children.data_export'), 403);
+        $json = json_encode($svc->export($child), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        activity('children')->causedBy(auth()->user())->performedOn($child)->log('child data exported');
+
+        return response($json, 200, [
+            'Content-Type' => 'application/json; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.$child->code.'-data.json"',
+        ]);
+    }
+}

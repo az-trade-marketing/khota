@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#123B2E">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ $title ?? 'لوحة الإدارة' }} · خُطى</title>
+    <link rel="preload" href="/fonts/ibm-plex-sans-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/ibm-plex-sans-arabic-600.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="manifest" href="/manifest.webmanifest">
+    @livewireScriptConfig
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-paper text-ink min-h-screen" x-data="{ nav: false }">
+@php($navGroups = \App\Support\Nav::admin(auth()->user()))
+<div class="lg:flex min-h-screen">
+    {{-- Sidebar: fixed on desktop, drawer < 1024px --}}
+    <aside class="bg-deep text-paper w-64 flex-shrink-0 fixed top-0 bottom-0 right-0 z-40 overflow-y-auto hidden lg:block lg:static"
+           :class="{ '!block': nav }">
+        <div class="px-5 pt-5 pb-3 border-b border-white border-opacity-10">
+            <x-wordmark :size="24" color="#F7F5EF" :with-dar="false" />
+            <div class="text-sm text-head-sub mt-1">{{ $settings->get('dar_name') }}</div>
+        </div>
+        <nav class="py-3" aria-label="القائمة">
+            @foreach ($navGroups as $g)
+                <div class="px-5 pt-3 pb-1 text-xs text-head-sub">{{ $g['label'] }}</div>
+                @foreach ($g['items'] as $it)
+                    @php($on = request()->routeIs($it['route'].'*'))
+                    <a href="{{ route($it['route']) }}" wire:navigate.hover
+                       class="flex items-center mx-2 px-3 min-h-[44px] rounded-btn text-[15px] {{ $on ? 'bg-white bg-opacity-10 font-bold text-white' : 'text-white text-opacity-90 hover:bg-white hover:bg-opacity-5' }}">
+                        <x-icon :d="$it['icon']" :size="19" class="ml-3 flex-shrink-0 opacity-90" />{{ $it['label'] }}
+                    </a>
+                @endforeach
+            @endforeach
+        </nav>
+        <div class="px-5 py-4 border-t border-white border-opacity-10 text-sm">
+            <div class="font-bold">{{ auth()->user()->name }}</div>
+            <div class="text-head-sub text-xs">{{ auth()->user()->roleLabel() }}</div>
+            <div class="mt-3 flex items-center space-x-reverse space-x-3">
+                @if (auth()->user()->hasAnyRole(['teacher', 'parent']))
+                    <a href="{{ route('app.home') }}" class="underline text-white">التطبيق</a>
+                @endif
+                <a href="{{ route('password.change') }}" class="underline text-white">كلمة السر</a>
+                <form method="POST" action="{{ route('logout') }}" class="inline">@csrf<button class="underline text-white">خروج</button></form>
+            </div>
+        </div>
+    </aside>
+    <div x-show="nav" x-cloak class="fixed top-0 bottom-0 left-0 right-0 bg-ink bg-opacity-40 z-30 lg:hidden" @click="nav = false"></div>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+        <header class="bg-white border-b border-line h-14 flex items-center px-4 lg:px-8">
+            <button class="lg:hidden w-11 h-11 -mr-2 ml-2 flex items-center justify-center rounded-btn" @click="nav = true" aria-label="القائمة">
+                <x-icon d="M4 6h16M4 12h16M4 18h16" />
+            </button>
+            <h1 class="text-lg font-bold flex-1 truncate">{{ $title ?? 'لوحة الإدارة' }}</h1>
+            {{ $actions ?? '' }}
+        </header>
+        <main class="flex-1 p-4 lg:p-8 max-w-[1280px] w-full">
+            @if (session('status'))
+                <div role="status" class="mb-4 bg-mint text-deep rounded-btn px-4 py-3 text-sm">{{ session('status') }}</div>
+            @endif
+            {{ $slot ?? '' }}
+            @yield('content')
+        </main>
+        <x-az-footer />
+    </div>
+</div>
+<x-toast />
+</body>
+</html>

@@ -14,11 +14,28 @@ class HomeController extends Controller
             return redirect()->route('admin.dashboard');
         }
         if ($u->hasRole('teacher')) {
-            return redirect()->route('app.map');
+            return redirect()->route('app.home');
         }
         if ($u->hasRole('parent')) {
             return redirect()->route('parent.home');
         }
         abort(403, 'الحساب ده مالوش دور في النظام لسه. كلم إدارة الدار.');
+    }
+
+    /** /app → last opened child (if still visible) or the first one in the switcher. */
+    public function app(Request $request)
+    {
+        $u = $request->user();
+        $q = \App\Policies\ChildPolicy::visibleQuery($u)->where('status', 'active');
+        $last = $u->pref('last_child_id');
+        $child = ($last ? (clone $q)->whereKey($last)->first() : null) ?? $q->orderBy('name')->first();
+        if ($child && $u->can('view', $child)) {
+            return redirect()->route('app.map', $child);
+        }
+        if ($u->hasRole('parent')) {
+            return redirect()->route('parent.home');
+        }
+
+        return view('app-empty');
     }
 }

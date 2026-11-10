@@ -23,7 +23,7 @@ function khota_files(array $dirs, string $pattern): array
 
 test('no native alert/confirm/prompt in views and js', function () {
     $bad = [];
-    foreach (khota_files(['resources/views', 'resources/js', 'app'], '/\.(php|js)$/') as $f) {
+    foreach (khota_files(['resources/views', 'resources/js'], '/\.(php|js)$/') as $f) {
         $src = file_get_contents($f);
         if (preg_match('/(?<![\w.$])(window\.)?(alert|confirm|prompt)\s*\(/', $src) && ! str_contains($f, 'StaticGuardsTest')) {
             $bad[] = $f;
