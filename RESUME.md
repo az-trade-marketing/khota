@@ -75,7 +75,7 @@
 - [x] N6 Security pass
 - [x] N6b Help sheets + quick guides + privacy page
 - [x] N6c Performance pass (numbers in DECISIONS.md)
-- [ ] N7 scripts/deploy-live.sh (do not run)
+- [x] N7 scripts/deploy-live.sh (do not run)
 - [ ] P5.ACC HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag
 
 ## Next step

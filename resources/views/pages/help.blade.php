@@ -12,6 +12,7 @@
             <a href="{{ route('guide.pdf', $role) }}" target="_blank" class="block text-green font-bold min-h-[36px]">اطبع {{ config('help.guides.'.$role)[0] }} (PDF)</a>
         @endforeach
         <a href="{{ route('privacy') }}" class="block text-muted min-h-[36px]">سياسة خصوصية بيانات الأطفال</a>
+        <a href="{{ route('about') }}" class="block text-muted min-h-[36px]">عن خُطى (المصادر والإصدار)</a>
     </div>
 </div>
 @endsection

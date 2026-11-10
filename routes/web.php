@@ -16,6 +16,7 @@ Route::get('/sw.js', App\Http\Controllers\ServiceWorkerController::class)->name(
 Route::view('/offline', 'pwa.offline')->name('offline');
 Route::get('/dar-logo', [FileController::class, 'darLogo'])->name('dar.logo');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
+Route::view('/about', 'pages.about')->name('about');
 
 // Weekly report public link (signed, 14 days, read-only, noindex)
 Route::get('/r/{report}', [App\Http\Controllers\WeeklyReportController::class, 'public'])->middleware('signed')->name('reports.public');

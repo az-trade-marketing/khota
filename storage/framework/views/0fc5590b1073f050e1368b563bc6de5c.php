@@ -11,6 +11,7 @@
             <a href="<?php echo e(route('guide.pdf', $role)); ?>" target="_blank" class="block text-green font-bold min-h-[36px]">اطبع <?php echo e(config('help.guides.'.$role)[0]); ?> (PDF)</a>
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         <a href="<?php echo e(route('privacy')); ?>" class="block text-muted min-h-[36px]">سياسة خصوصية بيانات الأطفال</a>
+        <a href="<?php echo e(route('about')); ?>" class="block text-muted min-h-[36px]">عن خُطى (المصادر والإصدار)</a>
     </div>
 </div>
 <?php $__env->stopSection(); ?>

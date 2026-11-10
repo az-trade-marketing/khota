@@ -26,7 +26,7 @@
             @yield('content')
         </div>
     </main>
-    <div class="text-center text-xs"><a href="{{ route('privacy') }}" class="text-muted underline">خصوصية بيانات الأطفال</a></div>
+    <div class="text-center text-xs"><a href="{{ route('privacy') }}" class="text-muted underline">خصوصية بيانات الأطفال</a> · <a href="{{ route('about') }}" class="text-muted underline">عن خُطى</a></div>
     <x-az-footer />
 </body>
 </html>

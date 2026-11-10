@@ -45,7 +45,7 @@
             <?php echo $__env->yieldContent('content'); ?>
         </div>
     </main>
-    <div class="text-center text-xs"><a href="<?php echo e(route('privacy')); ?>" class="text-muted underline">خصوصية بيانات الأطفال</a></div>
+    <div class="text-center text-xs"><a href="<?php echo e(route('privacy')); ?>" class="text-muted underline">خصوصية بيانات الأطفال</a> · <a href="<?php echo e(route('about')); ?>" class="text-muted underline">عن خُطى</a></div>
     <?php if (isset($component)) { $__componentOriginalfa955b52b21425590ed53615b684bf62 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalfa955b52b21425590ed53615b684bf62 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.az-footer','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>

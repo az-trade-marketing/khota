@@ -6,7 +6,7 @@ import { cachedUrl } from './offline-audio';
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const ar = (n) => String(n).replace(/[0-9]/g, (d) => AR[d]);
 const audio = typeof Audio !== 'undefined' ? new Audio() : null;
-if (audio) audio.preload = 'auto';
+if (audio) { audio.preload = 'auto'; window.khotaAudio = audio; } // exposed for e2e sync checks
 
 function lite() {
     // feature-detected: missing on iOS / old WebViews → treated as a normal connection
