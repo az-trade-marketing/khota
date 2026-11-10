@@ -54,6 +54,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/2fa', [App\Http\Controllers\Auth\TwoFactorController::class, 'show'])->name('twofactor.show');
     Route::post('/2fa', [App\Http\Controllers\Auth\TwoFactorController::class, 'verify'])->name('twofactor.verify')->middleware('throttle:10,1');
     Route::get('/consent', [ConsentController::class, 'show'])->name('consent.show');
+    Route::get('/help/{screen?}', fn (string $screen = 'home') => view('pages.help', ['screen' => array_key_exists($screen, config('help.screens')) ? $screen : 'home', 'title' => 'المساعدة']))->name('help');
+    Route::get('/guide/{role}.pdf', function (string $role) {
+        abort_unless(in_array($role, ['admin', 'teacher', 'parent'], true), 404);
+        [$title, $screens, $lines] = config('help.guides.'.$role);
+        $pdf = App\Support\Pdf::make();
+        $pdf->WriteHTML(view('pdf.guide', ['title' => $title, 'screens' => $screens, 'lines' => $lines, 'logo' => null, 'settings' => app(App\Services\Settings::class)])->render());
+
+        return response($pdf->Output('', 'S'), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="khota-guide-'.$role.'.pdf"']);
+    })->name('guide.pdf');
     Route::post('/consent', [ConsentController::class, 'accept'])->name('consent.accept');
     Route::get('/kid/enter/{child}', [KidController::class, 'enter'])->name('kid.enter');
     Route::post('/prefs/lite', function (Illuminate\Http\Request $r) {

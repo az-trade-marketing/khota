@@ -24,3 +24,15 @@ test('security headers and private files', function () {
     expect(config('filesystems.disks.local.serve'))->toBeFalse();
     $this->get('/storage/recordings/1/x.webm')->assertNotFound();
 });
+
+test('help sheets and quick guide PDFs per role', function () {
+    $w = World::make();
+    $this->withoutVite();
+    foreach (array_keys(config('help.screens')) as $s) {
+        $this->actingAs($w->teacherA)->get("/help/$s")->assertOk();
+    }
+    foreach (['admin', 'teacher', 'parent'] as $r) {
+        $this->actingAs($w->admin)->get("/guide/$r.pdf")->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    }
+    $this->get('/privacy')->assertOk()->assertSee('مين يشوف البيانات دي');
+});

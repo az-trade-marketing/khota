@@ -43,6 +43,7 @@
                     <a href="{{ route('app.home') }}" class="underline text-white">التطبيق</a>
                 @endif
                 <a href="{{ route('password.change') }}" class="underline text-white">كلمة السر</a>
+                <a href="{{ route('guide.pdf', 'admin') }}" target="_blank" class="underline text-white">الدليل</a>
                 <form method="POST" action="{{ route('logout') }}" class="inline">@csrf<button class="underline text-white">خروج</button></form>
             </div>
         </div>

@@ -83,6 +83,7 @@
                     <a href="<?php echo e(route('app.home')); ?>" class="underline text-white">التطبيق</a>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 <a href="<?php echo e(route('password.change')); ?>" class="underline text-white">كلمة السر</a>
+                <a href="<?php echo e(route('guide.pdf', 'admin')); ?>" target="_blank" class="underline text-white">الدليل</a>
                 <form method="POST" action="<?php echo e(route('logout')); ?>" class="inline"><?php echo csrf_field(); ?><button class="underline text-white">خروج</button></form>
             </div>
         </div>
