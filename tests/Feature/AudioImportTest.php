@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Reciter;
 use App\Services\Audio\AudioImporter;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\World;

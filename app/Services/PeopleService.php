@@ -20,6 +20,10 @@ class PeopleService
             throw ValidationException::withMessages(['mobile' => 'رقم الموبايل مش صحيح (لازم رقم مصري ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015).']);
         }
         $user = User::where('mobile', $mobile)->first();
+        if (! $user && User::withoutGlobalScopes()->where('mobile', $mobile)->exists()) {
+            // UPDATE-02: the number belongs to an account in another (isolated) group
+            throw ValidationException::withMessages(['mobile' => 'الرقم ده مستخدم في حساب تاني.']);
+        }
         $created = false;
         if (! $user) {
             $user = User::create(['name' => trim($name), 'mobile' => $mobile, 'email' => $email ? mb_strtolower($email) : null, 'password' => Str::random(40)]);

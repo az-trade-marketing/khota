@@ -2,6 +2,7 @@
 
 use App\Livewire\Admin\Identity;
 use App\Services\Brand;
+use App\Support\Pdf;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -29,7 +30,7 @@ test('owner sets product identity (name, logo → icon set, colour); admin canno
 });
 
 test('dedication line on every page footer and every PDF footer; old name gone', function () {
-    expect(\App\Support\Pdf::footerHtml())->toContain(e(config('khota.dedication')))
+    expect(Pdf::footerHtml())->toContain(e(config('khota.dedication')))
         ->and(config('khota.dedication'))->toContain('نسألكم');
     $this->get('/privacy')->assertSee(config('khota.dedication'));
     $out = shell_exec('grep -rl --exclude-dir=vendor --exclude-dir=node_modules --exclude-dir=storage --exclude-dir=inbox --exclude-dir=.git --exclude-dir=build --exclude=IdentityTest.php "'.'خُ'.'طى'.'" '.base_path().' 2>/dev/null');

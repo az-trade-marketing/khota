@@ -1,23 +1,35 @@
 <?php
 
+use App\Http\Controllers\AudioController;
 use App\Http\Controllers\Auth\InviteController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\ConsentController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KidController;
 use App\Http\Controllers\ManifestController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ServiceWorkerController;
+use App\Http\Controllers\TasmeeController;
+use App\Http\Controllers\WeeklyReportController;
 use App\Livewire;
+use App\Models\Child;
+use App\Services\Reports\PdfReports;
+use App\Services\Settings;
+use App\Support\Pdf;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest');
-Route::get('/sw.js', App\Http\Controllers\ServiceWorkerController::class)->name('sw');
+Route::get('/sw.js', ServiceWorkerController::class)->name('sw');
 Route::view('/offline', 'pwa.offline')->name('offline');
 Route::get('/dar-logo', [FileController::class, 'darLogo'])->name('dar.logo');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
 Route::view('/about', 'pages.about')->name('about');
-Route::post('/prefs/theme', function (Illuminate\Http\Request $r) {
+Route::post('/prefs/theme', function (Request $r) {
     $t = in_array($r->input('theme'), ['auto', 'light', 'dark'], true) ? $r->input('theme') : 'auto';
     $r->user()?->setPref('theme', $t);
 
@@ -25,14 +37,14 @@ Route::post('/prefs/theme', function (Illuminate\Http\Request $r) {
 })->middleware('throttle:30,1')->name('prefs.theme');
 
 // Weekly report public link (signed, 14 days, read-only, noindex)
-Route::get('/r/{report}', [App\Http\Controllers\WeeklyReportController::class, 'public'])->middleware('signed')->name('reports.public');
+Route::get('/r/{report}', [WeeklyReportController::class, 'public'])->middleware('signed')->name('reports.public');
 
 // Recitation audio (signed, cacheable, Range) + manifest/log for logged-in users or kid sessions
-Route::get('/audio/{slug}/{q}/{surah}/{ayah}.mp3', [App\Http\Controllers\AudioController::class, 'file'])->whereNumber(['surah', 'ayah'])->middleware('signed:relative')->name('audio.file');
-Route::get('/audio-manifest/{surah}', [App\Http\Controllers\AudioController::class, 'manifest'])->whereNumber('surah')->name('audio.manifest');
-Route::post('/audio-log', [App\Http\Controllers\AudioController::class, 'log'])->middleware('throttle:120,1')->name('audio.log');
-Route::post('/audio-error', [App\Http\Controllers\AudioController::class, 'error'])->middleware('throttle:60,1')->name('audio.error');
-Route::post('/audio-reciter', [App\Http\Controllers\AudioController::class, 'setReciter'])->name('audio.reciter');
+Route::get('/audio/{slug}/{q}/{surah}/{ayah}.mp3', [AudioController::class, 'file'])->whereNumber(['surah', 'ayah'])->middleware('signed:relative')->name('audio.file');
+Route::get('/audio-manifest/{surah}', [AudioController::class, 'manifest'])->whereNumber('surah')->name('audio.manifest');
+Route::post('/audio-log', [AudioController::class, 'log'])->middleware('throttle:120,1')->name('audio.log');
+Route::post('/audio-error', [AudioController::class, 'error'])->middleware('throttle:60,1')->name('audio.error');
+Route::post('/audio-reciter', [AudioController::class, 'setReciter'])->name('audio.reciter');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
@@ -59,15 +71,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/', HomeController::class)->name('home');
     Route::get('/password/change', [PasswordController::class, 'show'])->name('password.change');
     Route::post('/password/change', [PasswordController::class, 'save'])->name('password.change.save');
-    Route::get('/2fa', [App\Http\Controllers\Auth\TwoFactorController::class, 'show'])->name('twofactor.show');
-    Route::post('/2fa', [App\Http\Controllers\Auth\TwoFactorController::class, 'verify'])->name('twofactor.verify')->middleware('throttle:10,1');
+    Route::get('/2fa', [TwoFactorController::class, 'show'])->name('twofactor.show');
+    Route::post('/2fa', [TwoFactorController::class, 'verify'])->name('twofactor.verify')->middleware('throttle:10,1');
     Route::get('/consent', [ConsentController::class, 'show'])->name('consent.show');
     Route::get('/help/{screen?}', fn (string $screen = 'home') => view('pages.help', ['screen' => array_key_exists($screen, config('help.screens')) ? $screen : 'home', 'title' => 'المساعدة']))->name('help');
     Route::get('/guide/{role}.pdf', function (string $role) {
         abort_unless(in_array($role, ['admin', 'teacher', 'parent'], true), 404);
         [$title, $screens, $lines] = config('help.guides.'.$role);
-        $pdf = App\Support\Pdf::make();
-        $pdf->WriteHTML(view('pdf.guide', ['title' => $title, 'screens' => $screens, 'lines' => $lines, 'logo' => null, 'settings' => app(App\Services\Settings::class)])->render());
+        $pdf = Pdf::make();
+        $pdf->WriteHTML(view('pdf.guide', ['title' => $title, 'screens' => $screens, 'lines' => $lines, 'logo' => null, 'settings' => app(Settings::class)])->render());
 
         return response($pdf->Output('', 'S'), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="khota-guide-'.$role.'.pdf"']);
     })->name('guide.pdf');
@@ -75,18 +87,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/kid/enter/{child}', [KidController::class, 'enter'])->name('kid.enter');
     Route::get('/notifications', Livewire\App\Notifications::class)->name('notifications');
     Route::get('/my-halaqa-parents', Livewire\App\HalaqaParents::class)->name('halaqa.parents');
-    Route::post('/prefs/hijri', function (Illuminate\Http\Request $r) {
+    Route::post('/prefs/hijri', function (Request $r) {
         $r->user()->setPref('hijri', ! $r->user()->pref('hijri', false));
 
         return back();
     })->name('prefs.hijri');
-    Route::post('/prefs/tour/{role}', function (Illuminate\Http\Request $r, string $role) {
+    Route::post('/prefs/tour/{role}', function (Request $r, string $role) {
         abort_unless(in_array($role, ['admin', 'teacher', 'parent'], true), 404);
         $r->user()->setPref('tour_'.$role, true);
 
         return response()->noContent();
     })->middleware('throttle:30,1')->name('prefs.tour');
-    Route::post('/prefs/lite', function (Illuminate\Http\Request $r) {
+    Route::post('/prefs/lite', function (Request $r) {
         $r->user()->setPref('lite', ! $r->user()->pref('lite', false));
 
         return back();
@@ -107,17 +119,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/audit', Livewire\Admin\Audit::class)->name('audit');
         Route::get('/adjusted', Livewire\Admin\Adjusted::class)->name('adjusted');
         Route::get('/rubric', Livewire\Admin\Rubric::class)->name('rubric');
-        Route::get('/reports/halaqa.pdf', [App\Http\Controllers\ReportController::class, 'halaqa'])->name('evaluations.pdf');
+        Route::get('/reports/halaqa.pdf', [ReportController::class, 'halaqa'])->name('evaluations.pdf');
         Route::get('/certificates', Livewire\Admin\Certificates::class)->name('certificates');
-        Route::get('/certificates/print.pdf', function (Illuminate\Http\Request $r, App\Services\Reports\PdfReports $p) {
+        Route::get('/certificates/print.pdf', function (Request $r, PdfReports $p) {
             abort_unless($r->user()->can('certificates.manage'), 403);
-            $c = App\Models\Child::findOrFail((int) $r->query('child'));
+            $c = Child::findOrFail((int) $r->query('child'));
             activity('certificates')->causedBy($r->user())->performedOn($c)->withProperties(['what' => $r->query('what')])->log('certificate printed');
 
             return response($p->certificate($c, mb_substr((string) $r->query('what'), 0, 60)), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="certificate.pdf"']);
         })->name('certificates.pdf');
         Route::get('/reports', Livewire\Admin\Reports::class)->name('reports');
-        Route::get('/export/{list}', App\Http\Controllers\ExportController::class)->name('export');
+        Route::get('/export/{list}', ExportController::class)->name('export');
         Route::get('/audio', Livewire\Admin\AudioLibrary::class)->name('audio');
         Route::get('/whatsapp', Livewire\Admin\WhatsappNumbers::class)->name('whatsapp');
         Route::get('/fees', Livewire\Admin\Fees::class)->name('fees');
@@ -136,27 +148,29 @@ Route::middleware('auth')->group(function () {
             Route::get('/mushaf', Livewire\App\Mushaf::class)->name('mushaf');
             Route::get('/split/{surah}', Livewire\App\SplitEditor::class)->whereNumber('surah')->name('split');
             Route::get('/plan', Livewire\App\Plan::class)->name('plan');
-            Route::get('/deeds', function (App\Models\Child $child) {
+            Route::get('/prior', Livewire\App\PriorBalance::class)->name('prior'); // UPDATE-02 W1 «حافظ إيه قبل كده؟»
+            Route::get('/deeds', function (Child $child) {
                 abort_unless(auth()->user()->can('viewDeeds', $child), 403);
 
                 return view('app.deeds', ['child' => $child, 'tab' => null, 'title' => 'طاعاتي']);
             })->name('deeds');
-            Route::get('/reports', [App\Http\Controllers\WeeklyReportController::class, 'index'])->name('reports');
-            Route::post('/reports', [App\Http\Controllers\WeeklyReportController::class, 'build'])->name('reports.build');
-            Route::get('/reports/{report}', [App\Http\Controllers\WeeklyReportController::class, 'show'])->name('reports.show');
-            Route::post('/reports/{report}/note', [App\Http\Controllers\WeeklyReportController::class, 'note'])->name('reports.note');
-            Route::post('/reports/{report}/share', [App\Http\Controllers\WeeklyReportController::class, 'logShare'])->name('reports.share');
+            Route::get('/reports', [WeeklyReportController::class, 'index'])->name('reports');
+            Route::post('/reports', [WeeklyReportController::class, 'build'])->name('reports.build');
+            Route::get('/reports/{report}', [WeeklyReportController::class, 'show'])->name('reports.show');
+            Route::post('/reports/{report}/note', [WeeklyReportController::class, 'note'])->name('reports.note');
+            Route::post('/reports/{report}/share', [WeeklyReportController::class, 'logShare'])->name('reports.share');
             Route::get('/evaluation', Livewire\App\EvaluationTab::class)->name('eval');
             Route::get('/home-recording', Livewire\App\Recordings::class)->name('record');
-            Route::get('/tasmee', [App\Http\Controllers\TasmeeController::class, 'show'])->name('tasmee');
-            Route::post('/tasmee', [App\Http\Controllers\TasmeeController::class, 'store'])->name('tasmee.store')->middleware('throttle:60,1');
+            Route::get('/tasmee', [TasmeeController::class, 'show'])->name('tasmee');
+            Route::post('/tasmee', [TasmeeController::class, 'store'])->name('tasmee.store')->middleware('throttle:60,1');
         });
         Route::get('/parent', Livewire\Parent\Home::class)->name('parent.home');
+        Route::get('/parent/children/new', Livewire\Parent\AddChild::class)->name('parent.children.new'); // UPDATE-02 W1
         Route::get('/attendance/{halaqa}', Livewire\App\AttendanceSheet::class)->name('attendance.sheet');
-        Route::get('/attendance/{halaqa}/sheet.pdf', [App\Http\Controllers\ReportController::class, 'attendance'])->name('attendance.pdf');
-        Route::get('/children/{child}/report.pdf', [App\Http\Controllers\ReportController::class, 'child'])->name('admin.children.pdf');
+        Route::get('/attendance/{halaqa}/sheet.pdf', [ReportController::class, 'attendance'])->name('attendance.pdf');
+        Route::get('/children/{child}/report.pdf', [ReportController::class, 'child'])->name('admin.children.pdf');
         Route::get('/recordings', Livewire\App\ReviewQueue::class)->name('app.recordings');
         Route::get('/recordings/{recording}/audio', [FileController::class, 'recording'])->name('recordings.audio')->middleware('signed');
-        Route::post('/app/recitations/{recitation}/adjust', [App\Http\Controllers\TasmeeController::class, 'adjust'])->name('app.recitations.adjust');
+        Route::post('/app/recitations/{recitation}/adjust', [TasmeeController::class, 'adjust'])->name('app.recitations.adjust');
     });
 });

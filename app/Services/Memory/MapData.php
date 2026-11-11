@@ -4,6 +4,7 @@ namespace App\Services\Memory;
 
 use App\Models\Child;
 use App\Services\Quran\QuranRepo;
+use App\Support\Ar;
 
 /** Data for the surah map: every surah's segments with strength + category (whole Quran materialised once). */
 class MapData
@@ -25,7 +26,7 @@ class MapData
             foreach ($segs as $s) {
                 $st = Strength::of($s, $now);
                 $out[$surah][] = ['id' => $s->id, 'from' => $s->ayah_from, 'to' => $s->ayah_to, 'wf' => $s->word_from, 'wt' => $s->word_to,
-                    's' => $st, 'c' => Strength::category($st), 'status' => $s->status, 'last' => $s->last_reviewed_at];
+                    's' => $st, 'c' => Strength::category($st), 'status' => $s->status, 'last' => $s->last_reviewed_at, 'prior' => (bool) $s->prior_balance];
             }
         }
 
@@ -52,13 +53,13 @@ class MapData
             if (count($parts) > 1) {
                 $i = array_search($g['id'], array_column($parts, 'id')) + 1;
 
-                return 'آية '.\App\Support\Ar::digits($g['from']).' — جزء '.\App\Support\Ar::digits($i).' من '.\App\Support\Ar::digits(count($parts))
-                    .' (كلمة '.\App\Support\Ar::digits($g['wf']).'–'.\App\Support\Ar::digits($g['wt']).')';
+                return 'آية '.Ar::digits($g['from']).' — جزء '.Ar::digits($i).' من '.Ar::digits(count($parts))
+                    .' (كلمة '.Ar::digits($g['wf']).'–'.Ar::digits($g['wt']).')';
             }
 
-            return 'الآية '.\App\Support\Ar::digits($g['from']);
+            return 'الآية '.Ar::digits($g['from']);
         }
 
-        return 'الآيات '.\App\Support\Ar::digits($g['from']).'–'.\App\Support\Ar::digits($g['to']);
+        return 'الآيات '.Ar::digits($g['from']).'–'.Ar::digits($g['to']);
     }
 }

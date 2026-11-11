@@ -6,6 +6,7 @@ use App\Services\InviteService;
 use App\Services\PeopleService;
 use App\Services\PinService;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Activitylog\Models\Activity;
 use Tests\Support\World;
 
 test('admin adds a parent by mobile → one-time 72h invite link sets the password', function () {
@@ -64,6 +65,6 @@ test('admin exports and permanently deletes one child with audit', function () {
     $this->actingAs($w->admin)->get("/admin/children/{$w->childB->id}/export")->assertOk()->assertHeader('Content-Type', 'application/json; charset=utf-8');
     app(ChildDataService::class)->purge($w->childB, $w->admin->id);
     expect(Child::withTrashed()->find($w->childB->id))->toBeNull()
-        ->and(\DB::table('guardians')->where('child_id', $w->childB->id)->count())->toBe(0)
-        ->and(\Spatie\Activitylog\Models\Activity::where('description', 'child data permanently deleted')->count())->toBe(1);
+        ->and(DB::table('guardians')->where('child_id', $w->childB->id)->count())->toBe(0)
+        ->and(Activity::where('description', 'child data permanently deleted')->count())->toBe(1);
 });

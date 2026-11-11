@@ -3,7 +3,6 @@
 namespace App\Services\Memory;
 
 use App\Events\RecitationChanged;
-use App\Models\AyahSplit;
 use App\Models\Child;
 use App\Models\ErrorType;
 use App\Models\GradeScale;
@@ -12,11 +11,13 @@ use App\Models\Segment;
 use App\Models\SegmentReview;
 use App\Models\User;
 use App\Policies\ChildPolicy;
+use App\Services\Quran\QuranRepo;
 use App\Services\Settings;
+use App\Support\Ar;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -132,13 +133,13 @@ class RecitationService
             throw ValidationException::withMessages(['final_score' => 'تعديل الدرجة مقفول من إدارة الدار.']);
         }
         if ($delta > $limit + 1e-9) {
-            throw ValidationException::withMessages(['final_score' => 'أقصى تعديل مسموح '.\App\Support\Ar::num($limit).' درجة.']);
+            throw ValidationException::withMessages(['final_score' => 'أقصى تعديل مسموح '.Ar::num($limit).' درجة.']);
         }
     }
 
     public function evaluationLocked(Child $c, Carbon $at): bool
     {
-        if (! \Illuminate\Support\Facades\Schema::hasTable('evaluations')) {
+        if (! Schema::hasTable('evaluations')) {
             return false;
         }
 
@@ -163,14 +164,14 @@ class RecitationService
         $surah = (int) $data['surah'];
         $from = (int) $data['ayah_from'];
         $to = (int) $data['ayah_to'];
-        $count = app(\App\Services\Quran\QuranRepo::class)->ayatCount($surah);
+        $count = app(QuranRepo::class)->ayatCount($surah);
         if ($surah < 1 || $surah > 114 || $from < 1 || $to < $from || $to > $count) {
             throw ValidationException::withMessages(['range' => 'المدى مش صحيح.']);
         }
         if (! in_array($data['kind'] ?? '', array_keys(Recitation::KINDS), true)) {
             throw ValidationException::withMessages(['kind' => 'نوع التسميع مش صحيح.']);
         }
-        $wc = app(\App\Services\Quran\QuranRepo::class)->wordCounts($surah);
+        $wc = app(QuranRepo::class)->wordCounts($surah);
         $wf = (int) ($data['word_from'] ?? 1);
         $wt = (int) ($data['word_to'] ?? ($wc[$to] ?? 1));
         $at = isset($data['recorded_at']) ? Carbon::parse($data['recorded_at']) : now();
@@ -258,6 +259,7 @@ class RecitationService
     /**
      * State machine per review. none/learning: q ≥ 6 → memorised (stability 3, first time, no multiplier); q < 6 → learning (2).
      * memorised: §5.2 multipliers.
+     *
      * @return array{0:string,1:float,2:bool} [status, stability_after, first_memorised]
      */
     public static function transition(string $status, ?float $before, float $q): array

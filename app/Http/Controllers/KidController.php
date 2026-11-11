@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Child;
 use App\Policies\ChildPolicy;
+use App\Support\Ar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 
 /** Child view (CLAUDE.md §3): never shows peers; reached by PIN (shared device) or from the parent account. */
@@ -21,7 +23,7 @@ class KidController extends Controller
     public function login(Request $request)
     {
         $d = $request->validate(['code' => 'required|string|max:12', 'pin' => 'required|string|size:4'], [], ['code' => 'كود الطفل', 'pin' => 'الرمز']);
-        $code = strtoupper(trim(\App\Support\Ar::toWestern($d['code'])));
+        $code = strtoupper(trim(Ar::toWestern($d['code'])));
         if (preg_match('/^\d+$/', $code)) {
             $code = 'CH-'.str_pad($code, 4, '0', STR_PAD_LEFT);
         }
@@ -29,8 +31,8 @@ class KidController extends Controller
         if (RateLimiter::tooManyAttempts($key, 5)) {
             throw ValidationException::withMessages(['pin' => 'محاولات كتير. استنى ربع ساعة.']);
         }
-        $child = Child::where('code', $code)->whereNotNull('child_pin_hash')->first();
-        if (! $child || ! Hash::check(\App\Support\Ar::toWestern($d['pin']), $child->child_pin_hash)) {
+        $child = Child::withoutGlobalScopes()->whereNull('deleted_at')->where('code', $code)->whereNotNull('child_pin_hash')->first();
+        if (! $child || ! Hash::check(Ar::toWestern($d['pin']), $child->child_pin_hash)) {
             RateLimiter::hit($key, 900);
             throw ValidationException::withMessages(['pin' => 'الكود أو الرمز مش صحيح.']);
         }
@@ -53,7 +55,7 @@ class KidController extends Controller
     public function home(Request $request)
     {
         $child = $request->attributes->get('kid');
-        if (\Illuminate\Support\Facades\Route::has('kid.garden')) {
+        if (Route::has('kid.garden')) {
             return redirect()->route('kid.garden');
         }
 

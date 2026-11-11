@@ -1,10 +1,12 @@
 <?php
 
 use App\Models\ErrorType;
+use App\Models\Recitation;
 use App\Models\Segment;
 use App\Models\SegmentReview;
 use App\Services\Memory\RecitationService;
-use App\Services\Memory\SegmentationService;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Validation\ValidationException;
 use Tests\Support\World;
 
 function et(string $name): int
@@ -42,7 +44,7 @@ test('acceptance: Al-Falaq with 2 errors → 8.5, segment memorised (stability 3
     expect($seg->status)->toBe('memorised')->and($seg->stability_days)->toBe(3.0)->and($seg->last_quality)->toEqualWithDelta(0.85, 1e-9)
         ->and(SegmentReview::where('segment_id', $seg->id)->count())->toBe(1);
     $again = $svc->record($w->childA, $w->teacherA, $data);
-    expect($again->id)->toBe($r->id)->and(\App\Models\Recitation::count())->toBe(1);
+    expect($again->id)->toBe($r->id)->and(Recitation::count())->toBe(1);
 });
 
 test('adjustment rules: 7→8.5 OK, 9.5 rejected for teacher but allowed for admin; parent on teacher recitation → 403', function () {
@@ -53,9 +55,9 @@ test('adjustment rules: 7→8.5 OK, 9.5 rejected for teacher but allowed for adm
         'errors' => [['ayah' => 1, 'type_id' => et('نسيان')], ['ayah' => 2, 'type_id' => et('نسيان')], ['ayah' => 3, 'type_id' => et('لحن جلي')]]]);
     expect($r->auto_score)->toBe(7.0);
     expect($svc->adjust($r, 8.5, $w->teacherA, 'تجويد ممتاز')->final_score)->toBe(8.5);
-    expect(fn () => $svc->adjust($r->fresh(), 9.5, $w->teacherA))->toThrow(\Illuminate\Validation\ValidationException::class);
+    expect(fn () => $svc->adjust($r->fresh(), 9.5, $w->teacherA))->toThrow(ValidationException::class);
     expect($svc->adjust($r->fresh(), 9.5, $w->admin)->final_score)->toBe(9.5);
-    expect(fn () => $svc->adjust($r->fresh(), 7.5, $w->parentA))->toThrow(\Illuminate\Auth\Access\AuthorizationException::class);
+    expect(fn () => $svc->adjust($r->fresh(), 7.5, $w->parentA))->toThrow(AuthorizationException::class);
     expect($r->fresh()->isAdjusted())->toBeTrue();
 });
 

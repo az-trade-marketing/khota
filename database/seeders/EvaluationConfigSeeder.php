@@ -2,11 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /** CLAUDE.md §4 defaults; fills empty tables only (admin edits are never overwritten). */
-class EvaluationConfigSeeder extends Seeder
+class EvaluationConfigSeeder extends GuardedSeeder
 {
     public function run(): void
     {

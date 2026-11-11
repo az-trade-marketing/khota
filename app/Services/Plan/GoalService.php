@@ -4,10 +4,12 @@ namespace App\Services\Plan;
 
 use App\Models\Child;
 use App\Models\Goal;
+use App\Notifications\GoalAlert;
 use App\Services\Quran\QuranRepo;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 /** Goals & forecast (CLAUDE.md §5.4). */
 class GoalService
@@ -159,7 +161,7 @@ class GoalService
             if ($c->halaqa?->teacher) {
                 $users->push($c->halaqa->teacher);
             }
-            \Illuminate\Support\Facades\Notification::send($users->unique('id'), new \App\Notifications\GoalAlert($g, $f['status']));
+            Notification::send($users->unique('id'), new GoalAlert($g, $f['status']));
         }
 
         return $f;

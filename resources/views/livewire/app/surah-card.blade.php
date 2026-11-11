@@ -4,12 +4,15 @@
         <strong class="text-[17px]">سورة {{ $name }}</strong>
         <span class="text-xs text-muted">{{ ar($ayat) }} آية · {{ ar(count($segs)) }} جزء</span>
     </div>
+    @if (collect($segs)->contains(fn ($g) => ! empty($g['prior'])) && $canTeach)
+        <a href="{{ route('app.prior', $child) }}" class="block text-xs font-bold text-accent">فيها رصيد سابق — عدّله من «حافظ إيه قبل كده؟» ←</a>
+    @endif
     <div class="max-h-[170px] overflow-y-auto space-y-1.5" wire:loading.class="opacity-60">
         @foreach ($segs as $g)
             @php($pct = $g['s'] === null ? 0 : (int) round($g['s'] * 100))
             @php($cat = \App\Services\Memory\Strength::CATS[$g['c']])
             <div class="flex items-center text-[13px]" wire:key="sg-{{ $g['id'] }}">
-                <span class="w-[88px] flex-shrink-0 text-text-2 leading-4 ml-2">{{ $g['label'] }}</span>
+                <span class="w-[88px] flex-shrink-0 text-text-2 leading-4 ml-2">{{ $g['label'] }}@if (! empty($g['prior']))<span class="block text-[10px] text-accent font-bold" title="رصيد سابق: كان حافظه قبل «خُطا»">رصيد سابق</span>@endif</span>
                 <div class="flex-1 h-2 bg-track rounded overflow-hidden"><div class="h-2" style="width: {{ $pct }}%; background: {{ $cat['color'] }}"></div></div>
                 <span class="w-[72px] flex-shrink-0 text-xs font-bold mr-2" style="color: {{ $cat['text'] }}">{{ $g['s'] === null ? 'لسه' : $cat['label'].' '.ar($pct).'٪' }}</span>
                 @if ($audio)<button type="button" class="w-8 h-8 flex-shrink-0 text-accent" aria-label="اسمع الجزء وكرّره"

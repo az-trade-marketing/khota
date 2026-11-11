@@ -4,6 +4,7 @@ namespace App\Services\Audio;
 
 use App\Models\Reciter;
 use App\Services\Quran\QuranImporter;
+use App\Services\Settings;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Symfony\Component\Process\Process;
@@ -127,7 +128,7 @@ class AudioImporter
         $reciter->forceFill([
             'ayat_available' => count($rows), 'bytes' => $bytes, 'has_word_timings' => count($wordRows) > 0.9 * max(1, count($rows)),
             'includes_basmala' => (bool) ($opt['includes_basmala'] ?? false), 'imported_at' => now(), 'active' => true,
-            'is_default' => $reciter->is_default || ($slug === (string) app(\App\Services\Settings::class)->get('default_reciter', 'husary')) || $first,
+            'is_default' => $reciter->is_default || ($slug === (string) app(Settings::class)->get('default_reciter', 'husary')) || $first,
             'import_report' => ['missing' => count($this->report['missing']), 'missing_sample' => array_slice($this->report['missing'], 0, 20),
                 'timings' => count($wordRows), 'timings_dropped' => count($this->report['timings_dropped']), 'timings_dropped_sample' => array_slice($this->report['timings_dropped'], 0, 30),
                 'errors' => array_slice($this->report['errors'], 0, 30), 'gain_db' => $this->report['gain_db'] ?? null, 'at' => now()->toIso8601String()],

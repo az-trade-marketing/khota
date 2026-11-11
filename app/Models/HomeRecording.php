@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\URL;
 
 class HomeRecording extends Model
 {
@@ -23,6 +24,6 @@ class HomeRecording extends Model
 
     public function signedUrl(): string
     {
-        return \Illuminate\Support\Facades\URL::temporarySignedRoute('recordings.audio', now()->addMinutes(60), ['recording' => $this->id]);
+        return URL::temporarySignedRoute('recordings.audio', now()->addMinutes(60), ['recording' => $this->id]);
     }
 }

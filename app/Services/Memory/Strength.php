@@ -3,6 +3,7 @@
 namespace App\Services\Memory;
 
 use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 
 /** Memory model — CLAUDE.md §5.2, implemented EXACTLY. */
 class Strength
@@ -41,7 +42,7 @@ class Strength
         if (($seg->status ?? 'none') === 'none' || $seg->last_reviewed_at === null) {
             return null;
         }
-        $last = $seg->last_reviewed_at instanceof CarbonInterface ? $seg->last_reviewed_at : \Illuminate\Support\Carbon::parse($seg->last_reviewed_at);
+        $last = $seg->last_reviewed_at instanceof CarbonInterface ? $seg->last_reviewed_at : Carbon::parse($seg->last_reviewed_at);
 
         return self::value((float) $seg->last_quality, self::elapsedDays($last, $now), (float) $seg->stability_days);
     }

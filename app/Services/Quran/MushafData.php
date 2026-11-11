@@ -5,6 +5,7 @@ namespace App\Services\Quran;
 use App\Models\Child;
 use App\Services\Memory\MapData;
 use App\Services\Settings;
+use App\Support\Ar;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -84,7 +85,7 @@ class MushafData
         $h = intdiv($q - 1, 4) + 1;
         $part = ($q - 1) % 4;
 
-        return [0 => 'الحزب ', 1 => 'ربع الحزب ', 2 => 'نصف الحزب ', 3 => 'ثلاثة أرباع الحزب '][$part].\App\Support\Ar::digits($h);
+        return [0 => 'الحزب ', 1 => 'ربع الحزب ', 2 => 'نصف الحزب ', 3 => 'ثلاثة أرباع الحزب '][$part].Ar::digits($h);
     }
 
     public function juzStartPage(int $juz): int

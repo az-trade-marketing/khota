@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Child;
 use App\Models\Reciter;
-use App\Policies\ChildPolicy;
+use App\Models\User;
 use App\Services\Audio\AudioStore;
+use App\Services\Quran\QuranRepo;
 use App\Services\Settings;
+use App\Support\Ar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
@@ -28,7 +30,7 @@ class AudioController extends Controller
     }
 
     /** Which reciter a viewer uses: own pref → child's suggested → dar default. */
-    public static function reciterFor(?\App\Models\User $u, ?Child $c, ?string $asked = null): ?Reciter
+    public static function reciterFor(?User $u, ?Child $c, ?string $asked = null): ?Reciter
     {
         $q = Reciter::where('active', true)->where('verified_pct', '>=', 100);
         foreach ([$asked, $u?->pref('reciter'), $c?->prefs['reciter'] ?? null, $c?->suggested_reciter, app(Settings::class)->get('default_reciter')] as $slug) {
@@ -59,7 +61,7 @@ class AudioController extends Controller
         $rec = self::reciterFor($kid ? null : $u, $child, $r->query('reciter'));
         abort_unless($rec && $surah >= 1 && $surah <= 114, 404);
         if ((float) $rec->verified_pct < 100) {   // UPDATE-01 W3: no partial playback
-            return response()->json(['message' => 'التلاوة دي لسه بتتجهز ('.\App\Support\Ar::num($rec->verified_pct, 0).'٪)'], 409);
+            return response()->json(['message' => 'التلاوة دي لسه بتتجهز ('.Ar::num($rec->verified_pct, 0).'٪)'], 409);
         }
         $from = max(1, (int) $r->query('from', 1));
         $to = (int) $r->query('to', 999);
@@ -90,7 +92,7 @@ class AudioController extends Controller
             'reciter' => ['slug' => $rec->slug, 'name' => $rec->name_ar, 'timings' => $rec->has_word_timings, 'basmala' => $rec->includes_basmala],
             'reciters' => Reciter::where('active', true)->orderBy('sort')->get(['slug', 'name_ar', 'has_word_timings', 'verified_pct'])
                 ->map(fn ($x) => [$x->slug, $x->name_ar, $x->has_word_timings, (float) $x->verified_pct >= 100, (int) floor((float) $x->verified_pct)]),
-            'surah' => $surah, 'name' => app(\App\Services\Quran\QuranRepo::class)->name($surah), 'lite' => (bool) $lite, 'items' => $items,
+            'surah' => $surah, 'name' => app(QuranRepo::class)->name($surah), 'lite' => (bool) $lite, 'items' => $items,
         ], 200, ['Cache-Control' => 'private, max-age=600']);
     }
 

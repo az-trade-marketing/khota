@@ -1,8 +1,18 @@
 <?php
 
+use App\Http\Middleware\EnsureConsent;
+use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\EnsureTwoFactor;
+use App\Http\Middleware\ForceHttps;
+use App\Http\Middleware\KidMode;
+use App\Http\Middleware\NoIndex;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -11,19 +21,19 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prepend(\App\Http\Middleware\ForceHttps::class);
-        $middleware->append(\App\Http\Middleware\NoIndex::class);
-        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->prepend(ForceHttps::class);
+        $middleware->append(NoIndex::class);
+        $middleware->append(SecurityHeaders::class);
         $middleware->web(append: [
-            \App\Http\Middleware\EnsurePasswordChanged::class,
-            \App\Http\Middleware\EnsureTwoFactor::class,
+            EnsurePasswordChanged::class,
+            EnsureTwoFactor::class,
         ]);
         $middleware->alias([
-            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
-            'consent' => \App\Http\Middleware\EnsureConsent::class,
-            'kid' => \App\Http\Middleware\KidMode::class,
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
+            'consent' => EnsureConsent::class,
+            'kid' => KidMode::class,
         ]);
         $middleware->encryptCookies(except: ['khota_theme']);
         $middleware->redirectGuestsTo('/login');

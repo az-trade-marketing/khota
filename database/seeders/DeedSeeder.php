@@ -2,11 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /** Default «طاعاتي» items — LABELS ONLY (no adhkar/hadith text). Prayers count from age 7 (Nasser 2026-11-11). Fills missing keys only. */
-class DeedSeeder extends Seeder
+class DeedSeeder extends GuardedSeeder
 {
     public const ITEMS = [
         ['fajr', 'صلاة الفجر', 'prayer', 'prayer', 'sun', 10, 7], ['dhuhr', 'صلاة الظهر', 'prayer', 'prayer', 'sun', 10, 7],

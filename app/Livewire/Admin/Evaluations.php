@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Models\Evaluation;
 use App\Models\Halaqa;
 use App\Services\Eval\EvaluationService;
+use App\Support\Ar;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -43,7 +44,7 @@ class Evaluations extends Component
     {
         abort_unless(auth()->user()->can('evaluations.manage'), 403);
         $n = $svc->calculateAll($this->period);
-        $this->dispatch('toast', msg: 'اتحسب '.\App\Support\Ar::digits($n).' تقييم ✓ (المقفول متغيرش)');
+        $this->dispatch('toast', msg: 'اتحسب '.Ar::digits($n).' تقييم ✓ (المقفول متغيرش)');
     }
 
     public function editComment(int $id): void

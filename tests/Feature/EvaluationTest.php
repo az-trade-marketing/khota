@@ -1,7 +1,10 @@
 <?php
 
+use App\Jobs\RecalcUnlocked;
+use App\Models\ErrorType;
 use App\Models\Evaluation;
 use App\Services\Eval\EvaluationService;
+use App\Services\Memory\RecitationService;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\World;
 
@@ -9,8 +12,8 @@ test('acceptance: admin changes weights → unlocked evaluations recalc, locked 
     World::quran();
     $w = World::make();
     $svc = app(EvaluationService::class);
-    $nis = \App\Models\ErrorType::where('name_ar', 'نسيان')->value('id');
-    $rec = app(\App\Services\Memory\RecitationService::class);
+    $nis = ErrorType::where('name_ar', 'نسيان')->value('id');
+    $rec = app(RecitationService::class);
     $rec->record($w->childA, $w->teacherA, ['kind' => 'new', 'surah' => 114, 'ayah_from' => 1, 'ayah_to' => 6, 'errors' => [['ayah' => 1, 'type_id' => $nis]]]);
     $rec->record($w->childB, $w->teacherB, ['kind' => 'new', 'surah' => 114, 'ayah_from' => 1, 'ayah_to' => 6, 'errors' => []]);
     $p = now()->format('Y-m');
@@ -24,7 +27,7 @@ test('acceptance: admin changes weights → unlocked evaluations recalc, locked 
 
     DB::table('eval_components')->where('key', 'quality')->update(['weight' => 100]);
     DB::table('eval_components')->where('key', '!=', 'quality')->update(['weight' => 0]);
-    (new \App\Jobs\RecalcUnlocked)->handle($svc);
+    (new RecalcUnlocked)->handle($svc);
     expect($a->fresh()->final_score)->toBe(90)->and($a->fresh()->weights['quality'])->toBe(100)
         ->and($b->fresh()->final_score)->toBe($lockedFinal)->and($b->fresh()->weights)->toBe($lockedWeights);
 });

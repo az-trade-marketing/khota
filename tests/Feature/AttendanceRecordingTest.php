@@ -4,6 +4,7 @@ use App\Livewire\App\AttendanceSheet;
 use App\Livewire\App\Recordings;
 use App\Models\Attendance;
 use App\Models\HomeRecording;
+use App\Models\Recitation;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -33,5 +34,5 @@ test('home recording: parent uploads, teacher reviews in tasmee → recitation s
     // teacher reviews
     $this->actingAs($w->teacherB)->get('/recordings')->assertOk()->assertSee($w->childB->name);
     $this->actingAs($w->teacherB)->postJson("/app/{$w->childB->id}/tasmee", ['kind' => 'near_review', 'surah' => 114, 'ayah_from' => 1, 'ayah_to' => 6, 'errors' => [], 'recording_id' => $rec->id])->assertOk();
-    expect($rec->fresh()->status)->toBe('reviewed')->and(\App\Models\Recitation::first()->source)->toBe('audio_review');
+    expect($rec->fresh()->status)->toBe('reviewed')->and(Recitation::first()->source)->toBe('audio_review');
 });

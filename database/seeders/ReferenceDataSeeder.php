@@ -4,10 +4,10 @@ namespace Database\Seeders;
 
 use App\Models\ErrorType;
 use App\Models\GradeScale;
-use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
 
 /** Production defaults (CLAUDE.md §4/§11). Idempotent: only fills empty tables — never overwrites admin edits. */
-class ReferenceDataSeeder extends Seeder
+class ReferenceDataSeeder extends GuardedSeeder
 {
     public function run(): void
     {
@@ -27,7 +27,7 @@ class ReferenceDataSeeder extends Seeder
         if (class_exists(BadgeSeeder::class)) {
             $this->call(BadgeSeeder::class);
         }
-        if (class_exists(DeedSeeder::class) && \Illuminate\Support\Facades\Schema::hasTable('deed_items')) {
+        if (class_exists(DeedSeeder::class) && Schema::hasTable('deed_items')) {
             $this->call(DeedSeeder::class);
         }
     }

@@ -1,5 +1,5 @@
 <div class="space-y-3">
-    <div class="flex items-center justify-between"><h1 class="text-xl font-bold">أولادي</h1><x-help screen="home" /></div>
+    <div class="flex items-center justify-between"><h1 class="text-xl font-bold">أولادي</h1><span class="flex items-center space-x-1">@if ($canAdd && $cards->isNotEmpty())<a href="{{ route('parent.children.new') }}" class="min-h-[44px] px-3 rounded-btn bg-deep text-on-deep text-sm font-bold flex items-center">+ أضف طفل</a>@endif<x-help screen="home" /></span></div>
     @if (! auth()->user()->pref('tip_goal') && $cards->isNotEmpty())
         <div class="bg-mint text-accent rounded-card p-3 text-sm flex items-start" x-data="{ on: true }" x-show="on">
             <span class="flex-1 leading-6"><b>نصيحة:</b> اضغط «حدد هدف» تحت اسم كل طفل واختار هيحفظ إيه وفي قد إيه — وإحنا هنقسّمها على الأيام ونتابع معاك.</span>
@@ -37,9 +37,19 @@
                 <a href="{{ route('app.eval', $c) }}" class="min-h-[48px] flex items-center justify-center rounded-btn bg-paper">التقييم</a>
                 <a href="{{ route('app.deeds', $c) }}" class="min-h-[48px] flex items-center justify-center rounded-btn bg-paper">طاعاته</a>
             </div>
+            @can('teach', $c)<a href="{{ route('app.prior', $c) }}" class="block text-xs font-bold text-accent">حافظ إيه قبل كده؟ (الرصيد السابق) ←</a>@endcan
             @if (Route::has('app.reports'))<a href="{{ route('app.reports', $c) }}" class="block text-xs font-bold text-green">التقارير الأسبوعية ←</a>@endif
         </div>
     @empty
-        <div class="bg-surface rounded-card p-4 text-sm text-muted">مفيش أطفال مربوطين بحسابك. كلم إدارة الدار.</div>
+        @if ($canAdd)
+            <div class="bg-surface rounded-card border border-line p-5 text-center space-y-3">
+                <div class="text-4xl" aria-hidden="true">🌱</div>
+                <div class="font-bold">أهلًا بيك في «خُطا»</div>
+                <p class="text-sm text-muted leading-6">ضيف أولادك واحد واحد: الاسم والسن، وبعدين اللي حافظينه قبل كده، وبعدين الهدف — وإحنا هنعمل خطة كل يوم.</p>
+                <a href="{{ route('parent.children.new') }}" class="w-full inline-flex items-center justify-center min-h-[52px] rounded-btn bg-deep text-on-deep font-bold">+ أضف طفل</a>
+            </div>
+        @else
+            <div class="bg-surface rounded-card p-4 text-sm text-muted">مفيش أطفال مربوطين بحسابك. كلم إدارة الدار.</div>
+        @endif
     @endforelse
 </div>

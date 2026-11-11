@@ -1,6 +1,8 @@
 <?php
 
+use App\Console\Commands\DemoAccounts;
 use App\Models\User;
+use Illuminate\Support\Facades\RateLimiter;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
@@ -29,7 +31,7 @@ test('account locks after 8 failures for 15 minutes', function () {
     $u = User::create(['name' => 'x', 'mobile' => '01012345670', 'password' => 'secret123']);
     for ($i = 0; $i < 8; $i++) {
         $this->post('/login', ['login' => '01012345670', 'password' => 'wrong'.$i]);
-        \Illuminate\Support\Facades\RateLimiter::clear('login:'.sha1('01012345670|127.0.0.1'));
+        RateLimiter::clear('login:'.sha1('01012345670|127.0.0.1'));
     }
     expect($u->fresh()->locked_until)->not->toBeNull();
     $this->post('/login', ['login' => '01012345670', 'password' => 'secret123'])->assertSessionHasErrors('login');
@@ -68,7 +70,7 @@ test('HOTFIX-01: a legacy password containing spaces still logs in with the raw 
 
 test('HOTFIX-01: demo passwords are phone-friendly (lowercase+digits, no look-alikes)', function () {
     foreach (range(1, 200) as $_) {
-        $pw = \App\Console\Commands\DemoAccounts::phoneFriendlyPassword();
+        $pw = DemoAccounts::phoneFriendlyPassword();
         expect($pw)->toMatch('/^[a-hjkmnp-z2-9]{10}$/')->toMatch('/[a-z]/')->toMatch('/\d/');
     }
 });

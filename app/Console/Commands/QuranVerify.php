@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Events\SystemAlert;
 use App\Services\Quran\QuranImporter;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
@@ -20,7 +21,7 @@ class QuranVerify extends Command
         if ($f) {
             Cache::forever('quran:integrity_failed', ['at' => now()->toIso8601String(), 'failures' => $f]);
             Log::critical('Quran integrity check FAILED', $f);
-            event(new \App\Events\SystemAlert('quran_integrity', 'فحص سلامة نص المصحف فشل: '.implode(' · ', $f)));
+            event(new SystemAlert('quran_integrity', 'فحص سلامة نص المصحف فشل: '.implode(' · ', $f)));
             foreach ($f as $x) {
                 $this->error($x);
             }

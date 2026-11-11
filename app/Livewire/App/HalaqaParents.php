@@ -2,6 +2,7 @@
 
 namespace App\Livewire\App;
 
+use App\Models\Halaqa;
 use App\Models\User;
 use App\Services\InviteService;
 use Livewire\Component;
@@ -14,7 +15,7 @@ class HalaqaParents extends Component
     private function parents()
     {
         $u = auth()->user();
-        $ids = $u->isAdmin() ? \App\Models\Halaqa::pluck('id') : $u->halaqat()->pluck('id');
+        $ids = $u->isAdmin() ? Halaqa::pluck('id') : $u->halaqat()->pluck('id');
 
         return User::whereHas('guardianOf', fn ($q) => $q->whereIn('halaqa_id', $ids))->with(['guardianOf' => fn ($q) => $q->whereIn('halaqa_id', $ids)])->orderBy('name')->get();
     }

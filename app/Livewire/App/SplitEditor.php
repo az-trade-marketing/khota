@@ -7,6 +7,8 @@ use App\Services\Memory\SegmentationService;
 use App\Services\Memory\SegmentBuilder;
 use App\Services\Quran\QuranRepo;
 use App\Services\Settings;
+use App\Support\Ar;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -65,8 +67,8 @@ class SplitEditor extends Component
             $svc->setSplit($this->child, $this->surah, $this->ayah, array_map('intval', $this->cuts), auth()->user());
             $this->dispatch('toast', msg: $this->cuts ? 'اتقسمت الآية ✓ — كل جزء بقى لوحده في الخريطة' : 'اتمسح التقسيم ✓');
         } catch (\InvalidArgumentException) {
-            $this->error = 'كل جزء لازم يبقى '.\App\Support\Ar::digits(app(Settings::class)->get('min_part_words', 3)).' كلمات على الأقل.';
-        } catch (\Illuminate\Auth\Access\AuthorizationException) {
+            $this->error = 'كل جزء لازم يبقى '.Ar::digits(app(Settings::class)->get('min_part_words', 3)).' كلمات على الأقل.';
+        } catch (AuthorizationException) {
             $this->error = 'مش مسموحلك تقسّم.';
         }
     }

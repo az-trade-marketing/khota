@@ -2,13 +2,16 @@
 
 use App\Livewire\App\DeedsChecklist;
 use App\Services\Deeds\DeedService;
+use App\Services\Eval\EvaluationService;
+use App\Services\Memory\RecitationService;
+use Database\Seeders\DeedSeeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 use Tests\Support\World;
 
-beforeEach(fn () => (new \Database\Seeders\DeedSeeder)->run());
+beforeEach(fn () => (new DeedSeeder)->run());
 
 test('child ticks (half until confirmed), parent confirms (full), late prayer = half, missed = 0', function () {
     Carbon::setTestNow('2026-11-11 19:00');   // Wednesday
@@ -38,7 +41,7 @@ test('prayers count from age 7; quran wird is auto-done from a recitation', func
     $s = app(DeedService::class);
     expect($s->items($w->childB, now())->where('category', 'prayer')->count())->toBe(0)
         ->and($s->items($w->childA, now())->where('category', 'prayer')->count())->toBe(5);
-    app(\App\Services\Memory\RecitationService::class)->record($w->childA, $w->teacherA, ['kind' => 'near_review', 'surah' => 114, 'ayah_from' => 1, 'ayah_to' => 6, 'errors' => []]);
+    app(RecitationService::class)->record($w->childA, $w->teacherA, ['kind' => 'near_review', 'surah' => 114, 'ayah_from' => 1, 'ayah_to' => 6, 'errors' => []]);
     $s->autoQuran($w->childA, now());
     expect(DB::table('deed_logs')->where('child_id', $w->childA->id)->where('recorded_by_role', 'auto')->count())->toBe(1);
 });
@@ -63,6 +66,6 @@ test('monthly evaluation has an optional «العبادات والطاعات» c
     World::quran();
     $w = World::make();
     expect(DB::table('eval_components')->where('key', 'worship')->value('weight'))->toBe(0);
-    $e = app(\App\Services\Eval\EvaluationService::class)->calculate($w->childA, now()->format('Y-m'));
+    $e = app(EvaluationService::class)->calculate($w->childA, now()->format('Y-m'));
     expect($e->components)->toHaveKey('worship')->and($e->weights['worship'] ?? 0)->toBe(0);   // weight 0 → not part of the final
 });

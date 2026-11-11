@@ -4,7 +4,7 @@ namespace App\Livewire\App;
 
 use App\Models\Attendance;
 use App\Models\Halaqa;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -58,7 +58,7 @@ class AttendanceSheet extends Component
         $marks = Attendance::where('halaqa_id', $this->halaqa->id)->whereDate('date', $this->date)->pluck('status', 'child_id')->all();
 
         return view('livewire.app.attendance', ['children' => $children, 'marks' => $marks, 'canMark' => $this->canMark(),
-            'isDay' => in_array(\Illuminate\Support\Carbon::parse($this->date)->dayOfWeek, $this->halaqa->scheduleDays(), true)])
+            'isDay' => in_array(Carbon::parse($this->date)->dayOfWeek, $this->halaqa->scheduleDays(), true)])
             ->layout('layouts.app', ['title' => 'الحضور · '.$this->halaqa->name]);
     }
 }

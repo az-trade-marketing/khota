@@ -2,6 +2,7 @@
 
 namespace App\Services\Quran;
 
+use App\Services\Settings;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -18,7 +19,7 @@ class QuranRepo
             return $this->surahs;
         }
 
-        return $this->surahs = Cache::rememberForever('quran:surahs:v1:'.app(\App\Services\Settings::class)->get('quran_text_sha256'), function () {
+        return $this->surahs = Cache::rememberForever('quran:surahs:v1:'.app(Settings::class)->get('quran_text_sha256'), function () {
             return DB::table('surahs')->orderBy('id')->get()->keyBy('id')->map(fn ($s) => (array) $s)->all();
         });
     }
@@ -45,7 +46,7 @@ class QuranRepo
             return $this->wc[$surah];
         }
 
-        return $this->wc[$surah] = Cache::rememberForever("quran:wc:$surah:".app(\App\Services\Settings::class)->get('quran_text_sha256'), fn () => DB::table('ayat')->where('surah_no', $surah)->orderBy('ayah_no')->pluck('word_count', 'ayah_no')->map(fn ($v) => (int) $v)->all());
+        return $this->wc[$surah] = Cache::rememberForever("quran:wc:$surah:".app(Settings::class)->get('quran_text_sha256'), fn () => DB::table('ayat')->where('surah_no', $surah)->orderBy('ayah_no')->pluck('word_count', 'ayah_no')->map(fn ($v) => (int) $v)->all());
     }
 
     public function wordCount(int $surah, int $ayah): int

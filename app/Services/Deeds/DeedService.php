@@ -44,7 +44,9 @@ class DeedService
     /** Credit 0..1 of one log entry. */
     public static function credit(object $log): float
     {
-        $c = match ($log->status) { 'done' => 1.0, 'late' => 0.5, default => 0.0 };
+        $c = match ($log->status) {
+            'done' => 1.0, 'late' => 0.5, default => 0.0
+        };
 
         return $log->confirmed_at ? $c : $c / 2;
     }

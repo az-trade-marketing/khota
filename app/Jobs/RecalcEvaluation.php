@@ -9,7 +9,7 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
-class RecalcEvaluation implements ShouldQueue, ShouldBeUnique
+class RecalcEvaluation implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 

@@ -3,6 +3,7 @@
 namespace App\Livewire\App;
 
 use App\Models\Child;
+use App\Models\PriorBalanceEntry;
 use App\Models\Recitation;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -27,6 +28,8 @@ class History extends Component
 
         return view('livewire.app.history', [
             'rows' => Recitation::where('child_id', $this->child->id)->with('recorder')->latest('recorded_at')->paginate($this->perPage),
+            // UPDATE-02 W1: prior balance («رصيد سابق») shown with the history
+            'prior' => PriorBalanceEntry::where('child_id', $this->child->id)->with('setBy')->orderBy('surah_no')->get(),
         ]);
     }
 }

@@ -136,6 +136,10 @@
 </div>
 @auth
     <livewire:app.goal-wizard />
+    @if (request()->boolean('goal') && isset($child) && $child instanceof \App\Models\Child)
+        {{-- UPDATE-02 W1 onboarding step 3: open «حدد هدف» right after the prior balance --}}
+        <script>document.addEventListener('livewire:initialized', () => Livewire.dispatch('open-goal', { child: {{ (int) $child->id }} }));</script>
+    @endif
     @auth
         <x-tour :role="auth()->user()->hasRole('teacher') ? 'teacher' : (auth()->user()->hasRole('parent') ? 'parent' : 'admin')" />
     @endauth

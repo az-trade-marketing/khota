@@ -2,21 +2,20 @@
 
 namespace App\Livewire\Parent;
 
-use App\Http\Middleware\EnsureConsent;
 use App\Models\Evaluation;
 use App\Models\Goal;
 use App\Models\Recitation;
+use App\Policies\ChildPolicy;
 use App\Services\Memory\MapData;
 use App\Services\Plan\PlanService;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 /** Parent home (N1): one card per own child — map, today's plan, goal, evaluation, last tasmee. Own children only. */
 class Home extends Component
 {
-    #[\Livewire\Attributes\On('goal-saved')]
-    public function refresh(): void
-    {
-    }
+    #[On('goal-saved')]
+    public function refresh(): void {}
 
     public function dismissTip(): void
     {
@@ -39,6 +38,6 @@ class Home extends Component
             ];
         });
 
-        return view('livewire.parent.home', ['cards' => $cards])->layout('layouts.app', ['title' => 'أولادي']);
+        return view('livewire.parent.home', ['cards' => $cards, 'canAdd' => ChildPolicy::canAddChildren($u)])->layout('layouts.app', ['title' => 'أولادي']);
     }
 }

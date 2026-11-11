@@ -31,11 +31,11 @@ class LoginController extends Controller
     {
         $login = trim((string) Ar::toWestern($login));
         if (str_contains($login, '@')) {
-            return User::where('email', mb_strtolower($login))->first();
+            return User::withoutGlobalScopes()->where('email', mb_strtolower($login))->first();
         }
         $m = Phone::normalize($login);
 
-        return $m ? User::where('mobile', $m)->first() : null;
+        return $m ? User::withoutGlobalScopes()->where('mobile', $m)->first() : null;
     }
 
     public function login(Request $request)
@@ -78,6 +78,11 @@ class LoginController extends Controller
                 }
             }
             throw ValidationException::withMessages(['login' => 'البيانات مش صحيحة.']);
+        }
+
+        // UPDATE-02 W1: an onboarding temp password that was never used expires (owner re-issues it)
+        if ($user->must_change_password && $user->temp_password_expires_at && $user->temp_password_expires_at->isPast()) {
+            throw ValidationException::withMessages(['login' => 'الباسورد المؤقت ده انتهى. كلم مسؤول المجموعة يبعتلك واحد جديد.']);
         }
 
         RateLimiter::clear($key);

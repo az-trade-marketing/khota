@@ -4,13 +4,14 @@ namespace App\Services\Plan;
 
 use App\Models\Child;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class AgeBands
 {
     public static function for(Child $c, ?CarbonInterface $at = null): ?object
     {
-        $age = $c->ageAt($at ? \Illuminate\Support\Carbon::parse($at) : null);
+        $age = $c->ageAt($at ? Carbon::parse($at) : null);
         if ($age === null) {
             return null;
         }

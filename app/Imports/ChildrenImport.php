@@ -7,11 +7,13 @@ use App\Models\Child;
 use App\Models\Halaqa;
 use App\Models\User;
 use App\Services\PeopleService;
+use App\Support\Ar;
 use App\Support\Phone;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToCollection;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 /** Children import from the template. Report per row; never overwrites existing children (matched by name + birth date). */
 class ChildrenImport implements ToCollection
@@ -41,7 +43,7 @@ class ChildrenImport implements ToCollection
                 continue;
             }
             try {
-                DB::transaction(function () use ($r, $name, $halaqat, $line) {
+                DB::transaction(function () use ($r, $name, $halaqat) {
                     $birth = $this->date($r[1] ?? null);
                     if (Child::where('name', $name)->when($birth, fn ($q) => $q->whereDate('birth_date', $birth))->exists()) {
                         $this->report['skipped']++;
@@ -87,10 +89,10 @@ class ChildrenImport implements ToCollection
             return null;
         }
         if (is_numeric($v)) {
-            return Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject((float) $v))->toDateString();
+            return Carbon::instance(Date::excelToDateTimeObject((float) $v))->toDateString();
         }
         try {
-            return Carbon::parse(\App\Support\Ar::toWestern((string) $v))->toDateString();
+            return Carbon::parse(Ar::toWestern((string) $v))->toDateString();
         } catch (\Throwable) {
             throw new \RuntimeException('تاريخ غير مفهوم: '.$v);
         }

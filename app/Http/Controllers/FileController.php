@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\ChildrenTemplate;
 use App\Models\Child;
+use App\Models\HomeRecording;
 use App\Services\ChildDataService;
 use App\Services\Settings;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 
 class FileController extends Controller
 {
@@ -18,7 +21,7 @@ class FileController extends Controller
     }
 
     /** Private home recording, signed URL + access check; BinaryFileResponse supports Range requests. */
-    public function recording(\App\Models\HomeRecording $recording)
+    public function recording(HomeRecording $recording)
     {
         $u = auth()->user();
         abort_unless($u->can('view', $recording->child) || $u->can('recordings.review_all'), 403);
@@ -33,7 +36,7 @@ class FileController extends Controller
     {
         abort_unless(auth()->user()->can('children.manage'), 403);
 
-        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\ChildrenTemplate, 'khota-children-template.xlsx');
+        return Excel::download(new ChildrenTemplate, 'khota-children-template.xlsx');
     }
 
     /** Admin: download ALL data of one child as JSON (CLAUDE.md §3), audited. */

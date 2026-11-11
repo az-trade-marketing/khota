@@ -10,7 +10,9 @@ use App\Models\Halaqa;
 use App\Models\Recitation;
 use App\Models\User;
 use App\Services\Quran\QuranRepo;
+use App\Support\Ar;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 
 /** Excel export for every admin list (E6). Plain values (western digits) so the sheet stays sortable. */
@@ -25,14 +27,14 @@ class ExportController extends Controller
     {
         abort_unless(isset(self::LISTS[$list]) && $r->user()->can(self::LISTS[$list]), 403);
         $period = preg_match('/^\d{4}-\d{2}$/', (string) $r->query('period')) ? $r->query('period') : now()->format('Y-m');
-        [$from, $to] = [\Illuminate\Support\Carbon::parse($period.'-01')->startOfDay(), \Illuminate\Support\Carbon::parse($period.'-01')->endOfMonth()];
+        [$from, $to] = [Carbon::parse($period.'-01')->startOfDay(), Carbon::parse($period.'-01')->endOfMonth()];
         [$title, $head, $rows] = match ($list) {
             'children' => ['الأطفال', ['الكود', 'الاسم', 'تاريخ الميلاد', 'السن', 'النوع', 'الحلقة', 'المحفظ', 'أولياء الأمور', 'الحالة', 'تاريخ الانضمام'],
                 Child::with('halaqa.teacher', 'guardians')->orderBy('name')->get()->map(fn ($c) => [$c->code, $c->name, $c->birth_date?->toDateString(), $c->ageAt(), $c->gender === 'girl' ? 'بنت' : 'ولد',
                     $c->halaqa?->name ?? 'مع الأسرة', $c->halaqa?->teacher?->name, $c->guardians->map(fn ($g) => $g->name.' '.$g->mobile)->implode(' | '), Child::STATUSES[$c->status] ?? $c->status, $c->joined_at?->toDateString()])->all()],
             'halaqat' => ['الحلقات', ['الحلقة', 'المحفظ', 'الأيام', 'الساعة', 'النوع', 'الأطفال', 'شغالة'],
                 Halaqa::with('teacher')->withCount('children')->orderBy('name')->get()->map(fn ($h) => [$h->name, $h->teacher?->name,
-                    collect($h->scheduleDays())->map(fn ($d) => \App\Support\Ar::DAYS[$d])->implode('، '), $h->schedule['time'] ?? '', \App\Models\Halaqa::GENDERS[$h->gender] ?? '', $h->children_count, $h->active ? 'نعم' : 'لا'])->all()],
+                    collect($h->scheduleDays())->map(fn ($d) => Ar::DAYS[$d])->implode('، '), $h->schedule['time'] ?? '', Halaqa::GENDERS[$h->gender] ?? '', $h->children_count, $h->active ? 'نعم' : 'لا'])->all()],
             'teachers', 'parents' => [$list === 'teachers' ? 'المحفظين' : 'أولياء الأمور', ['الاسم', 'الموبايل', 'الإيميل', $list === 'teachers' ? 'الحلقات' : 'الأطفال', 'آخر دخول'],
                 User::role($list === 'teachers' ? 'teacher' : 'parent')->with(['halaqat', 'guardianOf'])->orderBy('name')->get()->map(fn ($u) => [$u->name, $u->mobile, $u->email,
                     ($list === 'teachers' ? $u->halaqat : $u->guardianOf)->pluck('name')->implode('، '), $u->last_login_at?->toDateTimeString()])->all()],

@@ -8,8 +8,10 @@ use App\Models\User;
 use App\Services\ChildDataService;
 use App\Services\PeopleService;
 use App\Services\PinService;
+use App\Support\Ar;
 use App\Support\Form;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -83,7 +85,7 @@ class ChildShow extends Component
             $this->validate(['g.name' => 'required|string|max:80', 'g.mobile' => 'required|string'], [], ['g.name' => 'الاسم', 'g.mobile' => 'الموبايل']);
             try {
                 $r = $people->createWithInvite($g['name'], $g['mobile'], 'parent', auth()->user());
-            } catch (\Illuminate\Validation\ValidationException $e) {
+            } catch (ValidationException $e) {
                 $this->addError('g.mobile', collect($e->errors())->flatten()->first());
 
                 return;
@@ -149,7 +151,7 @@ class ChildShow extends Component
     {
         return view('livewire.admin.child-show', [
             'halaqat' => Halaqa::orderBy('name')->pluck('name', 'id')->all(),
-            'parents' => User::role('parent')->orderBy('name')->get(['id', 'name', 'mobile'])->mapWithKeys(fn ($u) => [$u->id => $u->name.' · '.\App\Support\Ar::digits($u->mobile)])->all(),
+            'parents' => User::role('parent')->orderBy('name')->get(['id', 'name', 'mobile'])->mapWithKeys(fn ($u) => [$u->id => $u->name.' · '.Ar::digits($u->mobile)])->all(),
             'guardians' => $this->child->guardians()->get(),
         ]);
     }

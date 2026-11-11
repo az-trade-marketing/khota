@@ -33,7 +33,7 @@ class InviteController extends Controller
 
         $user = $invite->user;
         $user->forceFill([
-            'password' => Credential::normalize($request->input('password')), 'must_change_password' => false, 'password_changed_at' => now(),
+            'password' => Credential::normalize($request->input('password')), 'must_change_password' => false, 'temp_password_expires_at' => null, 'password_changed_at' => now(),
             'failed_logins' => 0, 'locked_until' => null, 'is_active' => true,
         ])->save();
         $invite->forceFill(['used_at' => now()])->save();

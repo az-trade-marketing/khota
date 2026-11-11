@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Protection;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -43,7 +44,16 @@ class User extends Authenticatable
             'locked_until' => 'datetime',
             'last_login_at' => 'datetime',
             'prefs' => 'array',
+            'protected' => 'boolean',
+            'temp_password_expires_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new Scopes\OnboardScope);
+        static::saving(fn ($m) => Protection::assertWritable($m, 'save'));
+        static::deleting(fn ($m) => Protection::assertWritable($m, 'delete'));
     }
 
     public function getActivitylogOptions(): LogOptions

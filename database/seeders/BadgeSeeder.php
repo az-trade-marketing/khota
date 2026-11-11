@@ -2,11 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /** Default badges (BUILD-PLAN N2). Fills missing keys only. */
-class BadgeSeeder extends Seeder
+class BadgeSeeder extends GuardedSeeder
 {
     public function run(): void
     {

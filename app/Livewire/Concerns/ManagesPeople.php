@@ -7,6 +7,7 @@ use App\Services\InviteService;
 use App\Services\PeopleService;
 use App\Support\Form;
 use App\Support\Phone;
+use Illuminate\Validation\ValidationException;
 
 /** Shared create/edit/invite behaviour for Teachers / Parents screens. */
 trait ManagesPeople
@@ -51,7 +52,7 @@ trait ManagesPeople
 
             return;
         }
-        $dupe = User::where('mobile', $mobile)->when($this->editing, fn ($q) => $q->where('id', '!=', $this->editing))->first();
+        $dupe = User::withoutGlobalScopes()->where('mobile', $mobile)->when($this->editing, fn ($q) => $q->where('id', '!=', $this->editing))->first();
         if ($this->editing) {
             if ($dupe) {
                 $this->addError('f.mobile', 'الرقم ده مستخدم لحساب تاني ('.$dupe->name.').');
@@ -66,7 +67,7 @@ trait ManagesPeople
         }
         try {
             $r = $people->createWithInvite($d['name'], $mobile, $this->role(), auth()->user(), $d['email'] ?? null);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             $this->addError('f.mobile', collect($e->errors())->flatten()->first());
 
             return;

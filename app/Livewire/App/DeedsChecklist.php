@@ -4,6 +4,8 @@ namespace App\Livewire\App;
 
 use App\Models\Child;
 use App\Services\Deeds\DeedService;
+use App\Services\Kid\Garden;
+use App\Support\Ar;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -56,7 +58,7 @@ class DeedsChecklist extends Component
         $c = $this->child();
         $s->record($c, $itemId, Carbon::parse($this->day), $status, $this->mode === 'kid' ? 'child' : (auth()->user()->isAdmin() && ! auth()->user()->can('recordDeeds', $c) ? 'admin' : 'parent'), auth()->user());
         if ($this->mode === 'kid') {
-            app(\App\Services\Kid\Garden::class)->awardBadges($c);
+            app(Garden::class)->awardBadges($c);
         }
     }
 
@@ -65,7 +67,7 @@ class DeedsChecklist extends Component
         $this->guard();
         abort_unless($this->mode === 'parent', 403);
         $n = $s->confirm($this->child(), auth()->user());
-        $this->dispatch('toast', msg: 'اتأكد '.\App\Support\Ar::digits($n).' ✓');
+        $this->dispatch('toast', msg: 'اتأكد '.Ar::digits($n).' ✓');
     }
 
     public function render(DeedService $s)

@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Livewire\Concerns\ManagesPeople;
 use App\Livewire\Concerns\WithListing;
 use App\Models\User;
+use App\Support\Ar;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -27,7 +28,7 @@ class Parents extends Component
     {
         $q = User::role('parent')->with($this->role() === 'teacher' ? ['halaqat'] : ['guardianOf']);
         if ($this->search !== '') {
-            $s = \App\Support\Ar::toWestern($this->search);
+            $s = Ar::toWestern($this->search);
             $q->where(fn ($w) => $w->where('name', 'like', "%$s%")->orWhere('mobile', 'like', '%'.ltrim(preg_replace('/\D/', '', $s), '0').'%'));
         }
 

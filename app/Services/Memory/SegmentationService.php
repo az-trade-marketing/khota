@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Policies\ChildPolicy;
 use App\Services\Quran\QuranRepo;
 use App\Services\Settings;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -120,7 +121,7 @@ class SegmentationService
     public function setOwner(Child $c, string $owner, User $by): void
     {
         if (! $by->can('teach', $c) || ! in_array($owner, ['teacher', 'parent'], true)) {
-            throw new \Illuminate\Auth\Access\AuthorizationException('غير مسموح');
+            throw new AuthorizationException('غير مسموح');
         }
         $prefs = $c->prefs ?? [];
         $old = self::owner($c);
@@ -143,7 +144,7 @@ class SegmentationService
     private function authorize(User $u, Child $c): string
     {
         if (! self::canEdit($u, $c)) {
-            throw new \Illuminate\Auth\Access\AuthorizationException('غير مسموح');
+            throw new AuthorizationException('غير مسموح');
         }
 
         return self::roleFor($u, $c);
@@ -226,7 +227,7 @@ class SegmentationService
         $from = [$b['ayah_from'], $b['word_from']];
         $to = [$b['ayah_to'], $b['word_to']];
         $ov = $old->filter(fn ($s) => ! ([$s->ayah_to, $s->word_to] < $from || $to < [$s->ayah_from, $s->word_from]));
-        $none = ['status' => 'none', 'memorised_at' => null, 'stability_days' => null, 'last_quality' => null, 'last_reviewed_at' => null];
+        $none = ['status' => 'none', 'memorised_at' => null, 'stability_days' => null, 'last_quality' => null, 'last_reviewed_at' => null, 'prior_balance' => false];
         if ($ov->isEmpty()) {
             return $none;
         }
@@ -246,6 +247,7 @@ class SegmentationService
         return [
             'status' => $weakest->status, 'memorised_at' => $weakest->memorised_at, 'stability_days' => $weakest->stability_days,
             'last_quality' => $weakest->last_quality, 'last_reviewed_at' => $weakest->last_reviewed_at,
+            'prior_balance' => (bool) $ov->contains(fn ($s) => $s->prior_balance), // UPDATE-02: «رصيد سابق» origin survives resegmenting
         ];
     }
 }

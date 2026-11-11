@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -11,7 +10,7 @@ use Spatie\Permission\PermissionRegistrar;
  * Runs on EVERY deploy (CLAUDE.md §3): creates roles/permissions and syncs owner+admin with ALL permissions.
  * Teacher/parent scope is relation-based (App\Policies\ChildPolicy), not permission-based.
  */
-class PermissionSeeder extends Seeder
+class PermissionSeeder extends GuardedSeeder
 {
     public const PERMISSIONS = [
         'dashboard.view' => ['supervisor'],

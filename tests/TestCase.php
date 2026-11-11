@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Support\Viewer;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -19,6 +20,7 @@ abstract class TestCase extends BaseTestCase
         }
 
         $app = parent::createApplication();
+        Viewer::$override = null; // UPDATE-02: per-request static (kid mode) must not leak between tests
 
         $conn = $app['config']->get('database.default');
         $db = $app['config']->get("database.connections.$conn.database");

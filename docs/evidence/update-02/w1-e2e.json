@@ -1,0 +1,158 @@
+{
+  "at": "2026-11-11T13:14:22.251Z",
+  "checks": [
+    {
+      "name": "m1 login with temp password (Arabic digits) → forced change",
+      "ok": true
+    },
+    {
+      "name": "m1 after change → «أولادي» empty state",
+      "ok": true
+    },
+    {
+      "name": "m1 child added → code CH-0025 + PIN + wa.me",
+      "ok": true
+    },
+    {
+      "name": "m1 prior saved → plan + «حدد هدف» opened",
+      "ok": true
+    },
+    {
+      "name": "m1 plan continues after جزء عمّ (المرسلات) + goal saved",
+      "ok": true
+    },
+    {
+      "name": "m1 map shows «رصيد سابق»",
+      "ok": true
+    },
+    {
+      "name": "m1 tasmee opens (200)",
+      "ok": true
+    },
+    {
+      "name": "m1 «طاعاتي» opens (200)",
+      "ok": true
+    },
+    {
+      "name": "m1 cannot open the demo Dar child (404)",
+      "ok": true
+    },
+    {
+      "name": "m1 no admin (403)",
+      "ok": true
+    },
+    {
+      "name": "m1 «أولادي» lists only own child",
+      "ok": true
+    },
+    {
+      "name": "m2 login with temp password → forced change",
+      "ok": true
+    },
+    {
+      "name": "m2 after change → «أولادي» empty state",
+      "ok": true
+    },
+    {
+      "name": "m2 child added → code CH-0026 + PIN + wa.me",
+      "ok": true
+    },
+    {
+      "name": "m2 prior saved → plan + «حدد هدف» opened",
+      "ok": true
+    },
+    {
+      "name": "m2 plan continues after جزء عمّ (المرسلات) + goal saved",
+      "ok": true
+    },
+    {
+      "name": "m2 map shows «رصيد سابق»",
+      "ok": true
+    },
+    {
+      "name": "m2 tasmee opens (200)",
+      "ok": true
+    },
+    {
+      "name": "m2 «طاعاتي» opens (200)",
+      "ok": true
+    },
+    {
+      "name": "m2 cannot open another member's child (403)",
+      "ok": true
+    },
+    {
+      "name": "m2 cannot open the demo Dar child (404)",
+      "ok": true
+    },
+    {
+      "name": "m2 no admin (403)",
+      "ok": true
+    },
+    {
+      "name": "m2 «أولادي» lists only own child",
+      "ok": true
+    },
+    {
+      "name": "m3 login with temp password → forced change",
+      "ok": true
+    },
+    {
+      "name": "m3 after change → «أولادي» empty state",
+      "ok": true
+    },
+    {
+      "name": "m3 child added → code CH-0027 + PIN + wa.me",
+      "ok": true
+    },
+    {
+      "name": "m3 prior saved → plan + «حدد هدف» opened",
+      "ok": true
+    },
+    {
+      "name": "m3 plan continues after جزء عمّ (المرسلات) + goal saved",
+      "ok": true
+    },
+    {
+      "name": "m3 map shows «رصيد سابق»",
+      "ok": true
+    },
+    {
+      "name": "m3 tasmee opens (200)",
+      "ok": true
+    },
+    {
+      "name": "m3 «طاعاتي» opens (200)",
+      "ok": true
+    },
+    {
+      "name": "m3 cannot open another member's child (403)",
+      "ok": true
+    },
+    {
+      "name": "m3 cannot open another member's child (403)",
+      "ok": true
+    },
+    {
+      "name": "m3 cannot open the demo Dar child (404)",
+      "ok": true
+    },
+    {
+      "name": "m3 no admin (403)",
+      "ok": true
+    },
+    {
+      "name": "m3 «أولادي» lists only own child",
+      "ok": true
+    },
+    {
+      "name": "demo admin cannot open a group child (404)",
+      "ok": true
+    },
+    {
+      "name": "demo admin children list hides the group",
+      "ok": true
+    }
+  ],
+  "failed": 0
+}

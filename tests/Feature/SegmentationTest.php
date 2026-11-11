@@ -3,6 +3,8 @@
 use App\Models\Segment;
 use App\Services\Memory\SegmentationService;
 use App\Services\Memory\Strength;
+use App\Services\Quran\QuranRepo;
+use Illuminate\Auth\Access\AuthorizationException;
 use Spatie\Activitylog\Models\Activity;
 use Tests\Support\World;
 
@@ -50,7 +52,7 @@ test('acceptance: parent (family mode) sets Yusuf\'s Al-Mulk to size 5 → 6 seg
         memorise($s, [1.0, 0.7, 0.8][$i], [20, 4, 8][$i], [1, 5, 2][$i]);
     }
     $before = $segs->map(fn ($s) => Strength::of($s->fresh(), now()))->all();
-    expect(fn () => $svc->setPlan($w->childA, 67, 'size', 5, [], $w->parentA))->toThrow(\Illuminate\Auth\Access\AuthorizationException::class); // owner = teacher
+    expect(fn () => $svc->setPlan($w->childA, 67, 'size', 5, [], $w->parentA))->toThrow(AuthorizationException::class); // owner = teacher
     $svc->setOwner($w->childA, 'parent', $w->teacherA);   // «مين بيحدد» → ولي الأمر
     $svc->setPlan($w->childA, 67, 'size', 5, [], $w->parentA);
     $new = $svc->segments($w->childA, 67);
@@ -66,8 +68,8 @@ test('parent without family mode / other teacher cannot change segmentation', fu
     World::quran();
     $w = World::make();
     $svc = app(SegmentationService::class);
-    expect(fn () => $svc->setPlan($w->childB, 67, 'size', 5, [], $w->parentB))->toThrow(\Illuminate\Auth\Access\AuthorizationException::class);
-    expect(fn () => $svc->setPlan($w->childA, 67, 'size', 5, [], $w->teacherB))->toThrow(\Illuminate\Auth\Access\AuthorizationException::class);
+    expect(fn () => $svc->setPlan($w->childB, 67, 'size', 5, [], $w->parentB))->toThrow(AuthorizationException::class);
+    expect(fn () => $svc->setPlan($w->childA, 67, 'size', 5, [], $w->teacherB))->toThrow(AuthorizationException::class);
 });
 
 test('ayah split: 2:282 in 4 parts → Al-Baqarah 34 segments, part segments are their own', function () {
@@ -80,7 +82,7 @@ test('ayah split: 2:282 in 4 parts → Al-Baqarah 34 segments, part segments are
     expect($segs)->toHaveCount(34);
     $parts = $segs->where('ayah_from', 282)->values();
     expect($parts)->toHaveCount(4)->and($parts[1]->word_from)->toBe(32)->and($parts[1]->word_to)->toBe(64)
-        ->and($parts[3]->word_to)->toBe(app(\App\Services\Quran\QuranRepo::class)->wordCount(2, 282));
+        ->and($parts[3]->word_to)->toBe(app(QuranRepo::class)->wordCount(2, 282));
     // removing the split restores 29
     $svc->setSplit($w->childA, 2, 282, [], $w->teacherA);
     expect($svc->segments($w->childA, 2))->toHaveCount(29);

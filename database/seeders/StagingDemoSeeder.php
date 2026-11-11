@@ -6,8 +6,8 @@ use App\Models\Child;
 use App\Models\Consent;
 use App\Models\Halaqa;
 use App\Models\User;
+use App\Services\PinService;
 use App\Services\Settings;
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
  * NEVER run on production (guarded by SYSTEM_INSTANCE).
  * History (segments, recitations, attendance, evaluations) is added by DemoHistorySeeder when those modules exist.
  */
-class StagingDemoSeeder extends Seeder
+class StagingDemoSeeder extends GuardedSeeder
 {
     private array $accounts = [];
 
@@ -110,7 +110,7 @@ class StagingDemoSeeder extends Seeder
             $yusuf->forceFill(['prefs' => array_merge($yusuf->prefs ?? [], ['seg_owner' => 'parent'])])->save();
         }
         if ($yusuf && ! $yusuf->child_pin_hash) {
-            $pin = \App\Services\PinService::generate();
+            $pin = PinService::generate();
             $yusuf->forceFill(['child_pin_hash' => bcrypt($pin)])->save();
             $this->accounts[] = "role: child | login: {$yusuf->code} | password: {$pin}";
         }

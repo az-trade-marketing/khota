@@ -1,7 +1,10 @@
 <?php
 
+use App\Models\ErrorType;
 use App\Models\Goal;
 use App\Models\Segment;
+use App\Models\SegmentReview;
+use App\Services\Memory\RecitationService;
 use App\Services\Memory\SegmentationService;
 use App\Services\Plan\Calendar;
 use App\Services\Plan\GoalService;
@@ -60,7 +63,7 @@ test('goal forecast on a fixed calendar: pace, on_track / at_risk / behind + ale
     foreach ([[114, 26], [113, 19], [112, 12], [108, 5]] as [$s, $ago]) {
         $seg = Segment::where('child_id', $w->familyChild->id)->where('surah_no', $s)->first();
         $seg->update(['status' => 'memorised', 'memorised_at' => now()->subDays($ago), 'stability_days' => 3, 'last_quality' => 1, 'last_reviewed_at' => now()->subDays($ago)]);
-        \App\Models\SegmentReview::create(['segment_id' => $seg->id, 'score_used' => 10, 'stability_after' => 3, 'first_memorised' => true, 'status_before' => 'none', 'reviewed_at' => now()->subDays($ago)]);
+        SegmentReview::create(['segment_id' => $seg->id, 'score_used' => 10, 'stability_after' => 3, 'first_memorised' => true, 'status_before' => 'none', 'reviewed_at' => now()->subDays($ago)]);
     }
     $gs = app(GoalService::class);
     // target: Al-Masad..An-Nas (111–114) → remaining = Al-Masad 5 ayat
@@ -102,8 +105,8 @@ test('acceptance: after a tasmee the next day plan changes (new moves on, near r
     $ps = app(PlanService::class);
     $before = $ps->build($w->childA, now());
     expect($before['new']['surah'])->toBe(1);
-    $nis = \App\Models\ErrorType::where('name_ar', 'نسيان')->value('id');
-    app(\App\Services\Memory\RecitationService::class)->record($w->childA, $w->teacherA, ['kind' => 'new', 'surah' => 1, 'ayah_from' => 1, 'ayah_to' => 7, 'errors' => [['ayah' => 2, 'type_id' => $nis]]]);
+    $nis = ErrorType::where('name_ar', 'نسيان')->value('id');
+    app(RecitationService::class)->record($w->childA, $w->teacherA, ['kind' => 'new', 'surah' => 1, 'ayah_from' => 1, 'ayah_to' => 7, 'errors' => [['ayah' => 2, 'type_id' => $nis]]]);
     Carbon::setTestNow('2026-11-10 03:00:00');
     $after = $ps->build($w->childA, now());
     expect($after['new']['surah'])->toBe(114)->and(array_column($after['near'], 'surah'))->toBe([1]);

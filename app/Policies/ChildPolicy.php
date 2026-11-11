@@ -91,6 +91,12 @@ class ChildPolicy
         return $u->can('children.manage');
     }
 
+    /** UPDATE-02 W1: who may add children themselves (members of an onboard group; admins). W2 → sub-group responsible people. */
+    public static function canAddChildren(User $u): bool
+    {
+        return $u->isAdmin() || $u->onboard_group !== null;
+    }
+
     /** Children visible to a user (for lists/switchers). */
     public static function visibleQuery(User $u): Builder
     {

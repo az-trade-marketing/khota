@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Invite;
 use App\Models\User;
+use App\Services\WhatsApp\Sender;
 use App\Support\Phone;
 use Illuminate\Support\Str;
 
@@ -32,8 +33,8 @@ class InviteService
         $wa = ($n = Phone::wa($user->mobile)) ? 'https://wa.me/'.$n.'?text='.rawurlencode($text) : null;
         activity('invites')->causedBy($by)->performedOn($user)->withProperties(['purpose' => $purpose])->log('invite issued');
 
-        if (class_exists(\App\Services\WhatsApp\Sender::class)) {
-            app(\App\Services\WhatsApp\Sender::class)->sendInviteIfConfigured($user, $url, $purpose);
+        if (class_exists(Sender::class)) {
+            app(Sender::class)->sendInviteIfConfigured($user, $url, $purpose);
         }
 
         return compact('url', 'wa', 'invite', 'text');

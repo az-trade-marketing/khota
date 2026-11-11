@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Models\Reciter;
 use App\Services\Settings;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -55,7 +56,7 @@ class AudioLibrary extends Component
         return view('livewire.admin.audio-library', [
             'rows' => Reciter::where('ayat_available', '>', 0)->orderBy('sort')->get(), 'pending' => $pending,
             'show' => $this->report ? Reciter::find($this->report) : null,
-            'errors' => \Illuminate\Support\Facades\DB::table('audio_errors')->where('created_at', '>=', now()->subDays(14))
+            'errors' => DB::table('audio_errors')->where('created_at', '>=', now()->subDays(14))
                 ->selectRaw('reciter, surah_no, ayah_no, quality, code, COUNT(*) n, MAX(created_at) last')->groupBy('reciter', 'surah_no', 'ayah_no', 'quality', 'code')
                 ->orderByDesc('n')->limit(30)->get(),
         ]);

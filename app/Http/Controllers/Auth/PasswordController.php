@@ -19,7 +19,15 @@ class PasswordController extends Controller
     {
         $user = $request->user();
         $request->validate([
-            'current_password' => ['required', 'current_password'],
+            'current_password' => ['required', 'string', function ($attr, $value, $fail) use ($request) {
+                // HOTFIX-01 rule: raw input first, then the normalised form (Arabic digits, spaces, bidi marks)
+                foreach (Credential::candidates((string) $value) as $c) {
+                    if (Hash::check($c, $request->user()->password)) {
+                        return;
+                    }
+                }
+                $fail('كلمة السر الحالية مش صحيحة.');
+            }],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
         ], [
             'current_password.current_password' => 'كلمة السر الحالية مش صحيحة.',
@@ -30,7 +38,7 @@ class PasswordController extends Controller
         }
         $user->forceFill([
             'password' => Credential::normalize($request->input('password')),
-            'must_change_password' => false,
+            'must_change_password' => false, 'temp_password_expires_at' => null,
             'password_changed_at' => now(),
         ])->save();
         activity('auth')->causedBy($user)->log('password changed');

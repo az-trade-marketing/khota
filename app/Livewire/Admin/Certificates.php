@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Models\Child;
 use App\Services\Quran\QuranRepo;
 use App\Services\Settings;
+use App\Support\Ar;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -56,7 +57,7 @@ class Certificates extends Component
         $juz30 = $q->surahsInJuz(30);
         $sugg = collect($comp)->map(fn ($s, $cid) => ['id' => $cid, 'name' => $names[$cid] ?? '', 'count' => count($s), 'juz30' => ! array_diff($juz30, $s)])
             ->sortByDesc('count')->take(12)->values();
-        $what = $this->type === 'juz' ? 'الجزء '.\App\Support\Ar::digits($this->juz) : 'سورة '.$q->name($this->surah);
+        $what = $this->type === 'juz' ? 'الجزء '.Ar::digits($this->juz) : 'سورة '.$q->name($this->surah);
 
         return view('livewire.admin.certificates', [
             'children' => Child::where('status', 'active')->orderBy('name')->pluck('name', 'id')->all(),

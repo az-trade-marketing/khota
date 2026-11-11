@@ -10,8 +10,9 @@ use App\Models\Halaqa;
 use App\Models\HomeRecording;
 use App\Models\Recitation;
 use App\Models\User;
+use App\Services\Settings;
+use App\Support\Ar;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -37,7 +38,7 @@ class Dashboard extends Component
             $low = Evaluation::where('period', $lastPeriod)->where('final_score', '<', 65)->with('child.halaqa')->orderBy('final_score')->limit(8)->get();
             foreach ($low as $e) {
                 if (! $risk->firstWhere('child.id', $e->child_id)) {
-                    $risk->push(['child' => $e->child, 'why' => 'تقييم '.\App\Support\Ar::digits($e->final_score).' — '.$e->level]);
+                    $risk->push(['child' => $e->child, 'why' => 'تقييم '.Ar::digits($e->final_score).' — '.$e->level]);
                 }
             }
         }
@@ -45,7 +46,7 @@ class Dashboard extends Component
             ->selectRaw('child_id, COUNT(*) n')->groupBy('child_id')->having('n', '>=', 3)->pluck('n', 'child_id');
         foreach (Child::whereIn('id', $absent3->keys())->with('halaqa')->get() as $c) {
             if (! $risk->firstWhere('child.id', $c->id)) {
-                $risk->push(['child' => $c, 'why' => 'غاب '.\App\Support\Ar::digits($absent3[$c->id]).' مرات آخر ١٠ أيام']);
+                $risk->push(['child' => $c, 'why' => 'غاب '.Ar::digits($absent3[$c->id]).' مرات آخر ١٠ أيام']);
             }
         }
 
@@ -66,7 +67,7 @@ class Dashboard extends Component
             'sessions' => $sessions, 'att' => $att, 'halaqat' => $halaqat, 'byHalaqa' => $byHalaqa, 'lastPeriod' => $lastPeriod,
             'family' => $byHalaqa->get(null) ?? $byHalaqa->get(''),
             'risk' => $risk->take(12), 'storageMb' => round($bytes / 1048576, 1), 'alerts' => $alerts,
-            'setupNeeded' => ! app(\App\Services\Settings::class)->get('setup_done') && $halaqat->isEmpty(),
+            'setupNeeded' => ! app(Settings::class)->get('setup_done') && $halaqat->isEmpty(),
             'lastLogin' => User::whereNotNull('last_login_at')->count(),
         ]);
     }

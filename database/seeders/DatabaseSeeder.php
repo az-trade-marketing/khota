@@ -2,9 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-
-class DatabaseSeeder extends Seeder
+class DatabaseSeeder extends GuardedSeeder
 {
     /** Production-safe: permissions + reference data only. Demo data = StagingDemoSeeder (staging only). */
     public function run(): void

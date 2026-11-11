@@ -3,6 +3,8 @@
 namespace App\Services\Kid;
 
 use App\Models\Child;
+use App\Services\Deeds\DeedService;
+use App\Services\Eval\EvaluationService;
 use App\Services\Memory\MapData;
 use App\Services\Plan\Calendar;
 use App\Services\Quran\QuranRepo;
@@ -57,15 +59,17 @@ class Garden
 
     public function pagesBetween(Child $c, Carbon $from, Carbon $to): float
     {
-        return app(\App\Services\Eval\EvaluationService::class)->pagesMemorised($c, $from, $to);
+        return app(EvaluationService::class)->pagesMemorised($c, $from, $to);
     }
 
     public function awardBadges(Child $c): array
     {
         $earned = DB::table('child_badges')->where('child_id', $c->id)->pluck('badge_id')->flip();
         $all = $this->map->all($c);
-        $complete = fn (array $surahs) => $surahs && collect($surahs)->every(fn ($s) => ! empty($all[$s]) && collect($all[$s])->every(fn ($g) => $g['status'] === 'memorised'));
-        $done = collect($all)->filter(fn ($segs) => $segs && collect($segs)->every(fn ($g) => $g['status'] === 'memorised'))->count();
+        // UPDATE-02: prior balance («رصيد سابق») never earns a memorising badge — only segments memorised in Khota count
+        $earnedSeg = fn ($g) => $g['status'] === 'memorised' && empty($g['prior']);
+        $complete = fn (array $surahs) => $surahs && collect($surahs)->every(fn ($s) => ! empty($all[$s]) && collect($all[$s])->every($earnedSeg));
+        $done = collect($all)->filter(fn ($segs) => $segs && collect($segs)->every($earnedSeg))->count();
         $streak = null;
         $new = [];
         foreach (DB::table('badges')->where('active', true)->get() as $b) {
@@ -78,10 +82,10 @@ class Garden
                 'juz' => $complete($this->quran->surahsInJuz((int) $b->value)),
                 'streak' => ($streak ??= $this->streak($c)) >= (int) $b->value,
                 'recitations' => DB::table('recitations')->where('child_id', $c->id)->count() >= (int) $b->value,
-                'deeds_week' => ($ds = app(\App\Services\Deeds\DeedService::class))->summary($c, $ds->weekStart(now())->subWeek(), $ds->weekStart(now())->subDay()->endOfDay())['percent'] >= (int) $b->value
-                    || $ds->summary($c, $ds->weekStart(now()), now())['percent'] >= (int) $b->value && now()->dayOfWeek === \Illuminate\Support\Carbon::FRIDAY,
+                'deeds_week' => ($ds = app(DeedService::class))->summary($c, $ds->weekStart(now())->subWeek(), $ds->weekStart(now())->subDay()->endOfDay())['percent'] >= (int) $b->value
+                    || $ds->summary($c, $ds->weekStart(now()), now())['percent'] >= (int) $b->value && now()->dayOfWeek === Carbon::FRIDAY,
                 'prayer_streak' => ($pids = DB::table('deed_items')->where('kind', 'prayer')->where('active', true)->pluck('id'))->isNotEmpty() && $pids
-                    ->every(fn ($id) => app(\App\Services\Deeds\DeedService::class)->streak($c, $id) >= (int) $b->value),
+                    ->every(fn ($id) => app(DeedService::class)->streak($c, $id) >= (int) $b->value),
                 default => false,
             };
             if ($ok) {

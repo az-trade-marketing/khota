@@ -3,9 +3,11 @@
 namespace App\Livewire\App;
 
 use App\Models\Child;
+use App\Services\Audio\Audio;
 use App\Services\Memory\MapData;
 use App\Services\Memory\SegmentationService;
 use App\Services\Quran\QuranRepo;
+use Illuminate\Auth\Access\AuthorizationException;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -47,7 +49,7 @@ class SurahCard extends Component
             $this->dispatch('map-changed');
             $this->dispatch('toast', msg: 'اتغير التقسيم ✓ — القوة اتنقلت من الأضعف');
         } catch (\Throwable $e) {
-            $this->error = $e instanceof \Illuminate\Auth\Access\AuthorizationException ? 'مش مسموحلك تغيّر التقسيم.' : 'التقسيم مش صحيح.';
+            $this->error = $e instanceof AuthorizationException ? 'مش مسموحلك تغيّر التقسيم.' : 'التقسيم مش صحيح.';
         }
     }
 
@@ -77,7 +79,7 @@ class SurahCard extends Component
             $this->dispatch('map-changed');
             $this->dispatch('toast', msg: 'اتحفظ التقسيم اليدوي ✓');
         } catch (\Throwable $e) {
-            $this->error = $e instanceof \Illuminate\Auth\Access\AuthorizationException ? 'مش مسموحلك تغيّر التقسيم.' : 'التقسيم لازم يغطي السورة كلها من أول آية.';
+            $this->error = $e instanceof AuthorizationException ? 'مش مسموحلك تغيّر التقسيم.' : 'التقسيم لازم يغطي السورة كلها من أول آية.';
         }
     }
 
@@ -111,7 +113,7 @@ class SurahCard extends Component
             'hasFamily' => $this->child->guardians()->wherePivot('family_teacher', true)->exists(),
             'ownerName' => $owner === 'parent' ? 'ولي الأمر (وهو المحفظ في البيت)' : $teacher,
             'teacherName' => $teacher,
-            'audio' => \App\Services\Audio\Audio::available(),
+            'audio' => Audio::available(),
         ]);
     }
 }

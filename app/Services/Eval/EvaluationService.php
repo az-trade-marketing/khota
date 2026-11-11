@@ -4,12 +4,14 @@ namespace App\Services\Eval;
 
 use App\Models\Child;
 use App\Models\Evaluation;
+use App\Services\Deeds\DeedService;
 use App\Services\Memory\Strength;
 use App\Services\Plan\AgeBands;
 use App\Services\Plan\Calendar;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /** Monthly evaluation (CLAUDE.md §5.5). */
 class EvaluationService
@@ -161,8 +163,8 @@ class EvaluationService
         $retention = $this->retention($c, $to);
         $commit = $this->commitment($c, $from, $to);
         $scores = ['quality' => $quality['score'], 'achievement' => $achievement, 'retention' => $retention['score'], 'commitment' => $commit['score']];
-        if (\Illuminate\Support\Facades\Schema::hasTable('deed_logs')) {   // UPDATE-01 W7: optional «العبادات والطاعات» (weight 0 by default)
-            $scores['worship'] = (float) app(\App\Services\Deeds\DeedService::class)->summary($c, $from, $to)['percent'];
+        if (Schema::hasTable('deed_logs')) {   // UPDATE-01 W7: optional «العبادات والطاعات» (weight 0 by default)
+            $scores['worship'] = (float) app(DeedService::class)->summary($c, $from, $to)['percent'];
         }
         $weights = self::activeWeights();
         $final = self::combine($scores, $weights);

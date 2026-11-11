@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Policies\ChildPolicy;
 use Illuminate\Http\Request;
 
 /** Role-based landing. */
@@ -26,7 +27,7 @@ class HomeController extends Controller
     public function app(Request $request)
     {
         $u = $request->user();
-        $q = \App\Policies\ChildPolicy::visibleQuery($u)->where('status', 'active');
+        $q = ChildPolicy::visibleQuery($u)->where('status', 'active');
         $last = $u->pref('last_child_id');
         $child = ($last ? (clone $q)->whereKey($last)->first() : null) ?? $q->orderBy('name')->first();
         if ($child && $u->can('view', $child)) {

@@ -18,6 +18,6 @@ class Evaluation extends Model
 
     public function band(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\AgeBand::class, 'age_band_id');
+        return $this->belongsTo(AgeBand::class, 'age_band_id');
     }
 }

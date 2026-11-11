@@ -4,11 +4,10 @@ namespace Database\Seeders;
 
 use App\Models\Child;
 use App\Services\Deeds\DeedService;
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /** Staging only: ~10 days of «طاعاتي» per demo child (some confirmed, some waiting). Skips children that already have logs. */
-class DemoDeedsSeeder extends Seeder
+class DemoDeedsSeeder extends GuardedSeeder
 {
     public function run(): void
     {

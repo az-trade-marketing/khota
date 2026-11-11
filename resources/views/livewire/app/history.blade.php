@@ -15,4 +15,16 @@
         <div class="text-sm text-muted">لسه مفيش تسميع.</div>
     @endforelse
     {{ $rows->links() }}
+    @if ($prior->isNotEmpty())
+        <details class="border-t border-line pt-2">
+            <summary class="text-sm font-bold min-h-[44px] flex items-center cursor-pointer">رصيد سابق ({{ ar($prior->count()) }} سورة) — كان حافظه قبل «خُطا»</summary>
+            <ul class="text-xs space-y-1 pt-1">
+                @foreach ($prior as $e)
+                    @php($n = app(\App\Services\Quran\QuranRepo::class)->ayatCount($e->surah_no))
+                    <li class="flex justify-between space-x-2"><span>{{ app(\App\Services\Quran\QuranRepo::class)->name($e->surah_no) }}@if ($e->ayah_from > 1 || $e->ayah_to < $n) {{ ar($e->ayah_from) }}–{{ ar($e->ayah_to) }}@endif</span>
+                        <span class="text-muted">{{ \App\Services\Memory\PriorBalanceService::LEVELS[$e->level][0] ?? '' }} · {{ $e->setBy?->name }} · {{ \App\Support\Ar::date($e->updated_at) }}</span></li>
+                @endforeach
+            </ul>
+        </details>
+    @endif
 </div>

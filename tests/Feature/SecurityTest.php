@@ -1,6 +1,10 @@
 <?php
 
+use App\Livewire\App\HalaqaParents;
+use App\Notifications\SimpleNotice;
+use App\Services\Settings;
 use App\Support\Totp;
+use Livewire\Livewire;
 use Tests\Support\World;
 
 test('TOTP: RFC 6238 test vector and admin second factor when enabled', function () {
@@ -9,7 +13,7 @@ test('TOTP: RFC 6238 test vector and admin second factor when enabled', function
     $w = World::make();
     $this->withoutVite();
     $this->actingAs($w->admin)->get('/admin')->assertOk();
-    app(\App\Services\Settings::class)->set('admin_totp', true);
+    app(Settings::class)->set('admin_totp', true);
     $this->actingAs($w->admin)->get('/admin')->assertRedirect(route('twofactor.show'));
     $this->actingAs($w->admin)->get('/2fa')->assertOk();
     $secret = session('totp_pending');
@@ -40,9 +44,9 @@ test('help sheets and quick guide PDFs per role', function () {
 test('notifications list + teacher issues a new login link only for his halaqa parents', function () {
     $w = World::make();
     $this->withoutVite();
-    $w->parentA->notify(new \App\Notifications\SimpleNotice('تجربة تنبيه', '/parent'));
+    $w->parentA->notify(new SimpleNotice('تجربة تنبيه', '/parent'));
     $this->actingAs($w->parentA)->get('/notifications')->assertOk()->assertSee('تجربة تنبيه');
-    \Livewire\Livewire::actingAs($w->teacherA)->test(\App\Livewire\App\HalaqaParents::class)->assertSee($w->parentA->name)->assertDontSee($w->parentB->name)
+    Livewire::actingAs($w->teacherA)->test(HalaqaParents::class)->assertSee($w->parentA->name)->assertDontSee($w->parentB->name)
         ->call('link', $w->parentA->id)->assertSee('ابعت على واتساب');
-    \Livewire\Livewire::actingAs($w->teacherA)->test(\App\Livewire\App\HalaqaParents::class)->call('link', $w->parentB->id)->assertForbidden();
+    Livewire::actingAs($w->teacherA)->test(HalaqaParents::class)->call('link', $w->parentB->id)->assertForbidden();
 });

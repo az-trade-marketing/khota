@@ -5,10 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Child;
 use App\Models\ErrorType;
 use App\Models\GradeScale;
+use App\Models\HomeRecording;
 use App\Models\Recitation;
+use App\Notifications\SimpleNotice;
 use App\Services\Memory\RecitationService;
 use App\Services\Memory\SegmentationService;
+use App\Services\Memory\SegmentBuilder;
+use App\Services\Plan\PlanService;
 use App\Services\Quran\QuranRepo;
+use App\Support\Ar;
 use App\Support\Form;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +27,7 @@ class TasmeeController extends Controller
     {
         abort_unless($request->user()->can('teach', $child), 403);
         // UPDATE-01 W12: no range given → pre-fill from today's plan (new, then near, then far)
-        $plan = app(\App\Services\Plan\PlanService::class)->today($child);
+        $plan = app(PlanService::class)->today($child);
         $queue = array_values(array_filter(array_merge(
             $plan['new'] ? [$plan['new'] + ['kind' => 'new']] : [],
             array_map(fn ($x) => $x + ['kind' => 'near_review'], $plan['near']),
@@ -56,7 +61,7 @@ class TasmeeController extends Controller
             $text = $a->text_offset ? mb_substr($a->text_uthmani, $a->text_offset) : $a->text_uthmani;
             $w = ($words[$a->ayah_no] ?? collect())->pluck('text')->all();
             if (isset($splits[$a->ayah_no])) {
-                $parts = \App\Services\Memory\SegmentBuilder::parts(count($w), $splits[$a->ayah_no]);
+                $parts = SegmentBuilder::parts(count($w), $splits[$a->ayah_no]);
                 foreach ($parts as $i => [$wf, $wt]) {
                     $blocks[] = ['a' => $a->ayah_no, 'wf' => $wf, 'wt' => $wt, 'part' => $i + 1, 'parts' => count($parts),
                         't' => implode(' ', array_slice($w, $wf - 1, $wt - $wf + 1)), 'w' => array_slice($w, $wf - 1, $wt - $wf + 1)];
@@ -68,7 +73,7 @@ class TasmeeController extends Controller
         $limit = $rec->limitFor($request->user());
         $recording = null;
         if ($rid = (int) $request->query('recording')) {
-            $recording = \App\Models\HomeRecording::where('child_id', $child->id)->where('status', 'pending')->find($rid);
+            $recording = HomeRecording::where('child_id', $child->id)->where('status', 'pending')->find($rid);
         }
 
         return view('app.tasmee', [
@@ -85,7 +90,7 @@ class TasmeeController extends Controller
                 'kind' => $request->input('kind', 'new'),
                 'recording' => $recording?->id,
                 'prefilled' => (bool) ($fromPlan || $request->query('surah')),
-                'kinds' => \App\Models\Recitation::KINDS,
+                'kinds' => Recitation::KINDS,
             ],
             'recordingUrl' => $recording?->signedUrl(),
             'prefilled' => $fromPlan || $request->query('surah'),
@@ -107,14 +112,14 @@ class TasmeeController extends Controller
             'recorded_at' => 'nullable|date', 'adjust_reason' => 'nullable|string|max:60', 'adjust_note' => 'nullable|string|max:255',
             'recording_id' => 'nullable|integer',
         ]);
-        $recording = $request->input('recording_id') ? \App\Models\HomeRecording::where('child_id', $child->id)->find($request->input('recording_id')) : null;
-        $r = \Illuminate\Support\Facades\DB::transaction(function () use ($rec, $child, $request, $recording) {
+        $recording = $request->input('recording_id') ? HomeRecording::where('child_id', $child->id)->find($request->input('recording_id')) : null;
+        $r = DB::transaction(function () use ($rec, $child, $request, $recording) {
             $r = $rec->record($child, $request->user(), $request->only(['kind', 'surah', 'ayah_from', 'word_from', 'ayah_to', 'word_to', 'errors', 'final_score',
                 'adjust_reason', 'adjust_note', 'notes', 'recorded_at', 'offline_uuid', 'duration_sec']) + ['source' => $recording ? 'audio_review' : 'halaqa']);
             if ($recording && $recording->status === 'pending') {
                 $recording->forceFill(['status' => 'reviewed', 'reviewed_recitation_id' => $r->id, 'reviewed_at' => now()])->save();
                 foreach ($child->guardians as $g) {
-                    $g->notify(new \App\Notifications\SimpleNotice('المحفظ راجع تسجيل '.$child->name.': '.\App\Support\Ar::num($r->final_score).' — '.$r->grade, route('app.map', $child)));
+                    $g->notify(new SimpleNotice('المحفظ راجع تسجيل '.$child->name.': '.Ar::num($r->final_score).' — '.$r->grade, route('app.map', $child)));
                 }
             }
 

@@ -7,7 +7,7 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
-class RecalcUnlocked implements ShouldQueue, ShouldBeUnique
+class RecalcUnlocked implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 

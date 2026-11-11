@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Child;
 use App\Models\User;
 use App\Services\PinService;
+use App\Support\Protection;
 use Database\Seeders\StagingDemoSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -38,26 +39,28 @@ class DemoAccounts extends Command
             '# Khota staging demo accounts — temporary passwords (rotated '.now()->toDateTimeString().'). NEVER commit / share.'];
         $f = base_path('ACCOUNTS-STAGING.txt');
         $tmp = $f.'.tmp';
-        DB::transaction(function () use ($mobiles, &$lines, $tmp) {
-            foreach (User::whereIn('mobile', $mobiles)->with('roles')->orderBy('id')->get() as $u) {
-                if ($u->hasRole('owner')) {
-                    continue;
+        Protection::guard(function () use ($mobiles, &$lines, $tmp) {
+            DB::transaction(function () use ($mobiles, &$lines, $tmp) {
+                foreach (User::whereIn('mobile', $mobiles)->where('protected', false)->whereNull('onboard_group')->with('roles')->orderBy('id')->get() as $u) {
+                    if ($u->hasRole('owner')) {
+                        continue;
+                    }
+                    $pw = self::phoneFriendlyPassword();
+                    $u->forceFill(['password' => $pw, 'must_change_password' => false, 'failed_logins' => 0, 'locked_until' => null, 'remember_token' => Str::random(60)])->save();
+                    $role = $u->getRoleNames()->intersect(['admin', 'supervisor', 'teacher', 'parent'])->first() ?? 'parent';
+                    $lines[] = "role: {$role} | name: {$u->name} | login: {$u->mobile} | password: {$pw}";
                 }
-                $pw = self::phoneFriendlyPassword();
-                $u->forceFill(['password' => $pw, 'must_change_password' => false, 'failed_logins' => 0, 'locked_until' => null, 'remember_token' => Str::random(60)])->save();
-                $role = $u->getRoleNames()->intersect(['admin', 'supervisor', 'teacher', 'parent'])->first() ?? 'parent';
-                $lines[] = "role: {$role} | name: {$u->name} | login: {$u->mobile} | password: {$pw}";
-            }
-            foreach (Child::whereNotNull('child_pin_hash')->orderBy('id')->get() as $c) {
-                $pin = PinService::generate();
-                $c->forceFill(['child_pin_hash' => Hash::make($pin)])->save();
-                $lines[] = "role: child | name: {$c->name} | login: {$c->code} | password: {$pin}";
-            }
-            // write the file BEFORE commit (a failed write rolls the DB back), then swap atomically
-            $old = umask(0077);
-            file_put_contents($tmp, implode("\n", $lines)."\n");
-            umask($old);
-            chmod($tmp, 0600);
+                foreach (Child::whereNotNull('child_pin_hash')->where('protected', false)->whereNull('onboard_group')->orderBy('id')->get() as $c) {
+                    $pin = PinService::generate();
+                    $c->forceFill(['child_pin_hash' => Hash::make($pin)])->save();
+                    $lines[] = "role: child | name: {$c->name} | login: {$c->code} | password: {$pin}";
+                }
+                // write the file BEFORE commit (a failed write rolls the DB back), then swap atomically
+                $old = umask(0077);
+                file_put_contents($tmp, implode("\n", $lines)."\n");
+                umask($old);
+                chmod($tmp, 0600);
+            });
         });
         rename($tmp, $f);
         chmod($f, 0600);

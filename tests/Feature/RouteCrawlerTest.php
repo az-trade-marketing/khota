@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Consent;
+use App\Services\Settings;
 use Illuminate\Support\Facades\Route;
 use Tests\Support\World;
 
@@ -44,7 +46,7 @@ function khota_url($route, World $w, $child): ?string
 test('owner gets no 403/500 on any page', function () {
     World::quran();
     $w = World::make();
-    app(\App\Services\Settings::class)->set('fees_enabled', true);
+    app(Settings::class)->set('fees_enabled', true);
     $this->withoutVite();
     $bad = [];
     foreach (khota_get_routes() as $r) {
@@ -99,7 +101,7 @@ test('parent sees only own children', function () {
 test('guardian without consent is sent to the privacy notice', function () {
     $w = World::make();
     $this->withoutVite();
-    \App\Models\Consent::where('user_id', $w->parentB->id)->delete();
+    Consent::where('user_id', $w->parentB->id)->delete();
     $this->actingAs($w->parentB)->get("/app/{$w->childB->id}")->assertRedirect(route('consent.show'));
     $this->actingAs($w->parentB)->post('/consent', ['child_id' => $w->childB->id, 'agree' => '1'])->assertRedirect(route('home'));
     $this->actingAs($w->parentB)->get("/app/{$w->childB->id}")->assertOk();

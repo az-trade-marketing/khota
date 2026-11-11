@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\User;
+use App\Services\Settings;
+use Illuminate\Support\Facades\Route;
 
 /** Admin navigation in ONE place (rendered by components/admin-nav). Items filtered by permission. */
 class Nav
@@ -46,10 +48,10 @@ class Nav
                 if ($route === 'admin.identity' && ! $u->hasRole('owner')) {
                     continue;
                 }
-                if ($route === 'admin.fees' && ! app(\App\Services\Settings::class)->get('fees_enabled')) {
+                if ($route === 'admin.fees' && ! app(Settings::class)->get('fees_enabled')) {
                     continue;
                 }
-                if (\Illuminate\Support\Facades\Route::has($route) && ($perm === null || $u->can($perm))) {
+                if (Route::has($route) && ($perm === null || $u->can($perm))) {
                     $items[] = compact('label', 'route', 'icon');
                 }
             }

@@ -4,6 +4,7 @@ namespace App\Livewire\App;
 
 use App\Models\Child;
 use App\Models\RecitationError;
+use App\Services\Audio\Audio;
 use App\Services\Memory\MapData;
 use App\Services\Quran\MushafData;
 use App\Services\Quran\QuranRepo;
@@ -168,7 +169,7 @@ class Mushaf extends Component
             'names' => collect($quran->surahs())->map(fn ($s) => ['n' => (int) $s['id'], 'name' => $s['name_ar'], 'p' => (int) $s['page_start']])->values()->all(),
             'info' => $this->sheetData(),
             'canTeach' => auth()->user()?->can('teach', $this->child) ?? false,
-            'audio' => \App\Services\Audio\Audio::available(),
+            'audio' => Audio::available(),
         ])->layout($this->layoutName(), ['child' => $this->child, 'kid' => $this->child, 'tab' => 'mushaf', 'title' => 'المصحف', 'quranFont' => true, 'wide' => true]);
     }
 

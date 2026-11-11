@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Ar;
+use App\Support\Protection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -22,12 +23,15 @@ class Child extends Model
 
     protected $hidden = ['child_pin_hash'];
 
-    protected $casts = ['birth_date' => 'date', 'joined_at' => 'date', 'prefs' => 'array'];
+    protected $casts = ['birth_date' => 'date', 'joined_at' => 'date', 'prefs' => 'array', 'protected' => 'boolean'];
 
     public const STATUSES = ['active' => 'منتظم', 'paused' => 'متوقف مؤقتًا', 'left' => 'ترك الدار'];
 
     protected static function booted(): void
     {
+        static::addGlobalScope(new Scopes\OnboardScope);
+        static::saving(fn ($m) => Protection::assertWritable($m, 'save'));
+        static::deleting(fn ($m) => Protection::assertWritable($m, 'delete'));
         static::saving(function (Child $c) {
             $c->name_normalized = Ar::normalize($c->name);
         });
@@ -40,7 +44,7 @@ class Child extends Model
 
     public static function nextCode(): string
     {
-        $last = static::withTrashed()->where('code', 'like', 'CH-%')->orderByDesc('id')->value('code');
+        $last = static::withoutGlobalScopes()->where('code', 'like', 'CH-%')->orderByDesc('id')->value('code');
         $n = $last ? ((int) substr($last, 3)) + 1 : 1;
 
         return 'CH-'.str_pad((string) $n, 4, '0', STR_PAD_LEFT);

@@ -4,10 +4,13 @@ namespace App\Livewire\App;
 
 use App\Models\Child;
 use App\Models\Goal;
+use App\Models\Recitation;
 use App\Services\Plan\GoalService;
 use App\Services\Plan\PlanService;
 use App\Services\Quran\QuranRepo;
+use App\Support\Ar;
 use App\Support\Form;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 /** الهدف وخطة اليوم: goal card + forecast + 3 plan blocks (new / near / far). */
@@ -24,10 +27,8 @@ class Plan extends Component
         $this->child = $child;
     }
 
-    #[\Livewire\Attributes\On('goal-saved')]
-    public function goalSaved(): void
-    {
-    }
+    #[On('goal-saved')]
+    public function goalSaved(): void {}
 
     public function refreshPlan(PlanService $p): void
     {
@@ -57,7 +58,7 @@ class Plan extends Component
             default => [],
         };
         $title = $d['title'] ?: match ($d['target_type']) {
-            'juz' => 'ختم الجزء '.\App\Support\Ar::digits($d['juz']),
+            'juz' => 'ختم الجزء '.Ar::digits($d['juz']),
             'surah_range' => 'من '.$q->name($target['from_surah']).' لـ'.$q->name($target['to_surah']),
             default => 'ختم القرآن',
         };
@@ -79,7 +80,7 @@ class Plan extends Component
         return view('livewire.app.plan', [
             'plan' => $ps->today($this->child), 'goal' => $goal, 'f' => $f,
             // a checklist card ticks itself when a tasmee of that kind was saved today
-            'doneKinds' => \App\Models\Recitation::where('child_id', $this->child->id)->whereDate('recorded_at', today())->pluck('kind')->unique()->flip()->map(fn () => true)->all(),
+            'doneKinds' => Recitation::where('child_id', $this->child->id)->whereDate('recorded_at', today())->pluck('kind')->unique()->flip()->map(fn () => true)->all(),
             'canTeach' => auth()->user()->can('teach', $this->child),
             'surahs' => collect($q->surahs())->map(fn ($s) => $s['name_ar'])->all(),
         ])->layout('layouts.app', ['child' => $this->child, 'tab' => 'plan', 'title' => 'خطة اليوم']);

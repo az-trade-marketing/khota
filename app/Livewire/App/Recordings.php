@@ -4,6 +4,7 @@ namespace App\Livewire\App;
 
 use App\Models\Child;
 use App\Models\HomeRecording;
+use App\Notifications\SimpleNotice;
 use App\Policies\ChildPolicy;
 use App\Services\Quran\QuranRepo;
 use App\Support\Form;
@@ -52,7 +53,7 @@ class Recordings extends Component
         ]);
         activity('recordings')->causedBy(auth()->user())->performedOn($rec)->log('home recording uploaded');
         if ($t = $this->child->halaqa?->teacher) {
-            $t->notify(new \App\Notifications\SimpleNotice('تسجيل جديد من البيت لـ'.$this->child->name, route('app.recordings')));
+            $t->notify(new SimpleNotice('تسجيل جديد من البيت لـ'.$this->child->name, route('app.recordings')));
         }
         $this->file = null;
         $this->dispatch('toast', msg: 'اترفع التسجيل ✓ — المحفظ هيراجعه');

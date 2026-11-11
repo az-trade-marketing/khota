@@ -65,7 +65,7 @@ class PlanService
         $nearDays = (int) $this->settings->get('near_review_days', 7);
         $cap = (int) $this->settings->get('daily_review_segments_cap', 12);
         $mem = collect($flat)->filter(fn ($g) => $g->status === 'memorised');
-        $near = $mem->filter(fn ($g) => $g->memorised_at && $g->memorised_at->gte($at->copy()->subDays($nearDays)))->take($cap)->values();
+        $near = $mem->filter(fn ($g) => ! $g->prior_balance && $g->memorised_at && $g->memorised_at->gte($at->copy()->subDays($nearDays)))->take($cap)->values();
         $nearIds = $near->pluck('id')->all();
 
         // ---- far review: N weakest memorised not in near; ties → oldest last_reviewed_at

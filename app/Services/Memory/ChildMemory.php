@@ -4,6 +4,7 @@ namespace App\Services\Memory;
 
 use App\Models\Child;
 use App\Models\Segment;
+use App\Services\Quran\QuranRepo;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -26,7 +27,7 @@ class ChildMemory
             if ($s->status === 'memorised' && $st !== null) {
                 $sum += $st;
                 $n++;
-                $wcBySurah[$s->surah_no] ??= app(\App\Services\Quran\QuranRepo::class)->wordCounts($s->surah_no);
+                $wcBySurah[$s->surah_no] ??= app(QuranRepo::class)->wordCounts($s->surah_no);
                 $words += self::wordsIn($s, $wcBySurah[$s->surah_no]);
             }
         }

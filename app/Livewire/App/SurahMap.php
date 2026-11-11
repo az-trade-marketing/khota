@@ -4,7 +4,10 @@ namespace App\Livewire\App;
 
 use App\Models\Child;
 use App\Services\Memory\MapData;
+use App\Services\Plan\PlanService;
 use App\Services\Quran\QuranRepo;
+use App\Support\Ar;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -31,8 +34,8 @@ class SurahMap extends Component
         $this->child = $child;
         auth()->user()->setPref('last_child_id', $child->id);
         if ($this->filter === '') {   // UPDATE-01 W12: default = the juz the child is memorising now
-            $new = app(\App\Services\Plan\PlanService::class)->today($child)['new'] ?? null;
-            $j = $new ? (int) \Illuminate\Support\Facades\DB::table('ayat')->where(['surah_no' => $new['surah'], 'ayah_no' => $new['from']])->value('juz') : 30;
+            $new = app(PlanService::class)->today($child)['new'] ?? null;
+            $j = $new ? (int) DB::table('ayat')->where(['surah_no' => $new['surah'], 'ayah_no' => $new['from']])->value('juz') : 30;
             $this->filter = ['30' => 'j30', '29' => 'j29', '28' => 'j28'][(string) $j] ?? 'juz'.$j;
         }
         if (! $this->sel) {
@@ -71,8 +74,8 @@ class SurahMap extends Component
     {
         $q = app(QuranRepo::class);
         if (trim($this->q) !== '') {
-            $needle = \App\Support\Ar::normalize($this->q);
-            $num = (int) \App\Support\Ar::toWestern(trim($this->q));
+            $needle = Ar::normalize($this->q);
+            $num = (int) Ar::toWestern(trim($this->q));
             $hits = collect($q->surahs())->filter(fn ($s) => ($num && (int) $s['id'] === $num) || str_contains($s['name_normalized'], $needle))->keys()->map(fn ($v) => (int) $v)->sortDesc()->values()->all();
 
             return $hits;

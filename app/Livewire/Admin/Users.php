@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Livewire\Concerns\WithListing;
 use App\Models\User;
 use App\Services\InviteService;
+use App\Support\Ar;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -69,7 +70,7 @@ class Users extends Component
     {
         $q = User::query()->with('roles');
         if ($this->search !== '') {
-            $s = \App\Support\Ar::toWestern($this->search);
+            $s = Ar::toWestern($this->search);
             $q->where(fn ($w) => $w->where('name', 'like', "%$s%")->orWhere('mobile', 'like', "%$s%")->orWhere('email', 'like', "%$s%"));
         }
 

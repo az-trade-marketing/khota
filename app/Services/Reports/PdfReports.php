@@ -8,6 +8,8 @@ use App\Models\Evaluation;
 use App\Models\Goal;
 use App\Models\Halaqa;
 use App\Models\Recitation;
+use App\Services\Brand;
+use App\Services\Eval\EvaluationService;
 use App\Services\Memory\ChildMemory;
 use App\Services\Quran\QuranRepo;
 use App\Services\Settings;
@@ -38,7 +40,7 @@ class PdfReports
     {
         $html = view($view, $data + ['logo' => $this->logo(), 'settings' => $this->settings])->render();
         $pdf = Pdf::make($opts);
-        $pdf->SetTitle($data['docTitle'] ?? \App\Services\Brand::name());
+        $pdf->SetTitle($data['docTitle'] ?? Brand::name());
         $pdf->WriteHTML($html);
 
         return $pdf->Output('', 'S');
@@ -47,7 +49,7 @@ class PdfReports
     public function childReport(Child $child, string $period): string
     {
         $e = Evaluation::where('child_id', $child->id)->where('period', $period)->with('band')->firstOrFail();
-        [$from, $to] = \App\Services\Eval\EvaluationService::period($period);
+        [$from, $to] = EvaluationService::period($period);
 
         return $this->render('pdf.child-report', [
             'child' => $child, 'e' => $e, 'periodLabel' => self::periodLabel($period), 'quran' => $this->quran,
@@ -79,7 +81,7 @@ class PdfReports
 
     public function attendanceSheet(Halaqa $h, string $period): string
     {
-        [$from] = \App\Services\Eval\EvaluationService::period($period);
+        [$from] = EvaluationService::period($period);
         $to = $from->copy()->endOfMonth();
         $days = [];
         for ($d = $from->copy(); $d->lte($to); $d->addDay()) {

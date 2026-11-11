@@ -6,34 +6,48 @@ use App\Models\Child;
 use App\Models\Consent;
 use App\Models\Halaqa;
 use App\Models\User;
+use App\Services\Quran\QuranImporter;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\ReferenceDataSeeder;
+use Illuminate\Support\Facades\Cache;
 
 /** Minimal fixture world for feature tests (no Quran import). */
 class World
 {
     public User $owner;
+
     public User $admin;
+
     public User $supervisor;
+
     public User $teacherA;
+
     public User $teacherB;
+
     public User $parentA;
+
     public User $parentB;
+
     public User $familyParent;
+
     public Halaqa $halaqaA;
+
     public Halaqa $halaqaB;
+
     public Child $childA;      // halaqa A, parent A (family_teacher)
+
     public Child $childB;      // halaqa B, parent B
+
     public Child $familyChild; // no halaqa, familyParent teaches
 
     /** Import the real Quran tables into the in-memory DB (~1–2 s; words optional). */
     public static function quran(bool $words = false): void
     {
-        $f = app(\App\Services\Quran\QuranImporter::class)->import(force: true, withWords: $words);
+        $f = app(QuranImporter::class)->import(force: true, withWords: $words);
         if ($f) {
             throw new \RuntimeException(implode('; ', $f));
         }
-        \Illuminate\Support\Facades\Cache::flush();
+        Cache::flush();
     }
 
     public static function make(): self

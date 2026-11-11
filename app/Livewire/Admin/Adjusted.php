@@ -4,7 +4,6 @@ namespace App\Livewire\Admin;
 
 use App\Models\Recitation;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;

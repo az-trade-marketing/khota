@@ -2,6 +2,7 @@
 
 use App\Livewire\App\GoalWizard;
 use App\Models\Goal;
+use App\Services\Plan\GoalService;
 use Livewire\Livewire;
 use Tests\Support\World;
 
@@ -33,7 +34,7 @@ test('goal by juz range and days per week drive the daily pace', function () {
     $w = World::make();
     $g = Goal::create(['child_id' => $w->childA->id, 'title' => 'x', 'target_type' => 'juz_range', 'target' => ['from_juz' => 29, 'to_juz' => 30],
         'start_date' => now(), 'due_date' => now()->addDays(69), 'days_per_week' => 7, 'status' => 'active']);
-    $f = app(\App\Services\Plan\GoalService::class)->forecast($g);
-    $ayat = \DB::table('ayat')->whereIn('juz', [29, 30])->count();
+    $f = app(GoalService::class)->forecast($g);
+    $ayat = DB::table('ayat')->whereIn('juz', [29, 30])->count();
     expect($f['remaining'])->toBe($ayat)->and($f['days_left'])->toBe(70)->and($f['daily_pace'])->toBe((int) ceil($ayat / 70));
 });

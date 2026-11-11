@@ -14,14 +14,14 @@ use App\Services\Memory\Strength;
 use App\Services\Plan\Calendar;
 use App\Services\Plan\GoalService;
 use App\Services\Plan\QuranOrder;
-use Illuminate\Database\Seeder;
+use App\Support\Ar;
 use Illuminate\Support\Carbon;
 
 /**
  * Staging only: ~3 months of history per demo child through the REAL services (CLAUDE.md §11).
  * Idempotent: a child that already has recitations older than 14 days is skipped.
  */
-class DemoHistorySeeder extends Seeder
+class DemoHistorySeeder extends GuardedSeeder
 {
     private array $types = [];
 
@@ -109,7 +109,7 @@ class DemoHistorySeeder extends Seeder
             // a goal for most children: finish the current juz in ~2–4 months
             if ($child->id % 5 !== 0 && ! Goal::where('child_id', $child->id)->exists() && isset($flat[$cursor])) {
                 $juz = (int) \DB::table('ayat')->where('surah_no', $flat[$cursor]->surah_no)->where('ayah_no', $flat[$cursor]->ayah_from)->value('juz');
-                $g = Goal::create(['child_id' => $child->id, 'title' => 'ختم الجزء '.\App\Support\Ar::digits($juz), 'target_type' => 'juz', 'target' => ['juz' => $juz],
+                $g = Goal::create(['child_id' => $child->id, 'title' => 'ختم الجزء '.Ar::digits($juz), 'target_type' => 'juz', 'target' => ['juz' => $juz],
                     'start_date' => now()->subDays(60)->toDateString(), 'due_date' => now()->addDays(30 + 30 * ($child->id % 3))->toDateString(), 'status' => 'active', 'created_by' => $by->id]);
                 app(GoalService::class)->refresh($g);
             }
