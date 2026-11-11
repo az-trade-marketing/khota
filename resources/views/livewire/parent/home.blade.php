@@ -20,7 +20,7 @@
                 @endforeach
             </div>
             <div class="text-sm space-y-1">
-                @if ($k['plan']['new'])<div>حفظ النهارده: <b>{{ $k['plan']['new']['name'] }} {{ ar($k['plan']['new']['from']) }}–{{ ar($k['plan']['new']['to']) }}</b> + مراجعة {{ ar(count($k['plan']['near']) + count($k['plan']['far'])) }} مقطع</div>@endif
+                @if ($k['plan']['new'])<div>حفظ النهارده: <b>{{ $k['plan']['new']['name'] }} {{ ar($k['plan']['new']['from']) }}–{{ ar($k['plan']['new']['to']) }}</b> + مراجعة {{ ar(count($k['plan']['near']) + count($k['plan']['far'])) }} جزء</div>@endif
                 @if ($k['goal'])
                     <div>الهدف: <b>{{ $k['goal']->title }}</b> لحد {{ \App\Support\Ar::date($k['goal']->due_date) }} — {{ \App\Services\Plan\GoalService::statusLabel($k['goal']->forecast_status) }}</div>
                 @else

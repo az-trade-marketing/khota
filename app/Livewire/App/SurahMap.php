@@ -14,13 +14,15 @@ class SurahMap extends Component
 {
     public Child $child;
 
-    #[Url(except: 'j30')]
-    public string $filter = 'j30';     // j30 | j29 | j28 | juzN | all
+    #[Url(except: '')]
+    public string $filter = '';        // j30 | j29 | j28 | juzN | all ('' = the child's current juz)
 
     #[Url(as: 's', except: 0)]
     public int $sel = 0;
 
-    public int $allLoaded = 1;         // «كل السور»: juz pages loaded (30, 29, ...)
+    public int $allLoaded = 1;
+
+    public string $q = '';             // search by surah name / number across all 114         // «كل السور»: juz pages loaded (30, 29, ...)
 
     public const FILTERS = ['j30' => 'جزء عمّ', 'j29' => 'تبارك', 'j28' => 'قد سمع', 'all' => 'كل السور'];
 
@@ -28,6 +30,11 @@ class SurahMap extends Component
     {
         $this->child = $child;
         auth()->user()->setPref('last_child_id', $child->id);
+        if ($this->filter === '') {   // UPDATE-01 W12: default = the juz the child is memorising now
+            $new = app(\App\Services\Plan\PlanService::class)->today($child)['new'] ?? null;
+            $j = $new ? (int) \Illuminate\Support\Facades\DB::table('ayat')->where(['surah_no' => $new['surah'], 'ayah_no' => $new['from']])->value('juz') : 30;
+            $this->filter = ['30' => 'j30', '29' => 'j29', '28' => 'j28'][(string) $j] ?? 'juz'.$j;
+        }
         if (! $this->sel) {
             $this->sel = $this->defaultSelection();
         }
@@ -63,6 +70,13 @@ class SurahMap extends Component
     public function surahList(): array
     {
         $q = app(QuranRepo::class);
+        if (trim($this->q) !== '') {
+            $needle = \App\Support\Ar::normalize($this->q);
+            $num = (int) \App\Support\Ar::toWestern(trim($this->q));
+            $hits = collect($q->surahs())->filter(fn ($s) => ($num && (int) $s['id'] === $num) || str_contains($s['name_normalized'], $needle))->keys()->map(fn ($v) => (int) $v)->sortDesc()->values()->all();
+
+            return $hits;
+        }
         $juzs = match (true) {
             $this->filter === 'j30' => [30],
             $this->filter === 'j29' => [29],
@@ -89,10 +103,14 @@ class SurahMap extends Component
             $rows[] = ['n' => $n, 'name' => $quran->name($n), 'ayat' => $quran->ayatCount($n), 'cells' => array_column($all[$n] ?? [], 'c')];
         }
 
+        // «محتاج مراجعة النهارده»: the 3 weakest memorised parts
+        $weak = collect($all)->flatMap(fn ($segs, $n) => collect($segs)->filter(fn ($g) => $g['s'] !== null)->map(fn ($g) => $g + ['n' => $n]))
+            ->sortBy('s')->take(3)->values()->all();
+
         return view('livewire.app.surah-map', [
-            'rows' => $rows,
+            'rows' => $rows, 'weak' => $weak,
             'counts' => $map->counts($this->child),
-            'canMore' => $this->filter === 'all' && $this->allLoaded < 30,
+            'canMore' => $this->filter === 'all' && $this->allLoaded < 30 && trim($this->q) === '',
         ])->layout('layouts.app', ['child' => $this->child, 'tab' => 'map', 'title' => 'خريطة السور']);
     }
 }

@@ -129,14 +129,14 @@
                         <select id="pdir" wire:model="f.plan_direction" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"><option value="">افتراضي الدار</option><option value="backward">من الناس للبقرة</option><option value="forward">من الفاتحة للأمام</option></select></div>
                     <?php if (isset($component)) { $__componentOriginalc2fcfa88dc54fee60e0757a7e0572df1 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalc2fcfa88dc54fee60e0757a7e0572df1 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.input','data' => ['type' => 'number','label' => 'مراجعة بعيدة يوميًا (فاضي = افتراضي)','model' => 'f.far_review_daily']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.input','data' => ['type' => 'number','label' => 'مراجعة قديمة يوميًا (فاضي = افتراضي)','model' => 'f.far_review_daily']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('input'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['type' => 'number','label' => 'مراجعة بعيدة يوميًا (فاضي = افتراضي)','model' => 'f.far_review_daily']); ?>
+<?php $component->withAttributes(['type' => 'number','label' => 'مراجعة قديمة يوميًا (فاضي = افتراضي)','model' => 'f.far_review_daily']); ?>
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginalc2fcfa88dc54fee60e0757a7e0572df1)): ?>

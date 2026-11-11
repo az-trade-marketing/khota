@@ -24,7 +24,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div><label class="block text-sm font-bold mb-1" for="pdir">اتجاه الحفظ</label>
                         <select id="pdir" wire:model="f.plan_direction" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"><option value="">افتراضي الدار</option><option value="backward">من الناس للبقرة</option><option value="forward">من الفاتحة للأمام</option></select></div>
-                    <x-input type="number" label="مراجعة بعيدة يوميًا (فاضي = افتراضي)" model="f.far_review_daily" />
+                    <x-input type="number" label="مراجعة قديمة يوميًا (فاضي = افتراضي)" model="f.far_review_daily" />
                 </div>
                 <div><label class="block text-sm font-bold mb-1" for="nt">ملاحظات</label><textarea id="nt" wire:model="f.notes" rows="2" class="w-full rounded-btn border border-pill-line px-3 py-2"></textarea></div>
                 @can('children.manage')<x-btn type="submit">حفظ</x-btn>@endcan

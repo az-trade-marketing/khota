@@ -119,7 +119,7 @@
 <?php unset($__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19); ?>
 <?php endif; ?>
                 </div>
-                <p class="text-xs text-muted mt-2 leading-5">اضغط في المسافة بعد أي كلمة عشان تقطع أو تشيل القطع. كل جزء بيبقى مقطع لوحده في الخريطة والتسميع وليه قوة حفظ لوحده. التقسيم ده خاص بـ<?php echo e($child->name); ?> بس.</p>
+                <p class="text-xs text-muted mt-2 leading-5">اضغط في المسافة بعد أي كلمة عشان تقطع أو تشيل القطع. كل جزء بيبقى جزء لوحده في الخريطة والتسميع وليه قوة حفظ لوحده. التقسيم ده خاص بـ<?php echo e($child->name); ?> بس.</p>
             </div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>

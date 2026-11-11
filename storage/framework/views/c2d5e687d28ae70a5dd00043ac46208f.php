@@ -66,7 +66,7 @@ if (isset($__slots)) unset($__slots);
                 <span class="text-[11px] <?php echo e($s < 0.5 && ! $growing ? 'text-gold-ink' : 'text-garden-ink'); ?>"><?php echo e($growing ? 'لسه بتتزرع' : ($s >= 0.75 ? 'شجرة قوية' : ($s >= 0.5 ? 'محتاجة مية' : 'عطشانة!'))); ?></span>
             </div>
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
-            <div class="col-span-3 bg-surface rounded-2xl p-4 text-sm text-center">أول سورة تحفظها هتبقى أول شجرة في بستانك 🌱</div>
+            <div class="col-span-3 bg-surface rounded-2xl p-4 text-sm text-center">أول سورة تحفظها هتبقى أول شجرة في بستانك</div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>
 

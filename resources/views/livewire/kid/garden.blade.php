@@ -46,7 +46,7 @@
                 <span class="text-[11px] {{ $s < 0.5 && ! $growing ? 'text-gold-ink' : 'text-garden-ink' }}">{{ $growing ? 'لسه بتتزرع' : ($s >= 0.75 ? 'شجرة قوية' : ($s >= 0.5 ? 'محتاجة مية' : 'عطشانة!')) }}</span>
             </div>
         @empty
-            <div class="col-span-3 bg-surface rounded-2xl p-4 text-sm text-center">أول سورة تحفظها هتبقى أول شجرة في بستانك 🌱</div>
+            <div class="col-span-3 bg-surface rounded-2xl p-4 text-sm text-center">أول سورة تحفظها هتبقى أول شجرة في بستانك</div>
         @endforelse
     </div>
 

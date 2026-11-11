@@ -3,7 +3,7 @@
 @section('content')
 <form method="POST" action="{{ route('kid.login.post') }}" class="bg-surface rounded-card p-5 border border-line space-y-4">
     @csrf
-    <h1 class="text-xl font-bold">أهلًا يا بطل 🌱</h1>
+    <h1 class="text-xl font-bold">أهلًا يا بطل</h1>
     <x-input label="الكود بتاعك (زي CH-0001)" name="code" ltr value="{{ old('code') }}" autocomplete="off" />
     <x-field-error name="code" />
     <div>

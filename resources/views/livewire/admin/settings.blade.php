@@ -24,8 +24,8 @@
     @elseif ($section === 'seg')
         <x-card title="تقسيم السور" sub="الافتراضي للدار — المحفظ أو ولي الأمر يقدر يغيره لكل طفل">
             <div class="grid lg:grid-cols-3 gap-4">
-                <x-input type="number" label="حجم المقطع (آيات)" model="f.default_segment_size" min="3" max="40" />
-                <x-input type="number" label="السورة القصيرة: لحد كام آية زيادة تفضل مقطع واحد" model="f.short_surah_extra" min="0" max="20" hint="مثال: الحجم ١٠ + ٤ = السورة لحد ١٤ آية مقطع واحد" />
+                <x-input type="number" label="حجم الجزء (آيات)" model="f.default_segment_size" min="3" max="40" />
+                <x-input type="number" label="السورة القصيرة: لحد كام آية زيادة تفضل جزء واحد" model="f.short_surah_extra" min="0" max="20" hint="مثال: الحجم ١٠ + ٤ = السورة لحد ١٤ آية جزء واحد" />
                 <x-input type="number" label="الآية الطويلة (عدد كلمات) لاقتراح تقسيمها" model="f.long_ayah_words" />
                 <x-input type="number" label="حجم الجزء المقترح من الآية (كلمات)" model="f.ayah_part_words" />
                 <x-input type="number" label="أقل جزء مسموح (كلمات)" model="f.min_part_words" />
@@ -34,10 +34,10 @@
     @elseif ($section === 'plan')
         <x-card title="الخطة اليومية">
             <div class="grid lg:grid-cols-3 gap-4">
-                <x-input type="number" label="عدد مقاطع المراجعة البعيدة يوميًا" model="f.far_review_daily" />
-                <x-input type="number" label="الربط: المقاطع المحفوظة آخر كام يوم" model="f.near_review_days" />
+                <x-input type="number" label="عدد أجزاء المراجعة القديمة يوميًا" model="f.far_review_daily" />
+                <x-input type="number" label="الربط: الأجزاء المحفوظة آخر كام يوم" model="f.near_review_days" />
                 <x-input type="number" label="أقصى عدد آيات جديدة في اليوم" model="f.daily_new_ayat_cap" />
-                <x-input type="number" label="أقصى عدد مقاطع مراجعة في اليوم" model="f.daily_review_segments_cap" />
+                <x-input type="number" label="أقصى عدد أجزاء مراجعة في اليوم" model="f.daily_review_segments_cap" />
                 <div>
                     <label class="block text-sm font-bold mb-1" for="ws">أول يوم في الأسبوع</label>
                     <select id="ws" wire:model="f.week_start" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3">

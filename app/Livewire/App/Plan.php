@@ -78,6 +78,8 @@ class Plan extends Component
 
         return view('livewire.app.plan', [
             'plan' => $ps->today($this->child), 'goal' => $goal, 'f' => $f,
+            // a checklist card ticks itself when a tasmee of that kind was saved today
+            'doneKinds' => \App\Models\Recitation::where('child_id', $this->child->id)->whereDate('recorded_at', today())->pluck('kind')->unique()->flip()->map(fn () => true)->all(),
             'canTeach' => auth()->user()->can('teach', $this->child),
             'surahs' => collect($q->surahs())->map(fn ($s) => $s['name_ar'])->all(),
         ])->layout('layouts.app', ['child' => $this->child, 'tab' => 'plan', 'title' => 'خطة اليوم']);

@@ -11,7 +11,7 @@
     </div>
     <div class="bg-surface rounded-card p-3.5 text-sm space-y-1.5">
         @if ($d['new'])<div><b>اتحفظ جديد:</b> {{ implode('، ', $d['new']) }}</div>@endif
-        <div><b>خريطة الحفظ:</b> متين {{ ar($d['counts']['strong']) }} · يراجَع {{ ar($d['counts']['review']) }} · بيتنسي {{ ar($d['counts']['weak']) }} مقطع</div>
+        <div><b>خريطة الحفظ:</b> متين {{ ar($d['counts']['strong']) }} · يراجَع {{ ar($d['counts']['review']) }} · بيتنسي {{ ar($d['counts']['weak']) }} جزء</div>
         @if ($d['attendance'])<div><b>الحضور:</b> @foreach ($d['attendance'] as $s => $n){{ \App\Models\Attendance::STATUSES[$s] ?? $s }} {{ ar($n) }}@if (! $loop->last) · @endif @endforeach</div>@endif
         @if ($d['next'])<div><b>الأسبوع الجاي:</b> {{ $d['next'] }}</div>@endif
         @if ($d['review'])<div><b>مراجعة:</b> {{ implode('، ', $d['review']) }}</div>@endif

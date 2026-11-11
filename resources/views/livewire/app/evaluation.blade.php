@@ -43,7 +43,7 @@
                         @switch($k)
                             @case('quality') متوسط درجات التسميع الشهر ده ({{ \App\Support\Ar::num($d['avg_score'] ?? 0) }} من ١٠ · {{ ar($d['recitations'] ?? 0) }} تسميع) @break
                             @case('achievement') {{ \App\Support\Ar::pct($d['achievement_raw'] ?? 0) }} من المتوقع لفئة {{ $e->band?->name }} (أقصى درجة ١٠٠) @break
-                            @case('retention') متوسط قوة الحفظ في الخريطة آخر الشهر @break
+                            @case('retention') متوسط ثبات الحفظ في الخريطة آخر الشهر @break
                             @case('commitment') {{ ar($d['attended'] ?? 0) }} من {{ ar($d['scheduled'] ?? 0) }} {{ $child->halaqa_id ? 'حصة' : 'يوم' }} @break
                         @endswitch
                     </span>

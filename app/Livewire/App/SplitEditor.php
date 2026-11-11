@@ -63,7 +63,7 @@ class SplitEditor extends Component
         $this->error = '';
         try {
             $svc->setSplit($this->child, $this->surah, $this->ayah, array_map('intval', $this->cuts), auth()->user());
-            $this->dispatch('toast', msg: $this->cuts ? 'اتقسمت الآية ✓ — كل جزء بقى مقطع لوحده' : 'اتمسح التقسيم ✓');
+            $this->dispatch('toast', msg: $this->cuts ? 'اتقسمت الآية ✓ — كل جزء بقى لوحده في الخريطة' : 'اتمسح التقسيم ✓');
         } catch (\InvalidArgumentException) {
             $this->error = 'كل جزء لازم يبقى '.\App\Support\Ar::digits(app(Settings::class)->get('min_part_words', 3)).' كلمات على الأقل.';
         } catch (\Illuminate\Auth\Access\AuthorizationException) {

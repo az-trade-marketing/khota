@@ -11,7 +11,10 @@ test('surah map renders juz filters and the card changes size for the owner', fu
     World::quran();
     $w = World::make();
     $this->actingAs($w->teacherA);
-    Livewire::test(SurahMap::class, ['child' => $w->childA])->assertSee('خريطة السور')->assertSee('الناس')
+    Livewire::test(SurahMap::class, ['child' => $w->childA])->assertSee('خريطة السور')->assertSet('filter', 'juz1')->assertSee('الفاتحة')
+        ->assertSee('أخضر = حافظها كويس')                       // legend in words (W12)
+        ->set('q', 'الكهف')->assertSee('الكهف')->assertDontSee('الفاتحة')->set('q', '')
+        ->call('setFilter', 'j30')->assertSee('الناس')
         ->call('setFilter', 'j29')->assertSee('الملك')->call('setFilter', 'all')->call('more')->assertSee('المرسلات');
     Livewire::test(SurahCard::class, ['child' => $w->childA, 'surah' => 67])->assertSee('سورة الملك')
         ->call('setSize', 5)->assertDispatched('map-changed');

@@ -43,7 +43,7 @@
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php switch($k):
                             case ('quality'): ?> متوسط درجات التسميع الشهر ده (<?php echo e(\App\Support\Ar::num($d['avg_score'] ?? 0)); ?> من ١٠ · <?php echo e(ar($d['recitations'] ?? 0)); ?> تسميع) <?php break; ?>
                             <?php case ('achievement'): ?> <?php echo e(\App\Support\Ar::pct($d['achievement_raw'] ?? 0)); ?> من المتوقع لفئة <?php echo e($e->band?->name); ?> (أقصى درجة ١٠٠) <?php break; ?>
-                            <?php case ('retention'): ?> متوسط قوة الحفظ في الخريطة آخر الشهر <?php break; ?>
+                            <?php case ('retention'): ?> متوسط ثبات الحفظ في الخريطة آخر الشهر <?php break; ?>
                             <?php case ('commitment'): ?> <?php echo e(ar($d['attended'] ?? 0)); ?> من <?php echo e(ar($d['scheduled'] ?? 0)); ?> <?php echo e($child->halaqa_id ? 'حصة' : 'يوم'); ?> <?php break; ?>
                         <?php endswitch; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </span>

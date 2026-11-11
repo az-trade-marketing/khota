@@ -15,7 +15,7 @@ class Recitation extends Model
         'recorded_at' => 'datetime', 'adjusted_at' => 'datetime',
     ];
 
-    public const KINDS = ['new' => 'حفظ جديد', 'near_review' => 'ربط (مراجعة قريبة)', 'far_review' => 'مراجعة بعيدة', 'test' => 'اختبار'];
+    public const KINDS = ['new' => 'حفظ جديد', 'near_review' => 'ربط اللي اتحفظ قريب', 'far_review' => 'مراجعة قديمة', 'test' => 'اختبار'];
 
     public function child(): BelongsTo
     {

@@ -47,7 +47,7 @@
                     <x-btn variant="danger" class="m-1" x-on:click="cuts = []">امسح التقسيم</x-btn>
                     <x-btn class="m-1 flex-1" wire:click="save" x-bind:disabled="!valid()">حفظ</x-btn>
                 </div>
-                <p class="text-xs text-muted mt-2 leading-5">اضغط في المسافة بعد أي كلمة عشان تقطع أو تشيل القطع. كل جزء بيبقى مقطع لوحده في الخريطة والتسميع وليه قوة حفظ لوحده. التقسيم ده خاص بـ{{ $child->name }} بس.</p>
+                <p class="text-xs text-muted mt-2 leading-5">اضغط في المسافة بعد أي كلمة عشان تقطع أو تشيل القطع. كل جزء بيبقى جزء لوحده في الخريطة والتسميع وليه قوة حفظ لوحده. التقسيم ده خاص بـ{{ $child->name }} بس.</p>
             </div>
         @endif
     </div>

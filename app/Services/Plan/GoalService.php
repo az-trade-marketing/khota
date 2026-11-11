@@ -167,6 +167,6 @@ class GoalService
 
     public static function statusLabel(?string $s): string
     {
-        return ['on_track' => 'ماشي في معاده', 'at_risk' => 'محتاج يسرّع شوية', 'behind' => 'متأخر', 'done' => 'خلص الهدف 🎉', null => 'لسه بدري نتوقع'][$s] ?? 'لسه بدري نتوقع';
+        return ['on_track' => 'ماشي في معاده', 'at_risk' => 'محتاج يسرّع شوية', 'behind' => 'متأخر', 'done' => 'خلص الهدف', null => 'لسه بدري نتوقع'][$s] ?? 'لسه بدري نتوقع';
     }
 }
