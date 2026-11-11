@@ -5,38 +5,34 @@ namespace App\Livewire\App;
 use App\Models\Child;
 use App\Models\RecitationError;
 use App\Services\Memory\MapData;
-use App\Services\Memory\Strength;
 use App\Services\Quran\MushafData;
 use App\Services\Quran\QuranRepo;
-use App\Support\Ar;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * المصحف (CLAUDE.md §7): surah view (continuous, loaded in page chunks) or Madani page view; one section in the DOM.
- * Strength overlay toggle; ayah sheet; last position per user.
+ * المصحف = real Madani pages (UPDATE-01 W4, this wins over CLAUDE.md §7 "surah view"): 604 pages, one page in the DOM (two on ≥1024 px),
+ * flip / swipe / keys / «اذهب لصفحة» / surah / juz / hizb jumps, last page remembered, strength overlay, ayah sheet,
+ * and FOLLOW-THE-RECITATION (the player's current ayah is always on screen unless the user flipped away).
  */
 class Mushaf extends Component
 {
     public Child $child;
 
     #[Url]
-    public string $mode = 'surah';     // surah|page
-
-    #[Url]
-    public int $surah = 0;
-
-    #[Url]
     public int $page = 0;
 
-    public int $chunks = 1;            // surah view: page windows loaded (CHUNK pages each)
+    #[Url(except: 0)]
+    public int $surah = 0;     // deep link: ?surah=N (→ its first page) or ?surah=N&ayah=M
+
+    #[Url(except: 0)]
+    public int $ayah = 0;
+
+    public bool $spread = false;
 
     public bool $overlay = true;
 
-    public ?string $sheet = null;      // "s:a"
-
-    public const CHUNK = 3;
+    public ?string $sheet = null;
 
     protected function pref(string $k, mixed $d = null): mixed
     {
@@ -55,67 +51,70 @@ class Mushaf extends Component
     public function mount(Child $child): void
     {
         $this->child = $child;
-        $last = $this->pref('mushaf_last', []);
         $this->overlay = (bool) $this->pref('mushaf_overlay', true);
-        if (! $this->surah && ! $this->page) {
-            $this->mode = $last['mode'] ?? 'surah';
-            $this->surah = (int) ($last['surah'] ?? 1);
+        $m = app(MushafData::class);
+        if ($this->surah) {
+            $this->page = $this->ayah ? $m->pageOf($this->surah, $this->ayah) : (int) (app(QuranRepo::class)->surah($this->surah)['page_start'] ?? 1);
+        } elseif (! $this->page) {
+            $last = $this->pref('mushaf_last', []);
             $this->page = (int) ($last['page'] ?? 1);
         }
-        if ($this->mode === 'page' && $this->page && ! $this->surah) {
-            $this->surah = (int) (DB::table('ayat')->where('page', $this->page)->orderBy('id')->value('surah_no') ?: 1);
-        }
-        $this->normalize();
+        $this->surah = 0;
+        $this->ayah = 0;
+        $this->go($this->page);
     }
 
-    private function normalize(): void
+    private function go(int $p): void
     {
-        $this->mode = $this->mode === 'page' ? 'page' : 'surah';
-        $this->surah = max(1, min(114, $this->surah ?: 1));
-        $this->page = max(1, min(604, $this->page ?: (int) (app(QuranRepo::class)->surah($this->surah)['page_start'] ?? 1)));
-        $this->setPref('mushaf_last', ['mode' => $this->mode, 'surah' => $this->surah, 'page' => $this->page]);
-    }
-
-    public function goSurah(int $n): void
-    {
-        $this->mode = 'surah';
-        $this->surah = $n;
-        $this->page = 0;
-        $this->chunks = 1;
+        $this->page = max(1, min(604, $p));
         $this->sheet = null;
-        $this->normalize();
+        $this->setPref('mushaf_last', ['page' => $this->page]);
+    }
+
+    /** First page of the current view (spread: odd page on the right). */
+    private function first(): int
+    {
+        return $this->spread && $this->page > 1 ? ($this->page % 2 ? $this->page : $this->page - 1) : $this->page;
+    }
+
+    public function setSpread(bool $on): void
+    {
+        $this->spread = $on;
+    }
+
+    public function flip(int $dir): void
+    {
+        $step = $this->spread ? 2 : 1;
+        $this->go($this->first() + $dir * $step);
     }
 
     public function goPage(int $p): void
     {
-        $this->mode = 'page';
-        $this->page = $p;
-        $this->sheet = null;
-        $ay = DB::table('ayat')->where('page', $p)->orderBy('id')->value('surah_no');
-        $this->surah = (int) ($ay ?: $this->surah);
-        $this->normalize();
+        $this->go($p);
+    }
+
+    public function goSurah(int $n): void
+    {
+        $this->go((int) (app(QuranRepo::class)->surah(max(1, min(114, $n)))['page_start'] ?? 1));
+    }
+
+    /** Called by the player follow logic: show the page of s:a. */
+    public function goAyah(int $s, int $a): void
+    {
+        $p = app(MushafData::class)->pageOf($s, $a);
+        if ($p < $this->first() || $p > $this->first() + ($this->spread ? 1 : 0)) {
+            $this->go($p);
+        }
     }
 
     public function goJuz(int $j, MushafData $m): void
     {
-        $this->goPage($m->juzStartPage(max(1, min(30, $j))));
+        $this->go($m->juzStartPage(max(1, min(30, $j))));
     }
 
     public function goHizb(int $h, MushafData $m): void
     {
-        $this->goPage($m->hizbStartPage(max(1, min(60, $h))));
-    }
-
-    public function setMode(string $mode): void
-    {
-        $this->mode = $mode;
-        $this->chunks = 1;
-        $this->normalize();
-    }
-
-    public function more(): void
-    {
-        $this->chunks++;
+        $this->go($m->hizbStartPage(max(1, min(60, $h))));
     }
 
     public function toggleOverlay(): void
@@ -143,38 +142,34 @@ class Mushaf extends Component
             ->orderByDesc('recitations.recorded_at')->limit(6)
             ->get(['error_types.name_ar', 'error_types.color', 'recitations.recorded_at', 'recitation_errors.word_no']);
 
-        return [
-            's' => $s, 'a' => $a, 'name' => app(QuranRepo::class)->name($s),
-            'strength' => $weak['s'] ?? null, 'cat' => $weak['c'] ?? 'none', 'last' => $weak['last'] ?? null,
-            'errors' => $errors,
-        ];
+        return ['s' => $s, 'a' => $a, 'name' => app(QuranRepo::class)->name($s), 'strength' => $weak['s'] ?? null, 'cat' => $weak['c'] ?? 'none',
+            'last' => $weak['last'] ?? null, 'errors' => $errors];
     }
 
     public function render(MushafData $m, QuranRepo $quran)
     {
-        $basmala = $m->basmala();
-        $canMore = false;
-        if ($this->mode === 'page') {
-            $ayat = $m->ayat(null, $this->page);
-        } else {
-            $pages = $m->surahPages($this->surah);
-            $upto = $pages ? min(end($pages), $pages[0] + self::CHUNK * $this->chunks - 1) : 1;
-            $ayat = $m->ayat($this->surah, $pages[0] ?? 1, $upto);
-            $canMore = $pages && $upto < end($pages);
+        $first = $this->first();
+        $pages = [$m->page($first)];
+        if ($this->spread && $first < 604 && $first > 1) {
+            $pages[] = $m->page($first + 1);
         }
-        $surahs = array_values(array_unique(array_column($ayat, 's')));
-        $overlay = $this->overlay ? $m->overlay($this->child, $surahs) : [];
-        $u = auth()->user();
-        $lite = (bool) $this->pref('lite', false);
+        $surahs = array_values(array_unique(array_merge(...array_map(fn ($p) => $p['surahs'], $pages))));
+        // warm the adjacent pages (text only) so the next flip is served from cache
+        foreach ([$first - 1, $first + count($pages)] as $adj) {
+            if ($adj >= 1 && $adj <= 604) {
+                $m->page($adj);
+            }
+        }
 
         return view('livewire.app.mushaf', [
-            'ayat' => $ayat, 'basmala' => $basmala, 'overlayMap' => $overlay, 'canMore' => $canMore, 'lite' => $lite,
-            'names' => collect($quran->surahs())->map(fn ($s) => ['n' => (int) $s['id'], 'name' => $s['name_ar']])->values()->all(),
+            'pages' => $pages, 'first' => $first, 'basmala' => $m->basmala(),
+            'overlayMap' => $this->overlay ? $m->overlay($this->child, $surahs) : [],
+            'lite' => (bool) $this->pref('lite', false), 'quran' => $quran,
+            'names' => collect($quran->surahs())->map(fn ($s) => ['n' => (int) $s['id'], 'name' => $s['name_ar'], 'p' => (int) $s['page_start']])->values()->all(),
             'info' => $this->sheetData(),
-            'canTeach' => $u?->can('teach', $this->child) ?? false,
-            'pageJuz' => $ayat[0]['juz'] ?? null,
+            'canTeach' => auth()->user()?->can('teach', $this->child) ?? false,
             'audio' => \App\Services\Audio\Audio::available(),
-        ])->layout($this->layoutName(), ['child' => $this->child, 'kid' => $this->child, 'tab' => 'mushaf', 'title' => 'المصحف', 'quranFont' => true]);
+        ])->layout($this->layoutName(), ['child' => $this->child, 'kid' => $this->child, 'tab' => 'mushaf', 'title' => 'المصحف', 'quranFont' => true, 'wide' => true]);
     }
 
     protected function layoutName(): string

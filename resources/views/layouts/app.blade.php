@@ -26,7 +26,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-paper text-ink" x-data="{ sheet: false }">
-<div class="min-h-screen flex flex-col max-w-[640px] mx-auto bg-paper">
+<div class="min-h-screen flex flex-col {{ ! empty($wide) ? 'max-w-[640px] lg:max-w-[1180px]' : 'max-w-[640px]' }} mx-auto bg-paper">
     <header class="bg-deep text-paper px-5 pt-[18px] pb-3 sticky top-0 z-20">
         <button type="button" class="w-full flex items-center text-right" @click="sheet = true" aria-haspopup="dialog" aria-label="اختيار الطفل والقائمة">
             @if ($child)
@@ -112,6 +112,7 @@
         <div class="border-t border-line mt-4 pt-3 grid grid-cols-2 gap-2 text-sm">
             @if ($child && Route::has('app.plan'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.plan', $child) }}">خطة النهارده والهدف</a>@endif
             @if ($child)<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.reports', $child) }}">التقارير الأسبوعية</a>@endif
+            @if ($child && $u->can('setGoal', $child))<button type="button" class="min-h-[44px] flex items-center px-3 rounded-btn bg-mint text-deep font-bold" x-on:click="sheet = false; Livewire.dispatch('open-goal', { child: {{ $child->id }} })">حدد هدف لـ{{ explode(' ', $child->name)[0] }}</button>@endif
             @if ($child && Route::has('kid.enter') && \App\Policies\ChildPolicy::guardianLink($u, $child))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('kid.enter', $child) }}">افتح بستان {{ $child->name }}</a>@endif
             @if ($u->hasRole('teacher'))
                 @foreach ($u->halaqat()->where('active', true)->get() as $h)
@@ -130,6 +131,7 @@
         </div>
     </div>
 </div>
+@auth<livewire:app.goal-wizard />@endauth
 <x-toast />
 </body>
 </html>

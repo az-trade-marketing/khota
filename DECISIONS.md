@@ -50,3 +50,4 @@
   - W11 theme: tailwind.config.js colours are hex → convert to CSS variables; inline hex in views (strength colours, level colours) reviewed.
   - W12 screens: surah-map / surah-card, plan, tasmee (app/tasmee.blade.php + tasmee.js), parent home, garden.
 - U01-W1: all 27 demo accounts (owner untouched) + child PINs rotated by `php artisan khota:demo-accounts --rotate` (new command; hashed in DB, plain only in ACCOUNTS-STAGING.txt chmod 600, gitignored); remember-me tokens reset.
+  (all existing staging sessions were logged out: 393 session keys removed)

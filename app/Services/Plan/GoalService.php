@@ -27,6 +27,12 @@ class GoalService
                     $out[$s] = [1, $this->quran->ayatCount($s)];
                 }
                 break;
+            case 'juz_range':
+                foreach (DB::table('ayat')->whereBetween('juz', [min((int) $t['from_juz'], (int) $t['to_juz']), max((int) $t['from_juz'], (int) $t['to_juz'])])
+                    ->selectRaw('surah_no, MIN(ayah_no) f, MAX(ayah_no) l')->groupBy('surah_no')->get() as $r) {
+                    $out[(int) $r->surah_no] = [(int) $r->f, (int) $r->l];
+                }
+                break;
             case 'juz':
                 foreach (DB::table('ayat')->where('juz', (int) $t['juz'])->selectRaw('surah_no, MIN(ayah_no) f, MAX(ayah_no) l')->groupBy('surah_no')->get() as $r) {
                     $out[(int) $r->surah_no] = [(int) $r->f, (int) $r->l];
@@ -110,7 +116,9 @@ class GoalService
         $c = $g->child;
         $rem = $this->remaining($g, $c);
         $due = Carbon::parse($g->due_date)->startOfDay();
-        $daysLeft = $due->lt($today) ? 0 : Calendar::count($c, $today, $due);
+        $daysLeft = $due->lt($today) ? 0 : ($g->days_per_week
+            ? (int) max(1, floor(($today->diffInDays($due) + 1) * $g->days_per_week / 7))
+            : Calendar::count($c, $today, $due));
         $pace = $daysLeft > 0 ? (int) ceil($rem['ayat'] / $daysLeft) : $rem['ayat'];
         $pagesPerDay = $rem['ayat'] > 0 && $daysLeft > 0 ? round($pace * $rem['pages'] / $rem['ayat'], 2) : 0.0;
         $actual = $this->actualPace($c, $today);

@@ -8,7 +8,7 @@ class Reciter extends Model
 {
     protected $guarded = [];
 
-    protected $casts = ['has_word_timings' => 'boolean', 'includes_basmala' => 'boolean', 'is_default' => 'boolean', 'active' => 'boolean', 'import_report' => 'array', 'imported_at' => 'datetime'];
+    protected $casts = ['has_word_timings' => 'boolean', 'includes_basmala' => 'boolean', 'is_default' => 'boolean', 'active' => 'boolean', 'import_report' => 'array', 'imported_at' => 'datetime', 'broken' => 'array', 'verified_at' => 'datetime', 'verified_pct' => 'float'];
 
     public const STYLES = ['murattal' => 'مرتل', 'muallim' => 'معلم', 'mujawwad' => 'مجوّد'];
 

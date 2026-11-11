@@ -25,6 +25,7 @@ class AudioImport extends Command
             return self::FAILURE;
         }
         $this->info("{$r->slug}: {$r->ayat_available} ayat, timings ".json_encode($r->import_report));
+        $this->call('quran:audio-verify', ['reciter' => $r->slug, '--repair' => true]);   // UPDATE-01 W3: verify after every import
 
         return self::SUCCESS;
     }

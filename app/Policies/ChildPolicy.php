@@ -59,6 +59,16 @@ class ChildPolicy
         return $g && $g->family_teacher && self::hasConsent($u, $c);
     }
 
+    /** UPDATE-01 W6: goals may be set by admin (Gate::before), the halaqa teacher and ANY guardian of the child (family-mode or not). */
+    public function setGoal(User $u, Child $c): bool
+    {
+        if ($u->hasRole('teacher') && self::isHalaqaTeacher($u, $c)) {
+            return true;
+        }
+
+        return self::guardianLink($u, $c) !== null && self::hasConsent($u, $c);
+    }
+
     /** Peer comparison is shown to staff and the child's own guardians (never to children). */
     public function seePeers(User $u, Child $c): bool
     {

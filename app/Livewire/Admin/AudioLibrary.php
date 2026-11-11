@@ -55,6 +55,9 @@ class AudioLibrary extends Component
         return view('livewire.admin.audio-library', [
             'rows' => Reciter::where('ayat_available', '>', 0)->orderBy('sort')->get(), 'pending' => $pending,
             'show' => $this->report ? Reciter::find($this->report) : null,
+            'errors' => \Illuminate\Support\Facades\DB::table('audio_errors')->where('created_at', '>=', now()->subDays(14))
+                ->selectRaw('reciter, surah_no, ayah_no, quality, code, COUNT(*) n, MAX(created_at) last')->groupBy('reciter', 'surah_no', 'ayah_no', 'quality', 'code')
+                ->orderByDesc('n')->limit(30)->get(),
         ]);
     }
 }

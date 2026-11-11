@@ -27,7 +27,7 @@
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
 </head>
 <body class="bg-paper text-ink" x-data="{ sheet: false }">
-<div class="min-h-screen flex flex-col max-w-[640px] mx-auto bg-paper">
+<div class="min-h-screen flex flex-col <?php echo e(! empty($wide) ? 'max-w-[640px] lg:max-w-[1180px]' : 'max-w-[640px]'); ?> mx-auto bg-paper">
     <header class="bg-deep text-paper px-5 pt-[18px] pb-3 sticky top-0 z-20">
         <button type="button" class="w-full flex items-center text-right" @click="sheet = true" aria-haspopup="dialog" aria-label="اختيار الطفل والقائمة">
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($child): ?>
@@ -209,6 +209,7 @@
         <div class="border-t border-line mt-4 pt-3 grid grid-cols-2 gap-2 text-sm">
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($child && Route::has('app.plan')): ?><a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('app.plan', $child)); ?>">خطة النهارده والهدف</a><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($child): ?><a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('app.reports', $child)); ?>">التقارير الأسبوعية</a><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($child && $u->can('setGoal', $child)): ?><button type="button" class="min-h-[44px] flex items-center px-3 rounded-btn bg-mint text-deep font-bold" x-on:click="sheet = false; Livewire.dispatch('open-goal', { child: <?php echo e($child->id); ?> })">حدد هدف لـ<?php echo e(explode(' ', $child->name)[0]); ?></button><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($child && Route::has('kid.enter') && \App\Policies\ChildPolicy::guardianLink($u, $child)): ?><a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('kid.enter', $child)); ?>">افتح بستان <?php echo e($child->name); ?></a><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($u->hasRole('teacher')): ?>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $u->halaqat()->where('active', true)->get(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $h): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -227,6 +228,7 @@
         </div>
     </div>
 </div>
+<?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->guard()->check()): ?>@livewire('app.goal-wizard', [])<?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 <?php if (isset($component)) { $__componentOriginal7cfab914afdd05940201ca0b2cbc009b = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal7cfab914afdd05940201ca0b2cbc009b = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.toast','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>

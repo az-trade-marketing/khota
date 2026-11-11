@@ -28,7 +28,7 @@
         @else
             <div class="text-sm">لسه مفيش هدف لـ{{ $child->name }}.</div>
         @endif
-        @if ($canTeach)<button type="button" wire:click="newGoal" class="min-h-[40px] px-3 rounded-btn bg-white bg-opacity-10 text-sm font-bold">{{ $goal ? 'غيّر الهدف' : '+ حدد هدف' }}</button>@endif
+        @can('setGoal', $child)<button type="button" x-on:click="Livewire.dispatch('open-goal', { child: {{ $child->id }} })" class="min-h-[48px] px-4 rounded-btn bg-gold text-deep text-[15px] font-bold">{{ $goal && $goal->status === 'active' ? 'عدّل الهدف' : 'حدد هدف' }}</button>@endcan
     </div>
 
     {{-- plan blocks --}}
@@ -61,24 +61,4 @@
     <button type="button" wire:click="refreshPlan" class="text-sm text-deep font-bold min-h-[44px]">تحديث الخطة</button>
     <div class="text-xs text-muted">الاتجاه: {{ $plan['direction'] === 'forward' ? 'من الفاتحة للأمام' : 'من الناس للبقرة' }} · الخطة بتتحسب كل يوم الساعة ٣ الفجر.</div>
 
-    <x-modal show="showGoal" title="هدف جديد">
-        <form wire:submit="saveGoal" class="space-y-3">
-            <div class="flex flex-wrap -m-[3px]">
-                @foreach (['juz' => 'جزء', 'surah_range' => 'سور', 'whole_quran' => 'القرآن كله'] as $k => $l)
-                    <x-pill class="m-[3px]" :on="($g['target_type'] ?? '') === $k" wire:click="$set('g.target_type', '{{ $k }}')">{{ $l }}</x-pill>
-                @endforeach
-            </div>
-            @if (($g['target_type'] ?? '') === 'juz')
-                <select wire:model="g.juz" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3" aria-label="الجزء">@for ($j = 1; $j <= 30; $j++)<option value="{{ $j }}">الجزء {{ ar($j) }}</option>@endfor</select>
-            @elseif (($g['target_type'] ?? '') === 'surah_range')
-                <div class="grid grid-cols-2 gap-2">
-                    <select wire:model="g.from_surah" class="min-h-[44px] rounded-btn border border-pill-line bg-white px-2" aria-label="من سورة">@foreach ($surahs as $n => $s)<option value="{{ $n }}">{{ ar($n) }} {{ $s }}</option>@endforeach</select>
-                    <select wire:model="g.to_surah" class="min-h-[44px] rounded-btn border border-pill-line bg-white px-2" aria-label="لسورة">@foreach ($surahs as $n => $s)<option value="{{ $n }}">{{ ar($n) }} {{ $s }}</option>@endforeach</select>
-                </div>
-            @endif
-            <x-input type="date" label="لحد إمتى" model="g.due_date" />
-            <x-input label="اسم الهدف (اختياري)" model="g.title" />
-            <x-btn type="submit" class="w-full">حفظ الهدف</x-btn>
-        </form>
-    </x-modal>
 </div>

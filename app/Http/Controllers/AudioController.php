@@ -30,14 +30,14 @@ class AudioController extends Controller
     /** Which reciter a viewer uses: own pref → child's suggested → dar default. */
     public static function reciterFor(?\App\Models\User $u, ?Child $c, ?string $asked = null): ?Reciter
     {
-        $q = Reciter::where('active', true);
+        $q = Reciter::where('active', true)->where('verified_pct', '>=', 100);
         foreach ([$asked, $u?->pref('reciter'), $c?->prefs['reciter'] ?? null, $c?->suggested_reciter, app(Settings::class)->get('default_reciter')] as $slug) {
             if ($slug && ($r = (clone $q)->where('slug', $slug)->first())) {
                 return $r;
             }
         }
 
-        return Reciter::default();
+        return (clone $q)->where('is_default', true)->first() ?? $q->orderBy('sort')->first() ?? Reciter::default();
     }
 
     private function viewer(Request $r): array
@@ -58,6 +58,9 @@ class AudioController extends Controller
         }
         $rec = self::reciterFor($kid ? null : $u, $child, $r->query('reciter'));
         abort_unless($rec && $surah >= 1 && $surah <= 114, 404);
+        if ((float) $rec->verified_pct < 100) {   // UPDATE-01 W3: no partial playback
+            return response()->json(['message' => 'التلاوة دي لسه بتتجهز ('.\App\Support\Ar::num($rec->verified_pct, 0).'٪)'], 409);
+        }
         $from = max(1, (int) $r->query('from', 1));
         $to = (int) $r->query('to', 999);
         $audio = DB::table('ayah_audio')->where('reciter_id', $rec->id)->where('surah_no', $surah)->whereBetween('ayah_no', [$from, $to])->orderBy('ayah_no')->get(['ayah_no', 'duration_ms']);
@@ -85,7 +88,8 @@ class AudioController extends Controller
 
         return response()->json([
             'reciter' => ['slug' => $rec->slug, 'name' => $rec->name_ar, 'timings' => $rec->has_word_timings, 'basmala' => $rec->includes_basmala],
-            'reciters' => Reciter::where('active', true)->orderBy('sort')->get(['slug', 'name_ar', 'has_word_timings'])->map(fn ($x) => [$x->slug, $x->name_ar, $x->has_word_timings]),
+            'reciters' => Reciter::where('active', true)->orderBy('sort')->get(['slug', 'name_ar', 'has_word_timings', 'verified_pct'])
+                ->map(fn ($x) => [$x->slug, $x->name_ar, $x->has_word_timings, (float) $x->verified_pct >= 100, (int) floor((float) $x->verified_pct)]),
             'surah' => $surah, 'name' => app(\App\Services\Quran\QuranRepo::class)->name($surah), 'lite' => (bool) $lite, 'items' => $items,
         ], 200, ['Cache-Control' => 'private, max-age=600']);
     }
@@ -100,6 +104,17 @@ class AudioController extends Controller
         } else {
             $u->setPref('reciter', $slug);
         }
+
+        return response()->noContent();
+    }
+
+    /** Final playback failures from the player (after retries) → admin report (UPDATE-01 W3). */
+    public function error(Request $r)
+    {
+        $d = $r->validate(['reciter' => 'nullable|string|max:60', 'surah' => 'nullable|integer', 'ayah' => 'nullable|integer', 'quality' => 'nullable|string|max:5', 'code' => 'nullable|string|max:40', 'net' => 'nullable|string|max:20']);
+        DB::table('audio_errors')->insert(['reciter' => $d['reciter'] ?? null, 'surah_no' => (int) ($d['surah'] ?? 0), 'ayah_no' => (int) ($d['ayah'] ?? 0),
+            'quality' => $d['quality'] ?? null, 'code' => $d['code'] ?? null, 'net' => $d['net'] ?? null, 'user_id' => $r->user()?->id,
+            'ua' => mb_substr((string) $r->userAgent(), 0, 160), 'created_at' => now(), 'updated_at' => now()]);
 
         return response()->noContent();
     }

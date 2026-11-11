@@ -1,5 +1,11 @@
 <div class="space-y-3">
     <h1 class="text-xl font-bold">أولادي</h1>
+    @if (! auth()->user()->pref('tip_goal') && $cards->isNotEmpty())
+        <div class="bg-mint text-deep rounded-card p-3 text-sm flex items-start" x-data="{ on: true }" x-show="on">
+            <span class="flex-1 leading-6"><b>نصيحة:</b> اضغط «حدد هدف» تحت اسم كل طفل واختار هيحفظ إيه وفي قد إيه — وإحنا هنقسّمها على الأيام ونتابع معاك.</span>
+            <button type="button" class="font-bold min-h-[40px] px-2" x-on:click="on = false; $wire.dismissTip()">تمام</button>
+        </div>
+    @endif
     @forelse ($cards as $k)
         @php($c = $k['child'])
         <div class="bg-white rounded-card border border-line p-3.5 space-y-3">
@@ -15,9 +21,16 @@
             </div>
             <div class="text-sm space-y-1">
                 @if ($k['plan']['new'])<div>حفظ النهارده: <b>{{ $k['plan']['new']['name'] }} {{ ar($k['plan']['new']['from']) }}–{{ ar($k['plan']['new']['to']) }}</b> + مراجعة {{ ar(count($k['plan']['near']) + count($k['plan']['far'])) }} مقطع</div>@endif
-                @if ($k['goal'])<div>الهدف: {{ $k['goal']->title }}: {{ \App\Services\Plan\GoalService::statusLabel($k['goal']->forecast_status) }}</div>@endif
+                @if ($k['goal'])
+                    <div>الهدف: <b>{{ $k['goal']->title }}</b> لحد {{ \App\Support\Ar::date($k['goal']->due_date) }} — {{ \App\Services\Plan\GoalService::statusLabel($k['goal']->forecast_status) }}</div>
+                @else
+                    <div class="bg-gold-soft text-gold-ink rounded-btn p-2.5 font-bold">لسه مفيش هدف — حدد هدف عشان نتابع {{ explode(' ', $c->name)[0] }}</div>
+                @endif
                 @if ($k['last'])<div class="text-muted text-xs">آخر تسميع: {{ app(\App\Services\Quran\QuranRepo::class)->name($k['last']->surah_no) }} — {{ \App\Support\Ar::num($k['last']->final_score) }} {{ $k['last']->grade }} · {{ \App\Support\Ar::date($k['last']->recorded_at) }}</div>@endif
             </div>
+            @can('setGoal', $c)
+                <button type="button" class="w-full min-h-[52px] rounded-btn bg-deep text-paper font-bold text-[16px]" x-on:click="Livewire.dispatch('open-goal', { child: {{ $c->id }} })">{{ $k['goal'] ? 'عدّل الهدف' : 'حدد هدف' }}</button>
+            @endcan
             <div class="grid grid-cols-4 gap-1.5 text-xs font-bold text-center">
                 <a href="{{ route('app.map', $c) }}" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">الخريطة</a>
                 <a href="{{ route('app.plan', $c) }}" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">الخطة</a>

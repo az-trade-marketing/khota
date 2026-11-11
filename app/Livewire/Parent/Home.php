@@ -13,6 +13,16 @@ use Livewire\Component;
 /** Parent home (N1): one card per own child — map, today's plan, goal, evaluation, last tasmee. Own children only. */
 class Home extends Component
 {
+    #[\Livewire\Attributes\On('goal-saved')]
+    public function refresh(): void
+    {
+    }
+
+    public function dismissTip(): void
+    {
+        auth()->user()->setPref('tip_goal', true);
+    }
+
     public function render(MapData $map, PlanService $plans)
     {
         $u = auth()->user();

@@ -9,3 +9,5 @@ export function normalizeAr(s) {
 }
 const AR = '٠١٢٣٤٥٦٧٨٩';
 export function arDigits(n) { return String(n).replace(/\./g, '٫').replace(/[0-9]/g, (d) => AR[d]); }
+
+export function toWestern(s) { return String(s || '').replace(/[٠-٩]/g, (d) => DIG[d]).replace(/[^0-9]/g, ''); }

@@ -15,7 +15,7 @@ class Goal extends Model
 
     protected $casts = ['target' => 'array', 'forecast' => 'array', 'start_date' => 'date', 'due_date' => 'date', 'forecast_date' => 'date'];
 
-    public const TYPES = ['surah_range' => 'سور', 'juz' => 'جزء', 'segments' => 'مقاطع', 'whole_quran' => 'القرآن كله'];
+    public const TYPES = ['surah_range' => 'سور', 'juz' => 'جزء', 'juz_range' => 'أجزاء', 'segments' => 'أجزاء من سور', 'whole_quran' => 'القرآن كله'];
 
     public function child(): BelongsTo
     {

@@ -46,6 +46,47 @@ class MushafData
         })->all();
     }
 
+    /**
+     * One Madani page (UPDATE-01 W4): its ayat (same ayat as the printed Madani Mushaf via ayat.page), the surahs and juz on it,
+     * and the hizb-quarter starts. Cached forever per page (text never changes; key includes the text hash).
+     */
+    public function page(int $p): array
+    {
+        $p = max(1, min(604, $p));
+
+        return Cache::rememberForever("mushaf:page:$p:".$this->settings->get('quran_text_sha256'), function () use ($p) {
+            $ayat = $this->ayat(null, $p);
+            $prevQ = (int) DB::table('ayat')->where('id', '<', DB::table('ayat')->where('page', $p)->min('id'))->orderByDesc('id')->value('hizb_quarter');
+            $quarters = [];
+            foreach ($ayat as $a) {
+                if ($a['q'] !== $prevQ) {
+                    $quarters[$a['s'].':'.$a['a']] = $a['q'];
+                    $prevQ = $a['q'];
+                }
+            }
+
+            return [
+                'page' => $p, 'ayat' => $ayat, 'quarters' => $quarters,
+                'surahs' => array_values(array_unique(array_column($ayat, 's'))),
+                'juz' => $ayat ? $ayat[0]['juz'] : null,
+            ];
+        });
+    }
+
+    public function pageOf(int $surah, int $ayah): int
+    {
+        return (int) Cache::rememberForever("mushaf:pageof:$surah:$ayah", fn () => DB::table('ayat')->where(['surah_no' => $surah, 'ayah_no' => $ayah])->value('page') ?: 1);
+    }
+
+    /** «الربع / نصف / ثلاثة أرباع الحزب n» label for a quarter index (1..240). */
+    public static function quarterLabel(int $q): string
+    {
+        $h = intdiv($q - 1, 4) + 1;
+        $part = ($q - 1) % 4;
+
+        return [0 => 'الحزب ', 1 => 'ربع الحزب ', 2 => 'نصف الحزب ', 3 => 'ثلاثة أرباع الحزب '][$part].\App\Support\Ar::digits($h);
+    }
+
     public function juzStartPage(int $juz): int
     {
         return (int) Cache::rememberForever("quran:juzpage:$juz", fn () => DB::table('ayat')->where('juz', $juz)->min('page'));

@@ -24,6 +24,11 @@ class Plan extends Component
         $this->child = $child;
     }
 
+    #[\Livewire\Attributes\On('goal-saved')]
+    public function goalSaved(): void
+    {
+    }
+
     public function refreshPlan(PlanService $p): void
     {
         $p->build($this->child, now());

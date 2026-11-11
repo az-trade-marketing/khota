@@ -16,3 +16,4 @@ Schedule::command('khota:plans')->dailyAt('03:00')->timezone('Africa/Cairo')->na
 Schedule::command('khota:purge-recordings')->dailyAt('04:30')->name('purge-recordings');
 Schedule::command('khota:evaluate')->monthlyOn(1, '02:00')->name('monthly-evaluations');
 Schedule::command('khota:weekly-reports')->everyMinute()->name('weekly-reports')->withoutOverlapping();
+Schedule::command('quran:audio-verify')->dailyAt('04:40')->name('audio-verify')->withoutOverlapping();
