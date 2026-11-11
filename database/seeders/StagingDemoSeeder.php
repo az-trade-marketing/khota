@@ -118,6 +118,7 @@ class StagingDemoSeeder extends Seeder
         if (class_exists(DemoHistorySeeder::class)) {
             $this->call(DemoHistorySeeder::class);
         }
+        $this->call(DemoDeedsSeeder::class);
         $this->writeAccounts();
     }
 

@@ -23,7 +23,7 @@
 @php($wsum = array_sum($e->weights ?? []))
 <table class="t">
   <tr><th>المكوّن</th><th>الدرجة</th><th>الوزن</th><th width="40%"></th></tr>
-  @foreach ($e->weights ?? [] as $k => $w)
+  @foreach (array_filter($e->weights ?? [], fn ($x) => $x > 0) as $k => $w)
     @php($sc = (int) round($e->components[$k] ?? 0))
     <tr><td>{{ $comps[$k] ?? $k }}</td><td>{{ ar($sc) }}</td><td>{{ \App\Support\Ar::pct($wsum ? $w / $wsum * 100 : 0) }}</td>
       <td><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse"><tr>

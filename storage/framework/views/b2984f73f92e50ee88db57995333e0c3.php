@@ -30,7 +30,7 @@
         <div class="bg-white rounded-card p-3.5 space-y-2.5">
             <div class="flex justify-between items-baseline"><strong class="text-[15px]">مكونات الدرجة</strong><span class="text-[11px] text-muted">الأوزان تعدّلها الإدارة</span></div>
             <?php ($wsum = array_sum($e->weights ?? [])); ?>
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $e->weights ?? []; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k => $w): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = array_filter($e->weights ?? [], fn ($x) => $x > 0); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k => $w): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                 <?php ($score = (int) round($e->components[$k] ?? 0)); ?>
                 <div class="space-y-1">
                     <div class="flex items-center">
@@ -108,6 +108,13 @@
             <div class="bg-mint text-deep rounded-card p-3.5 text-sm"><strong>كلمة المحفظ:</strong> <?php echo e($e->teacher_comment); ?></div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+    <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('viewDeeds', $child)): ?>
+        <?php ($ds = app(\App\Services\Deeds\DeedService::class)); ?>
+        <?php ($wk = $ds->summary($child, $ds->weekStart(now()), now())); ?>
+        <a href="<?php echo e(route('app.deeds', $child)); ?>" class="flex items-center bg-white rounded-card p-3.5">
+            <span class="flex-1"><b>تقييم الطاعات (الأسبوع ده)</b><span class="block text-sm text-muted"><?php echo e(\App\Support\Ar::pct($wk['percent'])); ?> من الطاعات المطلوبة · <?php echo e(ar($wk['points'])); ?> نقطة</span></span><span class="text-deep font-bold">←</span>
+        </a>
+    <?php endif; ?>
     <?php
 $__split = function ($name, $params = []) {
     return [$name, $params];

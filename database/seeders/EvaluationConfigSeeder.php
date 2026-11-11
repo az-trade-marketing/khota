@@ -16,8 +16,9 @@ class EvaluationConfigSeeder extends Seeder
                 DB::table('age_bands')->insert(['name' => $n, 'min_age' => $a, 'max_age' => $b, 'expected_pages_month' => $p, 'sort' => $i + 1, 'created_at' => $now, 'updated_at' => $now]);
             }
         }
-        if (DB::table('eval_components')->count() === 0) {
-            foreach ([['quality', 'جودة التلاوة', 40], ['achievement', 'الإنجاز مقابل سنه', 30], ['retention', 'التثبيت', 20], ['commitment', 'الالتزام والحضور', 10]] as [$k, $n, $w]) {
+        // fill missing keys only (a later migration may already have added an optional component)
+        foreach ([['quality', 'جودة التلاوة', 40], ['achievement', 'الإنجاز مقابل سنه', 30], ['retention', 'التثبيت', 20], ['commitment', 'الالتزام والحضور', 10], ['worship', 'العبادات والطاعات', 0]] as [$k, $n, $w]) {
+            if (! DB::table('eval_components')->where('key', $k)->exists()) {
                 DB::table('eval_components')->insert(['key' => $k, 'name_ar' => $n, 'weight' => $w, 'active' => true, 'created_at' => $now, 'updated_at' => $now]);
             }
         }

@@ -27,5 +27,8 @@ class ReferenceDataSeeder extends Seeder
         if (class_exists(BadgeSeeder::class)) {
             $this->call(BadgeSeeder::class);
         }
+        if (class_exists(DeedSeeder::class) && \Illuminate\Support\Facades\Schema::hasTable('deed_items')) {
+            $this->call(DeedSeeder::class);
+        }
     }
 }

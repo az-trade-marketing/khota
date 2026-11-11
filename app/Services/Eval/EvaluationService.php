@@ -161,6 +161,9 @@ class EvaluationService
         $retention = $this->retention($c, $to);
         $commit = $this->commitment($c, $from, $to);
         $scores = ['quality' => $quality['score'], 'achievement' => $achievement, 'retention' => $retention['score'], 'commitment' => $commit['score']];
+        if (\Illuminate\Support\Facades\Schema::hasTable('deed_logs')) {   // UPDATE-01 W7: optional «العبادات والطاعات» (weight 0 by default)
+            $scores['worship'] = (float) app(\App\Services\Deeds\DeedService::class)->summary($c, $from, $to)['percent'];
+        }
         $weights = self::activeWeights();
         $final = self::combine($scores, $weights);
         $lvl = self::level($final);

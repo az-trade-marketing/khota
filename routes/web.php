@@ -109,6 +109,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/audio', Livewire\Admin\AudioLibrary::class)->name('audio');
         Route::get('/whatsapp', Livewire\Admin\WhatsappNumbers::class)->name('whatsapp');
         Route::get('/fees', Livewire\Admin\Fees::class)->name('fees');
+        Route::get('/deeds', Livewire\Admin\Deeds::class)->name('deeds');
         Route::get('/evaluations', Livewire\Admin\Evaluations::class)->name('evaluations');
         Route::get('/attendance', Livewire\Admin\AttendanceIndex::class)->name('attendance');
         Route::get('/recordings', fn () => redirect()->route('app.recordings'))->name('recordings');
@@ -122,6 +123,11 @@ Route::middleware('auth')->group(function () {
             Route::get('/mushaf', Livewire\App\Mushaf::class)->name('mushaf');
             Route::get('/split/{surah}', Livewire\App\SplitEditor::class)->whereNumber('surah')->name('split');
             Route::get('/plan', Livewire\App\Plan::class)->name('plan');
+            Route::get('/deeds', function (App\Models\Child $child) {
+                abort_unless(auth()->user()->can('viewDeeds', $child), 403);
+
+                return view('app.deeds', ['child' => $child, 'tab' => null, 'title' => 'طاعاتي']);
+            })->name('deeds');
             Route::get('/reports', [App\Http\Controllers\WeeklyReportController::class, 'index'])->name('reports');
             Route::post('/reports', [App\Http\Controllers\WeeklyReportController::class, 'build'])->name('reports.build');
             Route::get('/reports/{report}', [App\Http\Controllers\WeeklyReportController::class, 'show'])->name('reports.show');

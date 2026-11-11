@@ -35,7 +35,7 @@
                 <a href="{{ route('app.map', $c) }}" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">الخريطة</a>
                 <a href="{{ route('app.plan', $c) }}" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">الخطة</a>
                 <a href="{{ route('app.eval', $c) }}" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">التقييم</a>
-                <a href="{{ route('app.record', $c) }}" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">سجّل من البيت</a>
+                <a href="{{ route('app.deeds', $c) }}" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">طاعاته</a>
             </div>
             @if (Route::has('app.reports'))<a href="{{ route('app.reports', $c) }}" class="block text-xs font-bold text-green">التقارير الأسبوعية ←</a>@endif
         </div>

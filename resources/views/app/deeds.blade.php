@@ -1,0 +1,8 @@
+@extends('layouts.app')
+@section('content')
+<div class="space-y-3">
+    <h1 class="text-xl font-bold">طاعات {{ $child->name }}</h1>
+    <livewire:app.deeds-checklist :child-id="$child->id" mode="parent" />
+    <p class="text-xs text-muted leading-5">الطفل بيعلّم من بستانه، وإنت بتأكد. اللي اتأكد بياخد نقطه كاملة، واللي لسه بياخد نصها لحد ما تأكد (الأسبوع بيقفل ليلة الجمعة). البيانات دي بتظهر للطفل وأولياء أمره ومحفظه والإدارة بس.</p>
+</div>
+@endsection

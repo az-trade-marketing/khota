@@ -22,7 +22,7 @@
 <?php ($wsum = array_sum($e->weights ?? [])); ?>
 <table class="t">
   <tr><th>المكوّن</th><th>الدرجة</th><th>الوزن</th><th width="40%"></th></tr>
-  <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $e->weights ?? []; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k => $w): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+  <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = array_filter($e->weights ?? [], fn ($x) => $x > 0); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k => $w): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
     <?php ($sc = (int) round($e->components[$k] ?? 0)); ?>
     <tr><td><?php echo e($comps[$k] ?? $k); ?></td><td><?php echo e(ar($sc)); ?></td><td><?php echo e(\App\Support\Ar::pct($wsum ? $w / $wsum * 100 : 0)); ?></td>
       <td><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse"><tr>

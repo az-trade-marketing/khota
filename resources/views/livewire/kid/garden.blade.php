@@ -16,6 +16,8 @@
         @if ($thirsty) شجرة <strong>{{ $thirsty['name'] }}</strong> عطشانة — راجعها النهارده عشان ترجع خضرا.@endif
     </div>
 
+    <livewire:app.deeds-checklist :child-id="$c->id" mode="kid" :key="'deeds-'.$c->id" />
+
     @foreach ($tasks as $t)
         @php($pct = $t->repeat_range ? min(100, (int) round($t->done_repeats / $t->repeat_range * 100)) : 0)
         <div class="bg-white rounded-2xl p-3.5 flex items-center">

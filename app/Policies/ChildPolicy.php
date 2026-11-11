@@ -69,6 +69,17 @@ class ChildPolicy
         return self::guardianLink($u, $c) !== null && self::hasConsent($u, $c);
     }
 
+    /** «طاعاتي» privacy (UPDATE-01 W7): child (kid session), guardians, the halaqa teacher, admin — NOT supervisors. Teacher sees, does not record. */
+    public function viewDeeds(User $u, Child $c): bool
+    {
+        return ($u->hasRole('teacher') && self::isHalaqaTeacher($u, $c)) || (self::guardianLink($u, $c) !== null && self::hasConsent($u, $c));
+    }
+
+    public function recordDeeds(User $u, Child $c): bool
+    {
+        return self::guardianLink($u, $c) !== null && self::hasConsent($u, $c);
+    }
+
     /** Peer comparison is shown to staff and the child's own guardians (never to children). */
     public function seePeers(User $u, Child $c): bool
     {

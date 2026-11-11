@@ -30,7 +30,7 @@
         <div class="bg-white rounded-card p-3.5 space-y-2.5">
             <div class="flex justify-between items-baseline"><strong class="text-[15px]">مكونات الدرجة</strong><span class="text-[11px] text-muted">الأوزان تعدّلها الإدارة</span></div>
             @php($wsum = array_sum($e->weights ?? []))
-            @foreach ($e->weights ?? [] as $k => $w)
+            @foreach (array_filter($e->weights ?? [], fn ($x) => $x > 0) as $k => $w)
                 @php($score = (int) round($e->components[$k] ?? 0))
                 <div class="space-y-1">
                     <div class="flex items-center">
@@ -90,5 +90,12 @@
             <div class="bg-mint text-deep rounded-card p-3.5 text-sm"><strong>كلمة المحفظ:</strong> {{ $e->teacher_comment }}</div>
         @endif
     @endif
+    @can('viewDeeds', $child)
+        @php($ds = app(\App\Services\Deeds\DeedService::class))
+        @php($wk = $ds->summary($child, $ds->weekStart(now()), now()))
+        <a href="{{ route('app.deeds', $child) }}" class="flex items-center bg-white rounded-card p-3.5">
+            <span class="flex-1"><b>تقييم الطاعات (الأسبوع ده)</b><span class="block text-sm text-muted">{{ \App\Support\Ar::pct($wk['percent']) }} من الطاعات المطلوبة · {{ ar($wk['points']) }} نقطة</span></span><span class="text-deep font-bold">←</span>
+        </a>
+    @endcan
     <livewire:app.history :child="$child" :key="'eh-'.$child->id" lazy />
 </div>

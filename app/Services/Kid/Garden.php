@@ -78,6 +78,10 @@ class Garden
                 'juz' => $complete($this->quran->surahsInJuz((int) $b->value)),
                 'streak' => ($streak ??= $this->streak($c)) >= (int) $b->value,
                 'recitations' => DB::table('recitations')->where('child_id', $c->id)->count() >= (int) $b->value,
+                'deeds_week' => ($ds = app(\App\Services\Deeds\DeedService::class))->summary($c, $ds->weekStart(now())->subWeek(), $ds->weekStart(now())->subDay()->endOfDay())['percent'] >= (int) $b->value
+                    || $ds->summary($c, $ds->weekStart(now()), now())['percent'] >= (int) $b->value && now()->dayOfWeek === \Illuminate\Support\Carbon::FRIDAY,
+                'prayer_streak' => ($pids = DB::table('deed_items')->where('kind', 'prayer')->where('active', true)->pluck('id'))->isNotEmpty() && $pids
+                    ->every(fn ($id) => app(\App\Services\Deeds\DeedService::class)->streak($c, $id) >= (int) $b->value),
                 default => false,
             };
             if ($ok) {

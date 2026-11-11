@@ -35,7 +35,7 @@
                 <a href="<?php echo e(route('app.map', $c)); ?>" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">الخريطة</a>
                 <a href="<?php echo e(route('app.plan', $c)); ?>" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">الخطة</a>
                 <a href="<?php echo e(route('app.eval', $c)); ?>" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">التقييم</a>
-                <a href="<?php echo e(route('app.record', $c)); ?>" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">سجّل من البيت</a>
+                <a href="<?php echo e(route('app.deeds', $c)); ?>" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">طاعاته</a>
             </div>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Route::has('app.reports')): ?><a href="<?php echo e(route('app.reports', $c)); ?>" class="block text-xs font-bold text-green">التقارير الأسبوعية ←</a><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
