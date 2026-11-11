@@ -1,6 +1,6 @@
 @php($pl = fn ($p) => \App\Services\Reports\PdfReports::periodLabel($p))
 <div class="space-y-4">
-    <select wire:model.live="period" class="min-h-[44px] rounded-btn border border-pill-line bg-white px-3" aria-label="الشهر">@foreach ($periods as $p)<option value="{{ $p }}">{{ $pl($p) }}</option>@endforeach</select>
+    <select wire:model.live="period" class="min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="الشهر">@foreach ($periods as $p)<option value="{{ $p }}">{{ $pl($p) }}</option>@endforeach</select>
     <div class="grid lg:grid-cols-2 gap-4">
         <x-card title="تقارير التقييم (PDF)">
             <div class="space-y-1">

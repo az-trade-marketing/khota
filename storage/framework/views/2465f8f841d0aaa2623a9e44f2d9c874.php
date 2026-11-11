@@ -30,7 +30,7 @@ foreach ($attributes->all() as $__key => $__value) {
 unset($__defined_vars, $__key, $__value); ?>
 <div x-data="{ open: <?php if ((object) ($show) instanceof \Livewire\WireDirective) : ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e($show->value()); ?>')<?php echo e($show->hasModifier('live') ? '.live' : ''); ?><?php else : ?>window.Livewire.find('<?php echo e($__livewire->getId()); ?>').entangle('<?php echo e($show); ?>')<?php endif; ?>.live }" x-show="open" x-cloak class="fixed top-0 bottom-0 left-0 right-0 z-40 flex items-end lg:items-center justify-center" @keydown.escape.window="open = false">
     <div class="absolute top-0 bottom-0 left-0 right-0 bg-ink bg-opacity-40" @click="open = false"></div>
-    <div role="dialog" aria-modal="true" aria-label="<?php echo e($title); ?>" class="relative bg-white w-full lg:max-w-2xl rounded-t-2xl lg:rounded-card max-h-[90vh] overflow-y-auto p-5">
+    <div role="dialog" aria-modal="true" aria-label="<?php echo e($title); ?>" class="relative bg-surface w-full lg:max-w-2xl rounded-t-2xl lg:rounded-card max-h-[90vh] overflow-y-auto p-5">
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-bold"><?php echo e($title); ?></h2>
             <button type="button" class="w-11 h-11 flex items-center justify-center rounded-btn text-muted" @click="open = false" aria-label="إغلاق">✕</button>

@@ -1,4 +1,4 @@
-<div class="bg-white rounded-card p-3.5 space-y-2">
+<div class="bg-surface rounded-card p-3.5 space-y-2">
     <strong class="text-[15px]">آخر التسميع</strong>
     @forelse ($rows as $r)
         <div class="flex items-center border-t border-line pt-2 text-sm" wire:key="h-{{ $r->id }}">

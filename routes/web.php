@@ -17,6 +17,12 @@ Route::view('/offline', 'pwa.offline')->name('offline');
 Route::get('/dar-logo', [FileController::class, 'darLogo'])->name('dar.logo');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
 Route::view('/about', 'pages.about')->name('about');
+Route::post('/prefs/theme', function (Illuminate\Http\Request $r) {
+    $t = in_array($r->input('theme'), ['auto', 'light', 'dark'], true) ? $r->input('theme') : 'auto';
+    $r->user()?->setPref('theme', $t);
+
+    return back()->withCookie(cookie()->forever('khota_theme', $t, null, null, true, false));
+})->middleware('throttle:30,1')->name('prefs.theme');
 
 // Weekly report public link (signed, 14 days, read-only, noindex)
 Route::get('/r/{report}', [App\Http\Controllers\WeeklyReportController::class, 'public'])->middleware('signed')->name('reports.public');

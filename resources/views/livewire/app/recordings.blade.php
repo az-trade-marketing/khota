@@ -1,6 +1,6 @@
 <div class="space-y-3">
     <h1 class="text-xl font-bold">تسميع من البيت</h1>
-    <div class="bg-white rounded-card p-3.5 space-y-3"
+    <div class="bg-surface rounded-card p-3.5 space-y-3"
          x-data="{ rec: null, chunks: [], on: false, secs: 0, t: null, url: null, supported: !!(navigator.mediaDevices && window.MediaRecorder), err: '',
                    async start() {
                        this.err = '';
@@ -18,14 +18,14 @@
                    },
                    stop() { if (this.rec && this.on) { this.on = false; clearInterval(this.t); this.rec.stop(); } } }">
         <div class="grid grid-cols-3 gap-2">
-            <select wire:model="f.surah" class="col-span-3 min-h-[44px] rounded-btn border border-pill-line bg-white px-2" aria-label="السورة">@foreach ($surahs as $n => $s)<option value="{{ $n }}">{{ ar($n) }} · {{ $s }}</option>@endforeach</select>
+            <select wire:model="f.surah" class="col-span-3 min-h-[44px] rounded-btn border border-pill-line bg-surface px-2" aria-label="السورة">@foreach ($surahs as $n => $s)<option value="{{ $n }}">{{ ar($n) }} · {{ $s }}</option>@endforeach</select>
             <x-input type="number" label="من آية" model="f.from" min="1" />
             <x-input type="number" label="لحد آية" model="f.to" min="1" />
         </div>
         <template x-if="supported">
             <div class="flex items-center">
                 <button type="button" x-show="!on" x-on:click="start()" class="min-h-[52px] flex-1 rounded-btn bg-red text-white font-bold">● ابدأ التسجيل</button>
-                <button type="button" x-show="on" x-on:click="stop()" class="min-h-[52px] flex-1 rounded-btn bg-deep text-paper font-bold">■ إيقاف</button>
+                <button type="button" x-show="on" x-on:click="stop()" class="min-h-[52px] flex-1 rounded-btn bg-deep text-on-deep font-bold">■ إيقاف</button>
                 <span class="mr-3 text-lg font-bold w-20 text-center" x-text="window.khotaDigits(Math.floor(secs / 60)) + ':' + window.khotaDigits(String(secs % 60).padStart(2, '0'))"></span>
             </div>
         </template>
@@ -38,12 +38,12 @@
         <x-btn wire:click="save" class="w-full" wire:loading.attr="disabled" wire:target="file,save">ابعت للمحفظ</x-btn>
         <p class="text-xs text-muted">التسجيل بيتخزن بشكل خاص، وبيتمسح تلقائي بعد مراجعته بـ {{ ar((int) $settings->get('audio_retention_days')) }} يوم.</p>
     </div>
-    <div class="bg-white rounded-card p-3.5 space-y-2">
+    <div class="bg-surface rounded-card p-3.5 space-y-2">
         <strong>التسجيلات</strong>
         @forelse ($rows as $r)
             <div class="flex items-center border-t border-line pt-2 text-sm">
                 <span class="flex-1">{{ app(\App\Services\Quran\QuranRepo::class)->name($r->surah_no) }} {{ ar($r->ayah_from) }}–{{ ar($r->ayah_to) }} · {{ \App\Support\Ar::date($r->created_at) }}</span>
-                <span class="text-xs font-bold rounded-full px-2 py-0.5 {{ $r->status === 'reviewed' ? 'bg-mint text-deep' : 'bg-gold-soft text-gold-ink' }}">{{ $r->status === 'reviewed' ? 'اتراجع' : 'مستني المراجعة' }}</span>
+                <span class="text-xs font-bold rounded-full px-2 py-0.5 {{ $r->status === 'reviewed' ? 'bg-mint text-accent' : 'bg-gold-soft text-gold-ink' }}">{{ $r->status === 'reviewed' ? 'اتراجع' : 'مستني المراجعة' }}</span>
             </div>
         @empty
             <div class="text-sm text-muted">لسه مفيش تسجيلات.</div>

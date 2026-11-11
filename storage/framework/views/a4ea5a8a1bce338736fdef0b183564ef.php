@@ -1,6 +1,6 @@
 <div class="space-y-3">
     <h1 class="text-xl font-bold">تسميع من البيت</h1>
-    <div class="bg-white rounded-card p-3.5 space-y-3"
+    <div class="bg-surface rounded-card p-3.5 space-y-3"
          x-data="{ rec: null, chunks: [], on: false, secs: 0, t: null, url: null, supported: !!(navigator.mediaDevices && window.MediaRecorder), err: '',
                    async start() {
                        this.err = '';
@@ -18,7 +18,7 @@
                    },
                    stop() { if (this.rec && this.on) { this.on = false; clearInterval(this.t); this.rec.stop(); } } }">
         <div class="grid grid-cols-3 gap-2">
-            <select wire:model="f.surah" class="col-span-3 min-h-[44px] rounded-btn border border-pill-line bg-white px-2" aria-label="السورة"><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $surahs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $n => $s): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($n); ?>"><?php echo e(ar($n)); ?> · <?php echo e($s); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?></select>
+            <select wire:model="f.surah" class="col-span-3 min-h-[44px] rounded-btn border border-pill-line bg-surface px-2" aria-label="السورة"><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $surahs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $n => $s): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($n); ?>"><?php echo e(ar($n)); ?> · <?php echo e($s); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?></select>
             <?php if (isset($component)) { $__componentOriginalc2fcfa88dc54fee60e0757a7e0572df1 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalc2fcfa88dc54fee60e0757a7e0572df1 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.input','data' => ['type' => 'number','label' => 'من آية','model' => 'f.from','min' => '1']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
@@ -63,7 +63,7 @@
         <template x-if="supported">
             <div class="flex items-center">
                 <button type="button" x-show="!on" x-on:click="start()" class="min-h-[52px] flex-1 rounded-btn bg-red text-white font-bold">● ابدأ التسجيل</button>
-                <button type="button" x-show="on" x-on:click="stop()" class="min-h-[52px] flex-1 rounded-btn bg-deep text-paper font-bold">■ إيقاف</button>
+                <button type="button" x-show="on" x-on:click="stop()" class="min-h-[52px] flex-1 rounded-btn bg-deep text-on-deep font-bold">■ إيقاف</button>
                 <span class="mr-3 text-lg font-bold w-20 text-center" x-text="window.khotaDigits(Math.floor(secs / 60)) + ':' + window.khotaDigits(String(secs % 60).padStart(2, '0'))"></span>
             </div>
         </template>
@@ -151,12 +151,12 @@
 <?php endif; ?>
         <p class="text-xs text-muted">التسجيل بيتخزن بشكل خاص، وبيتمسح تلقائي بعد مراجعته بـ <?php echo e(ar((int) $settings->get('audio_retention_days'))); ?> يوم.</p>
     </div>
-    <div class="bg-white rounded-card p-3.5 space-y-2">
+    <div class="bg-surface rounded-card p-3.5 space-y-2">
         <strong>التسجيلات</strong>
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $rows; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $r): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
             <div class="flex items-center border-t border-line pt-2 text-sm">
                 <span class="flex-1"><?php echo e(app(\App\Services\Quran\QuranRepo::class)->name($r->surah_no)); ?> <?php echo e(ar($r->ayah_from)); ?>–<?php echo e(ar($r->ayah_to)); ?> · <?php echo e(\App\Support\Ar::date($r->created_at)); ?></span>
-                <span class="text-xs font-bold rounded-full px-2 py-0.5 <?php echo e($r->status === 'reviewed' ? 'bg-mint text-deep' : 'bg-gold-soft text-gold-ink'); ?>"><?php echo e($r->status === 'reviewed' ? 'اتراجع' : 'مستني المراجعة'); ?></span>
+                <span class="text-xs font-bold rounded-full px-2 py-0.5 <?php echo e($r->status === 'reviewed' ? 'bg-mint text-accent' : 'bg-gold-soft text-gold-ink'); ?>"><?php echo e($r->status === 'reviewed' ? 'اتراجع' : 'مستني المراجعة'); ?></span>
             </div>
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
             <div class="text-sm text-muted">لسه مفيش تسجيلات.</div>

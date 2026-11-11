@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div class="flex items-center">
-        <span class="w-12 h-12 rounded-full bg-gold text-deep flex items-center justify-center font-bold text-xl ml-3"><?php echo e($child->initial()); ?></span>
+        <span class="w-12 h-12 rounded-full bg-gold text-on-gold flex items-center justify-center font-bold text-xl ml-3"><?php echo e($child->initial()); ?></span>
         <div class="flex-1"><div class="text-lg font-bold"><?php echo e($child->name); ?></div><div class="text-sm text-muted"><span dir="ltr"><?php echo e($child->code); ?></span> · <?php echo e($child->subtitle()); ?></div></div>
         <?php if (isset($component)) { $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $attributes; } ?>
@@ -77,7 +77,7 @@
 <?php unset($__componentOriginalc2fcfa88dc54fee60e0757a7e0572df1); ?>
 <?php endif; ?>
                     <div><label class="block text-sm font-bold mb-1" for="sg">النوع</label>
-                        <select id="sg" wire:model="f.gender" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3"><option value="boy">ولد</option><option value="girl">بنت</option></select></div>
+                        <select id="sg" wire:model="f.gender" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"><option value="boy">ولد</option><option value="girl">بنت</option></select></div>
                 </div>
                 <div><div class="text-sm font-bold mb-1">الحلقة</div><?php if (isset($component)) { $__componentOriginal93f56a9791a1857c74a51e0e80d6e731 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal93f56a9791a1857c74a51e0e80d6e731 = $attributes; } ?>
@@ -122,11 +122,11 @@
 <?php unset($__componentOriginalc2fcfa88dc54fee60e0757a7e0572df1); ?>
 <?php endif; ?>
                     <div><label class="block text-sm font-bold mb-1" for="st">الحالة</label>
-                        <select id="st" wire:model="f.status" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3"><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = \App\Models\Child::STATUSES; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k => $l): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($k); ?>"><?php echo e($l); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?></select></div>
+                        <select id="st" wire:model="f.status" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = \App\Models\Child::STATUSES; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k => $l): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($k); ?>"><?php echo e($l); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?></select></div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div><label class="block text-sm font-bold mb-1" for="pdir">اتجاه الحفظ</label>
-                        <select id="pdir" wire:model="f.plan_direction" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3"><option value="">افتراضي الدار</option><option value="backward">من الناس للبقرة</option><option value="forward">من الفاتحة للأمام</option></select></div>
+                        <select id="pdir" wire:model="f.plan_direction" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"><option value="">افتراضي الدار</option><option value="backward">من الناس للبقرة</option><option value="forward">من الفاتحة للأمام</option></select></div>
                     <?php if (isset($component)) { $__componentOriginalc2fcfa88dc54fee60e0757a7e0572df1 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalc2fcfa88dc54fee60e0757a7e0572df1 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.input','data' => ['type' => 'number','label' => 'مراجعة بعيدة يوميًا (فاضي = افتراضي)','model' => 'f.far_review_daily']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
@@ -197,7 +197,7 @@
                             <div class="flex-1"><div class="font-bold"><?php echo e($gu->name); ?> <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($gu->pivot->is_primary): ?><span class="text-xs text-muted">(أساسي)</span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?></div>
                                 <div class="text-xs text-muted" dir="ltr" style="text-align: right"><?php echo e(\App\Support\Ar::digits($gu->mobile)); ?></div></div>
                             <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('guardians.manage')): ?>
-                                <button type="button" wire:click="toggleFamilyTeacher(<?php echo e($gu->id); ?>)" class="min-h-[36px] px-3 rounded-full text-xs font-bold border-[1.5px] <?php echo e($gu->pivot->family_teacher ? 'bg-deep border-deep text-paper' : 'border-pill-line'); ?>" aria-pressed="<?php echo e($gu->pivot->family_teacher ? 'true' : 'false'); ?>">وضع الأسرة</button>
+                                <button type="button" wire:click="toggleFamilyTeacher(<?php echo e($gu->id); ?>)" class="min-h-[36px] px-3 rounded-full text-xs font-bold border-[1.5px] <?php echo e($gu->pivot->family_teacher ? 'bg-deep border-deep text-on-deep' : 'border-pill-line'); ?>" aria-pressed="<?php echo e($gu->pivot->family_teacher ? 'true' : 'false'); ?>">وضع الأسرة</button>
                                 <button type="button" wire:click="unlink(<?php echo e($gu->id); ?>)" class="mr-2 text-red text-sm min-h-[36px] px-2">فك الربط</button>
                             <?php endif; ?>
                         </div>
@@ -332,7 +332,7 @@
                     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     <div class="grid grid-cols-2 gap-3 items-end">
                         <div><label class="block text-sm font-bold mb-1" for="rel">صلة القرابة</label>
-                            <select id="rel" wire:model="g.relation" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3"><option value="father">أب</option><option value="mother">أم</option><option value="guardian">ولي أمر</option><option value="other">أخرى</option></select></div>
+                            <select id="rel" wire:model="g.relation" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"><option value="father">أب</option><option value="mother">أم</option><option value="guardian">ولي أمر</option><option value="other">أخرى</option></select></div>
                         <label class="flex items-center min-h-[44px] text-sm"><input type="checkbox" wire:model="g.family_teacher" class="w-5 h-5 ml-2"> هو المحفظ في البيت</label>
                     </div>
                     <?php if (isset($component)) { $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $component; } ?>

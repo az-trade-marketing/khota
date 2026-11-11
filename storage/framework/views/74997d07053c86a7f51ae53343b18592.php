@@ -1,7 +1,27 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl"<?php echo \App\Support\Theme::attr(); ?>>
 <head>
     <meta charset="utf-8">
+    <?php if (isset($component)) { $__componentOriginal72819b1a472dfa2b584dc721df4b3063 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal72819b1a472dfa2b584dc721df4b3063 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.theme-head','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('theme-head'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal72819b1a472dfa2b584dc721df4b3063)): ?>
+<?php $attributes = $__attributesOriginal72819b1a472dfa2b584dc721df4b3063; ?>
+<?php unset($__attributesOriginal72819b1a472dfa2b584dc721df4b3063); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal72819b1a472dfa2b584dc721df4b3063)): ?>
+<?php $component = $__componentOriginal72819b1a472dfa2b584dc721df4b3063; ?>
+<?php unset($__componentOriginal72819b1a472dfa2b584dc721df4b3063); ?>
+<?php endif; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#123B2E">
     <title><?php echo $__env->yieldContent('title', \App\Services\Brand::name()); ?> · <?php echo e($settings->get('dar_name')); ?></title>

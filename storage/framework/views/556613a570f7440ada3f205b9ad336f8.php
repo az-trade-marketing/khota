@@ -28,5 +28,5 @@ foreach ($attributes->all() as $__key => $__value) {
 
 unset($__defined_vars, $__key, $__value); ?>
 <input type="search" wire:model.live.debounce.400ms="search" placeholder="<?php echo e($placeholder); ?>" aria-label="بحث"
-       class="min-h-[44px] rounded-btn border border-pill-line bg-white px-3 w-full lg:w-72">
+       class="min-h-[44px] rounded-btn border border-pill-line bg-surface px-3 w-full lg:w-72">
 <?php /**PATH /home/test.khota.app/app/resources/views/components/search.blade.php ENDPATH**/ ?>

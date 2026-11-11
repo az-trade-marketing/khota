@@ -1,6 +1,6 @@
 <?php $__env->startSection('title', 'عن '.\App\Services\Brand::name()); ?>
 <?php $__env->startSection('content'); ?>
-<div class="bg-white rounded-card p-5 border border-line space-y-3 text-sm leading-7">
+<div class="bg-surface rounded-card p-5 border border-line space-y-3 text-sm leading-7">
     <h1 class="text-xl font-bold">عن «<?php echo e(\App\Services\Brand::name()); ?>»</h1>
     <p><?php echo e(\App\Services\Brand::tagline()); ?> · <?php echo e($settings->get('dar_name')); ?></p>
     <p><b>الإصدار:</b> <span dir="ltr">v<?php echo e(config('app.version')); ?></span></p>

@@ -349,13 +349,13 @@
 <?php endif; ?>
                 <div>
                     <label class="block text-sm font-bold mb-1" for="ws">أول يوم في الأسبوع</label>
-                    <select id="ws" wire:model="f.week_start" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3">
+                    <select id="ws" wire:model="f.week_start" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3">
                         <option value="6">السبت</option><option value="0">الأحد</option><option value="1">الاثنين</option>
                     </select>
                 </div>
                 <div>
                     <label class="block text-sm font-bold mb-1" for="pd">اتجاه الحفظ الافتراضي</label>
-                    <select id="pd" wire:model="f.plan_direction_default" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3">
+                    <select id="pd" wire:model="f.plan_direction_default" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3">
                         <option value="backward">من الناس للبقرة</option><option value="forward">من الفاتحة للأمام</option>
                     </select>
                 </div>
@@ -450,7 +450,7 @@
             <div class="grid lg:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-sm font-bold mb-1" for="rd">يوم التقرير الأسبوعي لولي الأمر</label>
-                    <select id="rd" wire:model="f.report_day" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3">
+                    <select id="rd" wire:model="f.report_day" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3">
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = \App\Support\Ar::DAYS; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $i => $d): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($i); ?>"><?php echo e($d); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </select>
                 </div>

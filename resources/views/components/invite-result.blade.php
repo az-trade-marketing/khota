@@ -9,7 +9,7 @@
             @endif
             <div x-data="{ copied: false }" class="flex">
                 <input readonly value="{{ $r['url'] }}" dir="ltr" class="flex-1 min-h-[44px] rounded-btn border border-line px-2 text-xs" x-ref="u" aria-label="اللينك">
-                <button type="button" class="mr-2 min-h-[44px] px-3 rounded-btn border border-deep text-deep text-sm font-bold" @click="$refs.u.select(); document.execCommand('copy'); copied = true" x-text="copied ? 'اتنسخ ✓' : 'نسخ'"></button>
+                <button type="button" class="mr-2 min-h-[44px] px-3 rounded-btn border border-accent text-accent text-sm font-bold" @click="$refs.u.select(); document.execCommand('copy'); copied = true" x-text="copied ? 'اتنسخ ✓' : 'نسخ'"></button>
             </div>
         </div>
     @endif

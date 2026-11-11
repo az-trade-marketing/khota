@@ -224,7 +224,7 @@
             <div class="grid grid-cols-2 gap-3 items-end">
                 <div>
                     <label class="block text-sm font-bold mb-1" for="g">النوع</label>
-                    <select id="g" wire:model="f.gender" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3">
+                    <select id="g" wire:model="f.gender" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3">
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = \App\Models\Halaqa::GENDERS; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k => $l): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($k); ?>"><?php echo e($l); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                     </select>
                 </div>

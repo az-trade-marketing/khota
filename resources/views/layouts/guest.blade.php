@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl"{!! \App\Support\Theme::attr() !!}>
 <head>
     <meta charset="utf-8">
+    <x-theme-head />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#123B2E">
     <title>@yield('title', \App\Services\Brand::name()) · {{ $settings->get('dar_name') }}</title>

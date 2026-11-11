@@ -1,5 +1,5 @@
 <div class="space-y-4">
-    <div class="flex items-center"><input type="date" wire:model.live="date" class="min-h-[44px] rounded-btn border border-pill-line bg-white px-3" aria-label="التاريخ">
+    <div class="flex items-center"><input type="date" wire:model.live="date" class="min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="التاريخ">
     <x-btn variant="ghost" class="mr-2" :href="route('admin.export', ['list' => 'attendance', 'period' => substr($date, 0, 7)])">تصدير Excel للشهر</x-btn></div>
     <x-table>
         <thead class="bg-paper text-muted"><tr><th class="text-right p-3">الحلقة</th><th class="text-right p-3">المحفظ</th><th class="text-right p-3">الأطفال</th>

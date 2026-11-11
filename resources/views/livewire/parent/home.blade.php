@@ -1,16 +1,16 @@
 <div class="space-y-3">
     <h1 class="text-xl font-bold">أولادي</h1>
     @if (! auth()->user()->pref('tip_goal') && $cards->isNotEmpty())
-        <div class="bg-mint text-deep rounded-card p-3 text-sm flex items-start" x-data="{ on: true }" x-show="on">
+        <div class="bg-mint text-accent rounded-card p-3 text-sm flex items-start" x-data="{ on: true }" x-show="on">
             <span class="flex-1 leading-6"><b>نصيحة:</b> اضغط «حدد هدف» تحت اسم كل طفل واختار هيحفظ إيه وفي قد إيه — وإحنا هنقسّمها على الأيام ونتابع معاك.</span>
             <button type="button" class="font-bold min-h-[40px] px-2" x-on:click="on = false; $wire.dismissTip()">تمام</button>
         </div>
     @endif
     @forelse ($cards as $k)
         @php($c = $k['child'])
-        <div class="bg-white rounded-card border border-line p-3.5 space-y-3">
+        <div class="bg-surface rounded-card border border-line p-3.5 space-y-3">
             <a href="{{ route('app.map', $c) }}" class="flex items-center">
-                <span class="w-11 h-11 rounded-full bg-gold text-deep flex items-center justify-center font-bold text-lg ml-3 flex-shrink-0">{{ $c->initial() }}</span>
+                <span class="w-11 h-11 rounded-full bg-gold text-on-gold flex items-center justify-center font-bold text-lg ml-3 flex-shrink-0">{{ $c->initial() }}</span>
                 <span class="flex-1 min-w-0"><span class="block font-bold">{{ $c->name }}</span><span class="block text-xs text-muted truncate">{{ $c->subtitle() }}@if ($k['family']) · أنت المحفظ في البيت@endif</span></span>
                 @if ($k['eval'])<span class="text-white rounded-full px-2.5 py-1 text-sm font-bold" style="background: {{ $k['eval']->level_color }}">{{ ar($k['eval']->final_score) }}</span>@endif
             </a>
@@ -29,7 +29,7 @@
                 @if ($k['last'])<div class="text-muted text-xs">آخر تسميع: {{ app(\App\Services\Quran\QuranRepo::class)->name($k['last']->surah_no) }} — {{ \App\Support\Ar::num($k['last']->final_score) }} {{ $k['last']->grade }} · {{ \App\Support\Ar::date($k['last']->recorded_at) }}</div>@endif
             </div>
             @can('setGoal', $c)
-                <button type="button" class="w-full min-h-[52px] rounded-btn bg-deep text-paper font-bold text-[16px]" x-on:click="Livewire.dispatch('open-goal', { child: {{ $c->id }} })">{{ $k['goal'] ? 'عدّل الهدف' : 'حدد هدف' }}</button>
+                <button type="button" class="w-full min-h-[52px] rounded-btn bg-deep text-on-deep font-bold text-[16px]" x-on:click="Livewire.dispatch('open-goal', { child: {{ $c->id }} })">{{ $k['goal'] ? 'عدّل الهدف' : 'حدد هدف' }}</button>
             @endcan
             <div class="grid grid-cols-4 gap-1.5 text-xs font-bold text-center">
                 <a href="{{ route('app.map', $c) }}" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">الخريطة</a>
@@ -40,6 +40,6 @@
             @if (Route::has('app.reports'))<a href="{{ route('app.reports', $c) }}" class="block text-xs font-bold text-green">التقارير الأسبوعية ←</a>@endif
         </div>
     @empty
-        <div class="bg-white rounded-card p-4 text-sm text-muted">مفيش أطفال مربوطين بحسابك. كلم إدارة الدار.</div>
+        <div class="bg-surface rounded-card p-4 text-sm text-muted">مفيش أطفال مربوطين بحسابك. كلم إدارة الدار.</div>
     @endforelse
 </div>

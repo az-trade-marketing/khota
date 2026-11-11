@@ -27,7 +27,7 @@ foreach ($attributes->all() as $__key => $__value) {
 }
 
 unset($__defined_vars, $__key, $__value); ?>
-<section <?php echo e($attributes->merge(['class' => 'bg-white rounded-card border border-line p-4 lg:p-5'])); ?>>
+<section <?php echo e($attributes->merge(['class' => 'bg-surface rounded-card border border-line p-4 lg:p-5'])); ?>>
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($title): ?>
         <div class="flex items-baseline justify-between mb-3">
             <h2 class="text-base font-bold"><?php echo e($title); ?></h2>

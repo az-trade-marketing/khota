@@ -7,9 +7,10 @@
     $chip = $child ? app(\App\Services\ChildSummary::class)->memorisedSurahs($child) : null;
 @endphp
 <!doctype html>
-<html lang="ar" dir="rtl" data-lite="{{ auth()->user()?->pref('lite') ? 1 : 0 }}" data-audio-cap="{{ (int) $settings->get('audio_offline_cap_mb', 150) }}">
+<html lang="ar" dir="rtl" data-lite="{{ auth()->user()?->pref('lite') ? 1 : 0 }}" data-audio-cap="{{ (int) $settings->get('audio_offline_cap_mb', 150) }}"{!! \App\Support\Theme::attr() !!}>
 <head>
     <meta charset="utf-8">
+    <x-theme-head />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#123B2E">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -27,10 +28,10 @@
 </head>
 <body class="bg-paper text-ink" x-data="{ sheet: false }">
 <div class="min-h-screen flex flex-col {{ ! empty($wide) ? 'max-w-[640px] lg:max-w-[1180px]' : 'max-w-[640px]' }} mx-auto bg-paper">
-    <header class="bg-deep text-paper px-5 pt-[18px] pb-3 sticky top-0 z-20">
+    <header class="bg-deep text-on-deep px-5 pt-[18px] pb-3 sticky top-0 z-20">
         <button type="button" class="w-full flex items-center text-right" @click="sheet = true" aria-haspopup="dialog" aria-label="اختيار الطفل والقائمة">
             @if ($child)
-                <span class="w-[46px] h-[46px] rounded-full bg-gold text-deep flex items-center justify-center font-bold text-xl flex-shrink-0 ml-3">{{ $child->initial() }}</span>
+                <span class="w-[46px] h-[46px] rounded-full bg-gold text-on-gold flex items-center justify-center font-bold text-xl flex-shrink-0 ml-3">{{ $child->initial() }}</span>
                 <span class="flex flex-col flex-1 min-w-0">
                     <span class="text-lg font-bold truncate">{{ $child->name }}</span>
                     <span class="text-[13px] text-head-sub truncate">{{ $child->subtitle() }}</span>
@@ -52,15 +53,16 @@
                  class="mb-3 bg-gold-soft text-gold-ink rounded-btn p-3 text-sm flex items-center">
                 <span class="flex-1">الموبايل ده إمكانياته بسيطة — تشغّل «الوضع الخفيف»؟</span>
                 @php($unread = $u->unreadNotifications()->count())
-            <a class="min-h-[44px] flex items-center px-3 rounded-btn {{ $unread ? 'bg-mint text-deep font-bold' : 'bg-paper' }}" href="{{ route('notifications') }}">التنبيهات @if ($unread)({{ ar($unread) }})@endif</a>
+            <a class="min-h-[44px] flex items-center px-3 rounded-btn {{ $unread ? 'bg-mint text-accent font-bold' : 'bg-paper' }}" href="{{ route('notifications') }}">التنبيهات @if ($unread)({{ ar($unread) }})@endif</a>
             @if ($u->hasRole('teacher'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('halaqa.parents') }}">أولياء أمور حلقتي</a>@endif
+            <div class="col-span-2"><div class="text-xs text-muted mb-1">شكل التطبيق</div><x-theme-switch /></div>
             <form method="POST" action="{{ route('prefs.hijri') }}">@csrf<button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper">التاريخ: {{ $u->pref('hijri') ? 'هجري' : 'ميلادي' }}</button></form>
-            <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="font-bold text-deep min-h-[40px] px-2">شغّله</button></form>
+            <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="font-bold text-accent min-h-[40px] px-2">شغّله</button></form>
                 <button type="button" class="min-h-[40px] px-2" x-on:click="localStorage.setItem('khota-lite-asked', '1'); show = false">لا</button>
             </div>
         @endif
         @if (session('status'))
-            <div role="status" class="mb-3 bg-mint text-deep rounded-btn px-4 py-3 text-sm">{{ session('status') }}</div>
+            <div role="status" class="mb-3 bg-mint text-accent rounded-btn px-4 py-3 text-sm">{{ session('status') }}</div>
         @endif
         {{ $slot ?? '' }}
         @yield('content')
@@ -75,11 +77,11 @@
             ['eval', 'التقييم', 'app.eval', 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
         ])
         <x-player />
-        <nav class="grid grid-cols-4 bg-white border-t border-line px-1.5 pt-1.5 pb-2.5 sticky bottom-0 z-20" aria-label="التنقل">
+        <nav class="grid grid-cols-4 bg-surface border-t border-line px-1.5 pt-1.5 pb-2.5 sticky bottom-0 z-20" aria-label="التنقل">
             @foreach ($tabs as [$k, $label, $route, $icon])
                 @if (Route::has($route))
                 <a href="{{ route($route, $child) }}" wire:navigate aria-label="{{ $label }}" @if ($tab === $k) aria-current="page" @endif
-                   class="min-h-[52px] rounded-btn flex flex-col items-center justify-center {{ $tab === $k ? 'bg-mint text-deep' : 'text-muted' }}">
+                   class="min-h-[52px] rounded-btn flex flex-col items-center justify-center {{ $tab === $k ? 'bg-mint text-accent' : 'text-muted' }}">
                     <x-icon :d="$icon" />
                     <span class="text-xs font-bold mt-0.5">{{ $label }}</span>
                 </a>
@@ -92,7 +94,7 @@
 {{-- Child switcher + menu sheet --}}
 <div x-show="sheet" x-cloak class="fixed top-0 bottom-0 left-0 right-0 z-40 bg-ink bg-opacity-40" @click="sheet = false"></div>
 <div x-show="sheet" x-cloak role="dialog" aria-modal="true" aria-label="اختار الطفل"
-     class="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-2xl max-h-[85vh] overflow-y-auto max-w-[640px] mx-auto pb-6"
+     class="fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl max-h-[85vh] overflow-y-auto max-w-[640px] mx-auto pb-6"
      @keydown.escape.window="sheet = false">
     <div class="w-10 h-1.5 bg-line rounded-full mx-auto mt-2.5 mb-2"></div>
     <div class="px-4">
@@ -101,7 +103,7 @@
             <div class="space-y-1">
                 @foreach ($group['children'] as $c)
                     <a href="{{ Route::has('app.map') ? route('app.map', $c) : '#' }}" class="flex items-center min-h-[52px] px-2 rounded-btn {{ $child && $child->id === $c->id ? 'bg-mint' : 'hover:bg-paper' }}">
-                        <span class="w-9 h-9 rounded-full bg-gold text-deep flex items-center justify-center font-bold ml-3">{{ $c->initial() }}</span>
+                        <span class="w-9 h-9 rounded-full bg-gold text-on-gold flex items-center justify-center font-bold ml-3">{{ $c->initial() }}</span>
                         <span class="flex-1 min-w-0"><span class="block font-bold truncate">{{ $c->name }}</span><span class="block text-xs text-muted truncate">{{ $c->subtitle() }}</span></span>
                     </a>
                 @endforeach
@@ -113,7 +115,7 @@
             @if ($child && Route::has('app.plan'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.plan', $child) }}">خطة النهارده والهدف</a>@endif
             @if ($child)<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.reports', $child) }}">التقارير الأسبوعية</a>@endif
             @if ($child && $u->can('viewDeeds', $child))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.deeds', $child) }}">طاعات {{ explode(' ', $child->name)[0] }}</a>@endif
-            @if ($child && $u->can('setGoal', $child))<button type="button" class="min-h-[44px] flex items-center px-3 rounded-btn bg-mint text-deep font-bold" x-on:click="sheet = false; Livewire.dispatch('open-goal', { child: {{ $child->id }} })">حدد هدف لـ{{ explode(' ', $child->name)[0] }}</button>@endif
+            @if ($child && $u->can('setGoal', $child))<button type="button" class="min-h-[44px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" x-on:click="sheet = false; Livewire.dispatch('open-goal', { child: {{ $child->id }} })">حدد هدف لـ{{ explode(' ', $child->name)[0] }}</button>@endif
             @if ($child && Route::has('kid.enter') && \App\Policies\ChildPolicy::guardianLink($u, $child))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('kid.enter', $child) }}">افتح بستان {{ $child->name }}</a>@endif
             @if ($u->hasRole('teacher'))
                 @foreach ($u->halaqat()->where('active', true)->get() as $h)
@@ -126,7 +128,7 @@
             @if ($u->hasAnyRole(['owner', 'admin', 'supervisor']))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('admin.dashboard') }}">لوحة الإدارة</a>@endif
             @if (Route::has('help'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('help', ['screen' => $tab ?? 'home']) }}">إزاي أستخدم الشاشة دي</a>@endif
             <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper">وضع خفيف: {{ $u->pref('lite') ? 'شغال' : 'مقفول' }}</button></form>
-            <button type="button" data-install hidden class="min-h-[44px] flex items-center px-3 rounded-btn bg-mint text-deep font-bold" onclick="window.khotaDoInstall()">ثبّت التطبيق على الموبايل</button>
+            <button type="button" data-install hidden class="min-h-[44px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" onclick="window.khotaDoInstall()">ثبّت التطبيق على الموبايل</button>
             <a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('password.change') }}">كلمة السر</a>
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper text-red">خروج</button></form>
         </div>

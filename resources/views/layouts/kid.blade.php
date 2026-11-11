@@ -1,9 +1,10 @@
 {{-- Child view shell: garden background, 3-item nav. No peers, no admin links (CLAUDE.md §3). --}}
 @php($kid = $kid ?? \App\Models\Child::find(session('kid_child_id')))
 <!doctype html>
-<html lang="ar" dir="rtl" data-lite="0" data-audio-cap="{{ (int) $settings->get('audio_offline_cap_mb', 150) }}">
+<html lang="ar" dir="rtl" data-lite="0" data-audio-cap="{{ (int) $settings->get('audio_offline_cap_mb', 150) }}"{!! \App\Support\Theme::attr() !!}>
 <head>
     <meta charset="utf-8">
+    <x-theme-head />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#1E6B47">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -20,11 +21,12 @@
     <main class="flex-1 px-[18px] py-6">
         {{ $slot ?? '' }}
         @yield('content')
+        <x-theme-switch class="mt-6" />
         <form method="POST" action="{{ route('kid.exit') }}" class="mt-6 text-center" x-data="{ ask: false }">@csrf
             @if (session('kid_via') === 'parent')
                 <div x-show="ask" x-cloak class="mb-2"><input type="password" name="password" placeholder="كلمة سر ولي الأمر" class="min-h-[44px] rounded-btn border border-pill-line px-3" dir="ltr"></div>
                 <button type="button" x-show="!ask" x-on:click="ask = true" class="text-xs text-muted underline">خروج من وضع الطفل</button>
-                <button x-show="ask" class="text-xs text-deep font-bold underline">رجوع لحساب ولي الأمر</button>
+                <button x-show="ask" class="text-xs text-accent font-bold underline">رجوع لحساب ولي الأمر</button>
             @else
                 <button class="text-xs text-muted underline">خروج</button>
             @endif
@@ -32,9 +34,9 @@
         <x-az-footer class="mt-2" />
     </main>
     <x-player />
-    <nav class="grid grid-cols-3 bg-white border-t border-line px-1.5 pt-1.5 pb-2.5 sticky bottom-0 z-20" aria-label="التنقل">
+    <nav class="grid grid-cols-3 bg-surface border-t border-line px-1.5 pt-1.5 pb-2.5 sticky bottom-0 z-20" aria-label="التنقل">
         @foreach ([['kid.garden', 'البستان', 'M12 22V12M12 12C12 7 8 4 4 4c0 5 3 8 8 8zM12 12c0-5 4-8 8-8 0 5-3 8-8 8z'], ['kid.plan', 'خطتي', 'M9 11l3 3 8-8M4 6h4M4 12h4M4 18h16'], ['kid.mushaf', 'المصحف', 'M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zM21 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z']] as [$r, $l, $i])
-            <a href="{{ route($r) }}" class="min-h-[52px] rounded-btn flex flex-col items-center justify-center {{ request()->routeIs($r) ? 'bg-mint text-deep' : 'text-muted' }}"><x-icon :d="$i" /><span class="text-xs font-bold mt-0.5">{{ $l }}</span></a>
+            <a href="{{ route($r) }}" class="min-h-[52px] rounded-btn flex flex-col items-center justify-center {{ request()->routeIs($r) ? 'bg-mint text-accent' : 'text-muted' }}"><x-icon :d="$i" /><span class="text-xs font-bold mt-0.5">{{ $l }}</span></a>
         @endforeach
     </nav>
 </div>

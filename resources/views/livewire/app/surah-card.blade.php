@@ -1,5 +1,5 @@
-@php($pill = fn ($on) => 'min-h-[36px] px-3 rounded-full text-[13px] font-bold border-[1.5px] m-[3px] '.($on ? 'bg-deep border-deep text-paper' : 'bg-white border-pill-line text-ink').(! $canEdit ? ' opacity-60' : ''))
-<div class="bg-white rounded-card p-3.5 border-2 border-deep space-y-2.5">
+@php($pill = fn ($on) => 'min-h-[36px] px-3 rounded-full text-[13px] font-bold border-[1.5px] m-[3px] '.($on ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line text-ink').(! $canEdit ? ' opacity-60' : ''))
+<div class="bg-surface rounded-card p-3.5 border-2 border-accent space-y-2.5">
     <div class="flex justify-between items-center">
         <strong class="text-[17px]">سورة {{ $name }}</strong>
         <span class="text-xs text-muted">{{ ar($ayat) }} آية · {{ ar(count($segs)) }} مقطع</span>
@@ -12,7 +12,7 @@
                 <span class="w-[88px] flex-shrink-0 text-text-2 leading-4 ml-2">{{ $g['label'] }}</span>
                 <div class="flex-1 h-2 bg-track rounded overflow-hidden"><div class="h-2" style="width: {{ $pct }}%; background: {{ $cat['color'] }}"></div></div>
                 <span class="w-[72px] flex-shrink-0 text-xs font-bold mr-2" style="color: {{ $cat['text'] }}">{{ $g['s'] === null ? 'لسه' : $cat['label'].' '.ar($pct).'٪' }}</span>
-                @if ($audio)<button type="button" class="w-8 h-8 flex-shrink-0 text-deep" aria-label="اسمع المقطع وكرّره"
+                @if ($audio)<button type="button" class="w-8 h-8 flex-shrink-0 text-accent" aria-label="اسمع المقطع وكرّره"
                     x-on:click="$dispatch('khota-play', { surah: {{ $surah }}, from: {{ $g['from'] }}, to: {{ $g['to'] }}, wf: {{ $g['part'] ? $g['wf'] : 'null' }}, wt: {{ $g['part'] ? $g['wt'] : 'null' }}, child: {{ $child->id }}, preset: { each: 3, pause: 1 } })">▶</button>@endif
             </div>
         @endforeach
@@ -42,7 +42,7 @@
                 <div class="text-xs text-muted mb-1.5">اضغط على رقم الآية اللي يبدأ عندها مقطع جديد:</div>
                 <div class="grid gap-1" style="grid-template-columns: repeat(auto-fill, minmax(38px, 1fr))">
                     @for ($a = 1; $a <= $ayat; $a++)
-                        <button type="button" wire:click="toggleStart({{ $a }})" class="min-h-[36px] rounded-lg text-[13px] font-bold border {{ in_array($a, $starts, true) || $a === 1 ? 'bg-deep text-paper border-deep' : 'bg-white border-pill-line' }}">{{ ar($a) }}</button>
+                        <button type="button" wire:click="toggleStart({{ $a }})" class="min-h-[36px] rounded-lg text-[13px] font-bold border {{ in_array($a, $starts, true) || $a === 1 ? 'bg-deep text-on-deep border-deep' : 'bg-surface border-pill-line' }}">{{ ar($a) }}</button>
                     @endfor
                 </div>
                 <div class="flex mt-2"><x-btn wire:click="saveManual">حفظ التقسيم</x-btn><x-btn variant="ghost" class="mr-2" wire:click="$set('manual', false)">إلغاء</x-btn></div>
@@ -58,6 +58,6 @@
     @endif
 
     @if (\Illuminate\Support\Facades\Route::has('app.mushaf'))
-        <a href="{{ route('app.mushaf', [$child, 'surah' => $surah]) }}" class="flex items-center justify-center min-h-[44px] rounded-tile bg-deep text-paper text-sm font-bold">افتح السورة في المصحف</a>
+        <a href="{{ route('app.mushaf', [$child, 'surah' => $surah]) }}" class="flex items-center justify-center min-h-[44px] rounded-tile bg-deep text-on-deep text-sm font-bold">افتح السورة في المصحف</a>
     @endif
 </div>

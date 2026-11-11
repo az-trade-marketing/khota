@@ -40,13 +40,13 @@
                 <x-input type="number" label="أقصى عدد مقاطع مراجعة في اليوم" model="f.daily_review_segments_cap" />
                 <div>
                     <label class="block text-sm font-bold mb-1" for="ws">أول يوم في الأسبوع</label>
-                    <select id="ws" wire:model="f.week_start" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3">
+                    <select id="ws" wire:model="f.week_start" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3">
                         <option value="6">السبت</option><option value="0">الأحد</option><option value="1">الاثنين</option>
                     </select>
                 </div>
                 <div>
                     <label class="block text-sm font-bold mb-1" for="pd">اتجاه الحفظ الافتراضي</label>
-                    <select id="pd" wire:model="f.plan_direction_default" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3">
+                    <select id="pd" wire:model="f.plan_direction_default" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3">
                         <option value="backward">من الناس للبقرة</option><option value="forward">من الفاتحة للأمام</option>
                     </select>
                 </div>
@@ -68,7 +68,7 @@
             <div class="grid lg:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-sm font-bold mb-1" for="rd">يوم التقرير الأسبوعي لولي الأمر</label>
-                    <select id="rd" wire:model="f.report_day" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3">
+                    <select id="rd" wire:model="f.report_day" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3">
                         @foreach (\App\Support\Ar::DAYS as $i => $d)<option value="{{ $i }}">{{ $d }}</option>@endforeach
                     </select>
                 </div>

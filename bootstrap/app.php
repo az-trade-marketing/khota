@@ -25,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'consent' => \App\Http\Middleware\EnsureConsent::class,
             'kid' => \App\Http\Middleware\KidMode::class,
         ]);
+        $middleware->encryptCookies(except: ['khota_theme']);
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/');
     })

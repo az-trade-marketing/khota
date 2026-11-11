@@ -51,3 +51,9 @@
   - W12 screens: surah-map / surah-card, plan, tasmee (app/tasmee.blade.php + tasmee.js), parent home, garden.
 - U01-W1: all 27 demo accounts (owner untouched) + child PINs rotated by `php artisan khota:demo-accounts --rotate` (new command; hashed in DB, plain only in ACCOUNTS-STAGING.txt chmod 600, gitignored); remember-me tokens reset.
   (all existing staging sessions were logged out: 393 session keys removed)
+- U01-W11 Theme: every UI token is a CSS variable (`rgb(var(--c-x) / <alpha>)`); «تلقائي» (default) uses prefers-color-scheme, نهاري/ليلي set `data-theme` (user pref + cookie `khota_theme` + localStorage, rendered server-side → no flash). +1.06 KB CSS gzip (budget 3 KB).
+  Contradictions resolved: `bg-white`/`text-paper` were double-use → new tokens `surface` (cards) and `on-deep` (text on primary); `deep` as TEXT/outline → new `accent` (light = deep, dark #6FCF9F); text on the constant gold → `on-gold` (#123B2E both themes).
+  Dark deep = #1D5E43 instead of the spec's starting point #2E7D5B (white text on #2E7D5B = 4.61, header subtitle 3.04 ✗); dark red-soft #2A1510. `python3 scripts/contrast.py` (all pairs ≥ 4.5:1):
+  light: ink/paper 14.54 · ink/surface 15.85 · muted/surface 6.24 · on-deep/deep 11.39 · accent/surface 12.42 · quran/page 15.58 · gold-ink/gold-soft 5.24 · red/surface 6.20 · green/surface 6.46 · red/red-soft 5.12 · head-sub/deep 9.25 · on-gold/gold 6.17
+  dark:  ink/paper 15.23 · ink/surface 13.73 · muted/surface 7.53 · on-deep/deep 7.09 · accent/surface 8.48 · quran/page 13.46 · gold-ink/gold-soft 7.66 · red/surface 4.51 · green/surface 5.77 · red/red-soft 4.87 · head-sub/deep 4.67 · on-gold/gold 6.17
+  Strength colours by lightness (dark) 0.058 / 0.245 / 0.327 / 0.435 — distinct. Light keeps the approved prototype colours (green/red differ by hue; every cell also has a text label). PDFs/prints always light.

@@ -18,29 +18,29 @@
     </div>
 
     @if ($recordingUrl)
-        <div class="bg-white rounded-btn p-2.5 space-y-1 sticky top-[84px] z-10 border border-gold">
+        <div class="bg-surface rounded-btn p-2.5 space-y-1 sticky top-[84px] z-10 border border-gold">
             <div class="text-sm font-bold">تسجيل من البيت — اسمع واضغط الأخطاء زي العادة</div>
             <audio src="{{ $recordingUrl }}" controls preload="metadata" class="w-full"></audio>
         </div>
     @endif
 
     {{-- range --}}
-    <form method="GET" action="{{ route('app.tasmee', $child) }}" class="bg-white rounded-btn p-2.5 space-y-2">
+    <form method="GET" action="{{ route('app.tasmee', $child) }}" class="bg-surface rounded-btn p-2.5 space-y-2">
         <div class="flex items-center">
-            <select name="surah" aria-label="السورة" class="flex-1 min-h-[44px] rounded-btn border border-pill-line bg-white px-2 text-sm" onchange="this.form.from.value=1;this.form.to.value='';this.form.submit()">
+            <select name="surah" aria-label="السورة" class="flex-1 min-h-[44px] rounded-btn border border-pill-line bg-surface px-2 text-sm" onchange="this.form.from.value=1;this.form.to.value='';this.form.submit()">
                 @foreach ($surahs as $s)<option value="{{ $s['n'] }}" @selected($s['n'] === $surah)>{{ ar($s['n']) }} · {{ $s['name'] }}</option>@endforeach
             </select>
             <label class="text-xs text-muted mr-2">من</label>
             <input name="from" type="number" min="1" max="{{ $count }}" value="{{ $from }}" class="w-16 min-h-[44px] rounded-btn border border-pill-line px-1 mr-1 text-center" aria-label="من آية">
             <label class="text-xs text-muted mr-2">لـ</label>
             <input name="to" type="number" min="1" max="{{ $count }}" value="{{ $to }}" class="w-16 min-h-[44px] rounded-btn border border-pill-line px-1 mr-1 text-center" aria-label="لآية">
-            <button class="min-h-[44px] px-3 mr-1 rounded-btn border border-deep text-deep text-sm font-bold">عرض</button>
+            <button class="min-h-[44px] px-3 mr-1 rounded-btn border border-accent text-accent text-sm font-bold">عرض</button>
         </div>
         @if (count($segments) > 1)
             <div class="flex flex-wrap -m-[3px]">
                 @foreach ($segments->unique(fn ($g) => $g['from'].'-'.$g['to']) as $g)
                     <a href="{{ route('app.tasmee', [$child, 'surah' => $surah, 'from' => $g['from'], 'to' => $g['to']]) }}"
-                       class="m-[3px] min-h-[32px] px-2.5 flex items-center rounded-full text-xs font-bold border-[1.5px] {{ $g['from'] === $from && $g['to'] === $to ? 'bg-deep border-deep text-paper' : 'bg-white border-pill-line' }}">{{ ar($g['from']) }}{{ $g['from'] !== $g['to'] ? '–'.ar($g['to']) : '' }}</a>
+                       class="m-[3px] min-h-[32px] px-2.5 flex items-center rounded-full text-xs font-bold border-[1.5px] {{ $g['from'] === $from && $g['to'] === $to ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line' }}">{{ ar($g['from']) }}{{ $g['from'] !== $g['to'] ? '–'.ar($g['to']) : '' }}</a>
                 @endforeach
             </div>
         @endif
@@ -49,15 +49,15 @@
     {{-- kind --}}
     <div class="flex flex-wrap -m-[3px]">
         @foreach (\App\Models\Recitation::KINDS as $k => $l)
-            <button type="button" class="m-[3px] min-h-[36px] px-3 rounded-full text-[13px] font-bold border-[1.5px]" :class="kind === '{{ $k }}' ? 'bg-deep border-deep text-paper' : 'bg-white border-pill-line'" x-on:click="kind = '{{ $k }}'">{{ $l }}</button>
+            <button type="button" class="m-[3px] min-h-[36px] px-3 rounded-full text-[13px] font-bold border-[1.5px]" :class="kind === '{{ $k }}' ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line'" x-on:click="kind = '{{ $k }}'">{{ $l }}</button>
         @endforeach
     </div>
 
     {{-- ayat --}}
-    <div class="bg-white rounded-card p-2 space-y-1.5">
+    <div class="bg-surface rounded-card p-2 space-y-1.5">
         <template x-for="(b, i) in cfg.blocks" :key="i">
             <div role="button" tabindex="0" class="text-right rounded-tile px-3 py-2 flex flex-col text-ink select-none"
-                 :class="sel === i ? 'bg-gold-soft shadow-[inset_0_0_0_2px_#E3A53A]' : (errsOf(i).length ? 'bg-err-soft' : 'bg-white')"
+                 :class="sel === i ? 'bg-gold-soft shadow-[inset_0_0_0_2px_#E3A53A]' : (errsOf(i).length ? 'bg-err-soft' : 'bg-surface')"
                  x-data="{ t: null, lp: false }"
                  x-on:pointerdown="lp = false; t = setTimeout(() => { lp = true; longPress(i) }, 450)"
                  x-on:pointerup="clearTimeout(t)" x-on:pointerleave="clearTimeout(t)" x-on:contextmenu.prevent
@@ -94,20 +94,20 @@
     </div>
 
     {{-- adjust row --}}
-    <div class="bg-white rounded-btn px-3 py-2.5" x-show="cfg.limit === null || cfg.limit > 0">
+    <div class="bg-surface rounded-btn px-3 py-2.5" x-show="cfg.limit === null || cfg.limit > 0">
         <div class="flex items-center">
             <div class="flex-1 flex flex-col">
                 <span class="text-sm font-bold">تعديل الدرجة</span>
                 <span class="text-xs text-muted" x-text="cfg.limit === null ? 'بدون حد أقصى' : 'المحفظ أو ولي الأمر يقدر يعدّل لحد ' + ar(cfg.limit) + ' درجة'"></span>
             </div>
-            <button type="button" x-on:click="step(-0.25)" aria-label="تقليل الدرجة" class="w-11 h-11 border-[1.5px] border-deep bg-white text-deep rounded-btn text-xl font-bold">−</button>
+            <button type="button" x-on:click="step(-0.25)" aria-label="تقليل الدرجة" class="w-11 h-11 border-[1.5px] border-accent bg-surface text-accent rounded-btn text-xl font-bold">−</button>
             <span class="min-w-[68px] text-center text-sm font-bold" x-text="adjLabel()"></span>
-            <button type="button" x-on:click="step(0.25)" aria-label="زيادة الدرجة" class="w-11 h-11 border-[1.5px] border-deep bg-white text-deep rounded-btn text-xl font-bold">+</button>
+            <button type="button" x-on:click="step(0.25)" aria-label="زيادة الدرجة" class="w-11 h-11 border-[1.5px] border-accent bg-surface text-accent rounded-btn text-xl font-bold">+</button>
         </div>
         <div x-show="adj !== 0" x-cloak class="mt-2">
             <div class="flex flex-wrap -m-[3px]">
                 <template x-for="r in cfg.reasons" :key="r">
-                    <button type="button" class="m-[3px] min-h-[32px] px-2.5 rounded-full text-xs font-bold border-[1.5px]" :class="reason === r ? 'bg-deep border-deep text-paper' : 'bg-white border-pill-line'" x-on:click="reason = r; if (saved) adjustSaved()" x-text="r"></button>
+                    <button type="button" class="m-[3px] min-h-[32px] px-2.5 rounded-full text-xs font-bold border-[1.5px]" :class="reason === r ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line'" x-on:click="reason = r; if (saved) adjustSaved()" x-text="r"></button>
                 </template>
             </div>
             <input x-show="reason === 'أخرى'" x-model="note" x-on:change="if (saved) adjustSaved()" maxlength="255" placeholder="السبب" class="mt-2 w-full min-h-[40px] rounded-btn border border-pill-line px-3 text-sm">
@@ -115,21 +115,21 @@
         </div>
     </div>
 
-    <details class="bg-white rounded-btn px-3 py-2"><summary class="text-sm font-bold cursor-pointer min-h-[32px]">ملاحظات</summary>
+    <details class="bg-surface rounded-btn px-3 py-2"><summary class="text-sm font-bold cursor-pointer min-h-[32px]">ملاحظات</summary>
         <textarea x-model="notes" rows="2" maxlength="1000" class="mt-2 w-full rounded-btn border border-pill-line px-3 py-2 text-sm" aria-label="ملاحظات"></textarea>
     </details>
 
     <div class="flex" x-show="!saved">
-        <button type="button" x-on:click="undo()" class="min-h-[48px] flex-1 border-[1.5px] border-deep bg-transparent text-deep rounded-btn text-[15px] font-bold">تراجع</button>
-        <button type="button" x-on:click="save()" :disabled="busy" class="min-h-[48px] flex-[2] mr-2 bg-deep text-paper rounded-btn text-[15px] font-bold disabled:opacity-60">حفظ التسميع</button>
+        <button type="button" x-on:click="undo()" class="min-h-[48px] flex-1 border-[1.5px] border-accent bg-transparent text-accent rounded-btn text-[15px] font-bold">تراجع</button>
+        <button type="button" x-on:click="save()" :disabled="busy" class="min-h-[48px] flex-[2] mr-2 bg-deep text-on-deep rounded-btn text-[15px] font-bold disabled:opacity-60">حفظ التسميع</button>
     </div>
     <div x-show="msg" x-cloak role="alert" class="bg-red-soft text-red rounded-btn p-3 text-sm" x-text="msg"></div>
-    <div x-show="saved" x-cloak role="status" class="bg-mint text-deep rounded-btn p-3 text-sm space-y-2">
+    <div x-show="saved" x-cloak role="status" class="bg-mint text-accent rounded-btn p-3 text-sm space-y-2">
         <div x-show="!queued">اتسجل التسميع ✓ — الخريطة والتقييم اتحدثوا، وولي الأمر هيوصله التقرير.</div>
         <div x-show="queued">مفيش نت دلوقتي — التسميع اتحفظ على الموبايل، وهيتبعت أول ما النت يرجع.</div>
         <div class="flex">
-            <button type="button" class="min-h-[44px] px-3 rounded-btn bg-deep text-paper text-sm font-bold" x-on:click="again()">تسميع جديد</button>
-            <a href="{{ route('app.map', [$child, 's' => $surah]) }}" class="min-h-[44px] px-3 mr-2 flex items-center rounded-btn border border-deep text-deep text-sm font-bold">شوف الخريطة</a>
+            <button type="button" class="min-h-[44px] px-3 rounded-btn bg-deep text-on-deep text-sm font-bold" x-on:click="again()">تسميع جديد</button>
+            <a href="{{ route('app.map', [$child, 's' => $surah]) }}" class="min-h-[44px] px-3 mr-2 flex items-center rounded-btn border border-accent text-accent text-sm font-bold">شوف الخريطة</a>
         </div>
     </div>
 </div>

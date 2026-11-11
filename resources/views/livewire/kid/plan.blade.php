@@ -3,7 +3,7 @@
     @foreach ([['new', 'أحفظ جديد', 'bg-green'], ['near', 'أربط اللي حفظته', 'bg-gold'], ['far', 'أسقي الشجر العطشان', 'bg-red']] as [$k, $label, $sw])
         @php($items = $k === 'new' ? ($plan['new'] ? [$plan['new']] : []) : $plan[$k])
         @if ($items)
-        <div class="bg-white rounded-2xl p-3.5 space-y-2">
+        <div class="bg-surface rounded-2xl p-3.5 space-y-2">
             <div class="flex items-center"><span class="w-3 h-3 rounded-[3px] ml-2 {{ $sw }}"></span><strong>{{ $label }}</strong></div>
             @foreach ($items as $it)
                 <div class="flex items-center border border-line rounded-tile p-2">

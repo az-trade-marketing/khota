@@ -20,11 +20,11 @@
 <?php $component = $__componentOriginal9b33c063a2222f59546ad2a2a9a94bc6; ?>
 <?php unset($__componentOriginal9b33c063a2222f59546ad2a2a9a94bc6); ?>
 <?php endif; ?></div>
-        <select wire:model.live="halaqa" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-white px-3" aria-label="الحلقة">
+        <select wire:model.live="halaqa" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="الحلقة">
             <option value="">كل الحلقات</option><option value="none">بدون حلقة (مع الأسرة)</option>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $halaqat; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $id => $n): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($id); ?>"><?php echo e($n); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </select>
-        <select wire:model.live="status" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-white px-3" aria-label="الحالة">
+        <select wire:model.live="status" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="الحالة">
             <option value="active">المنتظمين</option><option value="paused">متوقف مؤقتًا</option><option value="left">ترك الدار</option><option value="all">الكل</option>
         </select>
         <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('children.manage')): ?>
@@ -202,7 +202,7 @@
 <?php endif; ?>
                 <div>
                     <label class="block text-sm font-bold mb-1" for="cg">النوع</label>
-                    <select id="cg" wire:model="f.gender" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3"><option value="boy">ولد</option><option value="girl">بنت</option></select>
+                    <select id="cg" wire:model="f.gender" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"><option value="boy">ولد</option><option value="girl">بنت</option></select>
                 </div>
             </div>
             <div><div class="text-sm font-bold mb-1">الحلقة (سيبها فاضية لو بيحفظ مع أسرته بس)</div><?php if (isset($component)) { $__componentOriginal93f56a9791a1857c74a51e0e80d6e731 = $component; } ?>

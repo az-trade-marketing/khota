@@ -1,5 +1,5 @@
 <div class="space-y-4">
-    <select wire:model.live="log" class="min-h-[44px] rounded-btn border border-pill-line bg-white px-3" aria-label="النوع">
+    <select wire:model.live="log" class="min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="النوع">
         <option value="">كل الأنواع</option><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $logs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $l): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($l); ?>"><?php echo e($l); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </select>
     <?php if (isset($component)) { $__componentOriginal163c8ba6efb795223894d5ffef5034f5 = $component; } ?>

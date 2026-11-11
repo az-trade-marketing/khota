@@ -1,11 +1,11 @@
 <div class="space-y-3">
     <p class="text-sm text-muted">البنود اللي بتظهر للطفل في «طاعاتي». الصلاة بتتحسب من سن ٧. الطفل بيعلّم وولي الأمر بيأكد. النص الاختياري لأي بند لازم يبقى له مصدر ومراجع (السيستم مبيكتبش نصوص دينية).</p>
     @foreach ($rows as $i => $r)
-        <div class="bg-white rounded-card border border-line p-3 grid grid-cols-2 lg:grid-cols-6 gap-2 items-end" wire:key="dr-{{ $i }}">
+        <div class="bg-surface rounded-card border border-line p-3 grid grid-cols-2 lg:grid-cols-6 gap-2 items-end" wire:key="dr-{{ $i }}">
             <x-input class="col-span-2" label="الاسم" model="rows.{{ $i }}.name_ar" />
-            <div><label class="block text-xs font-bold mb-1">النوع</label><select wire:model="rows.{{ $i }}.category" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-2">@foreach (\App\Livewire\Admin\Deeds::CATS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
-            <div><label class="block text-xs font-bold mb-1">طريقة التعليم</label><select wire:model="rows.{{ $i }}.kind" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-2"><option value="check">عملتها</option><option value="prayer">في وقتها / متأخر / فاتت</option></select></div>
-            <div><label class="block text-xs font-bold mb-1">الأيقونة</label><select wire:model="rows.{{ $i }}.icon" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-2">@foreach (\App\Livewire\Admin\Deeds::ICONS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
+            <div><label class="block text-xs font-bold mb-1">النوع</label><select wire:model="rows.{{ $i }}.category" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-2">@foreach (\App\Livewire\Admin\Deeds::CATS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
+            <div><label class="block text-xs font-bold mb-1">طريقة التعليم</label><select wire:model="rows.{{ $i }}.kind" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-2"><option value="check">عملتها</option><option value="prayer">في وقتها / متأخر / فاتت</option></select></div>
+            <div><label class="block text-xs font-bold mb-1">الأيقونة</label><select wire:model="rows.{{ $i }}.icon" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-2">@foreach (\App\Livewire\Admin\Deeds::ICONS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
             <x-input type="number" label="النقط" model="rows.{{ $i }}.points" />
             <x-input type="number" label="من سن" model="rows.{{ $i }}.min_age" />
             <div class="col-span-2 lg:col-span-3"><div class="text-xs font-bold mb-1">الأيام (فاضي = كل يوم)</div><div class="flex flex-wrap -m-0.5">

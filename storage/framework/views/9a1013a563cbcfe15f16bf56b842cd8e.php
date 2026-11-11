@@ -1,7 +1,27 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl"<?php echo \App\Support\Theme::attr(); ?>>
 <head>
     <meta charset="utf-8">
+    <?php if (isset($component)) { $__componentOriginal72819b1a472dfa2b584dc721df4b3063 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal72819b1a472dfa2b584dc721df4b3063 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.theme-head','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('theme-head'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal72819b1a472dfa2b584dc721df4b3063)): ?>
+<?php $attributes = $__attributesOriginal72819b1a472dfa2b584dc721df4b3063; ?>
+<?php unset($__attributesOriginal72819b1a472dfa2b584dc721df4b3063); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal72819b1a472dfa2b584dc721df4b3063)): ?>
+<?php $component = $__componentOriginal72819b1a472dfa2b584dc721df4b3063; ?>
+<?php unset($__componentOriginal72819b1a472dfa2b584dc721df4b3063); ?>
+<?php endif; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#123B2E">
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
@@ -18,7 +38,7 @@
 <?php ($navGroups = \App\Support\Nav::admin(auth()->user())); ?>
 <div class="lg:flex min-h-screen">
     
-    <aside class="bg-deep text-paper w-64 flex-shrink-0 fixed top-0 bottom-0 right-0 z-40 overflow-y-auto hidden lg:block lg:static"
+    <aside class="bg-deep text-on-deep w-64 flex-shrink-0 fixed top-0 bottom-0 right-0 z-40 overflow-y-auto hidden lg:block lg:static"
            :class="{ '!block': nav }">
         <div class="px-5 pt-5 pb-3 border-b border-white border-opacity-10">
             <?php if (isset($component)) { $__componentOriginal783aa0009ae9ff81934b2531ee6f047c = $component; } ?>
@@ -49,7 +69,7 @@
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $g['items']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $it): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                     <?php ($on = request()->routeIs($it['route'].'*')); ?>
                     <a href="<?php echo e(route($it['route'])); ?>" wire:navigate.hover
-                       class="flex items-center mx-2 px-3 min-h-[44px] rounded-btn text-[15px] <?php echo e($on ? 'bg-white bg-opacity-10 font-bold text-white' : 'text-white text-opacity-90 hover:bg-white hover:bg-opacity-5'); ?>">
+                       class="flex items-center mx-2 px-3 min-h-[44px] rounded-btn text-[15px] <?php echo e($on ? 'bg-surface bg-opacity-10 font-bold text-white' : 'text-white text-opacity-90 hover:bg-surface hover:bg-opacity-5'); ?>">
                         <?php if (isset($component)) { $__componentOriginalce262628e3a8d44dc38fd1f3965181bc = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalce262628e3a8d44dc38fd1f3965181bc = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.icon','data' => ['d' => $it['icon'],'size' => 19,'class' => 'ml-3 flex-shrink-0 opacity-90']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
@@ -75,6 +95,26 @@
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </nav>
+        <div class="px-4 pt-3"><?php if (isset($component)) { $__componentOriginal4c9b1e33e47ca4e88aa729e1c009542a = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal4c9b1e33e47ca4e88aa729e1c009542a = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.theme-switch','data' => ['dark' => true]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('theme-switch'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['dark' => true]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal4c9b1e33e47ca4e88aa729e1c009542a)): ?>
+<?php $attributes = $__attributesOriginal4c9b1e33e47ca4e88aa729e1c009542a; ?>
+<?php unset($__attributesOriginal4c9b1e33e47ca4e88aa729e1c009542a); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal4c9b1e33e47ca4e88aa729e1c009542a)): ?>
+<?php $component = $__componentOriginal4c9b1e33e47ca4e88aa729e1c009542a; ?>
+<?php unset($__componentOriginal4c9b1e33e47ca4e88aa729e1c009542a); ?>
+<?php endif; ?></div>
         <div class="px-5 py-4 border-t border-white border-opacity-10 text-sm">
             <div class="font-bold"><?php echo e(auth()->user()->name); ?></div>
             <div class="text-head-sub text-xs"><?php echo e(auth()->user()->roleLabel()); ?></div>
@@ -91,7 +131,7 @@
     <div x-show="nav" x-cloak class="fixed top-0 bottom-0 left-0 right-0 bg-ink bg-opacity-40 z-30 lg:hidden" @click="nav = false"></div>
 
     <div class="flex-1 min-w-0 flex flex-col">
-        <header class="bg-white border-b border-line h-14 flex items-center px-4 lg:px-8">
+        <header class="bg-surface border-b border-line h-14 flex items-center px-4 lg:px-8">
             <button class="lg:hidden w-11 h-11 -mr-2 ml-2 flex items-center justify-center rounded-btn" @click="nav = true" aria-label="القائمة">
                 <?php if (isset($component)) { $__componentOriginalce262628e3a8d44dc38fd1f3965181bc = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalce262628e3a8d44dc38fd1f3965181bc = $attributes; } ?>
@@ -118,7 +158,7 @@
             <?php echo e($actions ?? ''); ?>
 
             <?php ($unread = auth()->user()->unreadNotifications()->count()); ?>
-            <a href="<?php echo e(route('notifications')); ?>" class="min-h-[44px] px-3 flex items-center rounded-btn text-sm <?php echo e($unread ? 'bg-mint text-deep font-bold' : 'text-muted'); ?>" aria-label="التنبيهات"><?php if (isset($component)) { $__componentOriginalce262628e3a8d44dc38fd1f3965181bc = $component; } ?>
+            <a href="<?php echo e(route('notifications')); ?>" class="min-h-[44px] px-3 flex items-center rounded-btn text-sm <?php echo e($unread ? 'bg-mint text-accent font-bold' : 'text-muted'); ?>" aria-label="التنبيهات"><?php if (isset($component)) { $__componentOriginalce262628e3a8d44dc38fd1f3965181bc = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalce262628e3a8d44dc38fd1f3965181bc = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.icon','data' => ['d' => 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0','size' => 20,'class' => 'ml-1']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('icon'); ?>
@@ -141,7 +181,7 @@
         </header>
         <main class="flex-1 p-4 lg:p-8 max-w-[1280px] w-full">
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(session('status')): ?>
-                <div role="status" class="mb-4 bg-mint text-deep rounded-btn px-4 py-3 text-sm"><?php echo e(session('status')); ?></div>
+                <div role="status" class="mb-4 bg-mint text-accent rounded-btn px-4 py-3 text-sm"><?php echo e(session('status')); ?></div>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php echo e($slot ?? ''); ?>
 

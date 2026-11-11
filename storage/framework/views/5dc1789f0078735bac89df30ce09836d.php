@@ -31,11 +31,11 @@ unset($__defined_vars, $__key, $__value); ?>
 <?php ($opts = collect($options)->map(fn ($l, $v) => ['v' => (string) $v, 'l' => (string) $l])->values()); ?>
 <div x-data="khotaSelect(<?php echo \Illuminate\Support\Js::from($opts)->toHtml() ?>, <?php echo \Illuminate\Support\Js::from($nullable)->toHtml() ?>)" x-modelable="value" <?php echo e($attributes->whereStartsWith('wire:model')); ?> class="relative" @click.outside="open = false" @keydown.escape="open = false">
     <button type="button" @click="open = !open; $nextTick(() => $refs.q && $refs.q.focus())" id="<?php echo e($id); ?>"
-            class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3 text-right flex items-center justify-between">
+            class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3 text-right flex items-center justify-between">
         <span x-text="label() || <?php echo \Illuminate\Support\Js::from($placeholder)->toHtml() ?>" :class="value ? '' : 'text-muted'"></span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
-    <div x-show="open" x-cloak class="absolute z-30 mt-1 w-full bg-white border border-line rounded-btn shadow-sm max-h-64 overflow-y-auto">
+    <div x-show="open" x-cloak class="absolute z-30 mt-1 w-full bg-surface border border-line rounded-btn shadow-sm max-h-64 overflow-y-auto">
         <input x-ref="q" x-model="q" type="search" placeholder="ابحث…" class="w-full border-b border-line px-3 min-h-[44px]" @keydown.enter.prevent="pickFirst()">
         <template x-if="nullable"><button type="button" class="block w-full text-right px-3 min-h-[40px] text-muted hover:bg-paper" @click="pick(null)">— بدون —</button></template>
         <template x-for="o in filtered()" :key="o.v">

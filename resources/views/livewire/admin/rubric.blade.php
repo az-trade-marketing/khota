@@ -5,9 +5,9 @@
                 @foreach ($comps as $i => $c)
                     <div class="flex items-center" wire:key="cmp-{{ $c['id'] }}">
                         <label class="flex items-center flex-1"><input type="checkbox" wire:model.live="comps.{{ $i }}.active" class="w-5 h-5 ml-2"><input wire:model="comps.{{ $i }}.name_ar" class="flex-1 min-h-[40px] rounded-btn border border-pill-line px-2" aria-label="اسم المكوّن"></label>
-                        <button type="button" wire:click="step({{ $i }}, -5)" aria-label="تقليل الوزن" class="w-[30px] h-[30px] border border-pill-line bg-white rounded-lg mr-2">−</button>
+                        <button type="button" wire:click="step({{ $i }}, -5)" aria-label="تقليل الوزن" class="w-[30px] h-[30px] border border-pill-line bg-surface rounded-lg mr-2">−</button>
                         <span class="w-16 text-center text-sm">وزن {{ ar((int) $c['weight']) }}</span>
-                        <button type="button" wire:click="step({{ $i }}, 5)" aria-label="زيادة الوزن" class="w-[30px] h-[30px] border border-pill-line bg-white rounded-lg">+</button>
+                        <button type="button" wire:click="step({{ $i }}, 5)" aria-label="زيادة الوزن" class="w-[30px] h-[30px] border border-pill-line bg-surface rounded-lg">+</button>
                         <span class="w-14 text-left text-xs text-muted">{{ $c['active'] && $total ? \App\Support\Ar::pct($c['weight'] / $total * 100) : '—' }}</span>
                     </div>
                 @endforeach

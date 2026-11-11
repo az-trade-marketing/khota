@@ -1,6 +1,6 @@
 <?php $__env->startSection('title', 'اختار كلمة السر'); ?>
 <?php $__env->startSection('content'); ?>
-<form method="POST" action="<?php echo e(route('invite.accept', $token)); ?>" class="bg-white rounded-card p-5 border border-line space-y-4">
+<form method="POST" action="<?php echo e(route('invite.accept', $token)); ?>" class="bg-surface rounded-card p-5 border border-line space-y-4">
     <?php echo csrf_field(); ?>
     <h1 class="text-xl font-bold">أهلًا <?php echo e($invite->user->name); ?></h1>
     <p class="text-sm text-muted leading-6">اختار كلمة سر (٨ حروف وأرقام على الأقل). بعد كده هتدخل برقم موبايلك
@@ -31,7 +31,7 @@
 <?php endif; ?>
         </div>
     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-    <button class="w-full min-h-[48px] rounded-btn bg-deep text-paper font-bold">حفظ والدخول</button>
+    <button class="w-full min-h-[48px] rounded-btn bg-deep text-on-deep font-bold">حفظ والدخول</button>
 </form>
 <?php $__env->stopSection(); ?>
 

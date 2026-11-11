@@ -1,5 +1,5 @@
 <div class="space-y-4">
-    <select wire:model.live="log" class="min-h-[44px] rounded-btn border border-pill-line bg-white px-3" aria-label="النوع">
+    <select wire:model.live="log" class="min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="النوع">
         <option value="">كل الأنواع</option>@foreach ($logs as $l)<option value="{{ $l }}">{{ $l }}</option>@endforeach
     </select>
     <x-table>

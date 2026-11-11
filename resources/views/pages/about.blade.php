@@ -1,7 +1,7 @@
 @extends('layouts.guest')
 @section('title', 'عن '.\App\Services\Brand::name())
 @section('content')
-<div class="bg-white rounded-card p-5 border border-line space-y-3 text-sm leading-7">
+<div class="bg-surface rounded-card p-5 border border-line space-y-3 text-sm leading-7">
     <h1 class="text-xl font-bold">عن «{{ \App\Services\Brand::name() }}»</h1>
     <p>{{ \App\Services\Brand::tagline() }} · {{ $settings->get('dar_name') }}</p>
     <p><b>الإصدار:</b> <span dir="ltr">v{{ config('app.version') }}</span></p>

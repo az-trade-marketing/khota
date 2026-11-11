@@ -30,7 +30,7 @@
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $counts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $label => $n): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <div class="bg-white rounded-tile border border-line p-4"><div class="text-2xl font-bold"><?php echo e(ar($n)); ?></div><div class="text-sm text-muted"><?php echo e($label); ?></div></div>
+            <div class="bg-surface rounded-tile border border-line p-4"><div class="text-2xl font-bold"><?php echo e(ar($n)); ?></div><div class="text-sm text-muted"><?php echo e($label); ?></div></div>
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>
     <div class="grid lg:grid-cols-2 gap-4">
@@ -100,7 +100,7 @@
 <?php $component->withAttributes(['title' => 'أطفال محتاجين متابعة']); ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $risk; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $r): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                 <a href="<?php echo e(route('admin.children.show', $r['child'])); ?>" class="flex items-center border-t border-line py-2 first:border-0">
-                    <span class="w-8 h-8 flex-shrink-0 rounded-full bg-gold text-deep flex items-center justify-center font-bold text-sm ml-2"><?php echo e($r['child']->initial()); ?></span>
+                    <span class="w-8 h-8 flex-shrink-0 rounded-full bg-gold text-on-gold flex items-center justify-center font-bold text-sm ml-2"><?php echo e($r['child']->initial()); ?></span>
                     <span class="flex-1"><span class="font-bold"><?php echo e($r['child']->name); ?></span> <span class="text-xs text-muted">· <?php echo e($r['child']->halaqa?->name ?? 'مع الأسرة'); ?></span></span>
                     <span class="text-xs text-red"><?php echo e($r['why']); ?></span>
                 </a>

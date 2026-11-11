@@ -7,11 +7,11 @@
             @if ($result['wa'])<a href="{{ $result['wa'] }}" target="_blank" rel="noopener" class="flex items-center justify-center min-h-[48px] rounded-btn bg-green text-white font-bold">ابعت على واتساب</a>@endif
         </div>
     @endif
-    <div class="bg-white rounded-card divide-y divide-line">
+    <div class="bg-surface rounded-card divide-y divide-line">
         @foreach ($rows as $u)
             <div class="flex items-center p-3 text-sm">
                 <span class="flex-1"><b>{{ $u->name }}</b><span class="block text-xs text-muted">{{ $u->guardianOf->pluck('name')->implode('، ') }}</span></span>
-                <button type="button" wire:click="link({{ $u->id }})" class="min-h-[40px] px-3 rounded-btn border border-deep text-deep text-xs font-bold">لينك دخول جديد</button>
+                <button type="button" wire:click="link({{ $u->id }})" class="min-h-[40px] px-3 rounded-btn border border-accent text-accent text-xs font-bold">لينك دخول جديد</button>
             </div>
         @endforeach
     </div>

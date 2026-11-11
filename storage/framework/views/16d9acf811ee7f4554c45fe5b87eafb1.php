@@ -26,7 +26,7 @@
 <?php unset($__componentOriginalba50127835a1acb6a4b9a6fac0dd3a67); ?>
 <?php endif; ?>
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-        <select aria-label="اختار جزء" class="m-[3px] min-h-[36px] rounded-full text-[13px] font-bold border-[1.5px] px-2 <?php echo e(str_starts_with($filter, 'juz') ? 'bg-deep border-deep text-paper' : 'bg-white border-pill-line'); ?>"
+        <select aria-label="اختار جزء" class="m-[3px] min-h-[36px] rounded-full text-[13px] font-bold border-[1.5px] px-2 <?php echo e(str_starts_with($filter, 'juz') ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line'); ?>"
                 x-on:change="$wire.setFilter('juz' + $event.target.value)">
             <option value="">جزء…</option>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php for($j = 1; $j <= 30; $j++): ?><option value="<?php echo e($j); ?>" <?php if($filter === 'juz'.$j): echo 'selected'; endif; ?>>الجزء <?php echo e(ar($j)); ?></option><?php endfor; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
@@ -35,7 +35,7 @@
 
     <div class="grid grid-cols-4 gap-1.5">
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = ['strong' => ['bg-green', 'متين'], 'review' => ['bg-gold', 'يراجَع'], 'weak' => ['bg-red', 'بيتنسي'], 'none' => ['bg-sand', 'لسه']]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k => [$bg, $l]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <div class="bg-white rounded-tile py-2 px-1 flex flex-col items-center">
+            <div class="bg-surface rounded-tile py-2 px-1 flex flex-col items-center">
                 <span class="w-3 h-3 rounded-[3px] <?php echo e($bg); ?>"></span>
                 <strong class="text-base mt-0.5"><?php echo e(ar($counts[$k])); ?></strong>
                 <span class="text-[11px] text-muted"><?php echo e($l); ?></span>
@@ -67,7 +67,7 @@ if (isset($__slots)) unset($__slots);
 ?>
     </div>
 
-    <div class="bg-white rounded-card p-1.5"
+    <div class="bg-surface rounded-card p-1.5"
          x-data x-on:click="const b = $event.target.closest('[data-n]'); if (!b) return; $el.querySelectorAll('[data-n].bg-mint').forEach((x) => x.classList.remove('bg-mint')); b.classList.add('bg-mint'); Livewire.dispatch('pick-surah', { surah: +b.dataset.n }); document.getElementById('surah-card').scrollIntoView({ block: 'nearest' })">
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $rows; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $r): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
             <button type="button" wire:key="row-<?php echo e($r['n']); ?>" data-n="<?php echo e($r['n']); ?>" aria-label="سورة <?php echo e($r['name']); ?>"
@@ -102,7 +102,7 @@ if (isset($__slots)) unset($__slots);
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($canMore): ?>
             <div x-data x-init="if ('IntersectionObserver' in window) { const o = new IntersectionObserver((e) => { if (e[0].isIntersecting) { $wire.more(); } }); o.observe($el); }">
-                <button type="button" wire:click="more" class="w-full min-h-[44px] text-sm font-bold text-deep">المزيد</button>
+                <button type="button" wire:click="more" class="w-full min-h-[44px] text-sm font-bold text-accent">المزيد</button>
             </div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>

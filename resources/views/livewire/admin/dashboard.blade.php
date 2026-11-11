@@ -12,7 +12,7 @@
     @endif
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         @foreach ($counts as $label => $n)
-            <div class="bg-white rounded-tile border border-line p-4"><div class="text-2xl font-bold">{{ ar($n) }}</div><div class="text-sm text-muted">{{ $label }}</div></div>
+            <div class="bg-surface rounded-tile border border-line p-4"><div class="text-2xl font-bold">{{ ar($n) }}</div><div class="text-sm text-muted">{{ $label }}</div></div>
         @endforeach
     </div>
     <div class="grid lg:grid-cols-2 gap-4">
@@ -36,7 +36,7 @@
         <x-card title="أطفال محتاجين متابعة">
             @forelse ($risk as $r)
                 <a href="{{ route('admin.children.show', $r['child']) }}" class="flex items-center border-t border-line py-2 first:border-0">
-                    <span class="w-8 h-8 flex-shrink-0 rounded-full bg-gold text-deep flex items-center justify-center font-bold text-sm ml-2">{{ $r['child']->initial() }}</span>
+                    <span class="w-8 h-8 flex-shrink-0 rounded-full bg-gold text-on-gold flex items-center justify-center font-bold text-sm ml-2">{{ $r['child']->initial() }}</span>
                     <span class="flex-1"><span class="font-bold">{{ $r['child']->name }}</span> <span class="text-xs text-muted">· {{ $r['child']->halaqa?->name ?? 'مع الأسرة' }}</span></span>
                     <span class="text-xs text-red">{{ $r['why'] }}</span>
                 </a>

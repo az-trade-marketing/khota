@@ -30,8 +30,8 @@
     <div class="flex justify-between items-center">
         <h1 class="m-0 text-xl font-bold">المصحف</h1>
         <div class="flex items-center">
-            <button type="button" class="w-10 h-10 rounded-full border border-pill-line bg-white text-sm font-bold" x-on:click="setZoom(-1)" aria-label="تصغير الخط">أ-</button>
-            <button type="button" class="w-10 h-10 rounded-full border border-pill-line bg-white text-sm font-bold mr-1" x-on:click="setZoom(1)" aria-label="تكبير الخط">أ+</button>
+            <button type="button" class="w-10 h-10 rounded-full border border-pill-line bg-surface text-sm font-bold" x-on:click="setZoom(-1)" aria-label="تصغير الخط">أ-</button>
+            <button type="button" class="w-10 h-10 rounded-full border border-pill-line bg-surface text-sm font-bold mr-1" x-on:click="setZoom(1)" aria-label="تكبير الخط">أ+</button>
             <?php if (isset($component)) { $__componentOriginalba50127835a1acb6a4b9a6fac0dd3a67 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalba50127835a1acb6a4b9a6fac0dd3a67 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.pill','data' => ['class' => 'mr-1','on' => $overlay,'wire:click' => 'toggleOverlay']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
@@ -56,16 +56,16 @@
 
     
     <div class="flex flex-wrap items-center -m-[3px]">
-        <button type="button" class="m-[3px] min-h-[40px] px-3 rounded-full text-[13px] font-bold border-[1.5px] border-deep bg-white text-deep" x-on:click="pick = true; $nextTick(() => $refs.sq.focus())">
+        <button type="button" class="m-[3px] min-h-[40px] px-3 rounded-full text-[13px] font-bold border-[1.5px] border-accent bg-surface text-accent" x-on:click="pick = true; $nextTick(() => $refs.sq.focus())">
             سورة <?php echo e(collect($pages)->flatMap(fn ($p) => $p['surahs'])->unique()->map(fn ($s) => $quran->name($s))->implode(' · ')); ?> ▾</button>
-        <select aria-label="انتقل لجزء" class="m-[3px] min-h-[40px] rounded-full text-[13px] font-bold border-[1.5px] border-pill-line bg-white px-2" x-on:change="manual(() => $wire.goJuz(+$event.target.value)); $event.target.value = ''">
+        <select aria-label="انتقل لجزء" class="m-[3px] min-h-[40px] rounded-full text-[13px] font-bold border-[1.5px] border-pill-line bg-surface px-2" x-on:change="manual(() => $wire.goJuz(+$event.target.value)); $event.target.value = ''">
             <option value="">الجزء…</option><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php for($j = 1; $j <= 30; $j++): ?><option value="<?php echo e($j); ?>">الجزء <?php echo e(ar($j)); ?></option><?php endfor; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </select>
-        <select aria-label="انتقل لحزب" class="m-[3px] min-h-[40px] rounded-full text-[13px] font-bold border-[1.5px] border-pill-line bg-white px-2" x-on:change="manual(() => $wire.goHizb(+$event.target.value)); $event.target.value = ''">
+        <select aria-label="انتقل لحزب" class="m-[3px] min-h-[40px] rounded-full text-[13px] font-bold border-[1.5px] border-pill-line bg-surface px-2" x-on:change="manual(() => $wire.goHizb(+$event.target.value)); $event.target.value = ''">
             <option value="">الحزب…</option><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php for($h = 1; $h <= 60; $h++): ?><option value="<?php echo e($h); ?>">الحزب <?php echo e(ar($h)); ?></option><?php endfor; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </select>
         <form class="m-[3px] flex items-center" x-on:submit.prevent="manual(() => $wire.goPage(+window.khotaWestern($refs.pg.value)))">
-            <input x-ref="pg" inputmode="numeric" placeholder="اذهب لصفحة" aria-label="اذهب لصفحة" class="w-28 min-h-[40px] rounded-full border-[1.5px] border-pill-line bg-white px-3 text-[13px]">
+            <input x-ref="pg" inputmode="numeric" placeholder="اذهب لصفحة" aria-label="اذهب لصفحة" class="w-28 min-h-[40px] rounded-full border-[1.5px] border-pill-line bg-surface px-3 text-[13px]">
         </form>
     </div>
 
@@ -81,7 +81,7 @@
                     <span><?php echo e(collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ')); ?></span>
                     <span>الجزء <?php echo e(ar($pg['juz'])); ?></span>
                 </div>
-                <div class="font-quran leading-[2.05] text-justify text-ink flex-1"
+                <div class="font-quran leading-[2.05] text-justify text-quran flex-1"
                      x-on:click="const el = $event.target.closest('[data-k]'); if (el) { sel = el.dataset.k; $wire.openAyah(el.dataset.k); }">
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $pg['ayat']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $a): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($a['a'] === 1): ?>
@@ -104,21 +104,21 @@
     </div>
 
     <div class="flex items-center justify-between">
-        <button type="button" class="min-h-[48px] px-3 rounded-btn border border-pill-line bg-white text-sm font-bold disabled:opacity-40" x-on:click="manual(() => $wire.flip(-1))" <?php if($first <= 1): echo 'disabled'; endif; ?>>الصفحة اللي فاتت ›</button>
+        <button type="button" class="min-h-[48px] px-3 rounded-btn border border-pill-line bg-surface text-sm font-bold disabled:opacity-40" x-on:click="manual(() => $wire.flip(-1))" <?php if($first <= 1): echo 'disabled'; endif; ?>>الصفحة اللي فاتت ›</button>
         <span class="text-sm text-muted">صفحة <?php echo e(ar($first)); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(count($pages) > 1): ?>–<?php echo e(ar($first + 1)); ?><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?> من ٦٠٤</span>
-        <button type="button" class="min-h-[48px] px-3 rounded-btn border border-pill-line bg-white text-sm font-bold disabled:opacity-40" x-on:click="manual(() => $wire.flip(1))" <?php if($first + count($pages) > 604): echo 'disabled'; endif; ?>>‹ الصفحة الجاية</button>
+        <button type="button" class="min-h-[48px] px-3 rounded-btn border border-pill-line bg-surface text-sm font-bold disabled:opacity-40" x-on:click="manual(() => $wire.flip(1))" <?php if($first + count($pages) > 604): echo 'disabled'; endif; ?>>‹ الصفحة الجاية</button>
     </div>
 
     
     <button type="button" x-cloak x-show="$store.player && $store.player.on && !$store.player.follow" x-on:click="back()"
-            class="fixed left-4 right-4 bottom-36 z-30 mx-auto max-w-xs min-h-[48px] rounded-full bg-gold text-deep font-bold shadow">ارجع للآية اللي بتتقري</button>
+            class="fixed left-4 right-4 bottom-36 z-30 mx-auto max-w-xs min-h-[48px] rounded-full bg-gold text-on-gold font-bold shadow">ارجع للآية اللي بتتقري</button>
 
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(! $kidMode && $canTeach && \Illuminate\Support\Facades\Route::has('app.tasmee')): ?>
-        <a href="<?php echo e(route('app.tasmee', [$child, 'surah' => $pages[0]['surahs'][0], 'from' => $pages[0]['ayat'][0]['a'] ?? 1])); ?>" class="flex min-h-[48px] items-center justify-center rounded-btn bg-deep text-paper text-sm font-bold">سمّع من الصفحة دي</a>
+        <a href="<?php echo e(route('app.tasmee', [$child, 'surah' => $pages[0]['surahs'][0], 'from' => $pages[0]['ayat'][0]['a'] ?? 1])); ?>" class="flex min-h-[48px] items-center justify-center rounded-btn bg-deep text-on-deep text-sm font-bold">سمّع من الصفحة دي</a>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($audio): ?>
         <div x-data="{ st: '', n: 0, t: 0 }" class="text-sm">
-            <button type="button" class="min-h-[44px] font-bold text-deep" x-show="!st"
+            <button type="button" class="min-h-[44px] font-bold text-accent" x-show="!st"
                     x-on:click="st = 'run'; window.khotaOffline.downloadSurah(<?php echo e($pages[0]['surahs'][0]); ?>, <?php echo e($kidMode ? 'null' : $child->id); ?>, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')">⬇ نزّل سورة <?php echo e($quran->name($pages[0]['surahs'][0])); ?> للاستماع بدون نت</button>
             <span x-show="st === 'run'" x-text="'بيتنزل… ' + window.khotaDigits(n) + ' من ' + window.khotaDigits(t)"></span>
             <span x-show="st === 'done'" class="text-green" x-text="'اتنزلت ✓ — التلاوات المحفوظة: ' + window.khotaDigits(window.khotaOffline.usageMb()) + ' ميجا'"></span>
@@ -131,7 +131,7 @@
     <template x-if="pick">
         <div>
             <div class="fixed top-0 bottom-0 left-0 right-0 z-40 bg-ink bg-opacity-40" x-on:click="pick = false"></div>
-            <div role="dialog" aria-modal="true" aria-label="اختار السورة" class="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-2xl max-h-[80vh] flex flex-col max-w-[640px] mx-auto" x-on:keydown.escape.window="pick = false" x-data="{ names: <?php echo \Illuminate\Support\Js::from($names)->toHtml() ?> }">
+            <div role="dialog" aria-modal="true" aria-label="اختار السورة" class="fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl max-h-[80vh] flex flex-col max-w-[640px] mx-auto" x-on:keydown.escape.window="pick = false" x-data="{ names: <?php echo \Illuminate\Support\Js::from($names)->toHtml() ?> }">
                 <div class="p-3 border-b border-line"><input x-ref="sq" x-model="q" type="search" placeholder="ابحث باسم السورة أو رقمها" class="w-full min-h-[44px] rounded-btn border border-pill-line px-3"></div>
                 <div class="overflow-y-auto p-2 grid grid-cols-2 gap-1">
                     <template x-for="s in names.filter(s => !q || String(s.n) === window.khotaWestern(q) || window.khotaNorm(s.name).indexOf(window.khotaNorm(q)) !== -1)" :key="s.n">
@@ -146,7 +146,7 @@
     
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($info): ?>
         <div class="fixed top-0 bottom-0 left-0 right-0 z-40 bg-ink bg-opacity-30" wire:click="$set('sheet', null)" x-on:click="sel = null"></div>
-        <div role="dialog" aria-modal="true" aria-label="الآية" class="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-2xl p-4 max-w-[640px] mx-auto space-y-3">
+        <div role="dialog" aria-modal="true" aria-label="الآية" class="fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl p-4 max-w-[640px] mx-auto space-y-3">
             <div class="flex justify-between items-center">
                 <strong>سورة <?php echo e($info['name']); ?> · الآية <?php echo e(ar($info['a'])); ?></strong>
                 <button type="button" class="w-11 h-11 text-muted" wire:click="$set('sheet', null)" x-on:click="sel = null" aria-label="إغلاق">✕</button>
@@ -168,18 +168,18 @@
             </div>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($audio): ?>
             <div class="flex">
-                <button type="button" class="flex-1 min-h-[48px] rounded-btn border-[1.5px] border-deep text-deep text-sm font-bold" wire:click="$set('sheet', null)"
+                <button type="button" class="flex-1 min-h-[48px] rounded-btn border-[1.5px] border-accent text-accent text-sm font-bold" wire:click="$set('sheet', null)"
                         x-on:click="sel = null; $dispatch('khota-play', { surah: <?php echo e($info['s']); ?>, from: <?php echo e($info['a']); ?>, child: <?php echo e($kidMode ? 'null' : $child->id); ?> })">▶ اسمع</button>
-                <button type="button" class="flex-1 mr-2 min-h-[48px] rounded-btn border-[1.5px] border-deep text-deep text-sm font-bold" wire:click="$set('sheet', null)"
+                <button type="button" class="flex-1 mr-2 min-h-[48px] rounded-btn border-[1.5px] border-accent text-accent text-sm font-bold" wire:click="$set('sheet', null)"
                         x-on:click="sel = null; $dispatch('khota-play', { surah: <?php echo e($info['s']); ?>, from: <?php echo e($info['a']); ?>, to: <?php echo e($info['a']); ?>, child: <?php echo e($kidMode ? 'null' : $child->id); ?>, sheet: true, preset: { each: 5, pause: 1 } })">كرّر واحفظ</button>
             </div>
             <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <div class="flex">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(! $kidMode && $canTeach && \Illuminate\Support\Facades\Route::has('app.tasmee')): ?>
-                    <a href="<?php echo e(route('app.tasmee', [$child, 'surah' => $info['s'], 'from' => $info['a']])); ?>" class="flex-1 min-h-[48px] flex items-center justify-center rounded-btn bg-deep text-paper text-sm font-bold">سمّع من هنا</a>
+                    <a href="<?php echo e(route('app.tasmee', [$child, 'surah' => $info['s'], 'from' => $info['a']])); ?>" class="flex-1 min-h-[48px] flex items-center justify-center rounded-btn bg-deep text-on-deep text-sm font-bold">سمّع من هنا</a>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->check() && \App\Services\Memory\SegmentationService::canEdit(auth()->user(), $child) && \Illuminate\Support\Facades\Route::has('app.split')): ?>
-                    <a href="<?php echo e(route('app.split', [$child, $info['s'], 'ayah' => $info['a']])); ?>" class="mr-2 min-h-[48px] px-4 flex items-center justify-center rounded-btn border-[1.5px] border-deep text-deep text-sm font-bold">قسّم الآية</a>
+                    <a href="<?php echo e(route('app.split', [$child, $info['s'], 'ayah' => $info['a']])); ?>" class="mr-2 min-h-[48px] px-4 flex items-center justify-center rounded-btn border-[1.5px] border-accent text-accent text-sm font-bold">قسّم الآية</a>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
         </div>

@@ -3,7 +3,7 @@
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = [['new', 'أحفظ جديد', 'bg-green'], ['near', 'أربط اللي حفظته', 'bg-gold'], ['far', 'أسقي الشجر العطشان', 'bg-red']]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as [$k, $label, $sw]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
         <?php ($items = $k === 'new' ? ($plan['new'] ? [$plan['new']] : []) : $plan[$k]); ?>
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($items): ?>
-        <div class="bg-white rounded-2xl p-3.5 space-y-2">
+        <div class="bg-surface rounded-2xl p-3.5 space-y-2">
             <div class="flex items-center"><span class="w-3 h-3 rounded-[3px] ml-2 <?php echo e($sw); ?>"></span><strong><?php echo e($label); ?></strong></div>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $it): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                 <div class="flex items-center border border-line rounded-tile p-2">

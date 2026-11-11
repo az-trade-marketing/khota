@@ -1,5 +1,5 @@
-<?php ($pill = fn ($on) => 'min-h-[36px] px-3 rounded-full text-[13px] font-bold border-[1.5px] m-[3px] '.($on ? 'bg-deep border-deep text-paper' : 'bg-white border-pill-line text-ink').(! $canEdit ? ' opacity-60' : '')); ?>
-<div class="bg-white rounded-card p-3.5 border-2 border-deep space-y-2.5">
+<?php ($pill = fn ($on) => 'min-h-[36px] px-3 rounded-full text-[13px] font-bold border-[1.5px] m-[3px] '.($on ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line text-ink').(! $canEdit ? ' opacity-60' : '')); ?>
+<div class="bg-surface rounded-card p-3.5 border-2 border-accent space-y-2.5">
     <div class="flex justify-between items-center">
         <strong class="text-[17px]">سورة <?php echo e($name); ?></strong>
         <span class="text-xs text-muted"><?php echo e(ar($ayat)); ?> آية · <?php echo e(ar(count($segs))); ?> مقطع</span>
@@ -12,7 +12,7 @@
                 <span class="w-[88px] flex-shrink-0 text-text-2 leading-4 ml-2"><?php echo e($g['label']); ?></span>
                 <div class="flex-1 h-2 bg-track rounded overflow-hidden"><div class="h-2" style="width: <?php echo e($pct); ?>%; background: <?php echo e($cat['color']); ?>"></div></div>
                 <span class="w-[72px] flex-shrink-0 text-xs font-bold mr-2" style="color: <?php echo e($cat['text']); ?>"><?php echo e($g['s'] === null ? 'لسه' : $cat['label'].' '.ar($pct).'٪'); ?></span>
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($audio): ?><button type="button" class="w-8 h-8 flex-shrink-0 text-deep" aria-label="اسمع المقطع وكرّره"
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($audio): ?><button type="button" class="w-8 h-8 flex-shrink-0 text-accent" aria-label="اسمع المقطع وكرّره"
                     x-on:click="$dispatch('khota-play', { surah: <?php echo e($surah); ?>, from: <?php echo e($g['from']); ?>, to: <?php echo e($g['to']); ?>, wf: <?php echo e($g['part'] ? $g['wf'] : 'null'); ?>, wt: <?php echo e($g['part'] ? $g['wt'] : 'null'); ?>, child: <?php echo e($child->id); ?>, preset: { each: 3, pause: 1 } })">▶</button><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </div>
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
@@ -42,7 +42,7 @@
                 <div class="text-xs text-muted mb-1.5">اضغط على رقم الآية اللي يبدأ عندها مقطع جديد:</div>
                 <div class="grid gap-1" style="grid-template-columns: repeat(auto-fill, minmax(38px, 1fr))">
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php for($a = 1; $a <= $ayat; $a++): ?>
-                        <button type="button" wire:click="toggleStart(<?php echo e($a); ?>)" class="min-h-[36px] rounded-lg text-[13px] font-bold border <?php echo e(in_array($a, $starts, true) || $a === 1 ? 'bg-deep text-paper border-deep' : 'bg-white border-pill-line'); ?>"><?php echo e(ar($a)); ?></button>
+                        <button type="button" wire:click="toggleStart(<?php echo e($a); ?>)" class="min-h-[36px] rounded-lg text-[13px] font-bold border <?php echo e(in_array($a, $starts, true) || $a === 1 ? 'bg-deep text-on-deep border-deep' : 'bg-surface border-pill-line'); ?>"><?php echo e(ar($a)); ?></button>
                     <?php endfor; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 </div>
                 <div class="flex mt-2"><?php if (isset($component)) { $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $component; } ?>
@@ -94,7 +94,7 @@
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(\Illuminate\Support\Facades\Route::has('app.mushaf')): ?>
-        <a href="<?php echo e(route('app.mushaf', [$child, 'surah' => $surah])); ?>" class="flex items-center justify-center min-h-[44px] rounded-tile bg-deep text-paper text-sm font-bold">افتح السورة في المصحف</a>
+        <a href="<?php echo e(route('app.mushaf', [$child, 'surah' => $surah])); ?>" class="flex items-center justify-center min-h-[44px] rounded-tile bg-deep text-on-deep text-sm font-bold">افتح السورة في المصحف</a>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
 </div>
 <?php /**PATH /home/test.khota.app/app/resources/views/livewire/app/surah-card.blade.php ENDPATH**/ ?>

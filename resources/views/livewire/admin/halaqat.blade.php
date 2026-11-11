@@ -47,7 +47,7 @@
             <div class="grid grid-cols-2 gap-3 items-end">
                 <div>
                     <label class="block text-sm font-bold mb-1" for="g">النوع</label>
-                    <select id="g" wire:model="f.gender" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3">
+                    <select id="g" wire:model="f.gender" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3">
                         @foreach (\App\Models\Halaqa::GENDERS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
                     </select>
                 </div>

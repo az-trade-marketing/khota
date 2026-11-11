@@ -1,12 +1,12 @@
 <div class="space-y-4">
-    @if ($rows->isEmpty())<div class="bg-white rounded-card p-4 text-sm text-muted">لم تُضف تلاوات بعد.</div>@endif
+    @if ($rows->isEmpty())<div class="bg-surface rounded-card p-4 text-sm text-muted">لم تُضف تلاوات بعد.</div>@endif
     @if ($rows->isNotEmpty())
     <x-table>
         <thead class="bg-paper text-muted"><tr><th class="text-right p-3">القارئ</th><th class="text-right p-3">النوع</th><th class="text-right p-3">الآيات</th><th class="text-right p-3">تعليم الكلمات</th><th class="text-right p-3">التحقق</th><th class="text-right p-3">الحجم</th><th class="text-right p-3">المصدر</th><th class="p-3"></th></tr></thead>
         <tbody>
         @foreach ($rows as $r)
             <tr class="border-t border-line {{ $r->active ? '' : 'opacity-60' }}">
-                <td class="p-3 font-bold">{{ $r->name_ar }} @if ($r->is_default)<span class="text-xs bg-mint text-deep rounded-full px-2">الافتراضي</span>@endif</td>
+                <td class="p-3 font-bold">{{ $r->name_ar }} @if ($r->is_default)<span class="text-xs bg-mint text-accent rounded-full px-2">الافتراضي</span>@endif</td>
                 <td class="p-3">{{ \App\Models\Reciter::STYLES[$r->style] ?? $r->style }}</td>
                 <td class="p-3">{{ ar($r->ayat_available) }} / ٦٢٣٦</td>
                 <td class="p-3">{{ $r->has_word_timings ? 'أيوه' : 'بدون تعليم الكلمات' }}</td>

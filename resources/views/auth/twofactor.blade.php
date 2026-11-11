@@ -1,7 +1,7 @@
 @extends('layouts.guest')
 @section('title', 'التحقق بخطوتين')
 @section('content')
-<form method="POST" action="{{ route('twofactor.verify') }}" class="bg-white rounded-card p-5 border border-line space-y-4">@csrf
+<form method="POST" action="{{ route('twofactor.verify') }}" class="bg-surface rounded-card p-5 border border-line space-y-4">@csrf
     <h1 class="text-xl font-bold">التحقق بخطوتين</h1>
     @if ($setup)
         <p class="text-sm text-muted leading-6">امسح الكود ده بتطبيق Google Authenticator أو أي تطبيق مشابه، أو اكتب المفتاح، وبعدين اكتب الـ٦ أرقام.</p>
@@ -12,6 +12,6 @@
     @endif
     <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" dir="ltr" class="w-full min-h-[52px] rounded-btn border border-pill-line px-3 text-2xl text-center tracking-[0.4em]" aria-label="الكود">
     <x-field-error name="code" />
-    <button class="w-full min-h-[48px] rounded-btn bg-deep text-paper font-bold">تأكيد</button>
+    <button class="w-full min-h-[48px] rounded-btn bg-deep text-on-deep font-bold">تأكيد</button>
 </form>
 @endsection

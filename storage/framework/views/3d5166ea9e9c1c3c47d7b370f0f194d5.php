@@ -1,6 +1,6 @@
 <?php $__env->startSection('title', 'التحقق بخطوتين'); ?>
 <?php $__env->startSection('content'); ?>
-<form method="POST" action="<?php echo e(route('twofactor.verify')); ?>" class="bg-white rounded-card p-5 border border-line space-y-4"><?php echo csrf_field(); ?>
+<form method="POST" action="<?php echo e(route('twofactor.verify')); ?>" class="bg-surface rounded-card p-5 border border-line space-y-4"><?php echo csrf_field(); ?>
     <h1 class="text-xl font-bold">التحقق بخطوتين</h1>
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($setup): ?>
         <p class="text-sm text-muted leading-6">امسح الكود ده بتطبيق Google Authenticator أو أي تطبيق مشابه، أو اكتب المفتاح، وبعدين اكتب الـ٦ أرقام.</p>
@@ -30,7 +30,7 @@
 <?php $component = $__componentOriginal45c27ef3e6d5d72689a68e0d58751167; ?>
 <?php unset($__componentOriginal45c27ef3e6d5d72689a68e0d58751167); ?>
 <?php endif; ?>
-    <button class="w-full min-h-[48px] rounded-btn bg-deep text-paper font-bold">تأكيد</button>
+    <button class="w-full min-h-[48px] rounded-btn bg-deep text-on-deep font-bold">تأكيد</button>
 </form>
 <?php $__env->stopSection(); ?>
 

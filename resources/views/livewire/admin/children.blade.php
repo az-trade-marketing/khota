@@ -1,11 +1,11 @@
 <div class="space-y-4">
     <div class="flex flex-wrap items-center -m-1">
         <div class="m-1 flex-1 min-w-[220px]"><x-search placeholder="ابحث بالاسم أو الكود" /></div>
-        <select wire:model.live="halaqa" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-white px-3" aria-label="الحلقة">
+        <select wire:model.live="halaqa" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="الحلقة">
             <option value="">كل الحلقات</option><option value="none">بدون حلقة (مع الأسرة)</option>
             @foreach ($halaqat as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach
         </select>
-        <select wire:model.live="status" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-white px-3" aria-label="الحالة">
+        <select wire:model.live="status" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="الحالة">
             <option value="active">المنتظمين</option><option value="paused">متوقف مؤقتًا</option><option value="left">ترك الدار</option><option value="all">الكل</option>
         </select>
         @can('children.manage')
@@ -45,7 +45,7 @@
                 <x-input type="date" label="تاريخ الميلاد" model="f.birth_date" />
                 <div>
                     <label class="block text-sm font-bold mb-1" for="cg">النوع</label>
-                    <select id="cg" wire:model="f.gender" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3"><option value="boy">ولد</option><option value="girl">بنت</option></select>
+                    <select id="cg" wire:model="f.gender" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"><option value="boy">ولد</option><option value="girl">بنت</option></select>
                 </div>
             </div>
             <div><div class="text-sm font-bold mb-1">الحلقة (سيبها فاضية لو بيحفظ مع أسرته بس)</div><x-searchable-select wire:model="f.halaqa_id" :options="$halaqat" placeholder="بدون حلقة" /></div>

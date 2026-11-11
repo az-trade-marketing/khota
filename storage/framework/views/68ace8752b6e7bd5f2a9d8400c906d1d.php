@@ -7,9 +7,29 @@
     $chip = $child ? app(\App\Services\ChildSummary::class)->memorisedSurahs($child) : null;
 ?>
 <!doctype html>
-<html lang="ar" dir="rtl" data-lite="<?php echo e(auth()->user()?->pref('lite') ? 1 : 0); ?>" data-audio-cap="<?php echo e((int) $settings->get('audio_offline_cap_mb', 150)); ?>">
+<html lang="ar" dir="rtl" data-lite="<?php echo e(auth()->user()?->pref('lite') ? 1 : 0); ?>" data-audio-cap="<?php echo e((int) $settings->get('audio_offline_cap_mb', 150)); ?>"<?php echo \App\Support\Theme::attr(); ?>>
 <head>
     <meta charset="utf-8">
+    <?php if (isset($component)) { $__componentOriginal72819b1a472dfa2b584dc721df4b3063 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal72819b1a472dfa2b584dc721df4b3063 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.theme-head','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('theme-head'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal72819b1a472dfa2b584dc721df4b3063)): ?>
+<?php $attributes = $__attributesOriginal72819b1a472dfa2b584dc721df4b3063; ?>
+<?php unset($__attributesOriginal72819b1a472dfa2b584dc721df4b3063); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal72819b1a472dfa2b584dc721df4b3063)): ?>
+<?php $component = $__componentOriginal72819b1a472dfa2b584dc721df4b3063; ?>
+<?php unset($__componentOriginal72819b1a472dfa2b584dc721df4b3063); ?>
+<?php endif; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#123B2E">
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
@@ -28,10 +48,10 @@
 </head>
 <body class="bg-paper text-ink" x-data="{ sheet: false }">
 <div class="min-h-screen flex flex-col <?php echo e(! empty($wide) ? 'max-w-[640px] lg:max-w-[1180px]' : 'max-w-[640px]'); ?> mx-auto bg-paper">
-    <header class="bg-deep text-paper px-5 pt-[18px] pb-3 sticky top-0 z-20">
+    <header class="bg-deep text-on-deep px-5 pt-[18px] pb-3 sticky top-0 z-20">
         <button type="button" class="w-full flex items-center text-right" @click="sheet = true" aria-haspopup="dialog" aria-label="اختيار الطفل والقائمة">
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($child): ?>
-                <span class="w-[46px] h-[46px] rounded-full bg-gold text-deep flex items-center justify-center font-bold text-xl flex-shrink-0 ml-3"><?php echo e($child->initial()); ?></span>
+                <span class="w-[46px] h-[46px] rounded-full bg-gold text-on-gold flex items-center justify-center font-bold text-xl flex-shrink-0 ml-3"><?php echo e($child->initial()); ?></span>
                 <span class="flex flex-col flex-1 min-w-0">
                     <span class="text-lg font-bold truncate"><?php echo e($child->name); ?></span>
                     <span class="text-[13px] text-head-sub truncate"><?php echo e($child->subtitle()); ?></span>
@@ -91,15 +111,35 @@
                  class="mb-3 bg-gold-soft text-gold-ink rounded-btn p-3 text-sm flex items-center">
                 <span class="flex-1">الموبايل ده إمكانياته بسيطة — تشغّل «الوضع الخفيف»؟</span>
                 <?php ($unread = $u->unreadNotifications()->count()); ?>
-            <a class="min-h-[44px] flex items-center px-3 rounded-btn <?php echo e($unread ? 'bg-mint text-deep font-bold' : 'bg-paper'); ?>" href="<?php echo e(route('notifications')); ?>">التنبيهات <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($unread): ?>(<?php echo e(ar($unread)); ?>)<?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?></a>
+            <a class="min-h-[44px] flex items-center px-3 rounded-btn <?php echo e($unread ? 'bg-mint text-accent font-bold' : 'bg-paper'); ?>" href="<?php echo e(route('notifications')); ?>">التنبيهات <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($unread): ?>(<?php echo e(ar($unread)); ?>)<?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?></a>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($u->hasRole('teacher')): ?><a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('halaqa.parents')); ?>">أولياء أمور حلقتي</a><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            <div class="col-span-2"><div class="text-xs text-muted mb-1">شكل التطبيق</div><?php if (isset($component)) { $__componentOriginal4c9b1e33e47ca4e88aa729e1c009542a = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal4c9b1e33e47ca4e88aa729e1c009542a = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.theme-switch','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('theme-switch'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal4c9b1e33e47ca4e88aa729e1c009542a)): ?>
+<?php $attributes = $__attributesOriginal4c9b1e33e47ca4e88aa729e1c009542a; ?>
+<?php unset($__attributesOriginal4c9b1e33e47ca4e88aa729e1c009542a); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal4c9b1e33e47ca4e88aa729e1c009542a)): ?>
+<?php $component = $__componentOriginal4c9b1e33e47ca4e88aa729e1c009542a; ?>
+<?php unset($__componentOriginal4c9b1e33e47ca4e88aa729e1c009542a); ?>
+<?php endif; ?></div>
             <form method="POST" action="<?php echo e(route('prefs.hijri')); ?>"><?php echo csrf_field(); ?><button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper">التاريخ: <?php echo e($u->pref('hijri') ? 'هجري' : 'ميلادي'); ?></button></form>
-            <form method="POST" action="<?php echo e(route('prefs.lite')); ?>"><?php echo csrf_field(); ?><button class="font-bold text-deep min-h-[40px] px-2">شغّله</button></form>
+            <form method="POST" action="<?php echo e(route('prefs.lite')); ?>"><?php echo csrf_field(); ?><button class="font-bold text-accent min-h-[40px] px-2">شغّله</button></form>
                 <button type="button" class="min-h-[40px] px-2" x-on:click="localStorage.setItem('khota-lite-asked', '1'); show = false">لا</button>
             </div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(session('status')): ?>
-            <div role="status" class="mb-3 bg-mint text-deep rounded-btn px-4 py-3 text-sm"><?php echo e(session('status')); ?></div>
+            <div role="status" class="mb-3 bg-mint text-accent rounded-btn px-4 py-3 text-sm"><?php echo e(session('status')); ?></div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         <?php echo e($slot ?? ''); ?>
 
@@ -153,11 +193,11 @@
 <?php $component = $__componentOriginale9bc60fe7fd292ff9d7847a0341f23d7; ?>
 <?php unset($__componentOriginale9bc60fe7fd292ff9d7847a0341f23d7); ?>
 <?php endif; ?>
-        <nav class="grid grid-cols-4 bg-white border-t border-line px-1.5 pt-1.5 pb-2.5 sticky bottom-0 z-20" aria-label="التنقل">
+        <nav class="grid grid-cols-4 bg-surface border-t border-line px-1.5 pt-1.5 pb-2.5 sticky bottom-0 z-20" aria-label="التنقل">
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $tabs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as [$k, $label, $route, $icon]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Route::has($route)): ?>
                 <a href="<?php echo e(route($route, $child)); ?>" wire:navigate aria-label="<?php echo e($label); ?>" <?php if($tab === $k): ?> aria-current="page" <?php endif; ?>
-                   class="min-h-[52px] rounded-btn flex flex-col items-center justify-center <?php echo e($tab === $k ? 'bg-mint text-deep' : 'text-muted'); ?>">
+                   class="min-h-[52px] rounded-btn flex flex-col items-center justify-center <?php echo e($tab === $k ? 'bg-mint text-accent' : 'text-muted'); ?>">
                     <?php if (isset($component)) { $__componentOriginalce262628e3a8d44dc38fd1f3965181bc = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalce262628e3a8d44dc38fd1f3965181bc = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.icon','data' => ['d' => $icon]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
@@ -189,7 +229,7 @@
 
 <div x-show="sheet" x-cloak class="fixed top-0 bottom-0 left-0 right-0 z-40 bg-ink bg-opacity-40" @click="sheet = false"></div>
 <div x-show="sheet" x-cloak role="dialog" aria-modal="true" aria-label="اختار الطفل"
-     class="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-2xl max-h-[85vh] overflow-y-auto max-w-[640px] mx-auto pb-6"
+     class="fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl max-h-[85vh] overflow-y-auto max-w-[640px] mx-auto pb-6"
      @keydown.escape.window="sheet = false">
     <div class="w-10 h-1.5 bg-line rounded-full mx-auto mt-2.5 mb-2"></div>
     <div class="px-4">
@@ -198,7 +238,7 @@
             <div class="space-y-1">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $group['children']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $c): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                     <a href="<?php echo e(Route::has('app.map') ? route('app.map', $c) : '#'); ?>" class="flex items-center min-h-[52px] px-2 rounded-btn <?php echo e($child && $child->id === $c->id ? 'bg-mint' : 'hover:bg-paper'); ?>">
-                        <span class="w-9 h-9 rounded-full bg-gold text-deep flex items-center justify-center font-bold ml-3"><?php echo e($c->initial()); ?></span>
+                        <span class="w-9 h-9 rounded-full bg-gold text-on-gold flex items-center justify-center font-bold ml-3"><?php echo e($c->initial()); ?></span>
                         <span class="flex-1 min-w-0"><span class="block font-bold truncate"><?php echo e($c->name); ?></span><span class="block text-xs text-muted truncate"><?php echo e($c->subtitle()); ?></span></span>
                     </a>
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
@@ -210,7 +250,7 @@
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($child && Route::has('app.plan')): ?><a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('app.plan', $child)); ?>">خطة النهارده والهدف</a><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($child): ?><a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('app.reports', $child)); ?>">التقارير الأسبوعية</a><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($child && $u->can('viewDeeds', $child)): ?><a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('app.deeds', $child)); ?>">طاعات <?php echo e(explode(' ', $child->name)[0]); ?></a><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($child && $u->can('setGoal', $child)): ?><button type="button" class="min-h-[44px] flex items-center px-3 rounded-btn bg-mint text-deep font-bold" x-on:click="sheet = false; Livewire.dispatch('open-goal', { child: <?php echo e($child->id); ?> })">حدد هدف لـ<?php echo e(explode(' ', $child->name)[0]); ?></button><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($child && $u->can('setGoal', $child)): ?><button type="button" class="min-h-[44px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" x-on:click="sheet = false; Livewire.dispatch('open-goal', { child: <?php echo e($child->id); ?> })">حدد هدف لـ<?php echo e(explode(' ', $child->name)[0]); ?></button><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($child && Route::has('kid.enter') && \App\Policies\ChildPolicy::guardianLink($u, $child)): ?><a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('kid.enter', $child)); ?>">افتح بستان <?php echo e($child->name); ?></a><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($u->hasRole('teacher')): ?>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $u->halaqat()->where('active', true)->get(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $h): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -223,7 +263,7 @@
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($u->hasAnyRole(['owner', 'admin', 'supervisor'])): ?><a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('admin.dashboard')); ?>">لوحة الإدارة</a><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(Route::has('help')): ?><a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('help', ['screen' => $tab ?? 'home'])); ?>">إزاي أستخدم الشاشة دي</a><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             <form method="POST" action="<?php echo e(route('prefs.lite')); ?>"><?php echo csrf_field(); ?><button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper">وضع خفيف: <?php echo e($u->pref('lite') ? 'شغال' : 'مقفول'); ?></button></form>
-            <button type="button" data-install hidden class="min-h-[44px] flex items-center px-3 rounded-btn bg-mint text-deep font-bold" onclick="window.khotaDoInstall()">ثبّت التطبيق على الموبايل</button>
+            <button type="button" data-install hidden class="min-h-[44px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" onclick="window.khotaDoInstall()">ثبّت التطبيق على الموبايل</button>
             <a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="<?php echo e(route('password.change')); ?>">كلمة السر</a>
             <form method="POST" action="<?php echo e(route('logout')); ?>"><?php echo csrf_field(); ?><button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper text-red">خروج</button></form>
         </div>

@@ -1,10 +1,10 @@
 @php($pLabel = fn ($p) => \App\Support\Ar::MONTHS[(int) substr($p, 5, 2) - 1].' '.\App\Support\Ar::digits(substr($p, 0, 4)))
 <div class="space-y-4">
     <div class="flex flex-wrap items-center -m-1">
-        <select wire:model.live="period" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-white px-3" aria-label="الشهر">
+        <select wire:model.live="period" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="الشهر">
             @foreach ($periods->push($period)->unique()->sortDesc() as $p)<option value="{{ $p }}">{{ $pLabel($p) }}</option>@endforeach
         </select>
-        <select wire:model.live="halaqa" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-white px-3" aria-label="الحلقة">
+        <select wire:model.live="halaqa" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="الحلقة">
             <option value="">كل الحلقات</option><option value="none">مع الأسرة</option>@foreach ($halaqat as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach
         </select>
         @can('evaluations.manage')

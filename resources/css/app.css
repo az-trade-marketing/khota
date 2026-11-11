@@ -1,3 +1,107 @@
+/* UPDATE-01 W11 — theme tokens. «تلقائي» follows the device; data-theme=light|dark forces one. PDFs are always light. */
+:root {
+  --c-ink: 19 38 31;
+  --c-deep: 18 59 46;
+  --c-accent: 18 59 46;
+  --c-on-gold: 18 59 46;
+  --c-green: 30 107 71;
+  --c-mint: 227 240 232;
+  --c-gold: 227 165 58;
+  --c-gold-ink: 138 90 11;
+  --c-ornament: 183 134 43;
+  --c-red: 180 49 10;
+  --c-sand: 221 217 206;
+  --c-paper: 247 245 239;
+  --c-page: 255 253 246;
+  --c-muted: 85 100 93;
+  --c-line: 228 225 216;
+  --c-garden-bg: 234 243 230;
+  --c-gold-soft: 251 240 218;
+  --c-red-soft: 251 229 220;
+  --c-err-soft: 251 237 231;
+  --c-track: 237 234 226;
+  --c-pill-line: 201 196 182;
+  --c-head-sub: 207 227 216;
+  --c-text-2: 61 74 68;
+  --c-banner-gold: 242 217 160;
+  --c-surface: 255 255 255;
+  --c-on-deep: 247 245 239;
+  --c-quran: 19 38 31;
+  --c-garden-ink: 61 90 75;
+  --word-fill: #F6D98A;
+  --playing: #FBF0DA;
+  --peer-dot: #9AA59F;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --c-ink: 232 239 234;
+    --c-deep: 29 94 67;
+    --c-accent: 111 207 159;
+    --c-green: 63 174 122;
+    --c-mint: 30 58 46;
+    --c-gold: 227 165 58;
+    --c-gold-ink: 232 194 122;
+    --c-ornament: 201 162 77;
+    --c-red: 224 96 58;
+    --c-sand: 58 71 65;
+    --c-paper: 15 26 22;
+    --c-page: 20 32 27;
+    --c-muted: 167 181 173;
+    --c-line: 42 58 51;
+    --c-garden-bg: 15 30 23;
+    --c-gold-soft: 58 48 32;
+    --c-red-soft: 42 21 16;
+    --c-err-soft: 51 35 29;
+    --c-track: 38 53 47;
+    --c-pill-line: 58 74 67;
+    --c-head-sub: 185 207 195;
+    --c-text-2: 201 211 205;
+    --c-banner-gold: 242 217 160;
+    --c-surface: 23 36 31;
+    --c-on-deep: 242 247 244;
+    --c-quran: 237 230 211;
+    --c-garden-ink: 185 207 195;
+    --word-fill: #6B5420;
+    --playing: #3A3020;
+    --peer-dot: #6E7C75;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --c-ink: 232 239 234;
+  --c-deep: 29 94 67;
+    --c-accent: 111 207 159;
+  --c-green: 63 174 122;
+  --c-mint: 30 58 46;
+  --c-gold: 227 165 58;
+  --c-gold-ink: 232 194 122;
+  --c-ornament: 201 162 77;
+  --c-red: 224 96 58;
+  --c-sand: 58 71 65;
+  --c-paper: 15 26 22;
+  --c-page: 20 32 27;
+  --c-muted: 167 181 173;
+  --c-line: 42 58 51;
+  --c-garden-bg: 15 30 23;
+  --c-gold-soft: 58 48 32;
+  --c-red-soft: 42 21 16;
+  --c-err-soft: 51 35 29;
+  --c-track: 38 53 47;
+  --c-pill-line: 58 74 67;
+  --c-head-sub: 185 207 195;
+  --c-text-2: 201 211 205;
+  --c-banner-gold: 242 217 160;
+  --c-surface: 23 36 31;
+  --c-on-deep: 242 247 244;
+  --c-quran: 237 230 211;
+  --c-garden-ink: 185 207 195;
+  --word-fill: #6B5420;
+  --playing: #3A3020;
+  --peer-dot: #6E7C75;
+  color-scheme: dark;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -14,6 +118,6 @@ button { font-family: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* player sync (AUDIO.md §4) */
-.khota-playing { background: #FBF0DA !important; }
+.khota-playing { background: var(--playing) !important; }
 .khota-word { background: var(--word-fill, #F6D98A); border-radius: 4px; box-shadow: inset 0 -2px 0 #B7862B; transition: background-color .12s; }
 .khota-hide [data-t] { color: transparent; background: #E4E1D8; border-radius: 4px; }

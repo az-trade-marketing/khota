@@ -7,16 +7,16 @@
     <div class="flex items-center justify-between">
         <h1 class="m-0 text-xl font-bold">التقييم الشهري</h1>
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($periods->count()): ?>
-            <select wire:model.live="period" class="min-h-[40px] rounded-full border-[1.5px] border-pill-line bg-white px-2 text-[13px] font-bold" aria-label="الشهر">
+            <select wire:model.live="period" class="min-h-[40px] rounded-full border-[1.5px] border-pill-line bg-surface px-2 text-[13px] font-bold" aria-label="الشهر">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $periods; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $p): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($p); ?>"><?php echo e($pLabel($p)); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
             </select>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     </div>
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(! $e): ?>
-        <div class="bg-white rounded-card p-4 text-sm text-muted">لسه مفيش تقييم للشهر ده — التقييم بيتحسب أول كل شهر.</div>
+        <div class="bg-surface rounded-card p-4 text-sm text-muted">لسه مفيش تقييم للشهر ده — التقييم بيتحسب أول كل شهر.</div>
     <?php else: ?>
         <?php ($d = $e->details ?? []); ?>
-        <div class="bg-deep text-paper rounded-2xl p-4 flex items-center">
+        <div class="bg-deep text-on-deep rounded-2xl p-4 flex items-center">
             <div class="w-[78px] h-[78px] rounded-full flex flex-col items-center justify-center flex-shrink-0 ml-3.5" style="background: <?php echo e($e->level_color); ?>">
                 <span class="text-[26px] font-bold leading-8"><?php echo e(ar($e->final_score)); ?></span><span class="text-[11px]">من ١٠٠</span>
             </div>
@@ -27,7 +27,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-card p-3.5 space-y-2.5">
+        <div class="bg-surface rounded-card p-3.5 space-y-2.5">
             <div class="flex justify-between items-baseline"><strong class="text-[15px]">مكونات الدرجة</strong><span class="text-[11px] text-muted">الأوزان تعدّلها الإدارة</span></div>
             <?php ($wsum = array_sum($e->weights ?? [])); ?>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = array_filter($e->weights ?? [], fn ($x) => $x > 0); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k => $w): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -51,10 +51,10 @@
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
 
-        <div class="bg-white rounded-card p-3.5 space-y-2">
+        <div class="bg-surface rounded-card p-3.5 space-y-2">
             <strong class="text-[15px]">المتوقع حسب السن (لائحة الدار)</strong>
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $bands; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $b): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                <div class="flex text-[13px] px-2.5 py-2 rounded-lg <?php echo e($b->id === $e->age_band_id ? 'bg-mint text-deep font-bold' : 'bg-paper text-text-2'); ?>">
+                <div class="flex text-[13px] px-2.5 py-2 rounded-lg <?php echo e($b->id === $e->age_band_id ? 'bg-mint text-accent font-bold' : 'bg-paper text-text-2'); ?>">
                     <span class="flex-1"><?php echo e($b->name); ?></span><span class="font-bold"><?php echo e($b->expected_pages_month == 2 ? 'صفحتين' : ($b->expected_pages_month == 1 ? 'صفحة' : \App\Support\Ar::num($b->expected_pages_month).' '.($b->expected_pages_month > 10 ? 'صفحة' : 'صفحات'))); ?> / شهر</span>
                 </div>
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
@@ -62,7 +62,7 @@
         </div>
 
         <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('seePeers', $child)): ?>
-        <div class="bg-white rounded-card p-3.5 space-y-2.5">
+        <div class="bg-surface rounded-card p-3.5 space-y-2.5">
             <strong class="text-[15px]">مقارنة بالأقران</strong>
             <div class="flex flex-wrap -m-[3px]">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = ['age' => 'نفس السن', 'halaqa' => 'نفس الحلقة', 'dar' => 'كل الدار']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $k => $l): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -90,9 +90,9 @@
             <?php ($pos = fn ($v) => max(0, min(100, ($v - 50) * 2))); ?>
             <div class="relative h-11 bg-paper rounded-tile" dir="ltr">
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $peers; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $i => $v): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                    <span class="absolute w-2.5 h-2.5 rounded-full" style="background: #9AA59F; top: <?php echo e(8 + ($i % 3) * 10); ?>px; left: calc(<?php echo e($pos($v)); ?>% - 5px)"></span>
+                    <span class="absolute w-2.5 h-2.5 rounded-full" style="background: var(--peer-dot); top: <?php echo e(8 + ($i % 3) * 10); ?>px; left: calc(<?php echo e($pos($v)); ?>% - 5px)"></span>
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                <span class="absolute w-[18px] h-[18px] rounded-full bg-gold border-[3px] border-deep" style="top: 10px; left: calc(<?php echo e($pos($e->final_score)); ?>% - 12px)" aria-label="<?php echo e($first); ?>"></span>
+                <span class="absolute w-[18px] h-[18px] rounded-full bg-gold border-[3px] border-accent" style="top: 10px; left: calc(<?php echo e($pos($e->final_score)); ?>% - 12px)" aria-label="<?php echo e($first); ?>"></span>
             </div>
             <div class="flex justify-between text-[11px] text-muted" dir="ltr"><span>٥٠</span><span>٧٥</span><span>١٠٠</span></div>
             <?php ($pct = ['age' => $e->percentile_age, 'halaqa' => $e->percentile_halaqa, 'dar' => $e->percentile_dar][$group]); ?>
@@ -105,14 +105,14 @@
         </div>
         <?php endif; ?>
         <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($e->teacher_comment): ?>
-            <div class="bg-mint text-deep rounded-card p-3.5 text-sm"><strong>كلمة المحفظ:</strong> <?php echo e($e->teacher_comment); ?></div>
+            <div class="bg-mint text-accent rounded-card p-3.5 text-sm"><strong>كلمة المحفظ:</strong> <?php echo e($e->teacher_comment); ?></div>
         <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
     <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('viewDeeds', $child)): ?>
         <?php ($ds = app(\App\Services\Deeds\DeedService::class)); ?>
         <?php ($wk = $ds->summary($child, $ds->weekStart(now()), now())); ?>
-        <a href="<?php echo e(route('app.deeds', $child)); ?>" class="flex items-center bg-white rounded-card p-3.5">
-            <span class="flex-1"><b>تقييم الطاعات (الأسبوع ده)</b><span class="block text-sm text-muted"><?php echo e(\App\Support\Ar::pct($wk['percent'])); ?> من الطاعات المطلوبة · <?php echo e(ar($wk['points'])); ?> نقطة</span></span><span class="text-deep font-bold">←</span>
+        <a href="<?php echo e(route('app.deeds', $child)); ?>" class="flex items-center bg-surface rounded-card p-3.5">
+            <span class="flex-1"><b>تقييم الطاعات (الأسبوع ده)</b><span class="block text-sm text-muted"><?php echo e(\App\Support\Ar::pct($wk['percent'])); ?> من الطاعات المطلوبة · <?php echo e(ar($wk['points'])); ?> نقطة</span></span><span class="text-accent font-bold">←</span>
         </a>
     <?php endif; ?>
     <?php

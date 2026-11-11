@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div class="flex items-center"><label class="text-sm font-bold ml-2" for="pm">الشهر</label>
-        <input id="pm" type="month" wire:model.live="period" class="min-h-[44px] rounded-btn border border-pill-line px-3 bg-white">
+        <input id="pm" type="month" wire:model.live="period" class="min-h-[44px] rounded-btn border border-pill-line px-3 bg-surface">
         <?php if (isset($component)) { $__componentOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal9ae21645af14cbe6f605c53b2fc7ff19 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.btn','data' => ['variant' => 'ghost','class' => 'mr-2','href' => route('admin.export', ['list' => 'adjusted', 'period' => $period])]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>

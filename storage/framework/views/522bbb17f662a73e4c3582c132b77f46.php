@@ -1,6 +1,6 @@
 <?php $__env->startSection('title', 'غيّر كلمة السر'); ?>
 <?php $__env->startSection('content'); ?>
-<form method="POST" action="<?php echo e(route('password.change.save')); ?>" class="bg-white rounded-card p-5 border border-line space-y-4">
+<form method="POST" action="<?php echo e(route('password.change.save')); ?>" class="bg-surface rounded-card p-5 border border-line space-y-4">
     <?php echo csrf_field(); ?>
     <h1 class="text-xl font-bold">غيّر كلمة السر</h1>
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(auth()->user()->must_change_password): ?>
@@ -10,7 +10,7 @@
         <div>
             <label for="<?php echo e($f); ?>" class="block text-sm font-bold mb-1"><?php echo e($label); ?></label>
             <input id="<?php echo e($f); ?>" name="<?php echo e($f); ?>" type="password" autocomplete="<?php echo e($ac); ?>" required dir="ltr"
-                   class="w-full min-h-[48px] rounded-btn border border-pill-line px-3 text-base focus:border-deep focus:outline-none">
+                   class="w-full min-h-[48px] rounded-btn border border-pill-line px-3 text-base focus:border-accent focus:outline-none">
             <?php if (isset($component)) { $__componentOriginal45c27ef3e6d5d72689a68e0d58751167 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal45c27ef3e6d5d72689a68e0d58751167 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.field-error','data' => ['name' => $f]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
@@ -33,7 +33,7 @@
 <?php endif; ?>
         </div>
     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-    <button type="submit" class="w-full min-h-[48px] rounded-btn bg-deep text-paper text-base font-bold">حفظ</button>
+    <button type="submit" class="w-full min-h-[48px] rounded-btn bg-deep text-on-deep text-base font-bold">حفظ</button>
 </form>
 <form method="POST" action="<?php echo e(route('logout')); ?>" class="text-center mt-4"><?php echo csrf_field(); ?><button class="text-sm text-muted">خروج</button></form>
 <?php $__env->stopSection(); ?>

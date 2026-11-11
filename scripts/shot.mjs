@@ -19,7 +19,7 @@ function cred(role) {
 }
 const b = await chromium.launch();
 for (const w of widths) {
-  const ctx = await b.newContext({ viewport: { width: w, height: w < 800 ? 844 : 900 }, locale: 'ar-EG' });
+  const ctx = await b.newContext({ viewport: { width: w, height: w < 800 ? 844 : 900 }, locale: 'ar-EG', colorScheme: opt.scheme || 'light' });
   const p = await ctx.newPage();
   const errors = [];
   p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

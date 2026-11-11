@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div class="flex flex-wrap items-end -m-1">
-        <div class="m-1"><label class="block text-sm font-bold mb-1" for="fp">الشهر</label><input id="fp" type="month" wire:model.live="period" class="min-h-[44px] rounded-btn border border-pill-line bg-white px-3"></div>
+        <div class="m-1"><label class="block text-sm font-bold mb-1" for="fp">الشهر</label><input id="fp" type="month" wire:model.live="period" class="min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"></div>
         <div class="m-1 flex"><?php if (isset($component)) { $__componentOriginalba50127835a1acb6a4b9a6fac0dd3a67 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalba50127835a1acb6a4b9a6fac0dd3a67 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.pill','data' => ['on' => $show === 'all','wire:click' => '$set(\'show\', \'all\')','class' => 'ml-1']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
@@ -98,10 +98,10 @@
 <?php unset($__componentOriginal45c27ef3e6d5d72689a68e0d58751167); ?>
 <?php endif; ?>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-tile border border-line p-3"><div class="text-xl font-bold"><?php echo e(\App\Support\Ar::num($tot->a ?? 0)); ?></div><div class="text-xs text-muted">المطلوب</div></div>
-        <div class="bg-white rounded-tile border border-line p-3"><div class="text-xl font-bold text-green"><?php echo e(\App\Support\Ar::num($tot->p ?? 0)); ?></div><div class="text-xs text-muted">المدفوع</div></div>
-        <div class="bg-white rounded-tile border border-line p-3"><div class="text-xl font-bold text-red"><?php echo e(\App\Support\Ar::num(($tot->a ?? 0) - ($tot->p ?? 0))); ?></div><div class="text-xs text-muted">الباقي</div></div>
-        <div class="bg-white rounded-tile border border-line p-3"><div class="text-xl font-bold"><?php echo e(ar((int) ($tot->u ?? 0))); ?> / <?php echo e(ar((int) ($tot->n ?? 0))); ?></div><div class="text-xs text-muted">لسه مدفعوش</div></div>
+        <div class="bg-surface rounded-tile border border-line p-3"><div class="text-xl font-bold"><?php echo e(\App\Support\Ar::num($tot->a ?? 0)); ?></div><div class="text-xs text-muted">المطلوب</div></div>
+        <div class="bg-surface rounded-tile border border-line p-3"><div class="text-xl font-bold text-green"><?php echo e(\App\Support\Ar::num($tot->p ?? 0)); ?></div><div class="text-xs text-muted">المدفوع</div></div>
+        <div class="bg-surface rounded-tile border border-line p-3"><div class="text-xl font-bold text-red"><?php echo e(\App\Support\Ar::num(($tot->a ?? 0) - ($tot->p ?? 0))); ?></div><div class="text-xs text-muted">الباقي</div></div>
+        <div class="bg-surface rounded-tile border border-line p-3"><div class="text-xl font-bold"><?php echo e(ar((int) ($tot->u ?? 0))); ?> / <?php echo e(ar((int) ($tot->n ?? 0))); ?></div><div class="text-xs text-muted">لسه مدفعوش</div></div>
     </div>
     <?php if (isset($component)) { $__componentOriginal163c8ba6efb795223894d5ffef5034f5 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal163c8ba6efb795223894d5ffef5034f5 = $attributes; } ?>

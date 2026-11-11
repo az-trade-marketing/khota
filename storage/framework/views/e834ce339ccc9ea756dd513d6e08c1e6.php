@@ -27,5 +27,5 @@ foreach ($attributes->all() as $__key => $__value) {
 }
 
 unset($__defined_vars, $__key, $__value); ?>
-<button type="button" <?php echo e($attributes->merge(['class' => 'min-h-[36px] px-3 rounded-full text-[13px] font-bold border-[1.5px] '.($on ? 'bg-deep border-deep text-paper' : 'bg-white border-pill-line text-ink')])); ?> aria-pressed="<?php echo e($on ? 'true' : 'false'); ?>"><?php echo e($slot); ?></button>
+<button type="button" <?php echo e($attributes->merge(['class' => 'min-h-[36px] px-3 rounded-full text-[13px] font-bold border-[1.5px] '.($on ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line text-ink')])); ?> aria-pressed="<?php echo e($on ? 'true' : 'false'); ?>"><?php echo e($slot); ?></button>
 <?php /**PATH /home/test.khota.app/app/resources/views/components/pill.blade.php ENDPATH**/ ?>

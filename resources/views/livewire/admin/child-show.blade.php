@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div class="flex items-center">
-        <span class="w-12 h-12 rounded-full bg-gold text-deep flex items-center justify-center font-bold text-xl ml-3">{{ $child->initial() }}</span>
+        <span class="w-12 h-12 rounded-full bg-gold text-on-gold flex items-center justify-center font-bold text-xl ml-3">{{ $child->initial() }}</span>
         <div class="flex-1"><div class="text-lg font-bold">{{ $child->name }}</div><div class="text-sm text-muted"><span dir="ltr">{{ $child->code }}</span> · {{ $child->subtitle() }}</div></div>
         <x-btn variant="outline" :href="route('admin.children')">رجوع</x-btn>
     </div>
@@ -12,18 +12,18 @@
                 <div class="grid grid-cols-2 gap-3">
                     <x-input type="date" label="تاريخ الميلاد" model="f.birth_date" />
                     <div><label class="block text-sm font-bold mb-1" for="sg">النوع</label>
-                        <select id="sg" wire:model="f.gender" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3"><option value="boy">ولد</option><option value="girl">بنت</option></select></div>
+                        <select id="sg" wire:model="f.gender" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"><option value="boy">ولد</option><option value="girl">بنت</option></select></div>
                 </div>
                 <div><div class="text-sm font-bold mb-1">الحلقة</div><x-searchable-select wire:model="f.halaqa_id" :options="$halaqat" placeholder="بدون حلقة (مع الأسرة)" />
                     <div class="text-xs text-muted mt-1">نقل الطفل بيحتفظ بكل تاريخه، والمحفظ القديم بيفقد الوصول فورًا.</div></div>
                 <div class="grid grid-cols-2 gap-3">
                     <x-input type="date" label="تاريخ الانضمام" model="f.joined_at" />
                     <div><label class="block text-sm font-bold mb-1" for="st">الحالة</label>
-                        <select id="st" wire:model="f.status" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3">@foreach (\App\Models\Child::STATUSES as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
+                        <select id="st" wire:model="f.status" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3">@foreach (\App\Models\Child::STATUSES as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div><label class="block text-sm font-bold mb-1" for="pdir">اتجاه الحفظ</label>
-                        <select id="pdir" wire:model="f.plan_direction" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3"><option value="">افتراضي الدار</option><option value="backward">من الناس للبقرة</option><option value="forward">من الفاتحة للأمام</option></select></div>
+                        <select id="pdir" wire:model="f.plan_direction" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"><option value="">افتراضي الدار</option><option value="backward">من الناس للبقرة</option><option value="forward">من الفاتحة للأمام</option></select></div>
                     <x-input type="number" label="مراجعة بعيدة يوميًا (فاضي = افتراضي)" model="f.far_review_daily" />
                 </div>
                 <div><label class="block text-sm font-bold mb-1" for="nt">ملاحظات</label><textarea id="nt" wire:model="f.notes" rows="2" class="w-full rounded-btn border border-pill-line px-3 py-2"></textarea></div>
@@ -39,7 +39,7 @@
                             <div class="flex-1"><div class="font-bold">{{ $gu->name }} @if ($gu->pivot->is_primary)<span class="text-xs text-muted">(أساسي)</span>@endif</div>
                                 <div class="text-xs text-muted" dir="ltr" style="text-align: right">{{ \App\Support\Ar::digits($gu->mobile) }}</div></div>
                             @can('guardians.manage')
-                                <button type="button" wire:click="toggleFamilyTeacher({{ $gu->id }})" class="min-h-[36px] px-3 rounded-full text-xs font-bold border-[1.5px] {{ $gu->pivot->family_teacher ? 'bg-deep border-deep text-paper' : 'border-pill-line' }}" aria-pressed="{{ $gu->pivot->family_teacher ? 'true' : 'false' }}">وضع الأسرة</button>
+                                <button type="button" wire:click="toggleFamilyTeacher({{ $gu->id }})" class="min-h-[36px] px-3 rounded-full text-xs font-bold border-[1.5px] {{ $gu->pivot->family_teacher ? 'bg-deep border-deep text-on-deep' : 'border-pill-line' }}" aria-pressed="{{ $gu->pivot->family_teacher ? 'true' : 'false' }}">وضع الأسرة</button>
                                 <button type="button" wire:click="unlink({{ $gu->id }})" class="mr-2 text-red text-sm min-h-[36px] px-2">فك الربط</button>
                             @endcan
                         </div>
@@ -62,7 +62,7 @@
                     @endif
                     <div class="grid grid-cols-2 gap-3 items-end">
                         <div><label class="block text-sm font-bold mb-1" for="rel">صلة القرابة</label>
-                            <select id="rel" wire:model="g.relation" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-white px-3"><option value="father">أب</option><option value="mother">أم</option><option value="guardian">ولي أمر</option><option value="other">أخرى</option></select></div>
+                            <select id="rel" wire:model="g.relation" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"><option value="father">أب</option><option value="mother">أم</option><option value="guardian">ولي أمر</option><option value="other">أخرى</option></select></div>
                         <label class="flex items-center min-h-[44px] text-sm"><input type="checkbox" wire:model="g.family_teacher" class="w-5 h-5 ml-2"> هو المحفظ في البيت</label>
                     </div>
                     <x-btn type="submit" variant="outline">ربط</x-btn>

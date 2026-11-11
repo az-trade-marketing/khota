@@ -1,15 +1,15 @@
 <div class="space-y-4">
     <div class="flex flex-wrap items-end -m-1">
-        <div class="m-1"><label class="block text-sm font-bold mb-1" for="fp">الشهر</label><input id="fp" type="month" wire:model.live="period" class="min-h-[44px] rounded-btn border border-pill-line bg-white px-3"></div>
+        <div class="m-1"><label class="block text-sm font-bold mb-1" for="fp">الشهر</label><input id="fp" type="month" wire:model.live="period" class="min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"></div>
         <div class="m-1 flex"><x-pill :on="$show === 'all'" wire:click="$set('show', 'all')" class="ml-1">الكل</x-pill><x-pill :on="$show === 'unpaid'" wire:click="$set('show', 'unpaid')">اللي لسه مدفعش</x-pill></div>
         <div class="m-1 flex items-end"><x-input type="number" label="الاشتراك الشهري (جنيه)" model="defaultAmount" class="w-44" /><x-btn class="mr-2" wire:click="generate">اعمل رسوم الشهر</x-btn></div>
     </div>
     <x-field-error name="defaultAmount" />
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-tile border border-line p-3"><div class="text-xl font-bold">{{ \App\Support\Ar::num($tot->a ?? 0) }}</div><div class="text-xs text-muted">المطلوب</div></div>
-        <div class="bg-white rounded-tile border border-line p-3"><div class="text-xl font-bold text-green">{{ \App\Support\Ar::num($tot->p ?? 0) }}</div><div class="text-xs text-muted">المدفوع</div></div>
-        <div class="bg-white rounded-tile border border-line p-3"><div class="text-xl font-bold text-red">{{ \App\Support\Ar::num(($tot->a ?? 0) - ($tot->p ?? 0)) }}</div><div class="text-xs text-muted">الباقي</div></div>
-        <div class="bg-white rounded-tile border border-line p-3"><div class="text-xl font-bold">{{ ar((int) ($tot->u ?? 0)) }} / {{ ar((int) ($tot->n ?? 0)) }}</div><div class="text-xs text-muted">لسه مدفعوش</div></div>
+        <div class="bg-surface rounded-tile border border-line p-3"><div class="text-xl font-bold">{{ \App\Support\Ar::num($tot->a ?? 0) }}</div><div class="text-xs text-muted">المطلوب</div></div>
+        <div class="bg-surface rounded-tile border border-line p-3"><div class="text-xl font-bold text-green">{{ \App\Support\Ar::num($tot->p ?? 0) }}</div><div class="text-xs text-muted">المدفوع</div></div>
+        <div class="bg-surface rounded-tile border border-line p-3"><div class="text-xl font-bold text-red">{{ \App\Support\Ar::num(($tot->a ?? 0) - ($tot->p ?? 0)) }}</div><div class="text-xs text-muted">الباقي</div></div>
+        <div class="bg-surface rounded-tile border border-line p-3"><div class="text-xl font-bold">{{ ar((int) ($tot->u ?? 0)) }} / {{ ar((int) ($tot->n ?? 0)) }}</div><div class="text-xs text-muted">لسه مدفعوش</div></div>
     </div>
     <x-table>
         <thead class="bg-paper text-muted"><tr><th class="text-right p-3">الطفل</th><th class="text-right p-3">الحلقة</th><th class="text-right p-3">المطلوب</th><th class="text-right p-3">المدفوع</th><th class="text-right p-3">الطريقة</th><th class="text-right p-3">الإيصال</th><th class="p-3"></th></tr></thead>

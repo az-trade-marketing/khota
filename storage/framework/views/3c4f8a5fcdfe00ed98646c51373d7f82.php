@@ -1,6 +1,6 @@
 <div class="space-y-3">
-    <a href="<?php echo e(route('app.map', [$child, 'filter' => 'all', 's' => $surah])); ?>" class="text-sm text-deep font-bold">→ رجوع لخريطة السور</a>
-    <div class="bg-white rounded-t-2xl rounded-b-card border border-line p-4 space-y-3">
+    <a href="<?php echo e(route('app.map', [$child, 'filter' => 'all', 's' => $surah])); ?>" class="text-sm text-accent font-bold">→ رجوع لخريطة السور</a>
+    <div class="bg-surface rounded-t-2xl rounded-b-card border border-line p-4 space-y-3">
         <div class="w-10 h-1.5 bg-line rounded-full mx-auto -mt-1"></div>
         <h1 class="text-lg font-bold"><?php echo e($ayah ? 'قسّم الآية '.ar($ayah) : 'قسّم آية'); ?> <span class="text-sm text-muted font-normal">· سورة <?php echo e($name); ?></span></h1>
 
@@ -44,7 +44,7 @@
                     sizes() { const b = [0].concat(this.cuts, [this.n]); const out = []; for (let i = 1; i < b.length; i++) out.push(b[i] - b[i - 1]); return out },
                     valid() { return this.sizes().every(s => s >= this.min) },
                  }">
-                <div class="font-quran text-[22px] leading-[2.3] text-ink" dir="rtl">
+                <div class="font-quran text-[22px] leading-[2.3] text-quran" dir="rtl">
                     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $words; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $i => $w): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                         <span class="inline rounded px-0.5" :class="part(<?php echo e($w->word_no); ?>) % 2 ? 'bg-gold-soft' : 'bg-mint'"><?php echo e($w->text); ?></span><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($i < count($words) - 1): ?><button type="button"
                             class="inline-block align-middle w-7 h-9 mx-0 relative" x-on:click="toggle(<?php echo e($w->word_no); ?>)"
@@ -55,7 +55,7 @@
                 </div>
                 <div class="flex flex-wrap mt-2 -m-[3px] text-xs">
                     <template x-for="(s, i) in sizes()" :key="i">
-                        <span class="m-[3px] rounded-full px-2 py-0.5 font-bold" :class="i % 2 ? 'bg-gold-soft text-gold-ink' : 'bg-mint text-deep'" x-text="'جزء ' + window.khotaDigits(i + 1) + ' · ' + window.khotaDigits(s) + ' كلمة'"></span>
+                        <span class="m-[3px] rounded-full px-2 py-0.5 font-bold" :class="i % 2 ? 'bg-gold-soft text-gold-ink' : 'bg-mint text-accent'" x-text="'جزء ' + window.khotaDigits(i + 1) + ' · ' + window.khotaDigits(s) + ' كلمة'"></span>
                     </template>
                 </div>
                 <div x-show="!valid()" class="text-xs text-red mt-1">كل جزء لازم يبقى <?php echo e(ar($minPart)); ?> كلمات على الأقل.</div>
