@@ -13,6 +13,23 @@ function uuid() {
 }
 
 window.khotaTasmee = (cfg) => ({
+    // UPDATE-01 W12 guided flow: 2 = هيسمّع إيه، 3 = اسمع وعلّم الأخطاء، 4 = النتيجة والحفظ
+    st: cfg.prefilled ? 3 : 2,
+    hint: (() => { try { return !localStorage.getItem('khota-tasmee-hint'); } catch (e) { return false; } })(),
+    draftKey: 'khota-tasmee-draft:' + cfg.child + ':' + cfg.surah + ':' + cfg.from + '-' + cfg.to,
+    init() {
+        try {
+            const d = JSON.parse(localStorage.getItem(this.draftKey) || 'null');
+            if (d && Date.now() - d.at < 12 * 3600 * 1000) { this.errs = d.errs || []; this.adj = d.adj || 0; this.notes = d.notes || ''; this.kind = d.kind || this.kind; this.restored = this.errs.length > 0; }
+        } catch (e) { /* ignore */ }
+        this.$watch('errs', () => this.saveDraft()); this.$watch('adj', () => this.saveDraft()); this.$watch('notes', () => this.saveDraft()); this.$watch('kind', () => this.saveDraft());
+    },
+    restored: false,
+    kinds: cfg.kinds || {},
+    icon(n) { return ({ 'نسيان': '✕', 'تردد': '…', 'لحن جلي': '!', 'لحن خفي': '٭', 'تنبيه': '•' })[n] || '•'; },
+    saveDraft() { if (this.saved) return; try { localStorage.setItem(this.draftKey, JSON.stringify({ at: Date.now(), errs: this.errs, adj: this.adj, notes: this.notes, kind: this.kind })); } catch (e) { /* full */ } },
+    dropDraft() { try { localStorage.removeItem(this.draftKey); } catch (e) { /* ignore */ } },
+    hideHint() { this.hint = false; try { localStorage.setItem('khota-tasmee-hint', '1'); } catch (e) { /* ignore */ } },
     cfg, sel: -1, errs: [], adj: 0, reason: '', note: '', notes: '', kind: cfg.kind || 'new',
     expanded: -1, word: null, saved: null, busy: false, queued: false, msg: '', uuid: uuid(),
     ar,
@@ -26,6 +43,7 @@ window.khotaTasmee = (cfg) => ({
     longPress(i) { this.sel = i; this.expanded = this.expanded === i ? -1 : i; this.word = null; },
     pickWord(i, k) { this.sel = i; this.word = k; },
     add(t) {
+        if (this.hint) this.hideHint();
         const i = this.sel < 0 ? 0 : this.sel; const b = this.cfg.blocks[i];
         // a part block always carries a word (its first word unless a word was picked) — every error has a part
         const w = this.word !== null ? b.wf + this.word : (b.part ? b.wf : null);
@@ -68,6 +86,7 @@ window.khotaTasmee = (cfg) => ({
             await enqueue({ uuid: this.uuid, url: this.cfg.saveUrl, body }).catch(() => {});
             this.queued = true; this.saved = { queued: true };
         }
+        this.dropDraft();
         this.busy = false;
     },
     async adjustSaved() {
@@ -76,5 +95,5 @@ window.khotaTasmee = (cfg) => ({
         if (r && !r.ok) { const j = await r.json().catch(() => ({})); this.msg = (j.errors && Object.values(j.errors)[0][0]) || 'التعديل مش مسموح.'; }
         else if (r) { this.saved = await r.json(); }
     },
-    again() { this.errs = []; this.adj = 0; this.reason = ''; this.note = ''; this.notes = ''; this.saved = null; this.queued = false; this.sel = -1; this.uuid = uuid(); flush(); },
+    again() { this.errs = []; this.adj = 0; this.reason = ''; this.note = ''; this.notes = ''; this.saved = null; this.queued = false; this.sel = -1; this.uuid = uuid(); this.st = 3; flush(); },
 });

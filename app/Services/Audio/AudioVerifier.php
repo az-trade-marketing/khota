@@ -45,6 +45,21 @@ class AudioVerifier
         return (int) round(filesize($file) * 8 / ((int) $m[1] * 1000) * 1000);
     }
 
+    /** Real duration by decoding the whole file (slow; only used to confirm a mismatch). */
+    public static function decodeMs(string $file): ?int
+    {
+        $p = new Process([config('khota.ffmpeg'), '-v', 'error', '-i', $file, '-f', 'null', '-', '-stats']);
+        $p->setTimeout(120);
+        $p->run();
+        preg_match_all('/time=(\d+):(\d+):([\d.]+)/', $p->getErrorOutput(), $m, PREG_SET_ORDER);
+        if (! $p->isSuccessful() || ! $m) {
+            return null;
+        }
+        $t = end($m);
+
+        return (int) round(((int) $t[1] * 3600 + (int) $t[2] * 60 + (float) $t[3]) * 1000);
+    }
+
     /** ffprobe many files in parallel → path => duration ms (null = does not decode). */
     public static function probe(array $files, int $n = 4): array
     {
@@ -118,6 +133,10 @@ class AudioVerifier
                     $broken[$k] = "$q implausibly short ($d ms)";
                 } elseif (! collect($cands)->contains(fn ($c) => abs($d - $c) <= 0.05 * $c + 60)) {
                     $real = is_file($src) ? (self::probe([$src])[$src] ?? null) : null;
+                    if ($real !== null && abs($d - $real) > 0.05 * $real + 60) {
+                        // header-based estimates are wrong for VBR / mislabelled-bitrate sources: decode fully for the truth
+                        $real = self::decodeMs($src) ?? $real;
+                    }
                     if ($real === null || abs($d - $real) > 0.05 * $real + 60) {
                         $broken[$k] = "$q duration $d ms vs source ".($real ?? 'n/a').' ms';
                     }

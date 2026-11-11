@@ -21,11 +21,23 @@ class TasmeeController extends Controller
     public function show(Request $request, Child $child, QuranRepo $quran, SegmentationService $seg, RecitationService $rec)
     {
         abort_unless($request->user()->can('teach', $child), 403);
-        $surah = max(1, min(114, (int) $request->query('surah', $request->user()->pref('tasmee_surah', 114))));
+        // UPDATE-01 W12: no range given → pre-fill from today's plan (new, then near, then far)
+        $plan = app(\App\Services\Plan\PlanService::class)->today($child);
+        $queue = array_values(array_filter(array_merge(
+            $plan['new'] ? [$plan['new'] + ['kind' => 'new']] : [],
+            array_map(fn ($x) => $x + ['kind' => 'near_review'], $plan['near']),
+            array_map(fn ($x) => $x + ['kind' => 'far_review'], $plan['far']),
+        )));
+        $fromPlan = false;
+        if (! $request->query('surah') && $queue) {
+            $request->merge(['surah' => $queue[0]['surah'], 'from' => $queue[0]['from'], 'to' => $queue[0]['to'], 'kind' => $queue[0]['kind']]);
+            $fromPlan = true;
+        }
+        $surah = max(1, min(114, (int) $request->query('surah', $request->input('surah', $request->user()->pref('tasmee_surah', 114)))));
         $segments = $seg->segments($child, $surah);
         $count = $quran->ayatCount($surah);
-        $from = max(1, min($count, (int) $request->query('from', 0) ?: 1));
-        $to = (int) $request->query('to', 0);
+        $from = max(1, min($count, (int) $request->input('from', 0) ?: 1));
+        $to = (int) $request->input('to', 0);
         if (! $to) {
             $s = $segments->first(fn ($x) => $x->ayah_from <= $from && $x->ayah_to >= $from);
             $to = $s ? $s->ayah_to : $count;
@@ -70,10 +82,15 @@ class TasmeeController extends Controller
                 'grades' => GradeScale::orderByDesc('min_score')->get(['name_ar', 'min_score'])->map(fn ($g) => [$g->name_ar, (float) $g->min_score])->values(),
                 'limit' => $limit, 'reasons' => self::REASONS,
                 'saveUrl' => route('app.tasmee.store', $child), 'adjustUrl' => url('/app/recitations/__ID__/adjust'),
-                'kind' => $request->query('kind', 'new'),
+                'kind' => $request->input('kind', 'new'),
                 'recording' => $recording?->id,
+                'prefilled' => (bool) ($fromPlan || $request->query('surah')),
+                'kinds' => \App\Models\Recitation::KINDS,
             ],
             'recordingUrl' => $recording?->signedUrl(),
+            'prefilled' => $fromPlan || $request->query('surah'),
+            // «سمّع اللي بعده»: the next plan item after this range
+            'nextUrl' => ($nx = collect($queue)->first(fn ($x) => ! ($x['surah'] === $surah && $x['from'] === $from))) ? route('app.tasmee', [$child, 'surah' => $nx['surah'], 'from' => $nx['from'], 'to' => $nx['to'], 'kind' => $nx['kind']]) : null,
             'surahs' => collect($quran->surahs())->map(fn ($s) => ['n' => (int) $s['id'], 'name' => $s['name_ar'], 'ayat' => (int) $s['ayat_count']])->values(),
         ]);
     }
