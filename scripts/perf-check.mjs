@@ -36,7 +36,7 @@ function credentials(role) {
     const f = path.join(ROOT, 'ACCOUNTS-STAGING.txt');
     if (!fs.existsSync(f)) return null;
     for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
-        const m = line.match(/role:\s*(\S+)\s*\|\s*login:\s*(\S+)\s*\|\s*password:\s*(\S+)/);
+        const m = line.match(/role:\s*(\S+)\s*\|.*?login:\s*(\S+)\s*\|\s*password:\s*(\S+)/);
         if (m && m[1] === role) return { login: m[2], password: m[3] };
     }
     return null;

@@ -12,7 +12,7 @@ const widths = (opt.w || '390,1440').split(',').map(Number);
 function cred(role) {
   const lines = fs.readFileSync(new URL('../ACCOUNTS-STAGING.txt', import.meta.url), 'utf8').split('\n');
   for (const l of lines) {
-    const m = l.match(/role:\s*(\S+)\s*\|\s*login:\s*(\S+)\s*\|\s*password:\s*(\S+)/);
+    const m = l.match(/role:\s*(\S+)\s*\|.*?login:\s*(\S+)\s*\|\s*password:\s*(\S+)/);
     if (m && m[1] === role && (!opt.name || l.includes(opt.name))) return { login: m[2], password: m[3] };
   }
   throw new Error('no account for ' + role);

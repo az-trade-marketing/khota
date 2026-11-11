@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 2026-11-11 (UPDATE-02)
+- W1 the six real accounts first: `khota:onboard-group` (idempotent, temp password 14 d, forced change, protected), «+ أضف طفل» (age → approx birth, PIN + wa.me), «حافظ إيه قبل كده؟» prior balance (no achievement/badges, counts for retention/goal, plan continues), protected-group guard (all seeders blind, writes throw), `khota:export-group` / `khota:import-group` (dry-run, ids remapped) + nightly protected-group archive.
+- W2 groups (أسرة / مسجد / دار) = permission teams: active group + switcher, isolation scope, sub-groups with responsible people, one child record shared across groups, per-group goals/plans/evaluations/reports/rubric/deed items/settings, multi-membership without cross-group password resets, owner «المجموعات». Staging data moved: «دار النور» (demo), «عائلة عادل» (protected), TEST-W1.
+- W3 public «اطلب مجموعة» (honeypot, rate limits) with owner approve/reject + wa.me replies, per-group recording quota (2 GB) + upload rate limit, owner «استهلاك السيرفر» + 80 % disk alert, fees module removed, platform settings owner-only.
+- W4 route crawler per role per group (cross-group 404/403, no leaks), perf gate green, UPDATE-01 flows re-checked.
+
 ## 1.1.1 — 2026-11-11 (HOTFIX-01)
 - Login: password input normalised (Arabic-Indic digits → Western, trim, bidi marks stripped) — raw input still tried first. Same rule when setting a password (invite / change).
 - `khota:demo-accounts --rotate`: phone-friendly passwords (lowercase + digits, no look-alikes), password last on each line, atomic write in one transaction. Demo accounts re-rotated; Playwright proof that every account logs in (`scripts/e2e-login-all.mjs`).

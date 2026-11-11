@@ -1,0 +1,170 @@
+{
+  "base": "https://test.khota.app",
+  "at": "2026-11-11T13:57:01.884Z",
+  "results": [
+    {
+      "name": "login",
+      "path": "/login",
+      "role": "guest",
+      "kind": "guest",
+      "status": 200,
+      "html": 4739,
+      "css": 6065,
+      "js": 0,
+      "fontMax": 55729,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51699",
+        "ibm-plex-sans-arabic-600.woff2:55729"
+      ],
+      "imgs": 0,
+      "requests": 4,
+      "dom": 99,
+      "ttiMs": 3937,
+      "finalUrl": "https://test.khota.app/login",
+      "ttfb": 48,
+      "fails": []
+    },
+    {
+      "name": "kid-login",
+      "path": "/kid",
+      "role": "guest",
+      "kind": "guest",
+      "status": 200,
+      "html": 4609,
+      "css": 5983,
+      "js": 0,
+      "fontMax": 56019,
+      "fonts": [
+        "ibm-plex-sans-arabic-400.woff2:51745",
+        "ibm-plex-sans-arabic-600.woff2:56019"
+      ],
+      "imgs": 0,
+      "requests": 4,
+      "dom": 95,
+      "ttiMs": 3796,
+      "finalUrl": "https://test.khota.app/kid",
+      "ttfb": 74,
+      "fails": []
+    },
+    {
+      "name": "parent-home",
+      "path": "/parent",
+      "error": "Error: no credentials for role parent",
+      "fails": [
+        "Error: no credentials for role parent"
+      ]
+    },
+    {
+      "name": "admin-children",
+      "path": "/admin/children",
+      "error": "Error: no credentials for role admin",
+      "fails": [
+        "Error: no credentials for role admin"
+      ]
+    },
+    {
+      "name": "map-j30",
+      "path": "/app",
+      "error": "Error: no credentials for role teacher",
+      "fails": [
+        "Error: no credentials for role teacher"
+      ]
+    },
+    {
+      "name": "mushaf-baqarah",
+      "path": "/app/1/mushaf?surah=2",
+      "error": "Error: no credentials for role parent",
+      "fails": [
+        "Error: no credentials for role parent"
+      ]
+    },
+    {
+      "name": "mushaf-page562",
+      "path": "/app/1/mushaf?mode=page&page=562",
+      "error": "Error: no credentials for role parent",
+      "fails": [
+        "Error: no credentials for role parent"
+      ]
+    },
+    {
+      "name": "tasmee",
+      "path": "/app/1/tasmee?surah=67&from=1&to=10",
+      "error": "Error: no credentials for role parent",
+      "fails": [
+        "Error: no credentials for role parent"
+      ]
+    },
+    {
+      "name": "plan",
+      "path": "/app/1/plan",
+      "error": "Error: no credentials for role parent",
+      "fails": [
+        "Error: no credentials for role parent"
+      ]
+    },
+    {
+      "name": "attendance",
+      "path": "/attendance/1",
+      "error": "Error: no credentials for role teacher",
+      "fails": [
+        "Error: no credentials for role teacher"
+      ]
+    },
+    {
+      "name": "admin-adjusted",
+      "path": "/admin/adjusted",
+      "error": "Error: no credentials for role admin",
+      "fails": [
+        "Error: no credentials for role admin"
+      ]
+    },
+    {
+      "name": "eval",
+      "path": "/app/1/evaluation?period=2026-10",
+      "error": "Error: no credentials for role parent",
+      "fails": [
+        "Error: no credentials for role parent"
+      ]
+    },
+    {
+      "name": "admin-dashboard",
+      "path": "/admin",
+      "error": "Error: no credentials for role admin",
+      "fails": [
+        "Error: no credentials for role admin"
+      ]
+    },
+    {
+      "name": "admin-evaluations",
+      "path": "/admin/evaluations",
+      "error": "Error: no credentials for role admin",
+      "fails": [
+        "Error: no credentials for role admin"
+      ]
+    },
+    {
+      "name": "kid-garden",
+      "path": "/kid/home/garden",
+      "error": "Error: no credentials for role child",
+      "fails": [
+        "Error: no credentials for role child"
+      ]
+    },
+    {
+      "name": "kid-mushaf",
+      "path": "/kid/home/mushaf?surah=112",
+      "error": "Error: no credentials for role child",
+      "fails": [
+        "Error: no credentials for role child"
+      ]
+    },
+    {
+      "name": "weekly-reports",
+      "path": "/app/1/reports",
+      "error": "Error: no credentials for role parent",
+      "fails": [
+        "Error: no credentials for role parent"
+      ]
+    }
+  ]
+}

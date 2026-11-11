@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-11T13:49:07.676Z",
+  "at": "2026-11-11T13:51:41.477Z",
   "base": "https://test.khota.app",
   "accounts": 28,
   "byRole": {
@@ -9,7 +9,7 @@
     "parent": 22,
     "child": 1
   },
-  "failed": 1,
+  "failed": 0,
   "results": [
     {
       "role": "admin",
@@ -92,8 +92,8 @@
       "role": "parent",
       "login": "01099910006",
       "variant": "as-written",
-      "path": "error: page.fill: Timeout 30000ms exceeded.",
-      "ok": false
+      "path": "/parent (200)",
+      "ok": true
     },
     {
       "role": "parent",

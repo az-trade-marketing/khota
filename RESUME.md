@@ -1,14 +1,11 @@
 # RESUME
 
-**DO THIS NOW:** execute docs/inbox/UPDATE-02.md items W0→W5 in order (read docs/inbox/update-02-ref/ too; member list in /home/nasser/.secrets/khota-onboard.env — never copy it anywhere). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Commit+push per item. After W1 write HANDOVER-UPDATE-02-EARLY.md + UPDATE02_EARLY.flag and continue. When W5 is done: HANDOVER-UPDATE-02.md, VERSION 1.2.0, tag, rewrite this file, recreate ALL_DONE.flag.
-
-PROGRESS UPDATE-02: W0 done (d5e786e) · W1 done (a34c463; real group onboarded, UPDATE02_EARLY.flag) · NEXT: W2 groups.
+**ACTIVE INSTRUCTION:** TERMINAL — v1.2.0 released (UPDATE-02 W0–W5 done), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Never run artisan optimize/config:cache on staging. Never type Quran text. Never log in as the real «عائلة عادل» accounts in automated tests (use TEST- clones: `php artisan khota:onboard-group --clones=3 --group=TEST-W1 --out=storage/app/private/e2e/onboard-w1.json`).
 
 ---
 
 # RESUME.md — Khota autopilot state
 
-**ACTIVE INSTRUCTION:** TERMINAL — v1.1.0 released (UPDATE-01 W0–W13 done), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Never run artisan optimize/config:cache on staging. Never type Quran text.
 
 ## State
 - 2026-11-10: kickoff run. Machine IP verified 209.74.95.30. State files created.
@@ -18,6 +15,11 @@ PROGRESS UPDATE-02: W0 done (d5e786e) · W1 done (a34c463; real group onboarded,
 - Phase 3 DONE → MILESTONE_3.flag, v0.4.0. Demo history seeded (2766 recitations); evaluations 2026-08..11 calculated.
 - Phase 4 DONE → MILESTONE_4.flag, v0.5.0. PDF evidence: `php artisan khota:render-pdfs /tmp --period=YYYY-MM` then pdftoppm.
 - Phase 5 DONE → MILESTONE_5.flag, HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag (2026-11-10).
+- UPDATE-02 DONE (2026-11-11) → HANDOVER-UPDATE-02-EARLY.md (+ UPDATE02_EARLY.flag) and HANDOVER-UPDATE-02.md, VERSION 1.2.0, tag v1.2.0, ALL_DONE.flag. Staging only.
+  Groups = spatie permission teams (team 0 = platform owner). Groups on staging: 1 «دار النور» (demo), 2 TEST-W1 (throw-away clones), 3 «عائلة عادل» (protected; 6 real members from /home/nasser/.secrets/khota-onboard.env, never copy it).
+  Proofs: e2e-login-all (32/32, paced for the login throttle), e2e-onboard-w1 (38/38), e2e-shots-w2 (needs a TEMPORARY owner — create/delete, never Nasser's), Pest 119 incl. W4 crawler per role per group + protected-seeder test (~220 s), perf gate green.
+  Nightly 03:40 `khota:export-group --protected` → storage/backups/groups (keep 14). Hourly `khota:disk-check`. Migrations before MySQL-only DDL: rehearse on a dump copy (W2 incident in DECISIONS).
+  Open (Nasser): go-live + move/delete «عائلة عادل» (`khota:export-group 3` here → `khota:import-group <file>` dry-run then `--commit` on production).
 - HOTFIX-01 DONE (2026-11-11) → login fix, VERSION 1.1.1, HOTFIX-01.md, demo accounts re-rotated; proof `node scripts/e2e-login-all.mjs`.
 - UPDATE-01 DONE (2026-11-11) → HANDOVER-UPDATE-01.md, VERSION 1.1.0, tag v1.1.0 (pushed), ALL_DONE.flag. Staging only; production still parked (go-live: GO_LIVE=yes bash scripts/deploy-live.sh v1.1.0).
   Evidence: DECISIONS.md (W2 e2e 8/8 both orders, W3 delete→repair + Slow-3G resilience, W4 follow 4/4, W12 audit + tap counts); docs/evidence/update-01/.

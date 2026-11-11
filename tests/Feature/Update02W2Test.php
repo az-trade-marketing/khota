@@ -5,10 +5,8 @@ use App\Livewire\Admin\Groups;
 use App\Livewire\Admin\Rubric;
 use App\Livewire\Admin\Users;
 use App\Models\Child;
-use App\Models\Consent;
 use App\Models\Goal;
 use App\Models\Group;
-use App\Models\Halaqa;
 use App\Models\Segment;
 use App\Models\User;
 use App\Services\Eval\EvaluationService;
@@ -23,30 +21,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\Support\World;
-
-/** A second group (mosque) with its own manager, teacher, parent and child. */
-function secondGroup(World $w): array
-{
-    $g = Group::create(['type' => 'mosque', 'name' => 'مسجد التقوى']);
-
-    return GroupContext::run($g->id, function () use ($g) {
-        $mk = function (string $n, string $m, string $role) {
-            $u = User::create(['name' => $n, 'mobile' => $m, 'password' => 'secret123']);
-            $u->assignRole($role);
-
-            return $u;
-        };
-        $mgr = $mk('مسؤول المسجد', '01077700001', 'admin');
-        $t = $mk('محفظ المسجد', '01077700002', 'teacher');
-        $p = $mk('ولي أمر المسجد', '01077700003', 'parent');
-        $h = Halaqa::create(['name' => 'حلقة العصر', 'teacher_id' => $t->id, 'schedule' => ['days' => [0, 2]]]);
-        $c = Child::create(['name' => 'زياد', 'birth_date' => now()->subYears(10), 'halaqa_id' => $h->id]);
-        $c->guardians()->attach($p->id, ['relation' => 'father', 'is_primary' => true, 'family_teacher' => false]);
-        Consent::create(['user_id' => $p->id, 'child_id' => $c->id, 'policy_version' => (string) app(Settings::class)->get('policy_version'), 'accepted_at' => now()]);
-
-        return compact('g', 'mgr', 't', 'p', 'h', 'c');
-    });
-}
 
 test('cross-group isolation per role: every role of group A gets 404 on group B children/halaqat, and B never sees A', function () {
     World::quran();
