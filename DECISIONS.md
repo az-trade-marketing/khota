@@ -119,3 +119,10 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
 - Resilience e2e (scripts/e2e-audio-resilience.mjs husary 97, Slow 3G 400 ms / 400 kbps): injected 97:2 → 403, 97:3 → 500, 97:4 → no answer (25 s stall timeout); played 97:1…97:5 in order, visibleErrors [] → PASS.
 - Verifier fix: when the source's ffprobe (header-based) duration disagrees, the source is fully decoded before declaring a mismatch (VBR / mislabelled-bitrate sources: ajmi 37:20 header 6.24 s vs real 7.81 s; afasy 59:14 is 192 kbps in a "128kbps" folder). The earlier "broken" rows for those two were false positives from the old code.
 - Repairs from the source's alternate folder (ketaballah.net, same reciter): ajmi 33:50, 74:40 (corrupt), 29:29, 34:29, 37:20 (truncated at the primary source); afasy 59:14 re-fetched.
+
+## 2026-11-11 — UPDATE-01 W13 release checks (v1.1.0)
+- Pest 90/90, node tests 4/4, eslint + stylelint clean, perf gate GREEN (18 screens, 360 px, 3G-ish, CPU ×4).
+- Grown screens vs v1.0.0 (gzip, all still far inside the binding budget): JS +0.9–1.3 KB everywhere (player singleton, tour, help); CSS 4.9 → 5.7 KB (theme variables); HTML biggest growth kid-garden 6.7 → 10.2 KB (deeds card), kid-mushaf 9.1 → 12.9 KB and mushaf-page562 11.5 → 14.8 KB (page header/footer, follow button) — budget 40 KB; DOM max 659 (map) — budget 1,200 (1,800 Mushaf).
+- One perf run showed kid-garden TTFB 412 ms while two audio-verify jobs were running; the next two runs 200 ms → treated as load noise.
+- stylelint `plugin/no-unsupported-browser-features` flagged `:root:not([data-theme='light'])` (W11) as a :not() selector list: it is one simple selector (CSS3, Chrome 1+) → justified inline disable. It had been failing since W11 (missed then; caught here).
+- Also missed earlier, caught at release: compiled views + Excel temp exports were tracked in git since the scaffold (fixed in 010634c, see above).

@@ -34,6 +34,7 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
+  /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- one simple selector inside :not() is CSS3 (Chrome 1+), not a selector list */
   :root:not([data-theme='light']) {
     --c-ink: 232 239 234;
     --c-deep: 29 94 67;
