@@ -38,7 +38,7 @@ class PdfReports
     {
         $html = view($view, $data + ['logo' => $this->logo(), 'settings' => $this->settings])->render();
         $pdf = Pdf::make($opts);
-        $pdf->SetTitle($data['docTitle'] ?? 'خُطى');
+        $pdf->SetTitle($data['docTitle'] ?? \App\Services\Brand::name());
         $pdf->WriteHTML($html);
 
         return $pdf->Output('', 'S');

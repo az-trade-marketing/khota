@@ -14,5 +14,6 @@
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </div>
     </details>
+    <div class="mt-0.5"><?php echo e(config('khota.dedication')); ?></div>
 </footer>
 <?php /**PATH /home/test.khota.app/app/resources/views/components/az-footer.blade.php ENDPATH**/ ?>

@@ -7,11 +7,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#1E6B47">
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
-    <title>بستان <?php echo e($kid?->name); ?> · خُطى</title>
+    <title>بستان <?php echo e($kid?->name); ?> · <?php echo e(\App\Services\Brand::name()); ?></title>
     <link rel="preload" href="/fonts/ibm-plex-sans-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/ibm-plex-sans-arabic-600.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="apple-touch-icon" href="<?php echo e(\App\Services\Brand::icon('apple-touch-icon')); ?>">
     <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::scriptConfig(); ?>
 
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>

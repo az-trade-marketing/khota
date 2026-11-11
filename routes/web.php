@@ -110,6 +110,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/whatsapp', Livewire\Admin\WhatsappNumbers::class)->name('whatsapp');
         Route::get('/fees', Livewire\Admin\Fees::class)->name('fees');
         Route::get('/deeds', Livewire\Admin\Deeds::class)->name('deeds');
+        Route::get('/identity', Livewire\Admin\Identity::class)->name('identity');
         Route::get('/evaluations', Livewire\Admin\Evaluations::class)->name('evaluations');
         Route::get('/attendance', Livewire\Admin\AttendanceIndex::class)->name('attendance');
         Route::get('/recordings', fn () => redirect()->route('app.recordings'))->name('recordings');

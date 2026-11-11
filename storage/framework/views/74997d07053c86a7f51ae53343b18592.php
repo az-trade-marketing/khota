@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#123B2E">
-    <title><?php echo $__env->yieldContent('title', 'خُطى'); ?> · <?php echo e($settings->get('dar_name')); ?></title>
+    <title><?php echo $__env->yieldContent('title', \App\Services\Brand::name()); ?> · <?php echo e($settings->get('dar_name')); ?></title>
     <link rel="preload" href="/fonts/ibm-plex-sans-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/ibm-plex-sans-arabic-600.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-    <link rel="icon" href="/icons/favicon-32.png" type="image/png">
+    <link rel="apple-touch-icon" href="<?php echo e(\App\Services\Brand::icon('apple-touch-icon')); ?>">
+    <link rel="icon" href="<?php echo e(\App\Services\Brand::icon('favicon-32')); ?>" type="image/png">
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css']); ?>
 </head>
 <body class="bg-paper text-ink min-h-screen flex flex-col">
@@ -39,13 +39,13 @@
 <?php $component = $__componentOriginal783aa0009ae9ff81934b2531ee6f047c; ?>
 <?php unset($__componentOriginal783aa0009ae9ff81934b2531ee6f047c); ?>
 <?php endif; ?>
-                <div class="mt-2 text-sm text-muted">حفظ القرآن خطوة بخطوة</div>
+                <div class="mt-2 text-sm text-muted"><?php echo e(\App\Services\Brand::tagline()); ?></div>
                 <div class="mt-1 text-base font-bold"><?php echo e($settings->get('dar_name')); ?></div>
             </div>
             <?php echo $__env->yieldContent('content'); ?>
         </div>
     </main>
-    <div class="text-center text-xs"><a href="<?php echo e(route('privacy')); ?>" class="text-muted underline">خصوصية بيانات الأطفال</a> · <a href="<?php echo e(route('about')); ?>" class="text-muted underline">عن خُطى</a></div>
+    <div class="text-center text-xs"><a href="<?php echo e(route('privacy')); ?>" class="text-muted underline">خصوصية بيانات الأطفال</a> · <a href="<?php echo e(route('about')); ?>" class="text-muted underline">عن <?php echo e(\App\Services\Brand::name()); ?></a></div>
     <?php if (isset($component)) { $__componentOriginalfa955b52b21425590ed53615b684bf62 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalfa955b52b21425590ed53615b684bf62 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.az-footer','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>

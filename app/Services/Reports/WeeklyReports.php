@@ -50,7 +50,7 @@ class WeeklyReports
     {
         $c = $r->child;
         $d = $r->data;
-        $lines = ['تقرير «خُطى» الأسبوعي — '.$c->name, $this->settings->get('dar_name'), ''];
+        $lines = ['تقرير «'.\App\Services\Brand::name().'» الأسبوعي — '.$c->name, $this->settings->get('dar_name'), ''];
         $lines[] = 'حفظ جديد: '.Ar::num($d['pages'], 1).' صفحة'.($d['new'] ? ' ('.implode('، ', array_slice($d['new'], 0, 4)).')' : '');
         $lines[] = 'التسميع: '.Ar::digits($d['recitations']).' مرة'.($d['avg'] !== null ? ' · المتوسط '.Ar::num($d['avg']).' من ١٠' : '');
         $lines[] = 'الخريطة: متين '.Ar::digits($d['counts']['strong']).' · يراجَع '.Ar::digits($d['counts']['review']).' · بيتنسي '.Ar::digits($d['counts']['weak']);

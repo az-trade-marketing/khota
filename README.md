@@ -1,4 +1,4 @@
-# «خُطى» Khota — handoff package (AZ For Trade & Marketing)
+# «خُطا» Khota — handoff package (AZ For Trade & Marketing)
 
 | File | Purpose |
 |---|---|

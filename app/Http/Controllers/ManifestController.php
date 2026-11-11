@@ -4,15 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Services\Settings;
 
-/** PWA manifest (name «خُطى»; dar name in description). Finalised in N4. */
+/** PWA manifest — product identity from «هوية البرنامج» (UPDATE-01 W8), Dar name in the description. */
 class ManifestController extends Controller
 {
     public function __invoke(Settings $settings)
     {
         return response()->json([
-            'name' => 'خُطى',
-            'short_name' => 'خُطى',
-            'description' => 'خُطى — حفظ القرآن خطوة بخطوة · '.$settings->get('dar_name'),
+            'name' => \App\Services\Brand::name(),
+            'short_name' => \App\Services\Brand::name(),
+            'description' => \App\Services\Brand::tagline().' · '.$settings->get('dar_name'),
             'lang' => 'ar',
             'dir' => 'rtl',
             'start_url' => '/',
@@ -21,9 +21,9 @@ class ManifestController extends Controller
             'background_color' => '#F7F5EF',
             'theme_color' => '#123B2E',
             'icons' => [
-                ['src' => '/icons/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png'],
-                ['src' => '/icons/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png'],
-                ['src' => '/icons/icon-maskable-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+                ['src' => \App\Services\Brand::icon('icon-192'), 'sizes' => '192x192', 'type' => 'image/png'],
+                ['src' => \App\Services\Brand::icon('icon-512'), 'sizes' => '512x512', 'type' => 'image/png'],
+                ['src' => \App\Services\Brand::icon('icon-maskable-512'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
             ],
             'shortcuts' => [['name' => 'تسميع', 'url' => '/app'], ['name' => 'أولادي', 'url' => '/parent']],
         ], 200, ['Content-Type' => 'application/manifest+json', 'Cache-Control' => 'public, max-age=3600'], JSON_UNESCAPED_UNICODE);

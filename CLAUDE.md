@@ -1,12 +1,12 @@
-# CLAUDE.md — «خُطى» Khota — Quran Memorization Management System (single Dar)
+# CLAUDE.md — «خُطا» Khota — Quran Memorization Management System (single Dar)
 
 Built by AZ For Trade & Marketing. Single-tenant system for ONE Quran memorization house (دار تحفيظ)
 for children. Web + PWA. Arabic-first (RTL), English optional later.
 
-**Branding:** product name «خُطى» (Latin: Khota), tagline «خُطى — حفظ القرآن خطوة بخطوة». Domain
+**Branding:** product name «خُطا» (Latin: Khota), tagline «خُطا — حفظ القرآن خطوة بخطوة». Domain
 khota.app. The Dar's own name + logo (settings) appear next to the product name in the header,
-login page, PWA splash and reports («خُطى · دار النور»). PWA name «خُطى», short_name «خُطى».
-No product logo exists yet: use a text wordmark «خُطى» in the UI font, weight 600, deep colour,
+login page, PWA splash and reports («خُطا · دار النور»). PWA name «خُطا», short_name «خُطا».
+No product logo exists yet: use a text wordmark «خُطا» in the UI font, weight 600, deep colour,
 with a small footsteps icon (inline SVG) — Nasser may replace it later via settings.
 
 READ ORDER for every session: docs/AUTOPILOT-PROTOCOL.md → RESUME.md → docs/BUILD-PLAN.md → this file

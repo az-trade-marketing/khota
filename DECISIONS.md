@@ -45,7 +45,7 @@
   - W6 goals: Livewire App\Plan (modal) — `teach` permission only → contradiction: UPDATE-01 lets ANY guardian set a goal (this file wins).
   - W7 new tables + garden/evaluation hooks (EvaluationService weights: new optional component key `worship`, weight 0).
   - W8/W9 identity + rename: components/wordmark, ManifestController, Pdf::footerHtml, layouts, config/help.php, HANDOVER texts, seeders,
-    APP_NAME in .env; icons in public/icons. 33 files contain «خُطى/خطى».
+    APP_NAME in .env; icons in public/icons. 33 files contain «خُطا/خطا».
   - W10 footer: components/az-footer + Pdf::footerHtml + kid/guest/admin/app layouts.
   - W11 theme: tailwind.config.js colours are hex → convert to CSS variables; inline hex in views (strength colours, level colours) reviewed.
   - W12 screens: surah-map / surah-card, plan, tasmee (app/tasmee.blade.php + tasmee.js), parent home, garden.

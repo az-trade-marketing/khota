@@ -14,4 +14,5 @@
             @endforeach
         </div>
     </details>
+    <div class="mt-0.5">{{ config('khota.dedication') }}</div>
 </footer>

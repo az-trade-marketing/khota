@@ -33,7 +33,8 @@ unset($__defined_vars, $__key, $__value); ?>
         <ellipse cx="8" cy="15.5" rx="2.6" ry="4.2" transform="rotate(-12 8 15.5)"/><circle cx="6.2" cy="9.4" r="1"/><circle cx="8.3" cy="8.8" r="1"/><circle cx="10.2" cy="9.6" r="0.9"/>
         <ellipse cx="16" cy="9.5" rx="2.6" ry="4.2" transform="rotate(12 16 9.5)"/><circle cx="14" cy="3.6" r="0.9"/><circle cx="16" cy="2.9" r="1"/><circle cx="18" cy="3.5" r="1"/>
     </svg>
-    <span class="font-bold" style="font-size: <?php echo e($size); ?>px; line-height: 1">خُطى</span>
+    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($logo = \App\Services\Brand::logo()): ?><img src="<?php echo e($logo); ?>" alt="" class="ml-1.5" style="height: <?php echo e($size + 4); ?>px; width: auto"><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+    <span class="font-bold" style="font-size: <?php echo e($size); ?>px; line-height: 1"><?php echo e(\App\Services\Brand::name()); ?></span>
     <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($withDar && $dar): ?>
         <span class="font-medium opacity-80 mr-1.5" style="font-size: <?php echo e(max(12, $size - 8)); ?>px">· <?php echo e($dar); ?></span>
     <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>

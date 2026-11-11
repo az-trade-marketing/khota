@@ -5,7 +5,7 @@ You run unattended under `scripts/az-auto-claude.sh`. Nobody answers questions. 
 ## Fixed project data (no questions — everything is here)
 | Item | Value |
 |---|---|
-| Project slug / tmux session | `khota` (product «خُطى») |
+| Project slug / tmux session | `khota` (product «خُطا») |
 | Server | AZ security server 209.74.95.30 (AlmaLinux 9, CyberPanel/OLS). First command of every run: `cat /etc/cyberpanel/machineIP` must print 209.74.95.30, else STOP (write BLOCKED.md, exit) |
 | Domain | `khota.app` — the .app TLD is HSTS-preloaded: browsers open it ONLY over HTTPS (subdomains too), so SSL is a Phase 0 blocker for any browser test, not a nice-to-have |
 | Staging (build + UAT) | `https://test.khota.app` — app at `/home/test.khota.app/app`, docRoot `app/public` |

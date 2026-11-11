@@ -7,7 +7,7 @@
 
     <form wire:submit="save">
     @if ($section === 'dar')
-        <x-card title="بيانات الدار" sub="بتظهر جنب «خُطى» في الهيدر وصفحة الدخول والتقارير">
+        <x-card title="بيانات الدار" sub="بتظهر جنب «{{ \App\Services\Brand::name() }}» في الهيدر وصفحة الدخول والتقارير">
             <div class="grid lg:grid-cols-2 gap-4">
                 <x-input label="اسم الدار" model="f.dar_name" />
                 <x-input label="تليفون الدار" model="f.dar_phone" ltr inputmode="tel" />

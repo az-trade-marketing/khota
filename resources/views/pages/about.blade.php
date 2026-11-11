@@ -1,9 +1,9 @@
 @extends('layouts.guest')
-@section('title', 'عن خُطى')
+@section('title', 'عن '.\App\Services\Brand::name())
 @section('content')
 <div class="bg-white rounded-card p-5 border border-line space-y-3 text-sm leading-7">
-    <h1 class="text-xl font-bold">عن «خُطى»</h1>
-    <p>خُطى — حفظ القرآن خطوة بخطوة · {{ $settings->get('dar_name') }}</p>
+    <h1 class="text-xl font-bold">عن «{{ \App\Services\Brand::name() }}»</h1>
+    <p>{{ \App\Services\Brand::tagline() }} · {{ $settings->get('dar_name') }}</p>
     <p><b>الإصدار:</b> <span dir="ltr">v{{ config('app.version') }}</span></p>
     <p><b>نص المصحف:</b> نص المصحف من مشروع تنزيل (<a class="underline" href="http://tanzil.net" target="_blank" rel="noopener">tanzil.net</a>) — منقول كما هو دون تعديل (Tanzil Quran Text, CC BY 3.0). الخط: Amiri Quran (SIL OFL).</p>
     @php($reciters = \Illuminate\Support\Facades\Schema::hasTable('reciters') ? \App\Models\Reciter::where('active', true)->orderBy('sort')->pluck('name_ar') : collect())

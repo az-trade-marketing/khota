@@ -13,7 +13,7 @@
   .bar { background: #EDEAE2; height: 6pt; } .fill { background: #1E6B47; height: 6pt; }
 </style></head><body>
 <table width="100%" class="head"><tr>
-  <td style="text-align: right"><span style="font-size: 16pt; font-weight: bold; color: #123B2E">خُطى</span> <span class="muted">· {{ $settings->get('dar_name') }}</span></td>
+  <td style="text-align: right"><span style="font-size: 16pt; font-weight: bold; color: #123B2E">{{ \App\Services\Brand::name() }}</span> <span class="muted">· {{ $settings->get('dar_name') }}</span></td>
   <td style="text-align: left">@if ($logo)<img src="{{ $logo }}" height="38">@endif</td>
 </tr></table>
 @yield('body')

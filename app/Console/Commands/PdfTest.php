@@ -17,7 +17,7 @@ class PdfTest extends Command
         $out = $this->option('out') ?: storage_path('app/pdf-test.pdf');
         $pdf = Pdf::make();
         $html = '<div dir="rtl" style="font-family:plex">'
-            .'<h1 style="color:#123B2E;font-size:22pt">خُطى — حفظ القرآن خطوة بخطوة</h1>'
+            .'<h1 style="color:#123B2E;font-size:22pt">'.\App\Services\Brand::tagline().'</h1>'
             .'<p style="font-size:14pt">تقرير تجريبي لدار النور لتحفيظ القرآن. الحروف لازم تكون متصلة: محمد، يوسف، الشيخ محمود، المراجعة البعيدة.</p>'
             .'<p style="font-size:14pt;font-weight:bold">الدرجة: ٨٫٥ من ١٠ — جيد جدًا</p>'
             .'<table style="width:100%;border-collapse:collapse;font-size:12pt" border="1" cellpadding="6">'

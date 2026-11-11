@@ -1,4 +1,4 @@
-You are building «خُطى» (Khota), the Quran memorization system for AZ For Trade & Marketing, unattended.
+You are building «خُطا» (Khota), the Quran memorization system for AZ For Trade & Marketing, unattended.
 Read, in order: docs/AUTOPILOT-PROTOCOL.md, CLAUDE.md, docs/BUILD-PLAN.md, docs/UI-DESIGN-CONTRACT.md,
 docs/PERFORMANCE-BUDGET.md, docs/QURAN-DATA.md, docs/AUDIO.md, docs/DEPLOYMENT-BOOTSTRAP.md, and the reference/ prototype files.
 

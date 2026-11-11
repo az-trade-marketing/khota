@@ -42,7 +42,8 @@ class Pdf
             'autoScriptToLang' => true,
             'autoLangToFont' => false,
             'margin_top' => 14,
-            'margin_bottom' => 16,
+            'margin_bottom' => 20,
+            'margin_footer' => 6,
             'margin_left' => 12,
             'margin_right' => 12,
         ], $opts));
@@ -57,6 +58,7 @@ class Pdf
         $v = e(config('app.version'));
 
         return '<div style="font-family:plex;font-size:8pt;color:#55645D;text-align:center;direction:rtl">'
-            .'نظام من تصميم وتنفيذ AZ · az-eg.net · v'.$v.'</div>';
+            .'نظام من تصميم وتنفيذ AZ · az-eg.net · v'.$v.'</div>'
+            .'<div style="font-family:plex;font-size:8pt;color:#55645D;text-align:center;direction:rtl">'.e(config('khota.dedication')).'</div>';
     }
 }

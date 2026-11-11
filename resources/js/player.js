@@ -116,7 +116,7 @@ function play(sid) {
     startedAt = Date.now(); lastW = -1;
     markAyah(`${S.m.surah}:${it.a}`);
     if ('mediaSession' in navigator && window.MediaMetadata) {
-        navigator.mediaSession.metadata = new MediaMetadata({ title: `سورة ${S.m.name} — آية ${ar(it.a)}`, artist: S.m.reciter.name, album: 'خُطا' });
+        navigator.mediaSession.metadata = new MediaMetadata({ title: `سورة ${S.m.name} — آية ${ar(it.a)}`, artist: S.m.reciter.name, album: document.title.split(' · ').pop() || 'Khota' });
     }
     if (!navigator.onLine || lite()) {
         cachedUrl(x.l).then((u) => { if (u && sid === S.sid && audio.dataset.k === `${S.m.surah}:${x.a}`) { const t = audio.currentTime; audio.src = u; audio.currentTime = t; audio.play().catch(() => {}); } });

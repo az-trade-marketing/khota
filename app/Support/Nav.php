@@ -29,6 +29,7 @@ class Nav
                 ['الرسوم', 'admin.fees', 'fees.manage', 'M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
             ]],
             ['label' => 'الإعدادات', 'items' => [
+                ['هوية البرنامج', 'admin.identity', 'settings.manage', 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z'],
                 ['إعدادات الدار', 'admin.settings', 'settings.manage', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-2-4-2 1-2-1V5h-4v2l-2 1-2-1-2 4 2 1v2l-2 1 2 4 2-1 2 1v2h4v-2l2-1 2 1 2-4-2-1z'],
                 ['طاعاتي (البنود)', 'admin.deeds', 'settings.manage', 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'],
                 ['لائحة التقييم', 'admin.rubric', 'rubric.manage', 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
@@ -42,6 +43,9 @@ class Nav
         foreach ($groups as $g) {
             $items = [];
             foreach ($g['items'] as [$label, $route, $perm, $icon]) {
+                if ($route === 'admin.identity' && ! $u->hasRole('owner')) {
+                    continue;
+                }
                 if ($route === 'admin.fees' && ! app(\App\Services\Settings::class)->get('fees_enabled')) {
                     continue;
                 }

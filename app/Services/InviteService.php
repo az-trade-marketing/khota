@@ -27,8 +27,8 @@ class InviteService
         $url = route('invite.show', $token);
         $dar = app(Settings::class)->get('dar_name');
         $text = $purpose === 'reset'
-            ? "السلام عليكم {$user->name}،\nده لينك تغيير كلمة السر في «خُطى» — {$dar}:\n{$url}\nاللينك صالح ٧٢ ساعة ولمرة واحدة."
-            : "السلام عليكم {$user->name}،\nأهلًا بيك في «خُطى» — {$dar}.\nافتح اللينك ده واختار كلمة السر بتاعتك:\n{$url}\nبعد كده بتدخل برقم موبايلك. اللينك صالح ٧٢ ساعة ولمرة واحدة.";
+            ? "السلام عليكم {$user->name}،\nده لينك تغيير كلمة السر في «'.\App\Services\Brand::name().'» — {$dar}:\n{$url}\nاللينك صالح ٧٢ ساعة ولمرة واحدة."
+            : "السلام عليكم {$user->name}،\nأهلًا بيك في «'.\App\Services\Brand::name().'» — {$dar}.\nافتح اللينك ده واختار كلمة السر بتاعتك:\n{$url}\nبعد كده بتدخل برقم موبايلك. اللينك صالح ٧٢ ساعة ولمرة واحدة.";
         $wa = ($n = Phone::wa($user->mobile)) ? 'https://wa.me/'.$n.'?text='.rawurlencode($text) : null;
         activity('invites')->causedBy($by)->performedOn($user)->withProperties(['purpose' => $purpose])->log('invite issued');
 

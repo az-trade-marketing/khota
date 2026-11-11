@@ -13,7 +13,7 @@
   .bar { background: #EDEAE2; height: 6pt; } .fill { background: #1E6B47; height: 6pt; }
 </style></head><body>
 <table width="100%" class="head"><tr>
-  <td style="text-align: right"><span style="font-size: 16pt; font-weight: bold; color: #123B2E">خُطى</span> <span class="muted">· <?php echo e($settings->get('dar_name')); ?></span></td>
+  <td style="text-align: right"><span style="font-size: 16pt; font-weight: bold; color: #123B2E"><?php echo e(\App\Services\Brand::name()); ?></span> <span class="muted">· <?php echo e($settings->get('dar_name')); ?></span></td>
   <td style="text-align: left"><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($logo): ?><img src="<?php echo e($logo); ?>" height="38"><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?></td>
 </tr></table>
 <?php echo $__env->yieldContent('body'); ?>
