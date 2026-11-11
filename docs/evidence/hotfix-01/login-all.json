@@ -1,0 +1,239 @@
+{
+  "at": "2026-11-11T12:22:35.154Z",
+  "base": "https://test.khota.app",
+  "accounts": 28,
+  "byRole": {
+    "admin": 1,
+    "supervisor": 1,
+    "teacher": 3,
+    "parent": 22,
+    "child": 1
+  },
+  "failed": 0,
+  "results": [
+    {
+      "role": "admin",
+      "login": "01099990001",
+      "variant": "as-written",
+      "path": "/admin (200)",
+      "ok": true
+    },
+    {
+      "role": "supervisor",
+      "login": "01099990002",
+      "variant": "as-written",
+      "path": "/admin (200)",
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "login": "01099900001",
+      "variant": "as-written",
+      "path": "/app/1 (200)",
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "login": "01099900002",
+      "variant": "as-written",
+      "path": "/app/10 (200)",
+      "ok": true
+    },
+    {
+      "role": "teacher",
+      "login": "01099900003",
+      "variant": "as-written",
+      "path": "/app/19 (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910000",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910001",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910002",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910003",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910004",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910005",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910006",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910007",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910008",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910009",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910010",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910011",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910012",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910013",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910014",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910015",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910016",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910017",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910018",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910019",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910020",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "parent",
+      "login": "01099910021",
+      "variant": "as-written",
+      "path": "/parent (200)",
+      "ok": true
+    },
+    {
+      "role": "child",
+      "login": "CH-0001",
+      "variant": "as-written",
+      "path": "/kid/home/garden (200)",
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "login": "01099990001",
+      "variant": "arabic-digits",
+      "path": "/admin (200)",
+      "ok": true
+    },
+    {
+      "role": "admin",
+      "login": "01099990001",
+      "variant": "trailing-space",
+      "path": "/admin (200)",
+      "ok": true
+    },
+    {
+      "role": "supervisor",
+      "login": "01099990002",
+      "variant": "arabic-digits",
+      "path": "/admin (200)",
+      "ok": true
+    },
+    {
+      "role": "supervisor",
+      "login": "01099990002",
+      "variant": "trailing-space",
+      "path": "/admin (200)",
+      "ok": true
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\Credential;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -24,11 +25,11 @@ class PasswordController extends Controller
             'current_password.current_password' => 'كلمة السر الحالية مش صحيحة.',
         ], ['password' => 'كلمة السر الجديدة', 'current_password' => 'كلمة السر الحالية']);
 
-        if (Hash::check($request->input('password'), $user->password)) {
+        if (Hash::check(Credential::normalize($request->input('password')), $user->password)) {
             return back()->withErrors(['password' => 'اختار كلمة سر مختلفة عن الحالية.']);
         }
         $user->forceFill([
-            'password' => $request->input('password'),
+            'password' => Credential::normalize($request->input('password')),
             'must_change_password' => false,
             'password_changed_at' => now(),
         ])->save();

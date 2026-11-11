@@ -126,3 +126,17 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
 - One perf run showed kid-garden TTFB 412 ms while two audio-verify jobs were running; the next two runs 200 ms → treated as load noise.
 - stylelint `plugin/no-unsupported-browser-features` flagged `:root:not([data-theme='light'])` (W11) as a :not() selector list: it is one simple selector (CSS3, Chrome 1+) → justified inline disable. It had been failing since W11 (missed then; caught here).
 - Also missed earlier, caught at release: compiled views + Excel temp exports were tracked in git since the scaffold (fixed in 010634c, see above).
+
+## 2026-11-11 — HOTFIX-01 (v1.1.1): demo accounts "can't log in" after UPDATE-01 W1 rotation — ROOT CAUSE
+**Ruled out (with evidence, no passwords printed):**
+- Rotation command: NOT double hashing / wrong column. `password` is set raw and hashed once by the `hashed` cast; every one of the 28 file credentials matched its DB bcrypt hash (`Hash::check` = true for all 27 users + CH-0001 PIN).
+- Lockouts / rate limit: no account was locked (`locked_until` null everywhere; admin had 2 failed attempts, supervisor 1 — from Nasser's phone at 13:04–13:06); no limiter keys pending.
+- Forced password change: `must_change_password=false` for all demo users; no TOTP.
+- Phone normaliser / session / cookie on https: a curl login with the file credentials returned 302 → /admin with a valid secure session.
+**Root cause:** the server rejected what was *typed*, not what was stored. Nasser logs in from an Android phone (access log UA "Android 10; K"). The login form normalised the mobile field (`Ar::toWestern`) and the child PIN, but the password field was compared byte-for-byte: no Arabic-Indic → Western digit mapping, no trim (Laravel's TrimStrings deliberately skips `password`), no removal of bidi/zero-width marks that come along when copying from RTL text. The W1 passwords (`Str::password(12)`) made this worse: 12 mixed-case chars with digits and look-alikes (l/I/1, O/0) that had to be read off a phone screen and typed on an Arabic keyboard, where the digit row sends ٠–٩. Result: the correct password, entered on the phone, never matched.
+**Fix:**
+- `App\Support\Credential::normalize()` (Arabic/Persian digits → Western, strip bidi/zero-width marks, trim). Login tries the raw input first (backward compatible with any existing password), then the normalised form. Invite set-password and change-password store the normalised form, so the same rule holds both ways.
+- Login inputs: `autocapitalize="none" autocorrect="off" spellcheck="false"`.
+- `khota:demo-accounts --rotate`: 10-char lowercase + digits without look-alikes (no 0 o 1 l i), ≥1 letter + ≥1 digit; the password is the LAST field on each line (nothing extra copied after it); DB updates + file write in one transaction, written to a 0600 temp file and renamed atomically.
+- Re-rotated (28 credentials), failed_logins/locked_until reset, no limiter keys pending; LSWS restarted (opcache).
+**Proof:** `node scripts/e2e-login-all.mjs` (Playwright, real https form, Android 390 px context) → 32/32 PASS: all 28 accounts (admin 1, supervisor 1, teacher 3, parent 22, child CH-0001 code+PIN) + admin/supervisor typed with Arabic-Indic digits and with a trailing space. Evidence: docs/evidence/hotfix-01/login-all.json (no passwords). Pest 93/93 (3 new LoginTest cases).

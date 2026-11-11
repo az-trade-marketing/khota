@@ -47,3 +47,28 @@ test('forced password change blocks other pages', function () {
         ->assertRedirect(route('home'));
     expect($u->fresh()->must_change_password)->toBeFalse();
 });
+
+test('HOTFIX-01: password typed with Arabic-Indic digits, spaces or bidi marks still logs in', function () {
+    $u = User::create(['name' => 'محفظ', 'mobile' => '01012345670', 'password' => 'abc4729xyz']);
+    $u->assignRole('teacher');
+    foreach (['abc٤٧٢٩xyz', ' abc4729xyz ', "abc4729xyz\u{200F}", 'abc۴۷۲۹xyz'] as $typed) {
+        $this->post('/login', ['login' => '01012345670', 'password' => $typed])->assertRedirect(route('home'));
+        $this->assertAuthenticatedAs($u);
+        auth()->logout();
+    }
+    $this->post('/login', ['login' => '01012345670', 'password' => 'abc4729xy'])->assertSessionHasErrors('login');
+    expect($u->fresh()->failed_logins)->toBe(1);
+});
+
+test('HOTFIX-01: a legacy password containing spaces still logs in with the raw input', function () {
+    $u = User::create(['name' => 'x', 'mobile' => '01012345670', 'password' => ' pass 123 ']);
+    $this->post('/login', ['login' => '01012345670', 'password' => ' pass 123 '])->assertRedirect();
+    $this->assertAuthenticatedAs($u);
+});
+
+test('HOTFIX-01: demo passwords are phone-friendly (lowercase+digits, no look-alikes)', function () {
+    foreach (range(1, 200) as $_) {
+        $pw = \App\Console\Commands\DemoAccounts::phoneFriendlyPassword();
+        expect($pw)->toMatch('/^[a-hjkmnp-z2-9]{10}$/')->toMatch('/[a-z]/')->toMatch('/\d/');
+    }
+});

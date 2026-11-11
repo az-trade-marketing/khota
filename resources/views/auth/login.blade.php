@@ -6,13 +6,13 @@
     <h1 class="text-xl font-bold">تسجيل الدخول</h1>
     <div>
         <label for="login" class="block text-sm font-bold mb-1">رقم الموبايل أو الإيميل</label>
-        <input id="login" name="login" type="text" inputmode="email" autocomplete="username" required value="{{ old('login') }}"
+        <input id="login" name="login" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required value="{{ old('login') }}"
                class="w-full min-h-[48px] rounded-btn border border-pill-line px-3 text-base focus:border-accent focus:outline-none" dir="ltr" style="text-align: right">
         <x-field-error name="login" />
     </div>
     <div>
         <label for="password" class="block text-sm font-bold mb-1">كلمة السر</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required
+        <input id="password" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required
                class="w-full min-h-[48px] rounded-btn border border-pill-line px-3 text-base focus:border-accent focus:outline-none" dir="ltr">
         <x-field-error name="password" />
     </div>

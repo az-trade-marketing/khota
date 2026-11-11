@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 — 2026-11-11 (HOTFIX-01)
+- Login: password input normalised (Arabic-Indic digits → Western, trim, bidi marks stripped) — raw input still tried first. Same rule when setting a password (invite / change).
+- `khota:demo-accounts --rotate`: phone-friendly passwords (lowercase + digits, no look-alikes), password last on each line, atomic write in one transaction. Demo accounts re-rotated; Playwright proof that every account logs in (`scripts/e2e-login-all.mjs`).
+
 ## 1.1.0 — 2026-11-11 (UPDATE-01)
 - W1 demo passwords rotated (`khota:demo-accounts --rotate`). W2 player rebuilt as a singleton with a session token: reciters/settings can never mix (8/8 e2e scenarios, 0 wrong plays).
 - W3 audio integrity: `quran:audio-verify [--repair]` (decode + duration vs source + sha256), nightly, reciter selectable only at 100 %; retry 1/3/6 s, quality fallback, «حاول تاني», error log; Slow-3G + 403/500/hang e2e green.

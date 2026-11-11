@@ -10,6 +10,7 @@
 - Phase 3 DONE → MILESTONE_3.flag, v0.4.0. Demo history seeded (2766 recitations); evaluations 2026-08..11 calculated.
 - Phase 4 DONE → MILESTONE_4.flag, v0.5.0. PDF evidence: `php artisan khota:render-pdfs /tmp --period=YYYY-MM` then pdftoppm.
 - Phase 5 DONE → MILESTONE_5.flag, HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag (2026-11-10).
+- HOTFIX-01 DONE (2026-11-11) → login fix, VERSION 1.1.1, HOTFIX-01.md, demo accounts re-rotated; proof `node scripts/e2e-login-all.mjs`.
 - UPDATE-01 DONE (2026-11-11) → HANDOVER-UPDATE-01.md, VERSION 1.1.0, tag v1.1.0 (pushed), ALL_DONE.flag. Staging only; production still parked (go-live: GO_LIVE=yes bash scripts/deploy-live.sh v1.1.0).
   Evidence: DECISIONS.md (W2 e2e 8/8 both orders, W3 delete→repair + Slow-3G resilience, W4 follow 4/4, W12 audit + tap counts); docs/evidence/update-01/.
   All 6 reciters 100 % verified (nightly quran:audio-verify 04:40). E2E scripts: e2e-player.mjs, e2e-audio-resilience.mjs, e2e-follow.mjs (run from /opt/khota-playwright).

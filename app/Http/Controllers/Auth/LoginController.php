@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Ar;
+use App\Support\Credential;
 use App\Support\Phone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -56,7 +57,16 @@ class LoginController extends Controller
             throw ValidationException::withMessages(['login' => 'الحساب مقفول مؤقتًا بسبب محاولات غلط. جرب بعد '.Ar::digits($mins).' دقيقة.']);
         }
 
-        if (! $user || ! $user->is_active || ! Auth::validate(['id' => $user->id, 'password' => $data['password']])) {
+        $ok = false;
+        if ($user && $user->is_active) {
+            foreach (Credential::candidates($data['password']) as $candidate) {
+                if (Auth::validate(['id' => $user->id, 'password' => $candidate])) {
+                    $ok = true;
+                    break;
+                }
+            }
+        }
+        if (! $ok) {
             if ($user) {
                 $fails = $user->failed_logins + 1;
                 $user->forceFill([

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Services\InviteService;
+use App\Support\Credential;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
@@ -32,7 +33,7 @@ class InviteController extends Controller
 
         $user = $invite->user;
         $user->forceFill([
-            'password' => $request->input('password'), 'must_change_password' => false, 'password_changed_at' => now(),
+            'password' => Credential::normalize($request->input('password')), 'must_change_password' => false, 'password_changed_at' => now(),
             'failed_logins' => 0, 'locked_until' => null, 'is_active' => true,
         ])->save();
         $invite->forceFill(['used_at' => now()])->save();
