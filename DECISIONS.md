@@ -77,3 +77,4 @@ Tap counts from each role's home screen (acceptance «≤ 3 taps»):
   | Open the Mushaf at a surah | tap the surah (1) → «افتح في المصحف» (2) | card → map (1) → surah (2) → «افتح في المصحف» (3) |
   Child: «خطتي» bottom nav (1); «اسمع» on any plan item (2).
 Evidence: docs/evidence/update-01/ (tasmee-step3/4, kid-plan, tour-teacher, tour-parent-dark, map-after-48, help-tasmee; 360 + 1440, light + dark).
+- 2026-11-11: storage/framework (compiled views, laravel-excel temp exports) + storage/app/pdf-test.pdf were tracked since the scaffold (Laravel's storage .gitignore files were missing). Untracked (files kept on disk), standard .gitignore files restored. History still contains them; the repo has never been pushed (GitHub blocked), so nothing left the server.
