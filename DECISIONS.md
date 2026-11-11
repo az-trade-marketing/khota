@@ -92,3 +92,14 @@ PASS  5b one queue (ayat strictly follow 1..6 cycles)  plays 4  bad 0  2,3,4,5
 PASS  6 two tabs: tab 1 stopped                        plays 0  bad 0   paused=true
 ```
 Scenario 2 runs with each=2: after the switch the new reciter restarts the current ayah, so ajmi:112:1 plays twice as configured. Scenario 6: a second tab starting playback pauses the first via BroadcastChannel (0 plays from tab 1 afterwards).
+Exact order of Nasser's report (A = Ajmi with pause + ×3 → B = Husary plain), same suite, same day:
+```
+PASS  1 nasser scenario (map, A pause×3 → B plain)     plays 3  bad 0  husary:112:1 husary:112:2 husary:112:3
+PASS  1b each=1 applied                                plays 3  bad 0  
+PASS  2 switch during repeat pause                     plays 2  bad 0  husary:112:1 husary:112:1
+PASS  3 switch during a slow fetch                     plays 2  bad 0  husary:113:1 husary:113:2
+PASS  4 ten rapid switches (last = A)                  plays 3  bad 0  ajmi:114:1 ajmi:114:2 ajmi:114:3
+PASS  5 navigation map→mushaf→map while playing        plays 4  bad 0  husary:114:2 husary:114:3 husary:114:4 husary:114:5
+PASS  5b one queue (ayat strictly follow 1..6 cycles)  plays 4  bad 0  2,3,4,5
+PASS  6 two tabs: tab 1 stopped                        plays 0  bad 0   paused=true
+```
