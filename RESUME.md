@@ -2,7 +2,7 @@
 
 **DO THIS NOW:** execute docs/inbox/UPDATE-01.md items W0→W13 in order (read docs/inbox/update-01-ref/ too). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Commit+push per item. When W13 is done: write HANDOVER-UPDATE-01.md, VERSION 1.1.0, tag, rewrite this file, recreate ALL_DONE.flag.
 
-**UPDATE-01 progress:** W0, W1 done. W2–W6 implemented + committed; PENDING: W2 e2e (scripts/e2e-player.mjs ajmi husary) + W3 verify all 6 reciters 100% + W3 resilience e2e + W4 Yusuf-60 follow screenshots. W7–W11 done. Next: W12 (UX).
+**UPDATE-01 progress:** W0–W12 done. W2 e2e 8/8 (both orders), W3 resilience PASS, ajmi+afasy+husary 100 %, W4 follow 360 light/dark PASS. RUNNING: husary delete→verify→repair test (/tmp/w3-delete.log), verify of abdulbasit-murattal/shatri/abdulbasit-mujawwad (storage/logs/audio-verify.log), follow 1440 runs. HANDOVER-UPDATE-01.md drafted (__RECITERS__ placeholder). Next: finish those, then W13 (VERSION 1.1.0, tag, RESUME rewrite, ALL_DONE.flag).
 
 ---
 
