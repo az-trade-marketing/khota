@@ -103,3 +103,13 @@ PASS  5 navigation map→mushaf→map while playing        plays 4  bad 0  husar
 PASS  5b one queue (ayat strictly follow 1..6 cycles)  plays 4  bad 0  2,3,4,5
 PASS  6 two tabs: tab 1 stopped                        plays 0  bad 0   paused=true
 ```
+
+## 2026-11-11 — UPDATE-01 W4 acceptance: follow-the-recitation (scripts/e2e-follow.mjs, Yusuf from 60, Husary ×2 speed)
+Checked every 300 ms that the playing ayah is in the DOM and inside the viewport. Page changes 242 (12:60) → 243 (12:64) → 244 (12:70); 12:78 visible on p.244 while playing. 'transientMisses' = one sample during the Livewire page swap (≤ 300 ms); 0 sustained misses (the 03:15 bug = sustained).
+```
+{"width":360,"scheme":"dark","reciter":"husary","speed":2,"screenshots":{"12:60":242,"12:64":243,"12:78":244},"pageChanges":[{"k":"12:60","page":242},{"k":"12:64","page":null},{"k":"12:64","page":243},{"k":"12:70","page":244}],"transientMisses":1,"sustainedMisses":0,"result":"PASS"}
+{"width":1440,"scheme":"light","reciter":"husary","speed":2,"screenshots":{"12:60":242,"12:64":243,"12:78":244},"pageChanges":[{"k":"12:60","page":242},{"k":"12:64","page":243},{"k":"12:70","page":244}],"transientMisses":0,"sustainedMisses":0,"result":"PASS"}
+{"width":1440,"scheme":"dark","reciter":"husary","speed":2,"screenshots":{"12:60":242,"12:64":243,"12:78":244},"pageChanges":[{"k":"12:60","page":242},{"k":"12:64","page":null},{"k":"12:64","page":243},{"k":"12:70","page":244}],"transientMisses":1,"sustainedMisses":0,"result":"PASS"}
+{"width":360,"scheme":"light","screenshots":{"12:60":242,"12:64":243,"12:78":244},"transientMisses":1,"sustainedMisses":0,"result":"PASS"}
+```
+Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light,dark}-{360,1440}.png
