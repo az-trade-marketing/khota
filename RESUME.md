@@ -1,3 +1,9 @@
+# RESUME
+
+**DO THIS NOW:** execute docs/inbox/UPDATE-02.md items W0→W5 in order (read docs/inbox/update-02-ref/ too; member list in /home/nasser/.secrets/khota-onboard.env — never copy it anywhere). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Commit+push per item. After W1 write HANDOVER-UPDATE-02-EARLY.md + UPDATE02_EARLY.flag and continue. When W5 is done: HANDOVER-UPDATE-02.md, VERSION 1.2.0, tag, rewrite this file, recreate ALL_DONE.flag.
+
+---
+
 # RESUME.md — Khota autopilot state
 
 **ACTIVE INSTRUCTION:** TERMINAL — v1.1.0 released (UPDATE-01 W0–W13 done), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Never run artisan optimize/config:cache on staging. Never type Quran text.
