@@ -113,3 +113,9 @@ Checked every 300 ms that the playing ayah is in the DOM and inside the viewport
 {"width":360,"scheme":"light","screenshots":{"12:60":242,"12:64":243,"12:78":244},"transientMisses":1,"sustainedMisses":0,"result":"PASS"}
 ```
 Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light,dark}-{360,1440}.png
+
+## 2026-11-11 — UPDATE-01 W3 acceptance: integrity + resilience
+- Deliberate deletion: removed husary/std/108002.mp3 (sha256 50606db6…a44107) → `php artisan quran:audio-verify husary --repair` (06:12→06:51) reported `husary: repairing 1 · 108:2: repaired from Husary_64kbps · 6236 / 6236 ok (100%)`; the re-transcoded file is byte-identical to the backup (same sha256). A first attempt was killed by the tool time limit mid-probe (file stayed missing ~20 min on staging); re-run completed.
+- Resilience e2e (scripts/e2e-audio-resilience.mjs husary 97, Slow 3G 400 ms / 400 kbps): injected 97:2 → 403, 97:3 → 500, 97:4 → no answer (25 s stall timeout); played 97:1…97:5 in order, visibleErrors [] → PASS.
+- Verifier fix: when the source's ffprobe (header-based) duration disagrees, the source is fully decoded before declaring a mismatch (VBR / mislabelled-bitrate sources: ajmi 37:20 header 6.24 s vs real 7.81 s; afasy 59:14 is 192 kbps in a "128kbps" folder). The earlier "broken" rows for those two were false positives from the old code.
+- Repairs from the source's alternate folder (ketaballah.net, same reciter): ajmi 33:50, 74:40 (corrupt), 29:29, 34:29, 37:20 (truncated at the primary source); afasy 59:14 re-fetched.
