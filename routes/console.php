@@ -18,3 +18,4 @@ Schedule::command('khota:evaluate')->monthlyOn(1, '02:00')->name('monthly-evalua
 Schedule::command('khota:weekly-reports')->everyMinute()->name('weekly-reports')->withoutOverlapping();
 Schedule::command('quran:audio-verify')->dailyAt('04:40')->name('audio-verify')->withoutOverlapping();
 Schedule::command('khota:export-group --protected')->dailyAt('03:40')->name('protected-group-backup')->withoutOverlapping(); // UPDATE-02: extra nightly copy of protected groups
+Schedule::command('khota:disk-check')->hourly()->name('disk-check')->withoutOverlapping(); // UPDATE-02 W3: 80 % disk alert

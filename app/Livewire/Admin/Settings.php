@@ -35,7 +35,7 @@ class Settings extends Component
         'seg' => ['default_segment_size', 'short_surah_extra', 'long_ayah_words', 'ayah_part_words', 'min_part_words'],
         'plan' => ['far_review_daily', 'near_review_days', 'daily_new_ayat_cap', 'daily_review_segments_cap', 'week_start', 'plan_direction_default'],
         'tasmee' => ['max_manual_adjust'],
-        'other' => ['report_day', 'report_time', 'audio_retention_days', 'audio_offline_cap_mb', 'fees_enabled', 'admin_totp'],
+        'other' => ['report_day', 'report_time', 'audio_retention_days', 'audio_offline_cap_mb', 'admin_totp'],
     ];
 
     public function mount(S $s): void
@@ -73,6 +73,11 @@ class Settings extends Component
 
         $vals = [];
         foreach (self::KEYS[$this->section] as $k) {
+            // UPDATE-02 W2/W3: a group manager only writes HIS group's keys; platform keys (audio retention, offline cap,
+            // admin TOTP) belong to the platform owner — otherwise one group would change them for every group
+            if (! in_array($k, S::GROUP_KEYS, true) && ! auth()->user()->isOwner()) {
+                continue;
+            }
             $vals[$k] = $d[$k] ?? null;
         }
         if ($this->section === 'tasmee') {

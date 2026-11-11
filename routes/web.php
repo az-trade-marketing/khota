@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\ConsentController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FileController;
+use App\Http\Controllers\GroupRequestController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KidController;
 use App\Http\Controllers\ManifestController;
@@ -29,6 +30,9 @@ Route::get('/sw.js', ServiceWorkerController::class)->name('sw');
 Route::view('/offline', 'pwa.offline')->name('offline');
 Route::get('/dar-logo', [FileController::class, 'darLogo'])->name('dar.logo');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
+// UPDATE-02 W3: public group request (free platform; rate-limited, honeypot)
+Route::get('/request-group', [GroupRequestController::class, 'show'])->name('group-request.show');
+Route::post('/request-group', [GroupRequestController::class, 'store'])->middleware('throttle:5,10')->name('group-request.store');
 Route::view('/about', 'pages.about')->name('about');
 Route::post('/prefs/theme', function (Request $r) {
     $t = in_array($r->input('theme'), ['auto', 'light', 'dark'], true) ? $r->input('theme') : 'auto';
@@ -119,6 +123,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('admin')->name('admin.')->middleware('role:owner|admin|supervisor')->group(function () {
         Route::get('/', Livewire\Admin\Dashboard::class)->name('dashboard');
         Route::get('/groups', Livewire\Admin\Groups::class)->name('groups'); // UPDATE-02 W2 (platform owner)
+        Route::get('/usage', Livewire\Admin\Usage::class)->name('usage'); // UPDATE-02 W3 (platform owner)
         Route::get('/halaqat', Livewire\Admin\Halaqat::class)->name('halaqat');
         Route::get('/teachers', Livewire\Admin\Teachers::class)->name('teachers');
         Route::get('/children', Livewire\Admin\Children::class)->name('children');
@@ -144,7 +149,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/export/{list}', ExportController::class)->name('export');
         Route::get('/audio', Livewire\Admin\AudioLibrary::class)->name('audio');
         Route::get('/whatsapp', Livewire\Admin\WhatsappNumbers::class)->name('whatsapp');
-        Route::get('/fees', Livewire\Admin\Fees::class)->name('fees');
+        Route::get('/fees', fn () => abort(404))->name('fees'); // UPDATE-02 W3: free platform — fees module hidden (data kept)
         Route::get('/deeds', Livewire\Admin\Deeds::class)->name('deeds');
         Route::get('/identity', Livewire\Admin\Identity::class)->name('identity');
         Route::get('/evaluations', Livewire\Admin\Evaluations::class)->name('evaluations');

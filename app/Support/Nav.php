@@ -15,6 +15,7 @@ class Nav
             ['label' => 'الرئيسية', 'items' => [
                 ['لوحة التحكم', 'admin.dashboard', 'dashboard.view', 'M3 12l9-8 9 8M5 10v10h14V10'],
                 ['المجموعات', 'admin.groups', null, 'M3 7h7v7H3zM14 7h7v7h-7zM8 17h8'],
+                ['استهلاك السيرفر', 'admin.usage', null, 'M4 20h16M6 16V9M11 16V5M16 16v-4'],
             ]],
             ['label' => $g?->name ?? 'الدار', 'items' => [
                 [$g ? $g->word('subs') : 'الحلقات', 'admin.halaqat', 'halaqat.view_all', 'M4 6h16M4 12h16M4 18h10'],
@@ -46,7 +47,7 @@ class Nav
         foreach ($groups as $g) {
             $items = [];
             foreach ($g['items'] as [$label, $route, $perm, $icon]) {
-                if (in_array($route, ['admin.identity', 'admin.groups', 'admin.audio', 'admin.whatsapp'], true) && ! $u->hasRole('owner')) {
+                if (in_array($route, ['admin.identity', 'admin.groups', 'admin.usage', 'admin.audio', 'admin.whatsapp'], true) && ! $u->hasRole('owner')) {
                     continue;
                 }
                 if ($route === 'admin.fees') { // UPDATE-02 W3: free platform — no fees module

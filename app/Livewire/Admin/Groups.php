@@ -4,9 +4,12 @@ namespace App\Livewire\Admin;
 
 use App\Models\Group;
 use App\Models\User;
+use App\Services\Brand;
 use App\Services\InviteService;
 use App\Services\PeopleService;
+use App\Support\Ar;
 use App\Support\GroupContext;
+use App\Support\Phone;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -53,6 +56,48 @@ class Groups extends Component
         $this->inviteResult = ['name' => $r['user']->name, 'url' => $r['invite']['url'], 'wa' => $r['invite']['wa'], 'existing' => ! $r['created']];
         $this->showInvite = true;
         $this->f = ['type' => 'family', 'name' => '', 'area' => '', 'manager_name' => '', 'manager_mobile' => ''];
+    }
+
+    public array $rejectReason = [];
+
+    public ?string $replyWa = null;
+
+    /** UPDATE-02 W3: approve a public request → group + manager invite (the invite's wa.me IS the reply to the requester). */
+    public function approve(int $id, PeopleService $people): void
+    {
+        abort_unless(auth()->user()->isOwner(), 403);
+        $req = DB::table('group_requests')->where('id', $id)->where('status', 'pending')->first() ?? abort(404);
+        $name = $req->name;
+        if (Group::where('name', $name)->exists()) {
+            $name .= ' — '.($req->area ?: Ar::digits($req->id));
+        }
+        $owner = auth()->user();
+        $r = DB::transaction(function () use ($req, $name, $owner, $people) {
+            $g = Group::create(['type' => $req->type, 'name' => $name, 'area' => $req->area, 'created_by' => $owner->id]);
+            $res = GroupContext::run($g->id, fn () => $people->createWithInvite($req->manager_name, $req->manager_mobile, 'admin', $owner));
+            DB::table('group_requests')->where('id', $req->id)->update(['status' => 'approved', 'group_id' => $g->id, 'decided_by' => $owner->id, 'decided_at' => now(), 'updated_at' => now()]);
+            activity('group_requests')->causedBy($owner)->performedOn($g)->withProperties(['request' => $req->id])->log('group request approved');
+
+            return $res;
+        });
+        $this->inviteResult = ['name' => $r['user']->name, 'url' => $r['invite']['url'], 'wa' => $r['invite']['wa'], 'existing' => ! $r['created']];
+        $this->showInvite = true;
+    }
+
+    public function reject(int $id): void
+    {
+        abort_unless(auth()->user()->isOwner(), 403);
+        $reason = trim((string) ($this->rejectReason[$id] ?? ''));
+        if (mb_strlen($reason) < 3) {
+            $this->addError('rejectReason.'.$id, 'اكتب السبب (هيوصل للي طلب).');
+
+            return;
+        }
+        $req = DB::table('group_requests')->where('id', $id)->where('status', 'pending')->first() ?? abort(404);
+        DB::table('group_requests')->where('id', $id)->update(['status' => 'rejected', 'reason' => mb_substr($reason, 0, 300), 'decided_by' => auth()->id(), 'decided_at' => now(), 'updated_at' => now()]);
+        activity('group_requests')->causedBy(auth()->user())->withProperties(['request' => $id])->log('group request rejected');
+        $text = "السلام عليكم {$req->manager_name}،\nبخصوص طلب مجموعة «{$req->name}» في «".Brand::name()."»: للأسف مش هنقدر نفتحها دلوقتي.\nالسبب: {$reason}\nممكن تبعت طلب جديد من: ".route('group-request.show');
+        $this->replyWa = ($n = Phone::wa($req->manager_mobile)) ? 'https://wa.me/'.$n.'?text='.rawurlencode($text) : null;
     }
 
     public function edit(int $id): void
@@ -111,6 +156,8 @@ class Groups extends Component
         $pending = $this->open ? User::withoutGlobalScopes()->whereIn('id', Group::find($this->open)?->memberIds() ?? [])
             ->where('must_change_password', true)->whereNull('last_login_at')->orderBy('name')->get(['id', 'name', 'temp_password_expires_at']) : collect();
 
-        return view('livewire.admin.groups', compact('groups', 'stats', 'pending'));
+        $requests = DB::table('group_requests')->where('status', 'pending')->orderBy('id')->get();
+
+        return view('livewire.admin.groups', compact('groups', 'stats', 'pending', 'requests'));
     }
 }

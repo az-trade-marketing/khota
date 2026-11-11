@@ -22,5 +22,6 @@
 </form>
 <div class="text-center mt-4">
     <a href="{{ route('kid.login') }}" class="text-sm text-green font-bold">دخول الطفل بالرمز</a>
+    <a href="{{ route('group-request.show') }}" class="block text-sm text-accent font-bold mt-3">مش عندك حساب؟ اطلب مجموعة لعيلتك أو مسجدك أو دارك (مجاني)</a>
 </div>
 @endsection

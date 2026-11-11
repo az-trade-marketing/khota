@@ -73,10 +73,11 @@
                     </select>
                 </div>
                 <x-input type="time" label="الساعة" model="f.report_time" />
+                @if (auth()->user()->isOwner()) {{-- UPDATE-02: platform-level settings (owner only) --}}
                 <x-input type="number" label="مسح تسجيلات البيت بعد المراجعة بـ (يوم)" model="f.audio_retention_days" />
                 <x-input type="number" label="أقصى مساحة للتلاوات بدون نت على الجهاز (ميجا)" model="f.audio_offline_cap_mb" />
-                <label class="flex items-center min-h-[44px]"><input type="checkbox" wire:model="f.fees_enabled" class="w-5 h-5 ml-2"> تفعيل موديول الرسوم</label>
                 <label class="flex items-center min-h-[44px]"><input type="checkbox" wire:model="f.admin_totp" class="w-5 h-5 ml-2"> تحقق بخطوتين (TOTP) للإدارة — اختياري</label>
+                @endif
             </div>
         </x-card>
     @endif

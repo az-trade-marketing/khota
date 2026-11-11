@@ -1,6 +1,29 @@
 <div class="space-y-4">
     <p class="text-sm text-muted leading-6">كل مجموعة (أسرة / مسجد / دار) ليها مسؤول بيتحكم في كل حاجة جواها. المنصة مجانية بالكامل — مفيش اشتراكات ولا مدفوعات.</p>
 
+    @if ($requests->isNotEmpty())
+        <div class="bg-gold-soft rounded-card border border-line p-4 space-y-3">
+            <h2 class="font-bold text-[16px]">طلبات مجموعات جديدة ({{ ar($requests->count()) }})</h2>
+            @foreach ($requests as $q)
+                <div class="bg-surface rounded-btn p-3 space-y-2" wire:key="rq-{{ $q->id }}">
+                    <div class="font-bold">{{ \App\Models\Group::WORDS[$q->type]['icon'] ?? '' }} {{ $q->name }} <span class="text-xs text-muted font-normal">· {{ \App\Models\Group::TYPES[$q->type] ?? '' }}@if ($q->area) · {{ $q->area }}@endif @if ($q->expected_children) · حوالي {{ ar($q->expected_children) }} طفل@endif · {{ \App\Support\Ar::date(\Illuminate\Support\Carbon::parse($q->created_at)) }}</span></div>
+                    <div class="text-sm">المسؤول: {{ $q->manager_name }} · <span dir="ltr">{{ \App\Support\Ar::digits($q->manager_mobile) }}</span></div>
+                    <div class="flex flex-wrap items-start -m-1">
+                        <x-btn class="m-1" wire:click="approve({{ $q->id }})">وافق وابعت لينك للمسؤول</x-btn>
+                        <div class="m-1 flex-1 min-w-[220px]">
+                            <div class="flex"><input wire:model="rejectReason.{{ $q->id }}" placeholder="سبب الرفض" class="flex-1 min-h-[48px] rounded-btn border border-pill-line px-2 text-sm">
+                                <x-btn variant="danger" class="mr-2" wire:click="reject({{ $q->id }})">ارفض</x-btn></div>
+                            <x-field-error :name="'rejectReason.'.$q->id" />
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+    @if ($replyWa)
+        <a href="{{ $replyWa }}" target="_blank" rel="noopener" class="flex items-center justify-center min-h-[48px] rounded-btn bg-green text-white font-bold">ابعت الرد للي طلب على واتساب</a>
+    @endif
+
     <div class="grid gap-3 lg:grid-cols-2">
         @foreach ($groups as $g)
             @php($s = $stats[$g->id])

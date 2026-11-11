@@ -7,7 +7,11 @@ use App\Models\HomeRecording;
 use App\Notifications\SimpleNotice;
 use App\Policies\ChildPolicy;
 use App\Services\Quran\QuranRepo;
+use App\Services\Usage;
+use App\Support\Ar;
 use App\Support\Form;
+use App\Support\GroupContext;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -44,6 +48,23 @@ class Recordings extends Component
             'f.surah' => 'required|integer|min:1|max:114', 'f.from' => "required|integer|min:1|max:$count", 'f.to' => "required|integer|gte:f.from|max:$count",
             'f.duration' => 'nullable|integer|max:600',
         ], ['file.max' => 'أقصى حجم ١٥ ميجا (حوالي ١٠ دقايق).', 'f.duration.max' => 'أقصى مدة ١٠ دقايق.'], ['file' => 'التسجيل']);
+        // UPDATE-02 W3 guard rails (free platform): per-user upload rate + the group's storage quota
+        $key = 'rec-upload:'.auth()->id();
+        if (RateLimiter::tooManyAttempts($key, 12)) {
+            $this->addError('file', 'رفعت تسجيلات كتير في الساعة دي. جرّب بعد شوية.');
+
+            return;
+        }
+        if ($g = GroupContext::group()) {
+            $used = Usage::groupStorageBytes($g->id);
+            if ($used + $this->file->getSize() > $g->storage_quota_mb * 1048576) {
+                $this->addError('file', 'مساحة التسجيلات بتاعة المجموعة خلصت ('.Ar::num(round($g->storage_quota_mb / 1024, 1)).' جيجا). كلم مسؤول المجموعة.');
+                activity('quota')->performedOn($g)->withProperties(['used' => $used])->log('recording refused: group storage quota full');
+
+                return;
+            }
+        }
+        RateLimiter::hit($key, 3600);
         $ext = strtolower($this->file->getClientOriginalExtension() ?: 'webm');
         $ext = in_array($ext, ['m4a', 'webm', 'mp3', 'ogg', 'aac', 'mp4'], true) ? $ext : 'webm';
         $path = $this->file->storeAs('recordings/'.$this->child->id, Str::uuid().'.'.$ext, 'local');
