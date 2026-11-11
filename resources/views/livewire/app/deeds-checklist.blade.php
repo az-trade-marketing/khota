@@ -12,7 +12,7 @@
     @if (count($days) > 1)
         <div class="flex flex-wrap -m-[3px]">
             @foreach ($days as $d)
-                <button type="button" wire:click="setDay('{{ $d->toDateString() }}')" class="m-[3px] min-h-[40px] px-3 rounded-full text-[13px] font-bold border-[1.5px] {{ $day === $d->toDateString() ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line' }}">{{ $d->isToday() ? 'النهارده' : \App\Support\Ar::DAYS[$d->dayOfWeek] }}</button>
+                <button type="button" wire:click="setDay('{{ $d->toDateString() }}')" class="m-[3px] min-h-[48px] px-3 rounded-full text-[13px] font-bold border-[1.5px] {{ $day === $d->toDateString() ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line' }}">{{ $d->isToday() ? 'النهارده' : \App\Support\Ar::DAYS[$d->dayOfWeek] }}</button>
             @endforeach
         </div>
     @endif
@@ -33,13 +33,13 @@
                 @elseif ($i->kind === 'prayer')
                     <span class="flex">
                         @foreach (['done' => 'في وقتها', 'late' => 'متأخر', 'missed' => 'فاتت'] as $st => $lab)
-                            <button type="button" wire:click="mark({{ $i->id }}, '{{ $st }}')" class="mr-1 min-h-[44px] px-2.5 rounded-btn border-[1.5px] text-[13px] font-bold {{ $l && $l->status === $st ? ($st === 'missed' ? 'bg-sand border-sand text-ink' : 'bg-green border-green text-white') : 'bg-surface border-pill-line' }}">{{ $lab }}</button>
+                            <button type="button" wire:click="mark({{ $i->id }}, '{{ $st }}')" class="mr-1 min-h-[48px] px-2.5 rounded-btn border-[1.5px] text-[13px] font-bold {{ $l && $l->status === $st ? ($st === 'missed' ? 'bg-sand border-sand text-ink' : 'bg-green border-green text-white') : 'bg-surface border-pill-line' }}">{{ $lab }}</button>
                         @endforeach
                     </span>
                 @else
                     <button type="button" wire:click="mark({{ $i->id }}, '{{ $l ? 'clear' : 'done' }}')" @disabled($l && $l->confirmed_at && $kid)
-                            class="min-h-[44px] min-w-[96px] px-3 rounded-btn border-[1.5px] font-bold text-[14px] {{ $l ? 'bg-green border-green text-white' : 'bg-surface border-pill-line' }}">{{ $l ? 'تمت ✓' : 'عملتها' }}</button>
-                    @if ($mode === 'parent' && $l && ! $l->confirmed_at)<button type="button" wire:click="mark({{ $i->id }}, 'done')" class="mr-1 min-h-[44px] px-2 rounded-btn bg-gold text-on-gold text-[13px] font-bold">تأكيد</button>@endif
+                            class="min-h-[48px] min-w-[96px] px-3 rounded-btn border-[1.5px] font-bold text-[14px] {{ $l ? 'bg-green border-green text-white' : 'bg-surface border-pill-line' }}">{{ $l ? 'تمت ✓' : 'عملتها' }}</button>
+                    @if ($mode === 'parent' && $l && ! $l->confirmed_at)<button type="button" wire:click="mark({{ $i->id }}, 'done')" class="mr-1 min-h-[48px] px-2 rounded-btn bg-gold text-on-gold text-[13px] font-bold">تأكيد</button>@endif
                 @endif
             </div>
         @endforeach

@@ -5,7 +5,7 @@
     <div role="dialog" aria-modal="true" aria-label="حدد هدف" class="fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl max-w-[640px] mx-auto max-h-[92vh] overflow-y-auto p-4 space-y-4 text-ink">
         <div class="flex items-center justify-between">
             <strong class="text-lg">هدف {{ $c->name }}</strong>
-            <button type="button" class="w-11 h-11 text-muted" wire:click="$set('open', false)" aria-label="إغلاق">✕</button>
+            <button type="button" class="w-12 h-12 text-muted" wire:click="$set('open', false)" aria-label="إغلاق">✕</button>
         </div>
         <div class="grid grid-cols-3 gap-1.5 text-center text-xs font-bold" aria-label="الخطوات">
             @foreach (['يحفظ إيه؟', 'في قد إيه؟', 'الملخص'] as $i => $l)

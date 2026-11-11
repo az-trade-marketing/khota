@@ -112,7 +112,7 @@
 @font-face { font-family: 'Amiri Quran'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/amiri-quran.woff2') format('woff2'); }
 
 html { -webkit-text-size-adjust: 100%; }
-body { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+body { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 16px; line-height: 1.6; }
 button { font-family: inherit; cursor: pointer; }
 [x-cloak] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -24,6 +24,7 @@ async function newPage(ctx) {
 }
 async function loginCtx() {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(() => { for (const r of ['admin', 'teacher', 'parent', 'kid']) localStorage.setItem('khota-tour-' + r, '1'); });
   const p = await ctx.newPage();
   await p.goto(BASE + '/login'); await p.fill('input[name=login]', login); await p.fill('input[name=password]', pw);
   await Promise.all([p.waitForNavigation(), p.click('button[type=submit]')]);

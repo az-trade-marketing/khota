@@ -12,6 +12,7 @@ class Plan extends Component
     {
         $c = Child::findOrFail(session('kid_child_id'));
 
-        return view('livewire.kid.plan', ['c' => $c, 'plan' => $p->today($c)])->layout('layouts.kid', ['kid' => $c]);
+        return view('livewire.kid.plan', ['c' => $c, 'plan' => $p->today($c),
+            'doneKinds' => \App\Models\Recitation::where('child_id', $c->id)->whereDate('recorded_at', today())->pluck('kind')->unique()->flip()->map(fn () => true)->all()])->layout('layouts.kid', ['kid' => $c]);
     }
 }

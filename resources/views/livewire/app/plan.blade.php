@@ -26,7 +26,7 @@
                 @else بالسرعة الحالية مش هيلحق — محتاج يحفظ جديد كل يوم. @endif
             </div>
         @else
-            <div class="text-sm">لسه مفيش هدف لـ{{ $child->name }}.</div>
+            <div class="text-base">لسه مفيش هدف لـ{{ $child->name }}. حدد هدف (سور أو أجزاء + ميعاد) والخطة اليومية هتتظبط عليه.</div>
         @endif
         @can('setGoal', $child)<button type="button" x-on:click="Livewire.dispatch('open-goal', { child: {{ $child->id }} })" class="min-h-[48px] px-4 rounded-btn bg-gold text-on-gold text-[15px] font-bold">{{ $goal && $goal->status === 'active' ? 'عدّل الهدف' : 'حدد هدف' }}</button>@endcan
     </div>
@@ -39,7 +39,7 @@
     <div class="flex items-center bg-surface rounded-card p-3.5">
         <svg width="54" height="54" viewBox="0 0 36 36" class="ml-3 flex-shrink-0" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgb(var(--c-mint))" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="rgb(var(--c-green))" stroke-width="5" stroke-dasharray="{{ round(94.2 * $doneN / $tot, 1) }} 94.2" transform="rotate(-90 18 18)"/></svg>
         <div class="flex-1"><div class="text-[17px] font-bold">خطة النهارده</div><div class="text-[15px] text-muted">خلصت {{ ar($doneN) }} من {{ ar($applicable->count()) }}</div></div>
-        <a href="{{ route('help', ['screen' => 'plan']) }}" class="w-11 h-11 rounded-full border border-pill-line flex items-center justify-center text-lg font-bold text-accent" aria-label="إزاي أستخدم الشاشة دي">؟</a>
+        <x-help screen="plan" />
     </div>
     @foreach ($blocks as $bi => [$k, $label, $kind, $mpa])
         @php($items = $k === 'new' ? ($plan['new'] ? [$plan['new']] : []) : $plan[$k])
@@ -72,7 +72,7 @@
         </div>
     @endforeach
  <livewire:app.listening-tasks :child="$child" :key="'lt-'.$child->id" />
-    <button type="button" wire:click="refreshPlan" class="text-sm text-accent font-bold min-h-[44px]">تحديث الخطة</button>
+    <button type="button" wire:click="refreshPlan" class="text-sm text-accent font-bold min-h-[48px]">تحديث الخطة</button>
     <div class="text-xs text-muted">الاتجاه: {{ $plan['direction'] === 'forward' ? 'من الفاتحة للأمام' : 'من الناس للبقرة' }} · الخطة بتتحسب كل يوم الساعة ٣ الفجر.</div>
 
 </div>

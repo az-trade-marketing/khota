@@ -1,16 +1,16 @@
 <div class="space-y-3">
-    <h1 class="text-xl font-bold">أولادي</h1>
+    <div class="flex items-center justify-between"><h1 class="text-xl font-bold">أولادي</h1><x-help screen="home" /></div>
     @if (! auth()->user()->pref('tip_goal') && $cards->isNotEmpty())
         <div class="bg-mint text-accent rounded-card p-3 text-sm flex items-start" x-data="{ on: true }" x-show="on">
             <span class="flex-1 leading-6"><b>نصيحة:</b> اضغط «حدد هدف» تحت اسم كل طفل واختار هيحفظ إيه وفي قد إيه — وإحنا هنقسّمها على الأيام ونتابع معاك.</span>
-            <button type="button" class="font-bold min-h-[40px] px-2" x-on:click="on = false; $wire.dismissTip()">تمام</button>
+            <button type="button" class="font-bold min-h-[48px] px-2" x-on:click="on = false; $wire.dismissTip()">تمام</button>
         </div>
     @endif
     @forelse ($cards as $k)
         @php($c = $k['child'])
         <div class="bg-surface rounded-card border border-line p-3.5 space-y-3">
             <a href="{{ route('app.map', $c) }}" class="flex items-center">
-                <span class="w-11 h-11 rounded-full bg-gold text-on-gold flex items-center justify-center font-bold text-lg ml-3 flex-shrink-0">{{ $c->initial() }}</span>
+                <span class="w-12 h-12 rounded-full bg-gold text-on-gold flex items-center justify-center font-bold text-lg ml-3 flex-shrink-0">{{ $c->initial() }}</span>
                 <span class="flex-1 min-w-0"><span class="block font-bold">{{ $c->name }}</span><span class="block text-xs text-muted truncate">{{ $c->subtitle() }}@if ($k['family']) · أنت المحفظ في البيت@endif</span></span>
                 @if ($k['eval'])<span class="text-white rounded-full px-2.5 py-1 text-sm font-bold" style="background: {{ $k['eval']->level_color }}">{{ ar($k['eval']->final_score) }}</span>@endif
             </a>
@@ -32,10 +32,10 @@
                 <button type="button" class="w-full min-h-[52px] rounded-btn bg-deep text-on-deep font-bold text-[16px]" x-on:click="Livewire.dispatch('open-goal', { child: {{ $c->id }} })">{{ $k['goal'] ? 'عدّل الهدف' : 'حدد هدف' }}</button>
             @endcan
             <div class="grid grid-cols-4 gap-1.5 text-xs font-bold text-center">
-                <a href="{{ route('app.map', $c) }}" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">الخريطة</a>
-                <a href="{{ route('app.plan', $c) }}" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">الخطة</a>
-                <a href="{{ route('app.eval', $c) }}" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">التقييم</a>
-                <a href="{{ route('app.deeds', $c) }}" class="min-h-[44px] flex items-center justify-center rounded-btn bg-paper">طاعاته</a>
+                <a href="{{ route('app.map', $c) }}" class="min-h-[48px] flex items-center justify-center rounded-btn bg-paper">الخريطة</a>
+                <a href="{{ route('app.plan', $c) }}" class="min-h-[48px] flex items-center justify-center rounded-btn bg-paper">الخطة</a>
+                <a href="{{ route('app.eval', $c) }}" class="min-h-[48px] flex items-center justify-center rounded-btn bg-paper">التقييم</a>
+                <a href="{{ route('app.deeds', $c) }}" class="min-h-[48px] flex items-center justify-center rounded-btn bg-paper">طاعاته</a>
             </div>
             @if (Route::has('app.reports'))<a href="{{ route('app.reports', $c) }}" class="block text-xs font-bold text-green">التقارير الأسبوعية ←</a>@endif
         </div>

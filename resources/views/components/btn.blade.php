@@ -5,7 +5,7 @@
     'danger' => 'bg-surface text-red border-[1.5px] border-red',
     'ghost' => 'bg-transparent text-accent border border-transparent',
     default => 'bg-deep text-on-deep',
-} . ' inline-flex items-center justify-center min-h-[44px] px-4 rounded-btn text-sm font-bold disabled:opacity-50')
+} . ' inline-flex items-center justify-center min-h-[48px] px-4 rounded-btn text-base font-bold disabled:opacity-50')
 @if ($href)
 <a href="{{ $href }}" {{ $attributes->merge(['class' => $cls]) }}>{{ $slot }}</a>
 @else

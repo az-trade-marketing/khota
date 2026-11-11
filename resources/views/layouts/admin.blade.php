@@ -72,6 +72,11 @@
         <x-az-footer />
     </div>
 </div>
+@auth
+    @if (auth()->user()->isAdmin())
+        <x-tour role="admin" />
+    @endif
+@endauth
 <x-toast />
 </body>
 </html>

@@ -11,7 +11,7 @@
         @foreach ($rows as $u)
             <div class="flex items-center p-3 text-sm">
                 <span class="flex-1"><b>{{ $u->name }}</b><span class="block text-xs text-muted">{{ $u->guardianOf->pluck('name')->implode('، ') }}</span></span>
-                <button type="button" wire:click="link({{ $u->id }})" class="min-h-[40px] px-3 rounded-btn border border-accent text-accent text-xs font-bold">لينك دخول جديد</button>
+                <button type="button" wire:click="link({{ $u->id }})" class="min-h-[48px] px-3 rounded-btn border border-accent text-accent text-xs font-bold">لينك دخول جديد</button>
             </div>
         @endforeach
     </div>

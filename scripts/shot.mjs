@@ -20,15 +20,22 @@ function cred(role) {
 const b = await chromium.launch();
 for (const w of widths) {
   const ctx = await b.newContext({ viewport: { width: w, height: w < 800 ? 844 : 900 }, locale: 'ar-EG', colorScheme: opt.scheme || 'light' });
+  if (!opt.tour) await ctx.addInitScript(() => { for (const r of ['admin', 'teacher', 'parent', 'kid']) localStorage.setItem('khota-tour-' + r, '1'); });
   const p = await ctx.newPage();
   const errors = [];
   p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   p.on('pageerror', (e) => errors.push(String(e)));
   if (role) {
     const c = cred(role);
-    await p.goto(BASE + '/login');
-    await p.fill('input[name=login]', c.login);
-    await p.fill('input[name=password]', c.password);
+    if (role === 'child') {
+      await p.goto(BASE + '/kid');
+      await p.fill('input[name=code]', c.login);
+      await p.fill('input[name=pin]', c.password);
+    } else {
+      await p.goto(BASE + '/login');
+      await p.fill('input[name=login]', c.login);
+      await p.fill('input[name=password]', c.password);
+    }
     await Promise.all([p.waitForNavigation(), p.click('button[type=submit]')]);
   }
   await p.goto(BASE + path, { waitUntil: 'networkidle' });

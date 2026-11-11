@@ -53,12 +53,12 @@
                  class="mb-3 bg-gold-soft text-gold-ink rounded-btn p-3 text-sm flex items-center">
                 <span class="flex-1">الموبايل ده إمكانياته بسيطة — تشغّل «الوضع الخفيف»؟</span>
                 @php($unread = $u->unreadNotifications()->count())
-            <a class="min-h-[44px] flex items-center px-3 rounded-btn {{ $unread ? 'bg-mint text-accent font-bold' : 'bg-paper' }}" href="{{ route('notifications') }}">التنبيهات @if ($unread)({{ ar($unread) }})@endif</a>
-            @if ($u->hasRole('teacher'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('halaqa.parents') }}">أولياء أمور حلقتي</a>@endif
+            <a class="min-h-[48px] flex items-center px-3 rounded-btn {{ $unread ? 'bg-mint text-accent font-bold' : 'bg-paper' }}" href="{{ route('notifications') }}">التنبيهات @if ($unread)({{ ar($unread) }})@endif</a>
+            @if ($u->hasRole('teacher'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('halaqa.parents') }}">أولياء أمور حلقتي</a>@endif
             <div class="col-span-2"><div class="text-xs text-muted mb-1">شكل التطبيق</div><x-theme-switch /></div>
-            <form method="POST" action="{{ route('prefs.hijri') }}">@csrf<button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper">التاريخ: {{ $u->pref('hijri') ? 'هجري' : 'ميلادي' }}</button></form>
-            <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="font-bold text-accent min-h-[40px] px-2">شغّله</button></form>
-                <button type="button" class="min-h-[40px] px-2" x-on:click="localStorage.setItem('khota-lite-asked', '1'); show = false">لا</button>
+            <form method="POST" action="{{ route('prefs.hijri') }}">@csrf<button class="w-full min-h-[48px] flex items-center px-3 rounded-btn bg-paper">التاريخ: {{ $u->pref('hijri') ? 'هجري' : 'ميلادي' }}</button></form>
+            <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="font-bold text-accent min-h-[48px] px-2">شغّله</button></form>
+                <button type="button" class="min-h-[48px] px-2" x-on:click="localStorage.setItem('khota-lite-asked', '1'); show = false">لا</button>
             </div>
         @endif
         @if (session('status'))
@@ -112,30 +112,33 @@
             <div class="text-sm text-muted py-4">مفيش أطفال مربوطين بحسابك لسه.</div>
         @endforelse
         <div class="border-t border-line mt-4 pt-3 grid grid-cols-2 gap-2 text-sm">
-            @if ($child && Route::has('app.plan'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.plan', $child) }}">خطة النهارده والهدف</a>@endif
-            @if ($child)<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.reports', $child) }}">التقارير الأسبوعية</a>@endif
-            @if ($child && $u->can('viewDeeds', $child))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.deeds', $child) }}">طاعات {{ explode(' ', $child->name)[0] }}</a>@endif
-            @if ($child && $u->can('setGoal', $child))<button type="button" class="min-h-[44px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" x-on:click="sheet = false; Livewire.dispatch('open-goal', { child: {{ $child->id }} })">حدد هدف لـ{{ explode(' ', $child->name)[0] }}</button>@endif
-            @if ($child && Route::has('kid.enter') && \App\Policies\ChildPolicy::guardianLink($u, $child))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('kid.enter', $child) }}">افتح بستان {{ $child->name }}</a>@endif
+            @if ($child && Route::has('app.plan'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.plan', $child) }}">خطة النهارده والهدف</a>@endif
+            @if ($child)<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.reports', $child) }}">التقارير الأسبوعية</a>@endif
+            @if ($child && $u->can('viewDeeds', $child))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.deeds', $child) }}">طاعات {{ explode(' ', $child->name)[0] }}</a>@endif
+            @if ($child && $u->can('setGoal', $child))<button type="button" class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" x-on:click="sheet = false; Livewire.dispatch('open-goal', { child: {{ $child->id }} })">حدد هدف لـ{{ explode(' ', $child->name)[0] }}</button>@endif
+            @if ($child && Route::has('kid.enter') && \App\Policies\ChildPolicy::guardianLink($u, $child))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('kid.enter', $child) }}">افتح بستان {{ $child->name }}</a>@endif
             @if ($u->hasRole('teacher'))
                 @foreach ($u->halaqat()->where('active', true)->get() as $h)
-                    <a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('attendance.sheet', $h) }}">حضور {{ $h->name }}</a>
+                    <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('attendance.sheet', $h) }}">حضور {{ $h->name }}</a>
                 @endforeach
-                <a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.recordings') }}">تسجيلات البيت</a>
+                <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.recordings') }}">تسجيلات البيت</a>
             @endif
-            @if ($child && \App\Policies\ChildPolicy::guardianLink($u, $child))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.record', $child) }}">سجّل تسميع من البيت</a>@endif
-            @if ($u->hasRole('parent') && Route::has('parent.home'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('parent.home') }}">أولادي</a>@endif
-            @if ($u->hasAnyRole(['owner', 'admin', 'supervisor']))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('admin.dashboard') }}">لوحة الإدارة</a>@endif
-            @if (Route::has('help'))<a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('help', ['screen' => $tab ?? 'home']) }}">إزاي أستخدم الشاشة دي</a>@endif
-            <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper">وضع خفيف: {{ $u->pref('lite') ? 'شغال' : 'مقفول' }}</button></form>
-            <button type="button" data-install hidden class="min-h-[44px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" onclick="window.khotaDoInstall()">ثبّت التطبيق على الموبايل</button>
-            <a class="min-h-[44px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('password.change') }}">كلمة السر</a>
-            <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full min-h-[44px] flex items-center px-3 rounded-btn bg-paper text-red">خروج</button></form>
+            @if ($child && \App\Policies\ChildPolicy::guardianLink($u, $child))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.record', $child) }}">سجّل تسميع من البيت</a>@endif
+            @if ($u->hasRole('parent') && Route::has('parent.home'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('parent.home') }}">أولادي</a>@endif
+            @if ($u->hasAnyRole(['owner', 'admin', 'supervisor']))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('admin.dashboard') }}">لوحة الإدارة</a>@endif
+            @if (Route::has('help'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('help', ['screen' => $tab ?? 'home']) }}">إزاي أستخدم الشاشة دي</a>@endif
+            <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="w-full min-h-[48px] flex items-center px-3 rounded-btn bg-paper">وضع خفيف: {{ $u->pref('lite') ? 'شغال' : 'مقفول' }}</button></form>
+            <button type="button" data-install hidden class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" onclick="window.khotaDoInstall()">ثبّت التطبيق على الموبايل</button>
+            <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('password.change') }}">كلمة السر</a>
+            <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full min-h-[48px] flex items-center px-3 rounded-btn bg-paper text-red">خروج</button></form>
         </div>
     </div>
 </div>
 @auth
     <livewire:app.goal-wizard />
+    @auth
+        <x-tour :role="auth()->user()->hasRole('teacher') ? 'teacher' : (auth()->user()->hasRole('parent') ? 'parent' : 'admin')" />
+    @endauth
 @endauth
 <x-toast />
 </body>

@@ -1,15 +1,47 @@
-<div class="space-y-3">
+{{-- UPDATE-01 W12: the child's plan = the same 3-step checklist, with pictures and bigger text --}}
+@php($blocks = [
+    ['new', 'احفظ الجديد', 'new', 'seed'],
+    ['near', 'راجع اللي حفظته قريب', 'near_review', 'water'],
+    ['far', 'راجع القديم', 'far_review', 'tree'],
+])
+@php($applicable = collect($blocks)->filter(fn ($b) => $b[0] === 'new' ? (bool) $plan['new'] : count($plan[$b[0]]) > 0))
+@php($doneN = $applicable->filter(fn ($b) => $doneKinds[$b[2]] ?? false)->count())
+<div class="space-y-4">
     <h1 class="text-2xl font-bold">خطتي النهارده</h1>
-    @foreach ([['new', 'أحفظ جديد', 'bg-green'], ['near', 'أربط اللي حفظته', 'bg-gold'], ['far', 'أسقي الشجر العطشان', 'bg-red']] as [$k, $label, $sw])
+    @if ($applicable->isEmpty())
+        <div class="bg-surface rounded-2xl p-5 text-lg leading-8">النهارده مفيش حاجة في خطتك. افتح <a href="{{ route('kid.mushaf') }}" class="font-bold text-green underline">المصحف</a> واسمع سورة بتحبها.</div>
+    @else
+        <div class="bg-surface rounded-2xl p-4 text-xl font-bold flex items-center">
+            {{ $doneN === $applicable->count() ? 'برافو! خلصت خطة النهارده' : 'خلصت '.ar($doneN).' من '.ar($applicable->count()) }}
+        </div>
+    @endif
+    @foreach ($blocks as $bi => [$k, $label, $kind, $pic])
         @php($items = $k === 'new' ? ($plan['new'] ? [$plan['new']] : []) : $plan[$k])
+        @php($isDone = $doneKinds[$kind] ?? false)
         @if ($items)
-        <div class="bg-surface rounded-2xl p-3.5 space-y-2">
-            <div class="flex items-center"><span class="w-3 h-3 rounded-[3px] ml-2 {{ $sw }}"></span><strong>{{ $label }}</strong></div>
+        <div class="rounded-2xl p-4 space-y-3 border-2 {{ $isDone ? 'bg-mint border-green' : 'bg-surface border-line' }}">
+            <div class="flex items-center">
+                <svg width="56" height="56" viewBox="0 0 56 56" class="ml-3 shrink-0" aria-hidden="true">
+                    <circle cx="28" cy="28" r="27" fill="rgb(var(--c-mint))"/>
+                    @if ($pic === 'seed')
+                        <path d="M28 44V28" stroke="#1E6B47" stroke-width="3" stroke-linecap="round"/><path d="M28 30c-8 0-12-5-12-11 7 0 12 4 12 11zM28 27c0-7 5-11 12-11 0 6-4 11-12 11z" fill="#2E8B57"/><path d="M18 44h20" stroke="#8A5A0B" stroke-width="3" stroke-linecap="round"/>
+                    @elseif ($pic === 'water')
+                        <path d="M14 30h18l6-8M32 30v8H16l-2-8" fill="none" stroke="#2C5E8A" stroke-width="3" stroke-linejoin="round"/><path d="M42 30c0 3-2 5-2 5s-2-2-2-5 2-5 2-5 2 2 2 5z" fill="#4A90C2"/>
+                    @else
+                        <path d="M28 46V30" stroke="#8A5A0B" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="22" r="12" fill="#1E6B47"/><circle cx="20" cy="26" r="7" fill="#2E8B57"/><circle cx="36" cy="26" r="7" fill="#2E8B57"/>
+                    @endif
+                </svg>
+                <div class="flex-1">
+                    <div class="text-sm text-muted">{{ ar($bi + 1) }}</div>
+                    <div class="text-xl font-bold">{{ $label }}</div>
+                </div>
+                @if ($isDone)<span class="w-12 h-12 rounded-full bg-green text-white text-2xl flex items-center justify-center" aria-label="خلصت">✓</span>@endif
+            </div>
             @foreach ($items as $it)
-                <div class="flex items-center border border-line rounded-tile p-2">
-                    <a href="{{ route('kid.mushaf', ['surah' => $it['surah']]) }}" class="flex-1 font-bold">سورة {{ $it['name'] }} <span class="text-xs text-muted font-normal">{{ ar($it['from']) }}–{{ ar($it['to']) }}</span></a>
+                <div class="flex items-center bg-paper rounded-tile p-3">
+                    <a href="{{ route('kid.mushaf', ['surah' => $it['surah']]) }}" class="flex-1 text-lg font-bold min-h-[48px] flex flex-col justify-center">سورة {{ $it['name'] }} <span class="text-base text-muted font-normal">من آية {{ ar($it['from']) }} لـ {{ ar($it['to']) }}</span></a>
                     @if (\App\Services\Audio\Audio::available())
-                        <button type="button" class="min-h-[40px] px-3 rounded-btn bg-green text-white text-sm font-bold" x-on:click="$dispatch('khota-play', { surah: {{ $it['surah'] }}, from: {{ $it['from'] }}, to: {{ $it['to'] }}, preset: { each: {{ $k === 'new' ? 5 : 1 }}, pause: {{ $k === 'new' ? 1 : 0 }} } })">▶ اسمع</button>
+                        <button type="button" class="min-h-[56px] px-5 rounded-btn bg-green text-white text-lg font-bold" x-on:click="$dispatch('khota-play', { surah: {{ $it['surah'] }}, from: {{ $it['from'] }}, to: {{ $it['to'] }}, preset: { each: {{ $k === 'new' ? 5 : 1 }}, pause: {{ $k === 'new' ? 1 : 0 }} } })">▶ اسمع</button>
                     @endif
                 </div>
             @endforeach

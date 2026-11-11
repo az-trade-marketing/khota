@@ -8,7 +8,7 @@
             <div class="text-xs text-muted mb-1.5">اختار الآية @if ($longAyat)— الآيات الطويلة متعلّمة بالأخضر@endif</div>
             <div class="flex items-center">
                 <input type="number" min="1" max="{{ $ayat }}" value="{{ $ayah ?: '' }}" placeholder="رقم الآية" aria-label="رقم الآية"
-                       class="w-28 min-h-[44px] rounded-btn border border-pill-line px-3" x-on:change="$wire.choose(+$event.target.value)">
+                       class="w-28 min-h-[48px] rounded-btn border border-pill-line px-3" x-on:change="$wire.choose(+$event.target.value)">
                 <div class="flex flex-wrap mr-2 -m-[3px]">
                     @foreach (array_unique(array_merge($longAyat, $splitAyat)) as $a)
                         <x-pill class="m-[3px] {{ in_array($a, $longAyat, true) && $ayah !== $a ? '!border-green' : '' }}" :on="$ayah === $a" wire:click="choose({{ $a }})">{{ ar($a) }}{{ in_array($a, $splitAyat, true) ? ' ✂' : '' }}</x-pill>

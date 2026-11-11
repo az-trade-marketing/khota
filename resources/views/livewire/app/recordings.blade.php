@@ -18,7 +18,7 @@
                    },
                    stop() { if (this.rec && this.on) { this.on = false; clearInterval(this.t); this.rec.stop(); } } }">
         <div class="grid grid-cols-3 gap-2">
-            <select wire:model="f.surah" class="col-span-3 min-h-[44px] rounded-btn border border-pill-line bg-surface px-2" aria-label="السورة">@foreach ($surahs as $n => $s)<option value="{{ $n }}">{{ ar($n) }} · {{ $s }}</option>@endforeach</select>
+            <select wire:model="f.surah" class="col-span-3 min-h-[48px] rounded-btn border border-pill-line bg-surface px-2" aria-label="السورة">@foreach ($surahs as $n => $s)<option value="{{ $n }}">{{ ar($n) }} · {{ $s }}</option>@endforeach</select>
             <x-input type="number" label="من آية" model="f.from" min="1" />
             <x-input type="number" label="لحد آية" model="f.to" min="1" />
         </div>
@@ -46,7 +46,7 @@
                 <span class="text-xs font-bold rounded-full px-2 py-0.5 {{ $r->status === 'reviewed' ? 'bg-mint text-accent' : 'bg-gold-soft text-gold-ink' }}">{{ $r->status === 'reviewed' ? 'اتراجع' : 'مستني المراجعة' }}</span>
             </div>
         @empty
-            <div class="text-sm text-muted">لسه مفيش تسجيلات.</div>
+            <div class="text-base text-muted">لسه مفيش تسجيلات. اضغط زرار التسجيل فوق وخلّي الطفل يقرا — المحفظ هيسمعه ويعلّم الأخطاء.</div>
         @endforelse
     </div>
 </div>

@@ -23,7 +23,7 @@
         <div class="bg-surface rounded-2xl p-3.5 flex items-center">
             <svg width="44" height="44" viewBox="0 0 36 36" class="ml-3 flex-shrink-0" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#E3F0E8" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#1E6B47" stroke-width="5" stroke-dasharray="{{ round(94.2 * $pct / 100, 1) }} 94.2" transform="rotate(-90 18 18)"/></svg>
             <div class="flex-1"><div class="font-bold">ورد استماع: {{ app(\App\Services\Quran\QuranRepo::class)->name($t->surah_no) }} {{ ar($t->ayah_from) }}–{{ ar($t->ayah_to) }}</div><div class="text-xs text-muted">{{ ar($t->done_repeats) }} من {{ ar($t->repeat_range) }} مرات</div></div>
-            <button type="button" class="min-h-[44px] px-3 rounded-btn bg-green text-white font-bold text-sm"
+            <button type="button" class="min-h-[48px] px-3 rounded-btn bg-green text-white font-bold text-sm"
                     x-on:click="$dispatch('khota-play', { surah: {{ $t->surah_no }}, from: {{ $t->ayah_from }}, to: {{ $t->ayah_to }}, task: {{ $t->id }}, reciter: @js($t->reciter?->slug), preset: { each: {{ $t->repeat_each }}, range: {{ $t->repeat_range }}, pause: 1 } })">▶ اسمع</button>
         </div>
     @endforeach

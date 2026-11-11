@@ -24,7 +24,7 @@
         <x-theme-switch class="mt-6" />
         <form method="POST" action="{{ route('kid.exit') }}" class="mt-6 text-center" x-data="{ ask: false }">@csrf
             @if (session('kid_via') === 'parent')
-                <div x-show="ask" x-cloak class="mb-2"><input type="password" name="password" placeholder="كلمة سر ولي الأمر" class="min-h-[44px] rounded-btn border border-pill-line px-3" dir="ltr"></div>
+                <div x-show="ask" x-cloak class="mb-2"><input type="password" name="password" placeholder="كلمة سر ولي الأمر" class="min-h-[48px] rounded-btn border border-pill-line px-3" dir="ltr"></div>
                 <button type="button" x-show="!ask" x-on:click="ask = true" class="text-xs text-muted underline">خروج من وضع الطفل</button>
                 <button x-show="ask" class="text-xs text-accent font-bold underline">رجوع لحساب ولي الأمر</button>
             @else
@@ -34,6 +34,7 @@
         <x-az-footer class="mt-2" />
     </main>
     <x-player />
+    <x-tour role="kid" />
     <nav class="grid grid-cols-3 bg-surface border-t border-line px-1.5 pt-1.5 pb-2.5 sticky bottom-0 z-20" aria-label="التنقل">
         @foreach ([['kid.garden', 'البستان', 'M12 22V12M12 12C12 7 8 4 4 4c0 5 3 8 8 8zM12 12c0-5 4-8 8-8 0 5-3 8-8 8z'], ['kid.plan', 'خطتي', 'M9 11l3 3 8-8M4 6h4M4 12h4M4 18h16'], ['kid.mushaf', 'المصحف', 'M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zM21 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z']] as [$r, $l, $i])
             <a href="{{ route($r) }}" class="min-h-[52px] rounded-btn flex flex-col items-center justify-center {{ request()->routeIs($r) ? 'bg-mint text-accent' : 'text-muted' }}"><x-icon :d="$i" /><span class="text-xs font-bold mt-0.5">{{ $l }}</span></a>

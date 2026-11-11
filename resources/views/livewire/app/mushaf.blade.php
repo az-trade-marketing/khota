@@ -30,24 +30,25 @@
     <div class="flex justify-between items-center">
         <h1 class="m-0 text-xl font-bold">المصحف</h1>
         <div class="flex items-center">
-            <button type="button" class="w-10 h-10 rounded-full border border-pill-line bg-surface text-sm font-bold" x-on:click="setZoom(-1)" aria-label="تصغير الخط">أ-</button>
-            <button type="button" class="w-10 h-10 rounded-full border border-pill-line bg-surface text-sm font-bold mr-1" x-on:click="setZoom(1)" aria-label="تكبير الخط">أ+</button>
+            <x-help screen="mushaf" class="ml-1" />
+            <button type="button" class="w-12 h-12 rounded-full border border-pill-line bg-surface text-sm font-bold" x-on:click="setZoom(-1)" aria-label="تصغير الخط">أ-</button>
+            <button type="button" class="w-12 h-12 rounded-full border border-pill-line bg-surface text-sm font-bold mr-1" x-on:click="setZoom(1)" aria-label="تكبير الخط">أ+</button>
             <x-pill class="mr-1" :on="$overlay" wire:click="toggleOverlay">ثبات الحفظ: {{ $overlay ? 'ظاهر' : 'مخفي' }}</x-pill>
         </div>
     </div>
 
     {{-- Navigation: surah picker, juz / hizb, page number --}}
     <div class="flex flex-wrap items-center -m-[3px]">
-        <button type="button" class="m-[3px] min-h-[40px] px-3 rounded-full text-[13px] font-bold border-[1.5px] border-accent bg-surface text-accent" x-on:click="pick = true; $nextTick(() => $refs.sq.focus())">
+        <button type="button" class="m-[3px] min-h-[48px] px-3 rounded-full text-[13px] font-bold border-[1.5px] border-accent bg-surface text-accent" x-on:click="pick = true; $nextTick(() => $refs.sq.focus())">
             سورة {{ collect($pages)->flatMap(fn ($p) => $p['surahs'])->unique()->map(fn ($s) => $quran->name($s))->implode(' · ') }} ▾</button>
-        <select aria-label="انتقل لجزء" class="m-[3px] min-h-[40px] rounded-full text-[13px] font-bold border-[1.5px] border-pill-line bg-surface px-2" x-on:change="manual(() => $wire.goJuz(+$event.target.value)); $event.target.value = ''">
+        <select aria-label="انتقل لجزء" class="m-[3px] min-h-[48px] rounded-full text-[13px] font-bold border-[1.5px] border-pill-line bg-surface px-2" x-on:change="manual(() => $wire.goJuz(+$event.target.value)); $event.target.value = ''">
             <option value="">الجزء…</option>@for ($j = 1; $j <= 30; $j++)<option value="{{ $j }}">الجزء {{ ar($j) }}</option>@endfor
         </select>
-        <select aria-label="انتقل لحزب" class="m-[3px] min-h-[40px] rounded-full text-[13px] font-bold border-[1.5px] border-pill-line bg-surface px-2" x-on:change="manual(() => $wire.goHizb(+$event.target.value)); $event.target.value = ''">
+        <select aria-label="انتقل لحزب" class="m-[3px] min-h-[48px] rounded-full text-[13px] font-bold border-[1.5px] border-pill-line bg-surface px-2" x-on:change="manual(() => $wire.goHizb(+$event.target.value)); $event.target.value = ''">
             <option value="">الحزب…</option>@for ($h = 1; $h <= 60; $h++)<option value="{{ $h }}">الحزب {{ ar($h) }}</option>@endfor
         </select>
         <form class="m-[3px] flex items-center" x-on:submit.prevent="manual(() => $wire.goPage(+window.khotaWestern($refs.pg.value)))">
-            <input x-ref="pg" inputmode="numeric" placeholder="اذهب لصفحة" aria-label="اذهب لصفحة" class="w-28 min-h-[40px] rounded-full border-[1.5px] border-pill-line bg-surface px-3 text-[13px]">
+            <input x-ref="pg" inputmode="numeric" placeholder="اذهب لصفحة" aria-label="اذهب لصفحة" class="w-28 min-h-[48px] rounded-full border-[1.5px] border-pill-line bg-surface px-3 text-[13px]">
         </form>
     </div>
 
@@ -99,7 +100,7 @@
     @endif
     @if ($audio)
         <div x-data="{ st: '', n: 0, t: 0 }" class="text-sm">
-            <button type="button" class="min-h-[44px] font-bold text-accent" x-show="!st"
+            <button type="button" class="min-h-[48px] font-bold text-accent" x-show="!st"
                     x-on:click="st = 'run'; window.khotaOffline.downloadSurah({{ $pages[0]['surahs'][0] }}, {{ $kidMode ? 'null' : $child->id }}, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')">⬇ نزّل سورة {{ $quran->name($pages[0]['surahs'][0]) }} للاستماع بدون نت</button>
             <span x-show="st === 'run'" x-text="'بيتنزل… ' + window.khotaDigits(n) + ' من ' + window.khotaDigits(t)"></span>
             <span x-show="st === 'done'" class="text-green" x-text="'اتنزلت ✓ — التلاوات المحفوظة: ' + window.khotaDigits(window.khotaOffline.usageMb()) + ' ميجا'"></span>
@@ -113,7 +114,7 @@
         <div>
             <div class="fixed top-0 bottom-0 left-0 right-0 z-40 bg-ink bg-opacity-40" x-on:click="pick = false"></div>
             <div role="dialog" aria-modal="true" aria-label="اختار السورة" class="fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl max-h-[80vh] flex flex-col max-w-[640px] mx-auto" x-on:keydown.escape.window="pick = false" x-data="{ names: @js($names) }">
-                <div class="p-3 border-b border-line"><input x-ref="sq" x-model="q" type="search" placeholder="ابحث باسم السورة أو رقمها" class="w-full min-h-[44px] rounded-btn border border-pill-line px-3"></div>
+                <div class="p-3 border-b border-line"><input x-ref="sq" x-model="q" type="search" placeholder="ابحث باسم السورة أو رقمها" class="w-full min-h-[48px] rounded-btn border border-pill-line px-3"></div>
                 <div class="overflow-y-auto p-2 grid grid-cols-2 gap-1">
                     <template x-for="s in names.filter(s => !q || String(s.n) === window.khotaWestern(q) || window.khotaNorm(s.name).indexOf(window.khotaNorm(q)) !== -1)" :key="s.n">
                         <button type="button" class="min-h-[48px] rounded-btn text-right px-3 hover:bg-paper" x-on:click="pick = false; manual(() => $wire.goSurah(s.n))">
@@ -130,7 +131,7 @@
         <div role="dialog" aria-modal="true" aria-label="الآية" class="fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl p-4 max-w-[640px] mx-auto space-y-3">
             <div class="flex justify-between items-center">
                 <strong>سورة {{ $info['name'] }} · الآية {{ ar($info['a']) }}</strong>
-                <button type="button" class="w-11 h-11 text-muted" wire:click="$set('sheet', null)" x-on:click="sel = null" aria-label="إغلاق">✕</button>
+                <button type="button" class="w-12 h-12 text-muted" wire:click="$set('sheet', null)" x-on:click="sel = null" aria-label="إغلاق">✕</button>
             </div>
             @php($cat = \App\Services\Memory\Strength::CATS[$info['cat']])
             <div class="flex items-center text-sm">

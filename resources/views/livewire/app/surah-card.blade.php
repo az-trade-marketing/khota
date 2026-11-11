@@ -1,4 +1,4 @@
-@php($pill = fn ($on) => 'min-h-[36px] px-3 rounded-full text-[13px] font-bold border-[1.5px] m-[3px] '.($on ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line text-ink').(! $canEdit ? ' opacity-60' : ''))
+@php($pill = fn ($on) => 'min-h-[48px] px-3 rounded-full text-[13px] font-bold border-[1.5px] m-[3px] '.($on ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line text-ink').(! $canEdit ? ' opacity-60' : ''))
 <div class="bg-surface rounded-t-2xl p-4 space-y-3">
     <div class="flex justify-between items-center pl-12">
         <strong class="text-[17px]">سورة {{ $name }}</strong>
@@ -54,7 +54,7 @@
                 <div class="text-xs text-muted mb-1.5">اضغط على رقم الآية اللي يبدأ عندها جزء جديد:</div>
                 <div class="grid gap-1" style="grid-template-columns: repeat(auto-fill, minmax(38px, 1fr))">
                     @for ($a = 1; $a <= $ayat; $a++)
-                        <button type="button" wire:click="toggleStart({{ $a }})" class="min-h-[36px] rounded-lg text-[13px] font-bold border {{ in_array($a, $starts, true) || $a === 1 ? 'bg-deep text-on-deep border-deep' : 'bg-surface border-pill-line' }}">{{ ar($a) }}</button>
+                        <button type="button" wire:click="toggleStart({{ $a }})" class="min-h-[48px] rounded-lg text-[13px] font-bold border {{ in_array($a, $starts, true) || $a === 1 ? 'bg-deep text-on-deep border-deep' : 'bg-surface border-pill-line' }}">{{ ar($a) }}</button>
                     @endfor
                 </div>
                 <div class="flex mt-2"><x-btn wire:click="saveManual">حفظ التقسيم</x-btn><x-btn variant="ghost" class="mr-2" wire:click="$set('manual', false)">إلغاء</x-btn></div>

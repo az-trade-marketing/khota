@@ -5,9 +5,9 @@
 @endphp
 <div class="space-y-3.5">
     <div class="flex items-center justify-between">
-        <h1 class="m-0 text-xl font-bold">التقييم الشهري</h1>
+        <div class="flex items-center"><h1 class="m-0 text-xl font-bold">التقييم الشهري</h1><x-help screen="eval" class="mr-2" /></div>
         @if ($periods->count())
-            <select wire:model.live="period" class="min-h-[40px] rounded-full border-[1.5px] border-pill-line bg-surface px-2 text-[13px] font-bold" aria-label="الشهر">
+            <select wire:model.live="period" class="min-h-[48px] rounded-full border-[1.5px] border-pill-line bg-surface px-2 text-[13px] font-bold" aria-label="الشهر">
                 @foreach ($periods as $p)<option value="{{ $p }}">{{ $pLabel($p) }}</option>@endforeach
             </select>
         @endif

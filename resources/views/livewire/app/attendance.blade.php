@@ -2,7 +2,7 @@
 <div class="space-y-3" x-data="{ m: @js((object) $marks) }">
     <div class="flex items-center justify-between">
         <h1 class="text-xl font-bold">الحضور · {{ $halaqa->name }}</h1>
-        <input type="date" wire:model.live="date" class="min-h-[44px] rounded-btn border border-pill-line bg-surface px-2 text-sm" aria-label="التاريخ">
+        <input type="date" wire:model.live="date" class="min-h-[48px] rounded-btn border border-pill-line bg-surface px-2 text-sm" aria-label="التاريخ">
     </div>
     @unless ($isDay)<div class="bg-gold-soft text-gold-ink rounded-btn p-2 text-sm">اليوم ده مش من أيام الحلقة.</div>@endunless
     @if ($canMark)
@@ -17,7 +17,7 @@
                     <button type="button" @disabled(! $canMark)
                             x-on:click="m[{{ $c->id }}] = '{{ $k }}'; $wire.mark({{ $c->id }}, '{{ $k }}')"
                             :class="m[{{ $c->id }}] === '{{ $k }}' ? '{{ $cls[$k] }}' : 'bg-surface border-pill-line text-ink'"
-                            class="mr-1 min-h-[44px] min-w-[52px] px-1.5 rounded-btn border-[1.5px] text-xs font-bold">{{ $l }}</button>
+                            class="mr-1 min-h-[48px] min-w-[52px] px-1.5 rounded-btn border-[1.5px] text-xs font-bold">{{ $l }}</button>
                 @endforeach
             </div>
         @endforeach

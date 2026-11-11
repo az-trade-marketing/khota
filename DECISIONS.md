@@ -57,3 +57,23 @@
   light: ink/paper 14.54 · ink/surface 15.85 · muted/surface 6.24 · on-deep/deep 11.39 · accent/surface 12.42 · quran/page 15.58 · gold-ink/gold-soft 5.24 · red/surface 6.20 · green/surface 6.46 · red/red-soft 5.12 · head-sub/deep 9.25 · on-gold/gold 5.74
   dark:  ink/paper 15.23 · ink/surface 13.73 · muted/surface 7.53 · on-deep/deep 7.09 · accent/surface 8.48 · quran/page 13.46 · gold-ink/gold-soft 7.66 · red/surface 4.51 · green/surface 5.77 · red/red-soft 4.87 · head-sub/deep 4.67 · on-gold/gold 5.74
   Strength colours by lightness (dark) 0.058 / 0.245 / 0.327 / 0.435 — distinct. Light keeps the approved prototype colours (green/red differ by hue; every cell also has a text label). PDFs/prints always light.
+
+## 2026-11-11 — UPDATE-01 W12 UX simplification (audit → fixes → evidence)
+Audit at 360 px (teacher / parent / child screens) against the W12 rules, with the fix for each:
+  1. Jargon («مقطع», «قوة الحفظ», «مراجعة قريبة/بعيدة») → one glossary (config/glossary.php): «جزء من السورة», «ثبات الحفظ» (+ one-line explanation on the map), «ربط اللي اتحفظ قريب», «مراجعة قديمة». Emoji in labels removed (icons always have text).
+  2. Plan was 3 lists with no sense of progress → 3 numbered checklist cards («١ احفظ الجديد · ٢ راجع اللي حفظته قريب · ٣ راجع القديم»), each with what + how much + ≈minutes and «اسمع»/«سمّع»; a card ticks itself when a tasmee of that kind is saved today; progress ring «خلصت ٢ من ٣». Child view: the same checklist with pictures (inline SVG: seed / watering / tree), 20–24 px text, ✓ when done.
+  3. Surah map: legend in words always visible; default filter = juz of today's «new» item; server-side surah search; «محتاج مراجعة النهارده» strip (3 weakest parts); surah tap → bottom sheet with big «سمّع · اسمع · افتح في المصحف»; segmentation + word split moved under «تقسيم السورة» (progressive disclosure). Empty state when nothing is memorised → «افتح خطة النهارده».
+  4. Tasmee was one long form (range + kind + ayat + adjust + notes at once) → guided 4-step bar «١ مين؟ · ٢ هيسمّع إيه؟ · ٣ اسمع وعلّم الأخطاء · ٤ النتيجة والحفظ». Without a surah param it is pre-filled from today's plan (new → near → far) and opens at step 3; step 2 is a summary with «غيّر». Step 3: 24 px ayah blocks, first-time hint (localStorage), sticky 3-column error buttons with icon + word, visible «تراجع», draft auto-saved per child+range (12 h, restored with «ابدأ من الأول»). Step 4: 48 px score + grade, §5.6 stepper + reasons, notes, «حفظ» → success with «سمّع اللي بعده» (next plan item) and «رجوع للخطة». Note: the JS method `step()` (score stepper) already existed, so the wizard state is `st`.
+  5. Touch targets: x-pill / x-btn and every interactive element in teacher/parent/child views raised to ≥ 48 px (36/40/44 → 48; w-10/w-11 icon buttons → w-12); body text 16 px (body default + main copy text-base).
+  6. «؟» help on every main screen (map, Mushaf, tasmee, plan, evaluation, «طاعاتي», parent home) via <x-help>; the help page shows the 2–4 lines + a small WebP picture of the screen (public/img/help, 4–7 KB each, lazy).
+  7. First-time tour per role (admin 4, teacher 4, parent 4, child 3 steps; config/help.php `tours`), «تخطّي» on every step; done/skipped → user pref `tour_<role>` (POST /prefs/tour/{role}) + localStorage (child shared device). Playwright scripts pre-set the localStorage flag (shot.mjs `--tour` shows it).
+  8. Empty states now say what to do next (+ button where one exists): map, plan (no goal), notifications, home recordings, listening tasks, review queue.
+  Kept as-is (documented): admin desktop pages keep their dense tables (W12 targets teacher/parent/child); the Mushaf keeps zoom/overlay buttons in the header (each labelled).
+Tap counts from each role's home screen (acceptance «≤ 3 taps»):
+  | Task | Teacher (home = map of first child) | Parent (home = «أولادي») |
+  | Set a goal | menu (1) → «حدد هدف» (2) → wizard | «حدد هدف» on the child card (1) → wizard |
+  | Today's plan | menu (1) → «خطة النهارده» (2) | «خطة النهارده» on the card (1) |
+  | Record a tasmee | «تسميع» bottom nav (1) — already filled from the plan; errors, then «خلص» + «حفظ» | card → map (1) → «تسميع» (2) |
+  | Open the Mushaf at a surah | tap the surah (1) → «افتح في المصحف» (2) | card → map (1) → surah (2) → «افتح في المصحف» (3) |
+  Child: «خطتي» bottom nav (1); «اسمع» on any plan item (2).
+Evidence: docs/evidence/update-01/ (tasmee-step3/4, kid-plan, tour-teacher, tour-parent-dark, map-after-48, help-tasmee; 360 + 1440, light + dark).

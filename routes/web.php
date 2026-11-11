@@ -80,6 +80,12 @@ Route::middleware('auth')->group(function () {
 
         return back();
     })->name('prefs.hijri');
+    Route::post('/prefs/tour/{role}', function (Illuminate\Http\Request $r, string $role) {
+        abort_unless(in_array($role, ['admin', 'teacher', 'parent'], true), 404);
+        $r->user()->setPref('tour_'.$role, true);
+
+        return response()->noContent();
+    })->middleware('throttle:30,1')->name('prefs.tour');
     Route::post('/prefs/lite', function (Illuminate\Http\Request $r) {
         $r->user()->setPref('lite', ! $r->user()->pref('lite', false));
 
