@@ -78,3 +78,17 @@ Tap counts from each role's home screen (acceptance «≤ 3 taps»):
   Child: «خطتي» bottom nav (1); «اسمع» on any plan item (2).
 Evidence: docs/evidence/update-01/ (tasmee-step3/4, kid-plan, tour-teacher, tour-parent-dark, map-after-48, help-tasmee; 360 + 1440, light + dark).
 - 2026-11-11: storage/framework (compiled views, laravel-excel temp exports) + storage/app/pdf-test.pdf were tracked since the scaffold (Laravel's storage .gitignore files were missing). Untracked (files kept on disk), standard .gitignore files restored. History still contains them; the repo has never been pushed (GitHub blocked), so nothing left the server.
+
+## 2026-11-11 — UPDATE-01 W2 acceptance: reciter-mixing e2e (scripts/e2e-player.mjs husary ajmi, Chromium 390px, real staging audio)
+Every play is logged from the singleton player's `playing` event (window.khotaPlayLog: reciter slug from the actually-playing src + surah:ayah). 'bad' = a play from the wrong reciter (or, for 1b, an ayah repeated after each=1). Result: 8/8 scenarios, 0 bad plays.
+```
+PASS  1 nasser scenario (map, A pause×3 → B plain)     plays 3  bad 0  ajmi:112:1 ajmi:112:2 ajmi:112:3
+PASS  1b each=1 applied                                plays 3  bad 0  
+PASS  2 switch during repeat pause                     plays 2  bad 0  ajmi:112:1 ajmi:112:1
+PASS  3 switch during a slow fetch                     plays 2  bad 0  ajmi:113:1 ajmi:113:2
+PASS  4 ten rapid switches (last = A)                  plays 3  bad 0  husary:114:1 husary:114:2 husary:114:3
+PASS  5 navigation map→mushaf→map while playing        plays 4  bad 0  ajmi:114:2 ajmi:114:3 ajmi:114:4 ajmi:114:5
+PASS  5b one queue (ayat strictly follow 1..6 cycles)  plays 4  bad 0  2,3,4,5
+PASS  6 two tabs: tab 1 stopped                        plays 0  bad 0   paused=true
+```
+Scenario 2 runs with each=2: after the switch the new reciter restarts the current ayah, so ajmi:112:1 plays twice as configured. Scenario 6: a second tab starting playback pauses the first via BroadcastChannel (0 plays from tab 1 afterwards).
