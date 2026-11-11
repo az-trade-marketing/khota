@@ -5,7 +5,7 @@
 - W3 audio integrity: `quran:audio-verify [--repair]` (decode + duration vs source + sha256), nightly, reciter selectable only at 100 %; retry 1/3/6 s, quality fallback, «حاول تاني», error log; Slow-3G + 403/500/hang e2e green.
 - W4 Mushaf = real Madani pages (604), spread ≥ 1024 px, swipe/keys, auto-fit + zoom, follow-the-recitation with «ارجع للآية اللي بتتقري». W5 word fill highlight.
 - W6 goal wizard (3 steps, any guardian, juz ranges, days per week). W7 «طاعاتي» (deeds checklist, parent confirm, badges, optional monthly component weight 0).
-- W8 «هوية البرنامج» (owner), W9 rename خُطى → خُطا, W10 dedication line on every page and PDF, W11 day/night mode (contrast ≥ 4.5).
+- W8 «هوية البرنامج» (owner), W9 rename to «خُطا» (old spelling replaced everywhere), W10 dedication line on every page and PDF, W11 day/night mode (contrast ≥ 4.5).
 - W12 UX simplification: glossary, plan checklist + progress, surah map legend/search/weak strip/bottom sheet, guided 4-step tasmee with draft autosave, «؟» help with pictures, first-time tour per role, 48 px targets, child plan with pictures, actionable empty states.
 
 ## 1.0.0 — 2026-11-10 (ALL_DONE)
