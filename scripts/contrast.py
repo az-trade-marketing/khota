@@ -4,7 +4,7 @@ css = open('resources/css/app.css', encoding='utf-8').read()
 def tokens(block):
     return {k: tuple(int(x) for x in v.split()) for k, v in re.findall(r'--c-([\w-]+): (\d+ \d+ \d+);', block)}
 light = tokens(css.split('@media')[0])
-dark = tokens(css[css.index(":root[data-theme='dark']"):])
+dark = {**light, **tokens(css[css.index(":root[data-theme='dark']"):])}
 def L(c):
     c = [x / 255 for x in c]; c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
