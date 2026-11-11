@@ -14,9 +14,9 @@ use App\Services\Memory\ChildMemory;
 use App\Services\Quran\QuranRepo;
 use App\Services\Settings;
 use App\Support\Ar;
+use App\Support\GroupConfig;
 use App\Support\Pdf;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /** All PDFs through ONE renderer (App\Support\Pdf — mPDF with OTL Arabic shaping). */
@@ -53,7 +53,7 @@ class PdfReports
 
         return $this->render('pdf.child-report', [
             'child' => $child, 'e' => $e, 'periodLabel' => self::periodLabel($period), 'quran' => $this->quran,
-            'comps' => DB::table('eval_components')->pluck('name_ar', 'key'), 'mem' => app(ChildMemory::class)->summary($child),
+            'comps' => GroupConfig::table('eval_components')->pluck('name_ar', 'key'), 'mem' => app(ChildMemory::class)->summary($child),
             'pct' => $e->percentile_age, 'goal' => Goal::where('child_id', $child->id)->where('status', 'active')->first(),
             'recent' => Recitation::where('child_id', $child->id)->whereBetween('recorded_at', [$from, $to])->latest('recorded_at')->limit(12)->get(),
             'docTitle' => 'تقرير '.$child->name,
@@ -76,7 +76,7 @@ class PdfReports
         }
 
         return $this->render('pdf.halaqa-report', ['rows' => $q->get(), 'title' => $title, 'sub' => $sub, 'periodLabel' => self::periodLabel($period),
-            'comps' => DB::table('eval_components')->where('active', true)->pluck('name_ar', 'key'), 'docTitle' => 'تقرير '.$title]);
+            'comps' => GroupConfig::table('eval_components')->where('active', true)->pluck('name_ar', 'key'), 'docTitle' => 'تقرير '.$title]);
     }
 
     public function attendanceSheet(Halaqa $h, string $period): string
@@ -95,7 +95,7 @@ class PdfReports
         }
 
         return $this->render('pdf.attendance', ['halaqa' => $h->load('teacher'), 'days' => $days, 'marks' => $marks, 'periodLabel' => self::periodLabel($period),
-            'children' => $h->children()->where('status', 'active')->orderBy('name')->get(), 'docTitle' => 'كشف حضور'], ['format' => 'A4-L']);
+            'children' => $h->children()->where('children.status', 'active')->orderBy('children.name')->get(), 'docTitle' => 'كشف حضور'], ['format' => 'A4-L']);
     }
 
     public function certificate(Child $child, string $what, ?string $title = null): string

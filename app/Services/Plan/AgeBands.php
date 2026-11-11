@@ -3,9 +3,9 @@
 namespace App\Services\Plan;
 
 use App\Models\Child;
+use App\Support\GroupConfig;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class AgeBands
 {
@@ -16,7 +16,7 @@ class AgeBands
             return null;
         }
 
-        return DB::table('age_bands')->where('min_age', '<=', $age)->where(fn ($q) => $q->whereNull('max_age')->orWhere('max_age', '>=', $age))
-            ->orderByDesc('min_age')->first() ?? DB::table('age_bands')->orderBy('min_age')->first();
+        return GroupConfig::table('age_bands')->where('min_age', '<=', $age)->where(fn ($q) => $q->whereNull('max_age')->orWhere('max_age', '>=', $age))
+            ->orderByDesc('min_age')->first() ?? GroupConfig::table('age_bands')->orderBy('min_age')->first();
     }
 }

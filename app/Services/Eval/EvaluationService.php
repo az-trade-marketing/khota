@@ -8,6 +8,7 @@ use App\Services\Deeds\DeedService;
 use App\Services\Memory\Strength;
 use App\Services\Plan\AgeBands;
 use App\Services\Plan\Calendar;
+use App\Support\GroupConfig;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -35,14 +36,14 @@ class EvaluationService
 
     public static function level(int $final): array
     {
-        $l = DB::table('eval_levels')->where('min_score', '<=', $final)->orderByDesc('min_score')->first();
+        $l = GroupConfig::table('eval_levels')->where('min_score', '<=', $final)->orderByDesc('min_score')->first();
 
         return ['name' => $l->name_ar ?? '', 'color' => $l->color ?? '#55645D'];
     }
 
     public static function activeWeights(): array
     {
-        return DB::table('eval_components')->where('active', true)->pluck('weight', 'key')->map(fn ($v) => (int) $v)->all();
+        return GroupConfig::table('eval_components')->where('active', true)->pluck('weight', 'key')->map(fn ($v) => (int) $v)->all();
     }
 
     public static function period(string $period): array

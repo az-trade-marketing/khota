@@ -148,7 +148,7 @@ return [
      * (view the latest version of this package's migration file)
      */
 
-    'teams' => false,
+    'teams' => true, // UPDATE-02 W2: team = group (0 = platform level)
 
     /*
      * The class to use to resolve the permissions team id

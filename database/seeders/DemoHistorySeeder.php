@@ -23,6 +23,8 @@ use Illuminate\Support\Carbon;
  */
 class DemoHistorySeeder extends GuardedSeeder
 {
+    protected static bool $demoGroup = true;
+
     private array $types = [];
 
     public function run(): void

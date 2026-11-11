@@ -4,6 +4,7 @@ namespace App\Livewire\App;
 
 use App\Models\Child;
 use App\Models\Evaluation;
+use App\Support\GroupConfig;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -46,8 +47,8 @@ class EvaluationTab extends Component
 
         return view('livewire.app.evaluation', [
             'e' => $e, 'periods' => $periods, 'peers' => $peers, 'groupSize' => $groupSize,
-            'comps' => DB::table('eval_components')->orderBy('id')->get()->keyBy('key'),
-            'bands' => DB::table('age_bands')->orderBy('min_age')->get(),
+            'comps' => GroupConfig::table('eval_components')->orderBy('id')->get()->keyBy('key'),
+            'bands' => GroupConfig::table('age_bands')->orderBy('min_age')->get(),
         ])->layout('layouts.app', ['child' => $this->child, 'tab' => 'eval', 'title' => 'التقييم']);
     }
 }

@@ -20,6 +20,8 @@ use Illuminate\Support\Str;
  */
 class StagingDemoSeeder extends GuardedSeeder
 {
+    protected static bool $demoGroup = true;
+
     private array $accounts = [];
 
     public const TEACHERS = [

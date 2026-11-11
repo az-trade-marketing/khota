@@ -50,29 +50,46 @@ class GroupTransfer
     public const REFS = ['age_bands' => 'name', 'deed_items' => 'key', 'badges' => 'key', 'reciters' => 'slug', 'error_types' => 'name_ar'];
 
     /** Group selector → [user ids, child ids]. W1: onboard_group string; W2 adds groups.id (see groupScope()). */
-    public function members(string $group): array
+    /** Per-group tables: only rows of THIS group travel (a child in several groups keeps the others' rows). */
+    public const PER_GROUP = ['goals', 'evaluations', 'weekly_reports', 'daily_plans'];
+
+    public function resolve(string $ref): ?object
     {
-        $users = DB::table('users')->where('onboard_group', $group)->pluck('id')->all();
-        $children = DB::table('children')->where('onboard_group', $group)->pluck('id')->all();
+        return ctype_digit($ref) ? DB::table('groups')->where('id', (int) $ref)->first() : DB::table('groups')->where('name', $ref)->first();
+    }
+
+    /** Group → [member user ids (platform owners excluded), child ids]. */
+    public function members(object $g): array
+    {
+        $owners = DB::table('model_has_roles')->join('roles', 'roles.id', '=', 'model_has_roles.role_id')->where('roles.name', 'owner')->pluck('model_id')->all();
+        $users = DB::table('model_has_roles')->where('team_id', $g->id)->where('model_type', User::class)
+            ->whereNotIn('model_id', $owners)->distinct()->pluck('model_id')->all();
+        $children = DB::table('child_group')->where('group_id', $g->id)->pluck('child_id')->all();
 
         return [$users, $children];
     }
 
-    public function export(string $group, string $outFile): array
+    public function export(string $ref, string $outFile): array
     {
-        [$userIds, $childIds] = $this->members($group);
-        if (! $userIds && ! $childIds) {
-            throw new RuntimeException('group not found or empty');
-        }
+        $g = $this->resolve($ref) ?? throw new RuntimeException('group not found');
+        [$userIds, $childIds] = $this->members($g);
+        $group = $g->name;
         $data = ['format' => self::FORMAT, 'app_version' => trim((string) @file_get_contents(base_path('VERSION'))), 'group' => $group,
             'exported_at' => now()->toIso8601String(), 'tables' => [], 'refs' => [], 'foreign_users' => []];
         $data['tables']['users'] = DB::table('users')->whereIn('id', $userIds)->get()->map(fn ($r) => (array) $r + ['remember_token' => null])->all();
         $data['tables']['user_roles'] = DB::table('model_has_roles')->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
-            ->where('model_type', User::class)->whereIn('model_id', $userIds)->get(['model_id', 'roles.name'])->map(fn ($r) => (array) $r)->all();
+            ->where('model_type', User::class)->where('model_has_roles.team_id', $g->id)->whereIn('model_id', $userIds)->get(['model_id', 'roles.name'])->map(fn ($r) => (array) $r)->all();
+        $data['tables']['group'] = [(array) $g];
+        $data['tables']['group_settings'] = DB::table('group_settings')->where('group_id', $g->id)->get()->map(fn ($r) => (array) $r)->all();
+        $data['tables']['halaqat'] = DB::table('halaqat')->where('group_id', $g->id)->get()->map(fn ($r) => (array) $r)->all();
+        $data['tables']['halaqa_responsibles'] = DB::table('halaqa_responsibles')->whereIn('halaqa_id', array_column($data['tables']['halaqat'], 'id'))->get()->map(fn ($r) => (array) $r)->all();
         $data['tables']['children'] = DB::table('children')->whereIn('id', $childIds)->get()->map(fn ($r) => (array) $r)->all();
+        $data['tables']['child_group'] = DB::table('child_group')->where('group_id', $g->id)->get()->map(fn ($r) => (array) $r)->all();
         foreach (self::CHILD_TABLES as $t => $_) {
             if (Schema::hasTable($t)) {
-                $data['tables'][$t] = DB::table($t)->whereIn('child_id', $childIds)->orderBy('id')->get()->map(fn ($r) => (array) $r)->all();
+                $data['tables'][$t] = DB::table($t)->whereIn('child_id', $childIds)
+                    ->when(in_array($t, self::PER_GROUP, true), fn ($q) => $q->where(fn ($w) => $w->where('group_id', $g->id)->orWhereNull('group_id')))
+                    ->orderBy('id')->get()->map(fn ($r) => (array) $r)->all();
             }
         }
         $segIds = array_column($data['tables']['segments'], 'id');
@@ -169,11 +186,26 @@ class GroupTransfer
                         $warnings[] = 'outside user #'.$id.' → mapped to the owner';
                     }
                 }
+                // the group itself (renamed if the name is taken), its settings, members (team roles) and the owner as manager
+                $src = $data['tables']['group'][0] ?? ['name' => $data['group'], 'type' => 'family'];
+                $name = $src['name'];
+                if (DB::table('groups')->where('name', $name)->exists()) {
+                    $name .= ' (منقولة '.now()->format('Y-m-d').')';
+                    $warnings[] = 'group name taken here → «'.$name.'»';
+                }
+                $gid = $this->insert('groups', $src, ['name' => $name, 'created_by' => null]);
+                foreach ($data['tables']['group_settings'] ?? [] as $r) {
+                    $this->insert('group_settings', $r, ['group_id' => $gid]);
+                }
                 foreach ($data['tables']['user_roles'] as $r) {
                     $role = DB::table('roles')->where('name', $r['name'])->value('id');
                     if ($role) {
-                        DB::table('model_has_roles')->insertOrIgnore(['role_id' => $role, 'model_type' => User::class, 'model_id' => $map['users'][$r['model_id']]]);
+                        DB::table('model_has_roles')->insertOrIgnore(['team_id' => $gid, 'role_id' => $role, 'model_type' => User::class, 'model_id' => $map['users'][$r['model_id']]]);
                     }
+                }
+                $adminRole = DB::table('roles')->where('name', 'admin')->value('id');
+                foreach (DB::table('model_has_roles')->join('roles', 'roles.id', '=', 'model_has_roles.role_id')->where('roles.name', 'owner')->pluck('model_id') as $o) {
+                    DB::table('model_has_roles')->insertOrIgnore(['team_id' => $gid, 'role_id' => $adminRole, 'model_type' => User::class, 'model_id' => $o]);
                 }
                 // reference natural keys → local ids
                 foreach (self::REFS as $t => $k) {
@@ -190,7 +222,21 @@ class GroupTransfer
                         $code = Child::nextCode();
                         $warnings[] = 'child code '.$c['code'].' taken here → '.$code.' (send the child the new code)';
                     }
-                    $map['children'][$c['id']] = $this->insert('children', $c, ['code' => $code, 'halaqa_id' => null, 'onboard_group' => $data['group']]);
+                    $map['children'][$c['id']] = $this->insert('children', $c, ['code' => $code, 'halaqa_id' => null, 'onboard_group' => $name]);
+                }
+                $map['halaqat'] = [];
+                foreach ($data['tables']['halaqat'] ?? [] as $h) {
+                    $map['halaqat'][$h['id']] = $this->insert('halaqat', $h, ['group_id' => $gid, 'teacher_id' => $h['teacher_id'] ? ($map['users'][$h['teacher_id']] ?? null) : null]);
+                }
+                foreach ($data['tables']['halaqa_responsibles'] ?? [] as $r) {
+                    if (isset($map['users'][$r['user_id']], $map['halaqat'][$r['halaqa_id']])) {
+                        $this->insert('halaqa_responsibles', $r, ['halaqa_id' => $map['halaqat'][$r['halaqa_id']], 'user_id' => $map['users'][$r['user_id']]]);
+                    }
+                }
+                foreach ($data['tables']['child_group'] ?? [] as $r) {
+                    $h = $r['halaqa_id'] ? ($map['halaqat'][$r['halaqa_id']] ?? null) : null;
+                    $this->insert('child_group', $r, ['child_id' => $map['children'][$r['child_id']], 'group_id' => $gid, 'halaqa_id' => $h]);
+                    DB::table('children')->where('id', $map['children'][$r['child_id']])->update(['halaqa_id' => $h]);
                 }
                 $later = []; // home_recordings.reviewed_recitation_id needs recitations first (already earlier in order)
                 foreach (self::CHILD_TABLES as $t => [$userCols, $maps]) {
@@ -200,6 +246,9 @@ class GroupTransfer
                     $map[$t] = [];
                     foreach ($data['tables'][$t] as $r) {
                         $over = ['child_id' => $map['children'][$r['child_id']]];
+                        if (array_key_exists('group_id', $r)) {
+                            $over['group_id'] = $gid; // this group's rows (and legacy rows without one) → the imported group
+                        }
                         foreach ($userCols as $col) {
                             if (array_key_exists($col, $r) && $r[$col] !== null) {
                                 $over[$col] = $map['users'][$r[$col]] ?? $owner;

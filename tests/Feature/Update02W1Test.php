@@ -5,6 +5,8 @@ use App\Models\Child;
 use App\Models\Consent;
 use App\Models\ErrorType;
 use App\Models\Goal;
+use App\Models\Group;
+use App\Models\Halaqa;
 use App\Models\Segment;
 use App\Models\User;
 use App\Services\Eval\EvaluationService;
@@ -17,6 +19,7 @@ use App\Services\Memory\Strength;
 use App\Services\Plan\GoalService;
 use App\Services\Plan\PlanService;
 use App\Services\Settings;
+use App\Support\GroupContext;
 use App\Support\Protection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
@@ -41,12 +44,18 @@ function onboardFile(string $group, array $members, string $pw = 'Temp٢٠٢٦ab
 
 function memberChild(User $u, string $name = 'طفل'): Child
 {
-    $c = Child::create(['name' => $name, 'birth_date' => now()->subYears(8), 'status' => 'active']);
-    $c->forceFill(['onboard_group' => $u->onboard_group, 'protected' => (bool) $u->protected])->save();
-    $c->guardians()->attach($u->id, ['relation' => 'father', 'is_primary' => true, 'family_teacher' => true]);
-    Consent::create(['user_id' => $u->id, 'child_id' => $c->id, 'policy_version' => (string) app(Settings::class)->get('policy_version'), 'accepted_at' => now()]);
+    // UPDATE-02 W2: a member's child lives in the member's group, in the member's own sub-group
+    $g = Group::where('name', $u->onboard_group)->firstOrFail();
+    $sub = Halaqa::withoutGlobalScopes()->where('group_id', $g->id)->where('teacher_id', $u->id)->value('id');
 
-    return $c;
+    return GroupContext::run($g->id, function () use ($u, $name, $g, $sub) {
+        $c = Child::create(['name' => $name, 'birth_date' => now()->subYears(8), 'status' => 'active', 'halaqa_id' => $sub]);
+        $c->forceFill(['onboard_group' => $g->name, 'protected' => (bool) $g->protected])->save();
+        $c->guardians()->attach($u->id, ['relation' => 'father', 'is_primary' => true, 'family_teacher' => true]);
+        Consent::create(['user_id' => $u->id, 'child_id' => $c->id, 'policy_version' => (string) app(Settings::class)->get('policy_version'), 'accepted_at' => now()]);
+
+        return $c;
+    });
 }
 
 test('prior balance «جزء عمّ كله / متين»: q 0.9, stability 30, strength 0.94; no achievement, no badge, plan continues from 77, goal juz 29 untouched', function () {
@@ -121,7 +130,11 @@ test('onboard command: idempotent, forced change, 14-day expiry, Arabic-digit ty
     Artisan::call('khota:onboard-group', ['--file' => $f]);
     expect(Artisan::output())->toContain('created 2')->not->toContain('0105550');
     $a = User::withoutGlobalScopes()->where('mobile', '01055500001')->first();
-    expect($a->must_change_password)->toBeTrue()->and($a->protected)->toBeTrue()->and($a->hasRole('parent'))->toBeTrue()
+    $g = Group::where('name', 'عائلة تجربة')->first();
+    expect($g->protected)->toBeTrue()->and($g->type)->toBe('family')
+        ->and(GroupContext::run($g->id, fn () => $a->fresh()->hasRole('parent')))->toBeTrue()
+        ->and(Halaqa::withoutGlobalScopes()->where('group_id', $g->id)->where('teacher_id', $a->id)->value('name'))->toBe('مجموعة أ');
+    expect($a->must_change_password)->toBeTrue()->and($a->protected)->toBeTrue()
         ->and($a->temp_password_expires_at->diffInDays(now(), true))->toBeGreaterThan(13.9);
     // Arabic-digit + Western typing of the temp password both work, then forced change
     $this->post('/login', ['login' => '01055500001', 'password' => 'Temp2026ab'])->assertRedirect(route('home'));
@@ -168,8 +181,11 @@ test('isolation: members see only their own children; demo admin/parents never s
     $this->actingAs($w->admin)->get(route('admin.parents'))->assertOk()->assertDontSee('01055500001');
     $this->actingAs($w->supervisor)->get(route('app.map', $cb))->assertNotFound();
 
-    $this->actingAs($w->owner)->get(route('app.map', $ca))->assertOk();
-    $this->actingAs($w->owner)->get(route('admin.children'))->assertOk()->assertSee('ابن أ')->assertSee('يوسف');
+    // the owner enters any group (switcher) and sees that group only
+    $g = Group::where('name', 'عائلة تجربة')->first();
+    $this->actingAs($w->owner)->withSession(['group_id' => $g->id])->get(route('app.map', $ca))->assertOk();
+    $this->actingAs($w->owner)->withSession(['group_id' => $g->id])->get(route('admin.children'))->assertOk()->assertSee('ابن أ')->assertSee('ابن ب')->assertDontSee('يوسف');
+    $this->actingAs($w->owner)->withSession(['group_id' => $w->group->id])->get(route('admin.children'))->assertOk()->assertSee('يوسف')->assertDontSee('ابن أ');
     unlink($f);
 });
 
@@ -203,7 +219,7 @@ test('PROTECTED: running every seeder (incl. the staging demo history) leaves a 
     Artisan::call('khota:onboard-group', ['--file' => $f]);
     $a = User::withoutGlobalScopes()->where('mobile', '01055500001')->first();
     $c = memberChild($a, 'يوسف أحمد'); // same name as a demo child on purpose
-    app(PriorBalanceService::class)->save($c, User::role('owner')->first(), [114 => ['level' => 'strong']]);
+    GroupContext::run(Group::where('name', 'عائلة محمية')->value('id'), fn () => app(PriorBalanceService::class)->save($c, $a, [114 => ['level' => 'strong']]));
     $snap = fn () => md5(json_encode([
         DB::table('users')->where('protected', true)->orderBy('id')->get()->map(fn ($r) => collect($r)->except(['updated_at'])->all()),
         DB::table('children')->where('protected', true)->orderBy('id')->get(),
@@ -234,6 +250,7 @@ test('export → delete → import round-trip keeps every record (ids remapped, 
     $c = memberChild($a, 'مريم');
     $c->forceFill(['protected' => false])->save();
     $a->forceFill(['protected' => false])->save();
+    Group::where('name', 'عائلة نقل')->update(['protected' => false]);
     app(PriorBalanceService::class)->save($c, $a, [114 => ['level' => 'strong'], 113 => ['level' => 'weak']]);
     $seg = Segment::where('child_id', $c->id)->where('surah_no', 112)->first() ?? app(SegmentationService::class)->segments($c, 112)->first();
     app(RecitationService::class)->record($c, $a, ['kind' => 'new', 'surah' => 112, 'ayah_from' => 1, 'ayah_to' => 4,
@@ -257,7 +274,9 @@ test('export → delete → import round-trip keeps every record (ids remapped, 
     Artisan::call('khota:import-group', ['file' => $arc, '--commit' => true]);
     expect(Artisan::output())->toContain('IMPORTED')->and($shape())->toBe($before);
     $a2 = User::withoutGlobalScopes()->where('mobile', '01055500001')->first();
-    expect($a2->id)->not->toBe($a->id)->and($a2->hasRole('parent'))->toBeTrue()
+    $g2 = Group::where('name', 'عائلة نقل')->first();
+    expect($a2->id)->not->toBe($a->id)->and(GroupContext::run($g2->id, fn () => $a2->hasRole('parent')))->toBeTrue()
+        ->and(DB::table('child_group')->where('group_id', $g2->id)->count())->toBe(1)
         ->and(DB::table('guardians')->where('user_id', $a2->id)->count())->toBe(1);
     unlink($arc);
     unlink($f);

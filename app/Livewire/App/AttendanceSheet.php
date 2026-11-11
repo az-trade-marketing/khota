@@ -34,7 +34,7 @@ class AttendanceSheet extends Component
     public function mark(int $childId, string $status): void
     {
         abort_unless($this->canMark() && isset(Attendance::STATUSES[$status]), 403);
-        abort_unless($this->halaqa->children()->whereKey($childId)->exists(), 404);
+        abort_unless($this->halaqa->children()->where('children.id', $childId)->exists(), 404);
         $a = Attendance::updateOrCreate(['halaqa_id' => $this->halaqa->id, 'child_id' => $childId, 'date' => $this->date], ['status' => $status, 'marked_by' => auth()->id()]);
         activity('attendance')->causedBy(auth()->user())->performedOn($a)->withProperties(['child_id' => $childId, 'date' => $this->date, 'status' => $status])->log('attendance marked');
     }
@@ -43,7 +43,7 @@ class AttendanceSheet extends Component
     {
         abort_unless($this->canMark(), 403);
         $now = now();
-        foreach ($this->halaqa->children()->where('status', 'active')->pluck('id') as $id) {
+        foreach ($this->halaqa->children()->where('children.status', 'active')->pluck('children.id') as $id) {
             $exists = Attendance::where(['halaqa_id' => $this->halaqa->id, 'child_id' => $id, 'date' => $this->date])->exists();
             if (! $exists) {
                 Attendance::create(['halaqa_id' => $this->halaqa->id, 'child_id' => $id, 'date' => $this->date, 'status' => 'present', 'marked_by' => auth()->id()]);
@@ -54,7 +54,7 @@ class AttendanceSheet extends Component
 
     public function render()
     {
-        $children = $this->halaqa->children()->where('status', 'active')->orderBy('name')->get(['id', 'name']);
+        $children = $this->halaqa->children()->where('children.status', 'active')->orderBy('children.name')->get(['children.id', 'children.name']);
         $marks = Attendance::where('halaqa_id', $this->halaqa->id)->whereDate('date', $this->date)->pluck('status', 'child_id')->all();
 
         return view('livewire.app.attendance', ['children' => $children, 'marks' => $marks, 'canMark' => $this->canMark(),

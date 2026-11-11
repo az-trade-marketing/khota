@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use App\Support\Ar;
+use App\Support\GroupContext;
 use App\Support\Protection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -29,11 +31,30 @@ class Child extends Model
 
     protected static function booted(): void
     {
-        static::addGlobalScope(new Scopes\OnboardScope);
+        static::addGlobalScope(new Scopes\GroupScope);
         static::saving(fn ($m) => Protection::assertWritable($m, 'save'));
         static::deleting(fn ($m) => Protection::assertWritable($m, 'delete'));
         static::saving(function (Child $c) {
             $c->name_normalized = Ar::normalize($c->name);
+        });
+        // UPDATE-02 W2: group membership follows creation (active group) and sub-group moves (the sub-group's group)
+        static::created(function (Child $c) {
+            $hg = $c->halaqa_id ? DB::table('halaqat')->where('id', $c->halaqa_id)->value('group_id') : null;
+            $gid = GroupContext::id() ?? $hg;
+            if ($gid) {
+                DB::table('child_group')->insertOrIgnore(['child_id' => $c->id, 'group_id' => $gid,
+                    'halaqa_id' => $hg === $gid ? $c->halaqa_id : null, 'joined_at' => $c->joined_at ?? now()->toDateString(), 'created_at' => now(), 'updated_at' => now()]);
+            }
+        });
+        static::updated(function (Child $c) {
+            if ($c->wasChanged('halaqa_id')) {
+                $hg = $c->halaqa_id ? DB::table('halaqat')->where('id', $c->halaqa_id)->value('group_id') : null;
+                $gid = $hg ?? GroupContext::id();
+                if ($gid) {
+                    DB::table('child_group')->updateOrInsert(['child_id' => $c->id, 'group_id' => $gid],
+                        ['halaqa_id' => $c->halaqa_id, 'updated_at' => now()]);
+                }
+            }
         });
         static::creating(function (Child $c) {
             if (! $c->code) {

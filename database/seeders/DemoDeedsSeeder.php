@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 /** Staging only: ~10 days of «طاعاتي» per demo child (some confirmed, some waiting). Skips children that already have logs. */
 class DemoDeedsSeeder extends GuardedSeeder
 {
+    protected static bool $demoGroup = true;
+
     public function run(): void
     {
         if (config('app.instance') === 'live' || app()->environment('production')) {

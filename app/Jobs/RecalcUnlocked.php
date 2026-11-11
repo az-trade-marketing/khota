@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Services\Eval\EvaluationService;
+use App\Support\GroupContext;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -17,6 +18,6 @@ class RecalcUnlocked implements ShouldBeUnique, ShouldQueue
 
     public function handle(EvaluationService $svc): void
     {
-        $svc->recalcUnlocked();
+        GroupContext::eachGroup(fn () => app(EvaluationService::class)->recalcUnlocked());
     }
 }

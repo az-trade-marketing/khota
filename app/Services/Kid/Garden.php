@@ -8,6 +8,7 @@ use App\Services\Eval\EvaluationService;
 use App\Services\Memory\MapData;
 use App\Services\Plan\Calendar;
 use App\Services\Quran\QuranRepo;
+use App\Support\GroupConfig;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -84,7 +85,7 @@ class Garden
                 'recitations' => DB::table('recitations')->where('child_id', $c->id)->count() >= (int) $b->value,
                 'deeds_week' => ($ds = app(DeedService::class))->summary($c, $ds->weekStart(now())->subWeek(), $ds->weekStart(now())->subDay()->endOfDay())['percent'] >= (int) $b->value
                     || $ds->summary($c, $ds->weekStart(now()), now())['percent'] >= (int) $b->value && now()->dayOfWeek === Carbon::FRIDAY,
-                'prayer_streak' => ($pids = DB::table('deed_items')->where('kind', 'prayer')->where('active', true)->pluck('id'))->isNotEmpty() && $pids
+                'prayer_streak' => ($pids = GroupConfig::deedItems()->where('kind', 'prayer')->where('active', true)->pluck('id'))->isNotEmpty() && $pids
                     ->every(fn ($id) => app(DeedService::class)->streak($c, $id) >= (int) $b->value),
                 default => false,
             };

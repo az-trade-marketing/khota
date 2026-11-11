@@ -3,9 +3,13 @@
 namespace App\Livewire\Admin;
 
 use App\Livewire\Concerns\WithListing;
+use App\Models\Halaqa;
 use App\Models\User;
 use App\Services\InviteService;
 use App\Support\Ar;
+use App\Support\GroupContext;
+use App\Support\Protection;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -60,10 +64,31 @@ class Users extends Component
 
     public function reset_(int $id, InviteService $inv): void
     {
+        // UPDATE-02 W2: a group manager may only issue a password link to accounts that belong to THIS group alone
+        $target = User::findOrFail($id);
+        abort_unless(auth()->user()->isOwner() || count(GroupContext::groupsFor($target)) <= 1, 403, 'الحساب ده في مجموعة تانية كمان — صاحبه يغيّر كلمة السر بنفسه.');
         $u = User::findOrFail($id);
         $r = $inv->issue($u, auth()->user(), 'reset');
         $this->inviteResult = ['name' => $u->name, 'url' => $r['url'], 'wa' => $r['wa'], 'existing' => true];
         $this->showInvite = true;
+    }
+
+    /** UPDATE-02 W2: remove a member from THIS group (roles in the group + guardian links to the group's children). History is kept. */
+    public function removeFromGroup(int $id): void
+    {
+        abort_unless(auth()->user()->can('users.manage'), 403);
+        $gid = GroupContext::id();
+        $u = User::findOrFail($id);
+        abort_if($u->id === auth()->id() || $u->isOwner() || ! $gid, 422);
+        abort_if($u->protected && Protection::enforcing(), 422);
+        $old = $u->getRoleNames()->all();
+        $u->syncRoles([]);
+        $kids = DB::table('child_group')->where('group_id', $gid)->pluck('child_id');
+        DB::table('guardians')->where('user_id', $u->id)->whereIn('child_id', $kids)->delete();
+        DB::table('halaqa_responsibles')->where('user_id', $u->id)->whereIn('halaqa_id', DB::table('halaqat')->where('group_id', $gid)->select('id'))->delete();
+        Halaqa::where('teacher_id', $u->id)->update(['teacher_id' => null]);
+        activity('groups')->causedBy(auth()->user())->performedOn($u)->withProperties(['group' => $gid, 'old_roles' => $old])->log('member removed from group');
+        $this->dispatch('toast', msg: 'اتشال من المجموعة ✓ (السجل محفوظ)');
     }
 
     public function render()

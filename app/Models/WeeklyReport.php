@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToGroup;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\URL;
 
 class WeeklyReport extends Model
 {
+    use BelongsToGroup;
+
     protected $guarded = [];
 
     protected $casts = ['data' => 'array', 'week_start' => 'date', 'week_end' => 'date', 'notified_at' => 'datetime'];

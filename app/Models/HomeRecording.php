@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\StampsGroup;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\URL;
 
 class HomeRecording extends Model
 {
+    use StampsGroup;
+
     protected $guarded = [];
 
     protected $casts = ['reviewed_at' => 'datetime'];

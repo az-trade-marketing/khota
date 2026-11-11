@@ -19,6 +19,7 @@ use App\Livewire;
 use App\Models\Child;
 use App\Services\Reports\PdfReports;
 use App\Services\Settings;
+use App\Support\GroupContext;
 use App\Support\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -98,6 +99,16 @@ Route::middleware('auth')->group(function () {
 
         return response()->noContent();
     })->middleware('throttle:30,1')->name('prefs.tour');
+    // UPDATE-02 W2: switch the active group (only groups the user belongs to; the owner: any active group)
+    Route::post('/group/switch', function (Request $r) {
+        $id = (int) $r->input('group_id');
+        abort_unless(in_array($id, GroupContext::groupsFor($r->user()), true), 403);
+        $r->session()->put('group_id', $id);
+        $r->user()->setPref('group_id', $id);
+        $r->user()->setPref('last_child_id', null);
+
+        return redirect()->route('home');
+    })->middleware('throttle:30,1')->name('group.switch');
     Route::post('/prefs/lite', function (Request $r) {
         $r->user()->setPref('lite', ! $r->user()->pref('lite', false));
 
@@ -107,6 +118,7 @@ Route::middleware('auth')->group(function () {
     // ---------- Admin (owner/admin/supervisor) ----------
     Route::prefix('admin')->name('admin.')->middleware('role:owner|admin|supervisor')->group(function () {
         Route::get('/', Livewire\Admin\Dashboard::class)->name('dashboard');
+        Route::get('/groups', Livewire\Admin\Groups::class)->name('groups'); // UPDATE-02 W2 (platform owner)
         Route::get('/halaqat', Livewire\Admin\Halaqat::class)->name('halaqat');
         Route::get('/teachers', Livewire\Admin\Teachers::class)->name('teachers');
         Route::get('/children', Livewire\Admin\Children::class)->name('children');

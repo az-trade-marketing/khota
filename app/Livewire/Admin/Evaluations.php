@@ -6,6 +6,7 @@ use App\Models\Evaluation;
 use App\Models\Halaqa;
 use App\Services\Eval\EvaluationService;
 use App\Support\Ar;
+use App\Support\GroupConfig;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -96,7 +97,7 @@ class Evaluations extends Component
             'rows' => $q->paginate(20),
             'periods' => Evaluation::distinct()->orderByDesc('period')->pluck('period'),
             'halaqat' => Halaqa::orderBy('name')->pluck('name', 'id'),
-            'comps' => \DB::table('eval_components')->orderBy('id')->pluck('name_ar', 'key'),
+            'comps' => GroupConfig::table('eval_components')->orderBy('id')->pluck('name_ar', 'key'),
         ]);
     }
 }

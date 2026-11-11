@@ -42,6 +42,9 @@ class PermissionSeeder extends GuardedSeeder
     public function run(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+        // UPDATE-02 W2: roles are GLOBAL (team_id null) and assigned per group (team) — never create a team-bound role
+        $team = getPermissionsTeamId();
+        setPermissionsTeamId(null);
         foreach (self::ROLES as $r) {
             Role::findOrCreate($r, 'web');
         }
@@ -55,6 +58,7 @@ class PermissionSeeder extends GuardedSeeder
             $perms = array_keys(array_filter(self::PERMISSIONS, fn ($roles) => in_array($r, $roles, true)));
             Role::findByName($r, 'web')->syncPermissions($perms);
         }
+        setPermissionsTeamId($team);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

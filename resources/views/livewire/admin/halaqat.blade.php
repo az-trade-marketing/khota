@@ -33,6 +33,15 @@
                 <x-searchable-select wire:model="f.teacher_id" :options="$teachers" placeholder="اختار المحفظ" />
             </div>
             <div>
+                <div class="text-sm font-bold mb-1">مسؤولين كمان (محفظين أو أولياء أمور)</div>
+                <div class="max-h-40 overflow-y-auto border border-line rounded-btn p-2 space-y-1">
+                    @foreach ($members as $id => $n)
+                        <label class="flex items-center min-h-[40px] text-sm"><input type="checkbox" value="{{ $id }}" wire:model="f.resp" class="w-5 h-5 ml-2">{{ $n }}</label>
+                    @endforeach
+                </div>
+                <div class="text-xs text-muted mt-1">كل مسؤول بيشوف أطفال المجموعة دي ويقدر يسمّع ويحدد خططهم وأهدافهم.</div>
+            </div>
+            <div>
                 <div class="text-sm font-bold mb-1">أيام الحلقة</div>
                 <div class="flex flex-wrap -m-1">
                     @foreach (\App\Livewire\Admin\Halaqat::DAYS as $d => $l)

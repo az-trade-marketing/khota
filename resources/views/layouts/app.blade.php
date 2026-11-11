@@ -55,6 +55,7 @@
                 @php($unread = $u->unreadNotifications()->count())
             <a class="min-h-[48px] flex items-center px-3 rounded-btn {{ $unread ? 'bg-mint text-accent font-bold' : 'bg-paper' }}" href="{{ route('notifications') }}">التنبيهات @if ($unread)({{ ar($unread) }})@endif</a>
             @if ($u->hasRole('teacher'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('halaqa.parents') }}">أولياء أمور حلقتي</a>@endif
+            <x-group-switcher class="col-span-2" />
             <div class="col-span-2"><div class="text-xs text-muted mb-1">شكل التطبيق</div><x-theme-switch /></div>
             <form method="POST" action="{{ route('prefs.hijri') }}">@csrf<button class="w-full min-h-[48px] flex items-center px-3 rounded-btn bg-paper">التاريخ: {{ $u->pref('hijri') ? 'هجري' : 'ميلادي' }}</button></form>
             <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="font-bold text-accent min-h-[48px] px-2">شغّله</button></form>

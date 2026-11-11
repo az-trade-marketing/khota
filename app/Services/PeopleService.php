@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Support\GroupContext;
 use App\Support\Phone;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -20,9 +21,16 @@ class PeopleService
             throw ValidationException::withMessages(['mobile' => 'رقم الموبايل مش صحيح (لازم رقم مصري ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015).']);
         }
         $user = User::where('mobile', $mobile)->first();
-        if (! $user && User::withoutGlobalScopes()->where('mobile', $mobile)->exists()) {
-            // UPDATE-02: the number belongs to an account in another (isolated) group
-            throw ValidationException::withMessages(['mobile' => 'الرقم ده مستخدم في حساب تاني.']);
+        if (! $user && ($other = User::withoutGlobalScopes()->where('mobile', $mobile)->first())) {
+            // UPDATE-02 W2 multi-membership: an account from another group JOINS this group with the given role.
+            // Never a password-reset link here (the inviting manager would see it → cross-group takeover).
+            $other->assignRole($role);
+            $g = GroupContext::group();
+            $text = "السلام عليكم {$other->name}،\nاتضفت لمجموعة «".($g?->name ?? '').'» في «'.Brand::name()."».\nادخل بنفس حسابك (رقم موبايلك وكلمة السر بتاعتك) من: ".route('login')."\nولو عندك أكتر من مجموعة، اختار المجموعة من القائمة.";
+            $wa = ($n = Phone::wa($other->mobile)) ? 'https://wa.me/'.$n.'?text='.rawurlencode($text) : null;
+            activity('groups')->causedBy($by)->performedOn($other)->withProperties(['group' => $g?->id, 'role' => $role])->log('existing account joined the group');
+
+            return ['user' => $other, 'invite' => ['url' => route('login'), 'wa' => $wa, 'invite' => null, 'text' => $text], 'created' => false, 'joined' => true];
         }
         $created = false;
         if (! $user) {

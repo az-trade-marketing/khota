@@ -19,7 +19,7 @@ class GroupExport extends Command
     public function handle(GroupTransfer $tx): int
     {
         $groups = $this->option('protected')
-            ? DB::table('users')->where('protected', true)->whereNotNull('onboard_group')->distinct()->pluck('onboard_group')->all()
+            ? DB::table('groups')->where('protected', true)->pluck('id')->map(fn ($i) => (string) $i)->all()
             : array_filter([(string) $this->argument('group')]);
         if (! $groups) {
             $this->info('nothing to export');
@@ -31,7 +31,7 @@ class GroupExport extends Command
         foreach ($groups as $i => $g) {
             $slug = 'g'.substr(md5($g), 0, 8);
             $out = $this->option('out') && count($groups) === 1 ? $this->option('out') : $dir.'/'.$slug.'-'.now()->format('Ymd-His').'.tar.gz';
-            $r = $tx->export($g, $out);
+            $r = $tx->export((string) $g, $out);
             $this->info("exported {$slug} → {$out} · ".collect($r['counts'])->filter()->map(fn ($n, $t) => "$t $n")->implode(', ')." · files {$r['files']}");
             if ($this->option('protected')) {
                 $all = glob($dir.'/'.$slug.'-*.tar.gz');

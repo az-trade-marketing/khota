@@ -6,6 +6,7 @@ use App\Models\Child;
 use App\Models\Consent;
 use App\Models\User;
 use App\Services\Settings;
+use App\Support\GroupContext;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -17,17 +18,33 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class ChildPolicy
 {
+    /**
+     * UPDATE-02 W2: responsible for the child = teacher or responsible person («مسؤول») of a sub-group the child is in,
+     * inside the ACTIVE group (any of the child's groups when no group is active, e.g. console).
+     */
     public static function isHalaqaTeacher(User $u, Child $c): bool
     {
-        return $c->halaqa_id && $c->halaqa && (int) $c->halaqa->teacher_id === (int) $u->id;
+        $q = \DB::table('child_group')->join('halaqat', 'halaqat.id', '=', 'child_group.halaqa_id')->whereNull('halaqat.deleted_at')
+            ->where('child_group.child_id', $c->id);
+        if ($gid = GroupContext::id()) {
+            $q->where('child_group.group_id', $gid);
+        }
+
+        return $q->where(fn ($w) => $w->where('halaqat.teacher_id', $u->id)->orWhereExists(fn ($r) => $r->selectRaw('1')->from('halaqa_responsibles')
+            ->whereColumn('halaqa_responsibles.halaqa_id', 'halaqat.id')->where('halaqa_responsibles.user_id', $u->id)))->exists();
+    }
+
+    /** Sub-groups (in the active group) this user is responsible for. */
+    public static function responsibleHalaqaIds(User $u): array
+    {
+        return \DB::table('halaqat')->whereNull('deleted_at')->when(GroupContext::id(), fn ($q, $g) => $q->where('group_id', $g))
+            ->where(fn ($w) => $w->where('teacher_id', $u->id)->orWhereIn('id', fn ($r) => $r->select('halaqa_id')->from('halaqa_responsibles')->where('user_id', $u->id)))
+            ->pluck('id')->all();
     }
 
     public static function guardianLink(User $u, Child $c): ?object
     {
-        static $cache = [];
-        $k = $u->id.':'.$c->id;
-
-        return $cache[$k] ??= \DB::table('guardians')->where('user_id', $u->id)->where('child_id', $c->id)->first() ?: null;
+        return \DB::table('guardians')->where('user_id', $u->id)->where('child_id', $c->id)->first() ?: null;
     }
 
     public static function hasConsent(User $u, Child $c): bool
@@ -41,7 +58,7 @@ class ChildPolicy
         if ($u->hasRole('supervisor')) {
             return true;
         }
-        if ($u->hasRole('teacher') && self::isHalaqaTeacher($u, $c)) {
+        if (self::isHalaqaTeacher($u, $c)) {
             return true;
         }
 
@@ -51,7 +68,7 @@ class ChildPolicy
     /** Teacher actions: tasmee, segmentation plans/splits, goals, listening tasks. */
     public function teach(User $u, Child $c): bool
     {
-        if ($u->hasRole('teacher') && self::isHalaqaTeacher($u, $c)) {
+        if (self::isHalaqaTeacher($u, $c)) {
             return true;
         }
         $g = self::guardianLink($u, $c);
@@ -62,7 +79,7 @@ class ChildPolicy
     /** UPDATE-01 W6: goals may be set by admin (Gate::before), the halaqa teacher and ANY guardian of the child (family-mode or not). */
     public function setGoal(User $u, Child $c): bool
     {
-        if ($u->hasRole('teacher') && self::isHalaqaTeacher($u, $c)) {
+        if (self::isHalaqaTeacher($u, $c)) {
             return true;
         }
 
@@ -72,7 +89,7 @@ class ChildPolicy
     /** «طاعاتي» privacy (UPDATE-01 W7): child (kid session), guardians, the halaqa teacher, admin — NOT supervisors. Teacher sees, does not record. */
     public function viewDeeds(User $u, Child $c): bool
     {
-        return ($u->hasRole('teacher') && self::isHalaqaTeacher($u, $c)) || (self::guardianLink($u, $c) !== null && self::hasConsent($u, $c));
+        return self::isHalaqaTeacher($u, $c) || (self::guardianLink($u, $c) !== null && self::hasConsent($u, $c));
     }
 
     public function recordDeeds(User $u, Child $c): bool
@@ -94,7 +111,7 @@ class ChildPolicy
     /** UPDATE-02 W1: who may add children themselves (members of an onboard group; admins). W2 → sub-group responsible people. */
     public static function canAddChildren(User $u): bool
     {
-        return $u->isAdmin() || $u->onboard_group !== null;
+        return $u->isAdmin() || self::responsibleHalaqaIds($u) !== [];
     }
 
     /** Children visible to a user (for lists/switchers). */
@@ -105,9 +122,12 @@ class ChildPolicy
             return $q;
         }
 
-        return $q->where(function ($w) use ($u) {
-            $w->whereIn('halaqa_id', function ($s) use ($u) {
-                $s->select('id')->from('halaqat')->where('teacher_id', $u->id)->whereNull('deleted_at');
+        $mine = self::responsibleHalaqaIds($u);
+
+        return $q->where(function ($w) use ($u, $mine) {
+            $w->whereIn('id', function ($s) use ($mine) {
+                $s->select('child_id')->from('child_group')->whereIn('halaqa_id', $mine ?: [0])
+                    ->when(GroupContext::id(), fn ($q, $g) => $q->where('group_id', $g));
             })->orWhereIn('id', function ($s) use ($u) {
                 $s->select('child_id')->from('guardians')->where('user_id', $u->id);
             });

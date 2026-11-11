@@ -4,6 +4,7 @@ namespace App\Services\Deeds;
 
 use App\Models\Child;
 use App\Models\User;
+use App\Support\GroupConfig;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ class DeedService
         $age = $c->ageAt($day);
         $off = DB::table('child_deed_prefs')->where('child_id', $c->id)->where('enabled', false)->pluck('item_id')->flip();
 
-        return DB::table('deed_items')->where('active', true)->orderBy('sort')->get()->filter(function ($i) use ($age, $day, $off) {
+        return GroupConfig::deedItems()->where('active', true)->orderBy('sort')->get()->filter(function ($i) use ($age, $day, $off) {
             $days = $i->days ? json_decode($i->days, true) : null;
 
             return ! isset($off[$i->id]) && ($i->min_age === null || ($age !== null && $age >= $i->min_age)) && (! $days || in_array($day->dayOfWeek, $days, true));
@@ -80,7 +81,7 @@ class DeedService
     /** Quran wird is linked to the daily plan: done automatically when the child recited or listened that day. */
     public function autoQuran(Child $c, Carbon $day): void
     {
-        $item = DB::table('deed_items')->where('active', true)->where('linked_plan', true)->first();
+        $item = GroupConfig::deedItems()->where('active', true)->where('linked_plan', true)->first();
         if (! $item) {
             return;
         }
@@ -98,7 +99,7 @@ class DeedService
         $to = $to->copy()->min(now()->endOfDay());
         $logs = DB::table('deed_logs')->where('child_id', $c->id)->whereBetween('day', [$from->toDateString(), $to->toDateString()])->get()
             ->groupBy(fn ($l) => $l->item_id.'|'.$l->day);
-        $points = DB::table('deed_items')->pluck('points', 'id');
+        $points = GroupConfig::deedItems()->pluck('points', 'id');
         $applicable = 0;
         $credit = 0.0;
         $pts = 0.0;

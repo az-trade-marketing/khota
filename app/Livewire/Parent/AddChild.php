@@ -8,6 +8,7 @@ use App\Policies\ChildPolicy;
 use App\Services\PinService;
 use App\Services\Settings;
 use App\Support\Ar;
+use App\Support\GroupContext;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -67,12 +68,17 @@ class AddChild extends Component
         $birth = $approx ? now()->subYears((int) $this->age)->subMonths(6)->startOfDay() : Carbon::parse($this->birth_date);
         $pin = PinService::generate();
         $child = DB::transaction(function () use ($u, $birth, $approx, $pin, $settings) {
+            // UPDATE-02 W2: the child joins the ACTIVE group, in the adder's own sub-group (managers: no sub-group yet)
+            $sub = ChildPolicy::responsibleHalaqaIds($u)[0] ?? null;
+            $group = GroupContext::group();
             $c = Child::create([
-                'name' => $this->name, 'birth_date' => $birth->toDateString(), 'gender' => $this->gender, 'halaqa_id' => null,
+                'name' => $this->name, 'birth_date' => $birth->toDateString(), 'gender' => $this->gender, 'halaqa_id' => $sub,
                 'joined_at' => now()->toDateString(), 'status' => 'active', 'child_pin_hash' => Hash::make($pin),
                 'prefs' => ['birth_approx' => $approx, 'added_by' => $u->id],
             ]);
-            $c->forceFill(['onboard_group' => $u->onboard_group, 'protected' => (bool) $u->protected])->save();
+            if ($group?->protected) {
+                $c->forceFill(['protected' => true, 'onboard_group' => $group->name])->save();
+            }
             DB::table('guardians')->insert(['user_id' => $u->id, 'child_id' => $c->id, 'relation' => $this->relation, 'is_primary' => true,
                 'family_teacher' => true, 'created_at' => now(), 'updated_at' => now()]);
             Consent::firstOrCreate(['user_id' => $u->id, 'child_id' => $c->id, 'policy_version' => (string) $settings->get('policy_version')],

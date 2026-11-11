@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-11T12:22:35.154Z",
+  "at": "2026-11-11T13:42:02.113Z",
   "base": "https://test.khota.app",
   "accounts": 28,
   "byRole": {
@@ -9,7 +9,7 @@
     "parent": 22,
     "child": 1
   },
-  "failed": 0,
+  "failed": 2,
   "results": [
     {
       "role": "admin",
@@ -204,8 +204,8 @@
       "role": "child",
       "login": "CH-0001",
       "variant": "as-written",
-      "path": "/kid/home/garden (200)",
-      "ok": true
+      "path": "/kid (429)",
+      "ok": false
     },
     {
       "role": "admin",
@@ -232,8 +232,8 @@
       "role": "supervisor",
       "login": "01099990002",
       "variant": "trailing-space",
-      "path": "/admin (200)",
-      "ok": true
+      "path": "/login (429)",
+      "ok": false
     }
   ]
 }

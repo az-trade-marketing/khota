@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\GroupContext;
 use App\Support\Protection;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,7 +17,11 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, LogsActivity, Notifiable;
+    use HasFactory, LogsActivity, Notifiable;
+
+    use HasRoles {
+        hasRole as protected spatieHasRole;
+    }
 
     public const ROLE_LABELS = [
         'owner' => 'مالك النظام',
@@ -51,7 +56,7 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
-        static::addGlobalScope(new Scopes\OnboardScope);
+        static::addGlobalScope(new Scopes\GroupScope);
         static::saving(fn ($m) => Protection::assertWritable($m, 'save'));
         static::deleting(fn ($m) => Protection::assertWritable($m, 'delete'));
     }
@@ -59,6 +64,26 @@ class User extends Authenticatable
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->logOnly(['name', 'email', 'mobile', 'is_active'])->logOnlyDirty()->useLogName('users');
+    }
+
+    /**
+     * UPDATE-02 W2: roles are per group (permission teams). «owner» is platform-level (team 0) and is answered for
+     * every active group, so every existing hasRole('owner') / role:owner|… check keeps working.
+     */
+    public function hasRole($roles, ?string $guard = null): bool
+    {
+        $list = collect(is_array($roles) ? $roles : [$roles])->flatten()
+            ->flatMap(fn ($r) => is_string($r) ? explode('|', $r) : [])->all();
+        if (in_array('owner', $list, true) && GroupContext::isOwner($this)) {
+            return true;
+        }
+
+        return $this->spatieHasRole($roles, $guard);
+    }
+
+    public function isOwner(): bool
+    {
+        return GroupContext::isOwner($this);
     }
 
     public function isStaffWide(): bool

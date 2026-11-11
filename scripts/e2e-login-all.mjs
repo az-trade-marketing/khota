@@ -13,7 +13,10 @@ const toArabicDigits = (s) => s.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])
 
 const b = await chromium.launch();
 const results = [];
+// the app throttles login POSTs per IP (30/min, shared with /kid 20/min) → pace ≤ 18/min so the proof never trips it
+const pace = () => new Promise((r) => setTimeout(r, 3300));
 async function attempt({ role, login, pw }, variant = 'as-written', typed = pw) {
+  await pace();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
     userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36' });
   const p = await ctx.newPage();

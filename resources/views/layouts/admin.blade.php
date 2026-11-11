@@ -23,6 +23,7 @@
         <div class="px-5 pt-5 pb-3 border-b border-white border-opacity-10">
             <x-wordmark :size="24" color="#F7F5EF" :with-dar="false" />
             <div class="text-sm text-head-sub mt-1">{{ $settings->get('dar_name') }}</div>
+            <x-group-switcher :dark="true" class="mt-3" />
         </div>
         <nav class="py-3" aria-label="القائمة">
             @foreach ($navGroups as $g)

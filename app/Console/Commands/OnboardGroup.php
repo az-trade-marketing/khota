@@ -3,12 +3,16 @@
 namespace App\Console\Commands;
 
 use App\Models\Child;
+use App\Models\Group;
+use App\Models\Halaqa;
 use App\Models\User;
 use App\Support\Credential;
 use App\Support\Phone;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * UPDATE-02 W1: create/update the members of a real group from the installer's secrets file
@@ -64,17 +68,24 @@ class OnboardGroup extends Command
 
             return self::FAILURE;
         }
-        $stats = $this->upsertMembers($cfg['members'], $group, $pw, true);
+        $type = in_array($cfg['GROUP_TYPE'] ?? '', ['family', 'mosque', 'dar'], true) ? $cfg['GROUP_TYPE'] : 'family';
+        $stats = $this->upsertMembers($cfg['members'], $group, $pw, true, $type);
         $this->info("group ok · members {$stats['total']} · created {$stats['created']} · temp password (re)issued {$stats['issued']} · already active {$stats['active']}");
 
         return self::SUCCESS;
     }
 
     /** @param array<int,array{0:string,1:string}> $members */
-    public function upsertMembers(array $members, string $group, string $pw, bool $protected): array
+    public function upsertMembers(array $members, string $group, string $pw, bool $protected, string $type = 'family'): array
     {
         $stats = ['total' => 0, 'created' => 0, 'issued' => 0, 'active' => 0];
-        DB::transaction(function () use ($members, $group, $pw, $protected, &$stats) {
+        DB::transaction(function () use ($members, $group, $pw, $protected, $type, &$stats) {
+            // UPDATE-02 W2: the group (= permission team); the platform owner is its manager
+            $g = Group::where('name', $group)->first() ?? Group::create(['name' => $group, 'type' => $type, 'protected' => $protected, 'status' => 'active']);
+            foreach (DB::table('model_has_roles')->join('roles', 'roles.id', '=', 'model_has_roles.role_id')->where('roles.name', 'owner')->pluck('model_id') as $ownerId) {
+                DB::table('model_has_roles')->insertOrIgnore(['team_id' => $g->id, 'role_id' => Role::findByName('admin', 'web')->id,
+                    'model_type' => User::class, 'model_id' => $ownerId]);
+            }
             foreach ($members as [$name, $mobileRaw]) {
                 $mobile = Phone::normalize($mobileRaw);
                 if (! $mobile || $name === '') {
@@ -84,7 +95,7 @@ class OnboardGroup extends Command
                 if ($u && $u->onboard_group !== null && $u->onboard_group !== $group) {
                     throw new \RuntimeException('member #'.($stats['total'] + 1).' belongs to another onboard group');
                 }
-                if ($u && ! $u->onboard_group && $u->roles()->exists()) {
+                if ($u && ! $u->onboard_group && DB::table('model_has_roles')->where('model_type', User::class)->where('model_id', $u->id)->exists()) {
                     throw new \RuntimeException('member #'.($stats['total'] + 1).' is an existing non-group account — refusing to take it over');
                 }
                 $stats['total']++;
@@ -104,9 +115,14 @@ class OnboardGroup extends Command
                     $stats['active']++;
                 }
                 $u->save();
-                if (! $u->hasRole('parent')) {
-                    $u->assignRole('parent');
-                }
+                DB::table('model_has_roles')->insertOrIgnore(['team_id' => $g->id, 'role_id' => Role::findByName('parent', 'web')->id,
+                    'model_type' => User::class, 'model_id' => $u->id]);
+                // their own sub-group «مجموعة <name>» (they are its responsible person)
+                $h = Halaqa::withoutGlobalScopes()->where('group_id', $g->id)->where('teacher_id', $u->id)->first()
+                    ?? Halaqa::withoutGlobalScopes()->create(['group_id' => $g->id, 'name' => 'مجموعة '.$name, 'teacher_id' => $u->id,
+                        'gender' => 'mixed', 'active' => true, 'schedule' => ['days' => []]]);
+                DB::table('halaqa_responsibles')->insertOrIgnore(['halaqa_id' => $h->id, 'user_id' => $u->id, 'kind' => 'guardian', 'created_at' => now(), 'updated_at' => now()]);
+                app(PermissionRegistrar::class)->forgetCachedPermissions();
                 $stats['created'] += $fresh ? 1 : 0;
                 activity('onboard')->performedOn($u)->withProperties(['group' => $group, 'created' => $fresh, 'temp_issued' => $neverUsed])->log('group member onboarded');
             }
@@ -142,21 +158,29 @@ class OnboardGroup extends Command
 
     private function purge(string $group): int
     {
+        $g = Group::where('name', $group)->first();
         $users = User::withoutGlobalScopes()->where('onboard_group', $group)->get();
-        $children = Child::withoutGlobalScopes()->withTrashed()->where('onboard_group', $group)->get();
-        if ($users->contains('protected', true) || $children->contains('protected', true)) {
+        $children = Child::withoutGlobalScopes()->withTrashed()->where(fn ($q) => $q->where('onboard_group', $group)
+            ->when($g, fn ($w) => $w->orWhereIn('id', DB::table('child_group')->where('group_id', $g->id)->select('child_id'))))->get();
+        if ($g?->protected || $users->contains('protected', true) || $children->contains('protected', true)) {
             $this->error('refused: group is protected');
 
             return self::FAILURE;
         }
-        DB::transaction(function () use ($users, $children) {
+        DB::transaction(function () use ($users, $children, $g) {
             foreach ($children as $c) {
                 DB::table('guardians')->where('child_id', $c->id)->delete();
                 $c->forceDelete();
             }
             foreach ($users as $u) {
                 DB::table('guardians')->where('user_id', $u->id)->delete();
+                DB::table('model_has_roles')->where('model_type', User::class)->where('model_id', $u->id)->delete();
                 $u->delete();
+            }
+            if ($g) {
+                DB::table('model_has_roles')->where('team_id', $g->id)->delete();
+                Halaqa::withoutGlobalScopes()->withTrashed()->where('group_id', $g->id)->forceDelete();
+                $g->delete();
             }
         });
         $this->info("purged test group · users {$users->count()} · children {$children->count()}");

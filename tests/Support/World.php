@@ -4,9 +4,11 @@ namespace Tests\Support;
 
 use App\Models\Child;
 use App\Models\Consent;
+use App\Models\Group;
 use App\Models\Halaqa;
 use App\Models\User;
 use App\Services\Quran\QuranImporter;
+use App\Support\GroupContext;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\ReferenceDataSeeder;
 use Illuminate\Support\Facades\Cache;
@@ -34,6 +36,8 @@ class World
 
     public Halaqa $halaqaB;
 
+    public Group $group;
+
     public Child $childA;      // halaqa A, parent A (family_teacher)
 
     public Child $childB;      // halaqa B, parent B
@@ -55,6 +59,8 @@ class World
         (new PermissionSeeder)->run();
         (new ReferenceDataSeeder)->run();
         $w = new self;
+        // UPDATE-02 W2: everything below lives in group #1 (the Dar); the owner is platform-level (team 0)
+        $w->group = Group::create(['type' => 'dar', 'name' => 'دار النور']);
         $mk = function (string $name, string $mobile, string $role) {
             $u = User::create(['name' => $name, 'mobile' => $mobile, 'password' => 'secret123']);
             $u->assignRole($role);
@@ -63,6 +69,7 @@ class World
         };
         $w->owner = User::create(['name' => 'Owner', 'email' => 'owner@khota.app', 'password' => 'secret123']);
         $w->owner->assignRole('owner');
+        GroupContext::set($w->group->id);
         $w->admin = $mk('Admin', '01099990001', 'admin');
         $w->supervisor = $mk('Supervisor', '01099990002', 'supervisor');
         $w->teacherA = $mk('TeacherA', '01099900001', 'teacher');

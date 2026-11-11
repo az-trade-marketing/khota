@@ -8,6 +8,7 @@ use App\Services\Memory\SegmentationService;
 use App\Services\Memory\Strength;
 use App\Services\Quran\QuranRepo;
 use App\Services\Settings;
+use App\Support\GroupContext;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,9 @@ class PlanService
     public function today(Child $c): array
     {
         $day = now()->toDateString();
-        $row = DB::table('daily_plans')->where('child_id', $c->id)->where('day', $day)->first();
+        $gid = GroupContext::id(); // UPDATE-02 W2: a plan follows the group's goal
+        $row = DB::table('daily_plans')->where('child_id', $c->id)->where('day', $day)
+            ->when($gid, fn ($q) => $q->where('group_id', $gid), fn ($q) => $q->orderByDesc('updated_at'))->first();
 
         return $row ? json_decode($row->plan, true) : $this->build($c, now(), true);
     }
@@ -80,7 +83,7 @@ class PlanService
         $plan = ['day' => $at->toDateString(), 'computed_at' => now()->toIso8601String(), 'new' => $new, 'new_amount' => $amount,
             'near' => $near->map($item)->all(), 'far' => $far->map($item)->all(), 'direction' => QuranOrder::direction($c)];
         if ($store) {
-            DB::table('daily_plans')->updateOrInsert(['child_id' => $c->id, 'day' => $at->toDateString()], ['plan' => json_encode($plan, JSON_UNESCAPED_UNICODE), 'updated_at' => now(), 'created_at' => now()]);
+            DB::table('daily_plans')->updateOrInsert(['child_id' => $c->id, 'day' => $at->toDateString(), 'group_id' => GroupContext::id()], ['plan' => json_encode($plan, JSON_UNESCAPED_UNICODE), 'updated_at' => now(), 'created_at' => now()]);
         }
 
         return $plan;

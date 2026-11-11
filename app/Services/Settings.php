@@ -2,8 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\Group;
 use App\Models\Setting;
+use App\Support\GroupContext;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -40,7 +43,24 @@ class Settings
         'default_reciter' => 'husary',
     ];
 
+    /** UPDATE-02 W2: keys a group may override (everything else is platform-level, owner only). */
+    public const GROUP_KEYS = ['dar_name', 'dar_logo', 'dar_phone', 'default_segment_size', 'short_surah_extra', 'long_ayah_words', 'ayah_part_words',
+        'min_part_words', 'far_review_daily', 'near_review_days', 'daily_new_ayat_cap', 'daily_review_segments_cap', 'week_start', 'max_manual_adjust',
+        'report_day', 'report_time', 'plan_direction_default', 'setup_done', 'certificate_title', 'default_reciter'];
+
     private ?array $cache = null;
+
+    private ?int $groupId;
+
+    public function __construct()
+    {
+        $this->groupId = GroupContext::id();
+    }
+
+    public function groupId(): ?int
+    {
+        return $this->groupId;
+    }
 
     public function all(): array
     {
@@ -55,7 +75,34 @@ class Settings
             return Setting::query()->pluck('value', 'key')->all();
         });
 
-        return $this->cache = array_replace(self::DEFAULTS, $rows);
+        $all = array_replace(self::DEFAULTS, $rows);
+        if ($this->groupId && Schema::hasTable('group_settings')) {
+            $g = DB::table('groups')->where('id', $this->groupId)->first(['name']);
+            $all['dar_name'] = $g?->name ?? $all['dar_name'] ?? null;
+            $all['dar_logo'] = null; // a group shows its own logo or none — never another group's
+            foreach (DB::table('group_settings')->where('group_id', $this->groupId)->whereIn('key', self::GROUP_KEYS)->pluck('value', 'key') as $k => $v) {
+                $all[$k] = json_decode($v, true);
+            }
+        }
+
+        return $this->cache = $all;
+    }
+
+    private function writesGroup(string $key): bool
+    {
+        return $this->groupId !== null && in_array($key, self::GROUP_KEYS, true) && $key !== 'dar_name';
+    }
+
+    private function put(string $key, mixed $value): void
+    {
+        if ($key === 'dar_name' && $this->groupId) {
+            Group::whereKey($this->groupId)->first()?->update(['name' => (string) $value]);
+        } elseif ($this->writesGroup($key)) {
+            DB::table('group_settings')->updateOrInsert(['group_id' => $this->groupId, 'key' => $key],
+                ['value' => json_encode($value, JSON_UNESCAPED_UNICODE), 'updated_at' => now(), 'created_at' => now()]);
+        } else {
+            Setting::updateOrCreate(['key' => $key], ['value' => $value]);
+        }
     }
 
     public function get(string $key, mixed $default = null): mixed
@@ -67,14 +114,14 @@ class Settings
 
     public function set(string $key, mixed $value): void
     {
-        Setting::updateOrCreate(['key' => $key], ['value' => $value]);
+        $this->put($key, $value);
         $this->flush();
     }
 
     public function setMany(array $values): void
     {
         foreach ($values as $k => $v) {
-            Setting::updateOrCreate(['key' => $k], ['value' => $v]);
+            $this->put($k, $v);
         }
         $this->flush();
     }

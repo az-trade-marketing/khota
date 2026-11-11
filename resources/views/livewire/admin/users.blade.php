@@ -12,6 +12,12 @@
                 <td class="p-3 text-left whitespace-nowrap">
                     @if ($u->mobile)<x-btn variant="ghost" wire:click="reset_({{ $u->id }})">لينك كلمة سر</x-btn>@endif
                     <x-btn variant="ghost" wire:click="edit({{ $u->id }})">الأدوار</x-btn>
+                    @if ($u->id !== auth()->id() && ! $u->isOwner())
+                        <span x-data="{ c: false }" class="inline-block">
+                            <x-btn variant="ghost" x-show="!c" x-on:click="c = true" class="text-red">شيل من المجموعة</x-btn>
+                            <x-btn variant="danger" x-show="c" x-cloak wire:click="removeFromGroup({{ $u->id }})">متأكد؟ شيله</x-btn>
+                        </span>
+                    @endif
                 </td>
             </tr>
         @endforeach
