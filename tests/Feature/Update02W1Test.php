@@ -3,12 +3,15 @@
 use App\Livewire\Parent\AddChild;
 use App\Models\Child;
 use App\Models\Consent;
+use App\Models\ErrorType;
 use App\Models\Goal;
 use App\Models\Segment;
 use App\Models\User;
 use App\Services\Eval\EvaluationService;
+use App\Services\GroupTransfer;
 use App\Services\Kid\Garden;
 use App\Services\Memory\PriorBalanceService;
+use App\Services\Memory\RecitationService;
 use App\Services\Memory\SegmentationService;
 use App\Services\Memory\Strength;
 use App\Services\Plan\GoalService;
@@ -19,6 +22,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\Support\World;
 
@@ -220,3 +224,41 @@ test('PROTECTED: running every seeder (incl. the staging demo history) leaves a 
     expect(fn () => Protection::guard(fn () => Child::withoutGlobalScopes()->find($c->id)->update(['name' => 'x'])))->toThrow(RuntimeException::class);
     unlink($f);
 })->group('slow');
+
+test('export → delete → import round-trip keeps every record (ids remapped, dry-run writes nothing)', function () {
+    World::quran(true);
+    $w = World::make();
+    $f = onboardFile('عائلة نقل', [['أ', '01055500001']]);
+    Artisan::call('khota:onboard-group', ['--file' => $f]);
+    $a = User::withoutGlobalScopes()->where('mobile', '01055500001')->first();
+    $c = memberChild($a, 'مريم');
+    $c->forceFill(['protected' => false])->save();
+    $a->forceFill(['protected' => false])->save();
+    app(PriorBalanceService::class)->save($c, $a, [114 => ['level' => 'strong'], 113 => ['level' => 'weak']]);
+    $seg = Segment::where('child_id', $c->id)->where('surah_no', 112)->first() ?? app(SegmentationService::class)->segments($c, 112)->first();
+    app(RecitationService::class)->record($c, $a, ['kind' => 'new', 'surah' => 112, 'ayah_from' => 1, 'ayah_to' => 4,
+        'errors' => [['ayah' => 2, 'type_id' => ErrorType::first()->id]], 'offline_uuid' => (string) Str::uuid()]);
+    $shape = fn () => [
+        DB::table('segments')->whereIn('child_id', Child::withoutGlobalScopes()->where('onboard_group', 'عائلة نقل')->pluck('id'))->whereNull('deleted_at')->orderBy('surah_no')->orderBy('idx')
+            ->get(['surah_no', 'idx', 'status', 'prior_balance', 'stability_days', 'last_quality'])->map(fn ($r) => (array) $r)->all(),
+        DB::table('recitations')->join('children', 'children.id', '=', 'recitations.child_id')->where('children.onboard_group', 'عائلة نقل')->get(['recitations.auto_score', 'recitations.final_score', 'recitations.surah_no'])->map(fn ($r) => (array) $r)->all(),
+        DB::table('prior_balance_entries')->count(), DB::table('recitation_errors')->count(), DB::table('segment_reviews')->count(),
+    ];
+    $before = $shape();
+    $arc = sys_get_temp_dir().'/grp-'.uniqid().'.tar.gz';
+    Artisan::call('khota:export-group', ['group' => 'عائلة نقل', '--out' => $arc]);
+    expect(is_file($arc))->toBeTrue();
+    // same instance: the group's users still exist → refused
+    expect(fn () => app(GroupTransfer::class)->import($arc, true))->toThrow(RuntimeException::class);
+    Artisan::call('khota:onboard-group', ['--purge' => 'عائلة نقل']);
+    expect(User::withoutGlobalScopes()->where('onboard_group', 'عائلة نقل')->count())->toBe(0);
+    Artisan::call('khota:import-group', ['file' => $arc]);
+    expect(Artisan::output())->toContain('DRY-RUN')->and(User::withoutGlobalScopes()->where('onboard_group', 'عائلة نقل')->count())->toBe(0);
+    Artisan::call('khota:import-group', ['file' => $arc, '--commit' => true]);
+    expect(Artisan::output())->toContain('IMPORTED')->and($shape())->toBe($before);
+    $a2 = User::withoutGlobalScopes()->where('mobile', '01055500001')->first();
+    expect($a2->id)->not->toBe($a->id)->and($a2->hasRole('parent'))->toBeTrue()
+        ->and(DB::table('guardians')->where('user_id', $a2->id)->count())->toBe(1);
+    unlink($arc);
+    unlink($f);
+});
