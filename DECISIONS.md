@@ -28,3 +28,24 @@
   Lighthouse mobile performance (simulated): login 100 · map 95 (was 88 — row handlers delegated, TBT 460→250 ms) · mushaf 91 · tasmee 94 · plan 97 · parent home 98 · garden 99. Evidence: docs/evidence/perf/*.json.
   Chromium 80 build not obtainable on this server → compatibility relies on the lint gates (eslint-plugin-compat, stylelint, flex-gap grep) + chrome80 transpile; HANDOVER asks Nasser to test on a real old phone.
 - 2026-11-10 D026 (final): Lighthouse mobile (final run) login 99 · map 96 · mushaf 97 · tasmee 92 · plan 97 · parent home 99 · garden 95. Perf gate 18/18 GREEN. Audio acceptance: Husary, Al-Mulk, 20/20 sampled words underlined within ±150 ms, ayah highlight follows, no console errors (scripts/e2e-audio.mjs). Remaining reciter packs keep importing in the background (hourly locked cron resumes; removes itself when all 6 are imported).
+
+## UPDATE-01 (2026-11-11) — «this file wins» (docs/inbox/UPDATE-01.md)
+- U01-W0 Audit. Tree clean at start (snapshot commit). Touch points:
+  - W2/W3/W5 player: resources/js/player.js (Alpine factory `khotaPlayer()` rendered by components/player.blade.php inside layouts app/kid);
+    resources/js/queue.js; offline-audio.js; AudioController (manifest, file, log); AudioImporter; scripts/audio-*.sh.
+    ROOT CAUSE of the reciter mix: `init()` attaches `ended`/`timeupdate`/`error` listeners to the ONE module-level <audio> and a
+    window `khota-play` listener. `wire:navigate` (bottom nav) swaps the body → Alpine re-inits the layout → a 2nd/3rd instance adds
+    its own listeners to the same element; old instances keep their queues/timers alive → on `ended` both advance → ayat alternate between
+    reciters. Also `reciter()` awaits a fetch with no cancellation, and `later()` timers survive a settings change. Fix = module singleton
+    controller + session token (W2).
+  - Ajmi import report: 033050.mp3 and 074040.mp3 are corrupt at the source (ffmpeg "two consecutive MPEG frames") → 6234/6236 → those two
+    ayat always fail → «تعذر تشغيل الآية». Husary: 15 ayat lack word timings (validation) — not a playback error.
+  - W4 Mushaf: app/Livewire/App/Mushaf.php (+ Kid\Mushaf) with surah mode (3-page chunks) and page mode → contradiction: UPDATE-01
+    removes the continuous surah view; page view becomes the only mode (surah list = jump to first page).
+  - W6 goals: Livewire App\Plan (modal) — `teach` permission only → contradiction: UPDATE-01 lets ANY guardian set a goal (this file wins).
+  - W7 new tables + garden/evaluation hooks (EvaluationService weights: new optional component key `worship`, weight 0).
+  - W8/W9 identity + rename: components/wordmark, ManifestController, Pdf::footerHtml, layouts, config/help.php, HANDOVER texts, seeders,
+    APP_NAME in .env; icons in public/icons. 33 files contain «خُطى/خطى».
+  - W10 footer: components/az-footer + Pdf::footerHtml + kid/guest/admin/app layouts.
+  - W11 theme: tailwind.config.js colours are hex → convert to CSS variables; inline hex in views (strength colours, level colours) reviewed.
+  - W12 screens: surah-map / surah-card, plan, tasmee (app/tasmee.blade.php + tasmee.js), parent home, garden.
