@@ -37,3 +37,5 @@ Thumbs.db
 /storage/framework/testing/
 /storage/framework/cache/laravel-excel/
 /storage/framework/mpdf/
+/.update0*.applied
+/ALL_DONE.flag.prev-*

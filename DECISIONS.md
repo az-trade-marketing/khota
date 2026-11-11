@@ -140,3 +140,13 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
 - `khota:demo-accounts --rotate`: 10-char lowercase + digits without look-alikes (no 0 o 1 l i), ≥1 letter + ≥1 digit; the password is the LAST field on each line (nothing extra copied after it); DB updates + file write in one transaction, written to a 0600 temp file and renamed atomically.
 - Re-rotated (28 credentials), failed_logins/locked_until reset, no limiter keys pending; LSWS restarted (opcache).
 **Proof:** `node scripts/e2e-login-all.mjs` (Playwright, real https form, Android 390 px context) → 32/32 PASS: all 28 accounts (admin 1, supervisor 1, teacher 3, parent 22, child CH-0001 code+PIN) + admin/supervisor typed with Arabic-Indic digits and with a trailing space. Evidence: docs/evidence/hotfix-01/login-all.json (no passwords). Pest 93/93 (3 new LoginTest cases).
+
+## 2026-11-11 — UPDATE-02 W0 audit (for W1)
+- Backup: storage/backups/pre-update02-w0-*.sql.gz (6.3 MB) via new `scripts/predump.sh <label>` (used before every migration step from now on).
+- Access today: `ChildPolicy` is relation-based. Guardian sees linked children (after consent); `family_teacher=true` on the link grants teach (tasmee, plans/splits, goals, listening tasks); any guardian may set goals and record deeds. HomeController sends `parent` → «أولادي» (/parent). `Gate::before` passes **owner AND admin** → the demo admin (shared demo password) would see real children by URL and in lists ⇒ W1 needs an isolation scope before any real child exists.
+- Child creation exists only for admins (`children.manage`); no self-service flow → W1 adds «+ أضف طفل» for members.
+- Plan «new» = after the furthest memorised segment along the child's direction → prior balance makes «يكمّل من مكانه» automatic. Near review = segments with `memorised_at` in the last 7 days → prior segments MUST be excluded (else a whole juz floods ربط).
+- Achievement (`pagesMemorised`) and pace (`actualPace`) count only `segment_reviews.first_memorised` → prior balance writes NO segment_reviews ⇒ never counted as achievement/pace; goal «remaining» reads segment status ⇒ prior counts there (as required). Retention reads segment strength ⇒ prior counts (required).
+- Badges (`Garden::awardBadges` first_surah/surah/juz) read segment status ⇒ must ignore prior segments.
+- Resegmentation (`weakestOverlap`) must carry the prior flag.
+- Decision: W1 members = role `parent` + `family_teacher=true` on every child they add (= «ولي أمر محفظ»: guardian + teacher actions for their own children). Not the `teacher` role: today that role means «halaqa teacher» and routes to the halaqa app. W2 replaces this with per-group roles.
