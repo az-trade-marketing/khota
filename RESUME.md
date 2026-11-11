@@ -1,25 +1,22 @@
-# RESUME
-
-**DO THIS NOW:** execute docs/inbox/UPDATE-01.md items W0→W13 in order (read docs/inbox/update-01-ref/ too). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Commit+push per item. When W13 is done: write HANDOVER-UPDATE-01.md, VERSION 1.1.0, tag, rewrite this file, recreate ALL_DONE.flag.
-
-**UPDATE-01 progress:** W0–W12 done. W2 e2e 8/8 (both orders), W3 resilience PASS, ajmi+afasy+husary 100 %, W4 follow 360 light/dark PASS. RUNNING: husary delete→verify→repair test (/tmp/w3-delete.log), verify of abdulbasit-murattal/shatri/abdulbasit-mujawwad (storage/logs/audio-verify.log), follow 1440 runs. HANDOVER-UPDATE-01.md drafted (__RECITERS__ placeholder). Next: finish those, then W13 (VERSION 1.1.0, tag, RESUME rewrite, ALL_DONE.flag).
-
----
-
 # RESUME.md — Khota autopilot state
 
-**ACTIVE INSTRUCTION:** TERMINAL — v1.0.0 released, ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Never run artisan optimize/config:cache on staging. Never type Quran text.
+**ACTIVE INSTRUCTION:** TERMINAL — v1.1.0 released (UPDATE-01 W0–W13 done), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Never run artisan optimize/config:cache on staging. Never type Quran text.
 
 ## State
 - 2026-11-10: kickoff run. Machine IP verified 209.74.95.30. State files created.
-- Phase 0 done except P0.6 push (deploy key pending).
+- Phase 0 done (P0.6 push resolved 2026-11-11).
 - Phase 1 DONE → MILESTONE_1.flag, HANDOVER-PHASE-1.md, VERSION 0.2.0. From now: ADDITIVE migrations only, never migrate:fresh on MySQL.
 - Phase 2 DONE → MILESTONE_2.flag, v0.3.0. Segmentation owner rule («مين بيحدد») = child.prefs.seg_owner (DECISIONS D013).
 - Phase 3 DONE → MILESTONE_3.flag, v0.4.0. Demo history seeded (2766 recitations); evaluations 2026-08..11 calculated.
 - Phase 4 DONE → MILESTONE_4.flag, v0.5.0. PDF evidence: `php artisan khota:render-pdfs /tmp --period=YYYY-MM` then pdftoppm.
 - Phase 5 DONE → MILESTONE_5.flag, HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag (2026-11-10).
+- UPDATE-01 DONE (2026-11-11) → HANDOVER-UPDATE-01.md, VERSION 1.1.0, tag v1.1.0 (pushed), ALL_DONE.flag. Staging only; production still parked (go-live: GO_LIVE=yes bash scripts/deploy-live.sh v1.1.0).
+  Evidence: DECISIONS.md (W2 e2e 8/8 both orders, W3 delete→repair + Slow-3G resilience, W4 follow 4/4, W12 audit + tap counts); docs/evidence/update-01/.
+  All 6 reciters 100 % verified (nightly quran:audio-verify 04:40). E2E scripts: e2e-player.mjs, e2e-audio-resilience.mjs, e2e-follow.mjs (run from /opt/khota-playwright).
+  GitHub push WORKS now (repo + deploy key added by Nasser) — push after every commit.
+  php -l segfaults with CLI opcache on this box → use `php -d opcache.enable_cli=0 -l`.
 - Background: audio packs (afasy, abdulbasit x2, shatri, ajmi) importing via scripts/audio-import-all.sh (hourly cron `17 * * * *`, flock). Check storage/logs/audio-import.log.
-- Open (Nasser): GitHub repo + deploy key (BLOCKED.md), BACKUP_REMOTE, WhatsApp Cloud API number/templates, go-live decision (GO_LIVE=yes bash scripts/deploy-live.sh v1.0.0), real old-Android test.
+- Open (Nasser): BACKUP_REMOTE, WhatsApp Cloud API number/templates, go-live decision (GO_LIVE=yes bash scripts/deploy-live.sh v1.1.0), real old-Android test.
 - A5 note: StagingDemoSeeder seeds people only; DemoHistorySeeder (segments/recitations/attendance/evals, 3 months) must be
   written in Phase 3 and is auto-called by StagingDemoSeeder when the class exists.
 - Staging https://test.khota.app serves Laravel 12 login (LE cert). Playwright+Chromium+Lighthouse in /opt/khota-playwright.
@@ -34,7 +31,7 @@
 - [x] P0.3 Laravel scaffold, packages, Tailwind 3.4 tokens, self-hosted fonts, Pest, TestCase guard
 - [x] P0.4 DBs khota_test + khota_prod; .env never committed
 - [x] P0.5 Redis, queue worker watchdog, scheduler cron, nightly backup with sanity
-- [~] P0.6 GitHub repo + deploy key flow (key generated, BLOCKED until Nasser adds it; retry push each run)
+- [x] P0.6 GitHub repo + deploy key flow (resolved 2026-11-11, push works)
 - [x] P0.7 SSL test + prod (retry cron)
 - [x] P0.ACC Acceptance: login page on staging; queue job; Arabic mPDF PNG; backup sanity; perf-check green
 ### Phase 1 — Quran data, auth, roles, people → MILESTONE_1
