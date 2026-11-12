@@ -146,6 +146,13 @@
                 <div class="flex justify-between items-center text-[13px] font-sans font-bold text-gold-ink pb-1 mb-1" aria-hidden="false">
                     <span class="kfg-alt text-accent font-bold text-[1.25em]">{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}</span><span class="kfg-inline font-sn text-accent" style="font-size: 2.1em" aria-label=""{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}">{{ $glyph($pg['surahs'][0] ?? 1) }}</span>
                     <span class="flex items-center" aria-label="الحزب {{ $pg['hizb'] }}"><span class="kfg-alt ml-1">الحزب</span><span class="kfg-inline font-qs ml-1" style="font-size: 1.7em">{{ mb_chr($qf['symbols']['hizb']) }}</span>{{ ar($pg['hizb']) }}</span>
+                    {{-- UPDATE-04 W2: the rub/hizb start on this page = a small Quran Symbols glyph in the header (never an inline word); the ayah itself carries ۞ from the text --}}
+                    @foreach (collect($pg['quarters'])->take(1) as $qk => $qv)
+                        @php($qpart = ($qv - 1) % 4)
+                        <span class="flex items-center text-ornament" title="{{ \App\Services\Quran\MushafData::quarterLabel($qv) }}" aria-label="{{ \App\Services\Quran\MushafData::quarterLabel($qv) }} — آية {{ ar((int) explode(':', $qk)[1]) }}">
+                            <span class="kfg-inline font-qs" style="font-size: 1.7em" aria-hidden="true">{{ mb_chr([$qf['symbols']['hizb'], $qf['symbols']['rub'], $qf['symbols']['thumn'], $qf['symbols']['rub']][$qpart]) }}</span>
+                            <span class="kfg-alt text-[11px] font-normal" aria-hidden="true">۞ {{ ['حزب', 'ربع', 'نصف', '¾'][$qpart] }}</span></span>
+                    @endforeach
                     <span class="flex items-center" aria-label="الجزء {{ $pg['juz'] }}"><span class="kfg-alt ml-1">الجزء</span><span class="kfg-inline font-qs ml-1" style="font-size: 1.7em">{{ mb_chr($qf['symbols']['juz']) }}</span>{{ ar($pg['juz']) }}</span>
                 </div>
                 <div class="font-quran leading-[2.05] text-justify text-quran flex-1"
@@ -160,7 +167,6 @@
                             @if ($a['s'] !== 1 && $a['s'] !== 9)<div class="kfg-alt text-center font-quran" style="font-size: .9em">{{ $basmala }}</div><div class="kfg-block text-center font-qs text-quran khota-basmala overflow-hidden" style="font-size: min(1.7em, 8.6vw); line-height: 1.6" aria-label="بسم الله الرحمن الرحيم">{{ mb_chr($qf['symbols']['basmala']) }}</div>@endif
                         @endif
                         @php($k = $a['s'].':'.$a['a'])
-                        @if (isset($pg['quarters'][$k]) && ! ($a['a'] === 1))<span class="font-sans text-[11px] text-ornament align-middle mx-1">{{ \App\Services\Quran\MushafData::quarterLabel($pg['quarters'][$k]) }}</span>@endif
                         @php($c = $overlayMap[$k] ?? 'none')
                         <span data-k="{{ $k }}" class="cursor-pointer rounded px-[2px] {{ ! $lite ? ($tint[$c] ?? '') : '' }}"
                               :class="sel === '{{ $k }}' ? '!bg-gold-soft shadow-[inset_0_-2px_0_#B7862B]' : ''"><span data-t>{{ $a['t'] }}</span>@if ($lite && $overlay)<span class="{{ $dot[$c] }} text-sm align-top">●</span>@endif <span class="text-ornament khota-ayah-mark" aria-label="آية {{ $a['a'] }}">۝{{ ar($a['a']) }}</span></span>

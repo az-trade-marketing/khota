@@ -346,7 +346,7 @@ if (audio) {
             const m = track.map[i];
             S.wait = ms > m[3] && track.map[i + 1] ? Math.ceil((track.map[i + 1][2] - ms) / 1000) : 0;
             const x = ayah();
-            if (x && x.t && !lite() && !document.hidden && ms <= m[3]) {
+            if (x && x.t && !document.hidden && ms <= m[3]) {
                 const inA = ms - m[2] + m[4];
                 const w = x.t.find((z) => inA >= z[1] && inA < z[2]);
                 if (w && w[0] !== lastW) { lastW = w[0]; markWord(`${S.m.surah}:${x.a}`, w[3], w[4]); }
@@ -355,7 +355,7 @@ if (audio) {
             const it = item(), x = ayah();
             if (!it || !x) return;
             if (it.to !== null && ms >= it.to - 80) { audio.pause(); itemDone(S.sid); return; }
-            if (x.t && !lite() && !document.hidden) {
+            if (x.t && !document.hidden) {
                 const w = x.t.find((z) => ms >= z[1] && ms < z[2]);
                 if (w && w[0] !== lastW) { lastW = w[0]; markWord(`${S.m.surah}:${x.a}`, w[3], w[4]); }
                 const nx = x.t.find((z) => z[1] > ms);
