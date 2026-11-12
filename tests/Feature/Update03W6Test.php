@@ -45,6 +45,7 @@ test('basmala: stripped from ayah 1 only at render (surahs ≠ 1, 9); the stored
 test('UI font is Cairo everywhere (CSS, Tailwind, PDFs); ayah text = Digital Khatt with Amiri Quran fallback', function () {
     $css = file_get_contents(resource_path('css/app.css'));
     expect($css)->toContain("font-family: 'Cairo'")->toContain("body { font-family: 'Cairo'")->toContain('/fonts/digitalkhatt-v2.woff2')
-        ->and(file_get_contents(base_path('tailwind.config.js')))->toContain("quran: ['\"Digital Khatt\"', '\"Amiri Quran\"'")
+        ->toContain(".fx-rich .font-quran { font-family: 'Digital Khatt', 'Amiri Quran', serif; }") // UPDATE-03 W8: rich font only on good connections
+        ->and(file_get_contents(base_path('tailwind.config.js')))->toContain("quran: ['\"Amiri Quran\"'")
         ->and(file_get_contents(resource_path('views/pdf/layout.blade.php')))->toContain('font-family: cairo');
 });

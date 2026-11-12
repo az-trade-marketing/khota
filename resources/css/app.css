@@ -136,7 +136,7 @@ button { font-family: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* player sync (AUDIO.md §4) */
-.khota-playing { background: var(--playing) !important; }
+.khota-playing { background: var(--playing) !important; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; } /* UPDATE-04 W1: inline highlight that follows the text lines */
 .khota-word { background: var(--word-fill, #F6D98A); border-radius: 4px; box-shadow: inset 0 -2px 0 #B7862B; transition: background-color .12s; }
 .khota-hide [data-t] { color: transparent; background: #E4E1D8; border-radius: 4px; }
 
@@ -159,3 +159,12 @@ button { font-family: inherit; cursor: pointer; }
 .fx-rich .kfg-inline { display: inline; }
 .fx-rich .kfg-block { display: block; }
 .fx-rich .kfg-alt { display: none; }
+
+/* UPDATE-04 W1 Mushaf screen: compact nav (56 px, small labels), immersive mode, inline ayah markers */
+.khota-nav-compact > a, .khota-nav-compact > button { min-height: 52px; }
+.khota-nav-compact span.text-\[13px\] { font-size: 11px; }
+.khota-nav-compact a.-mt-7 { margin-top: -1.1rem; }
+.khota-nav-compact a.-mt-7 > span:first-child { width: 3.25rem; height: 3.25rem; }
+body.khota-immersive [data-khota-nav], body.khota-immersive [data-khota-topbar] { display: none !important; }
+body.khota-immersive [data-khota-dock] { bottom: 0 !important; }
+.khota-ayah-mark { display: inline-block; line-height: 1; vertical-align: middle; }

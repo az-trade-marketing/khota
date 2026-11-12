@@ -29,7 +29,7 @@
     @livewireScriptConfig
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-paper text-ink" x-data="{ sheet: false }">
+<body class="bg-paper text-ink {{ ! empty($compact) ? 'khota-compact' : '' }}" x-data="{ sheet: false }" x-on:khota-open-sheet.window="sheet = true">
 @php
     // UPDATE-03 W7 shell (design/Main.png + Tablet.png): light header + child chips; phone bottom nav (5, raised «سمّع»);
     // ≥ 600 px a 112 px side rail; content never hidden behind the fixed nav.
@@ -48,7 +48,7 @@
 @endphp
 @if ($navItems)
     {{-- tablet / desktop rail --}}
-    <nav class="hidden sm:flex fixed top-0 bottom-0 right-0 z-30 w-[112px] bg-deep text-on-deep flex-col items-center py-5" aria-label="التنقل">
+    <nav data-khota-rail class="hidden sm:flex fixed top-0 bottom-0 right-0 z-30 w-[112px] bg-deep text-on-deep flex-col items-center py-5" aria-label="التنقل">
         <a href="{{ route('home') }}" class="w-[64px] h-[64px] rounded-[20px] bg-gold text-on-gold flex items-center justify-center text-[30px] font-bold mb-6" aria-label="خُطا">خُ</a>
         @foreach ($navItems as [$k, $label, $href, $icon])
             <a href="{{ $href }}" aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif
@@ -65,7 +65,8 @@
 @endif
 <div class="min-h-screen flex flex-col {{ $navItems ? 'sm:pr-[112px]' : '' }}">
 <div class="w-full flex-1 flex flex-col {{ ! empty($wide) ? 'max-w-[760px] lg:max-w-[1180px]' : 'max-w-[760px] lg:max-w-[1120px]' }} mx-auto">
-    <header class="px-4 pt-4 pb-1">
+    {{-- UPDATE-04 W1: the Mushaf (compact) has its own one-row top bar — no greeting / chips here --}}
+    <header class="px-4 pt-4 pb-1 {{ ! empty($compact) ? 'hidden' : '' }}">
         <div class="flex items-start justify-between">
             <div class="min-w-0">
                 <div class="text-[15px] text-muted">أهلًا بيك</div>
@@ -121,7 +122,7 @@
     @if ($navItems)
         <x-player />
         {{-- phone bottom nav: 5 items, «سمّع» raised in the centre --}}
-        <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line grid grid-cols-5 items-end px-1 pt-1 pb-2" aria-label="التنقل">
+        <nav data-khota-nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line grid grid-cols-5 items-end px-1 pt-1 {{ ! empty($compact) ? 'khota-nav-compact' : 'pb-2' }}" style="padding-bottom: max(env(safe-area-inset-bottom), {{ ! empty($compact) ? '2px' : '8px' }})" aria-label="التنقل">
             @foreach ([$navItems[0], $navItems[1], $navItems[2], $navItems[3]] as $i => [$k, $label, $href, $icon])
                 @if ($i === 2)
                     <a href="{{ $href }}" aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif class="flex flex-col items-center -mt-7">

@@ -87,16 +87,27 @@ class Mushaf extends Component
 
     public function setSpread(bool $on, bool $remember = false): void
     {
-        $this->spread = $on;
+        $this->spread = $on && ! $this->flow;
         if ($remember) {
             $this->spreadPref = $on;
             auth()->user()?->setPref('mushaf_spread', $on);
         }
     }
 
+    /** UPDATE-04 W1: «قراءة متصلة» — bigger text; the page and the next one stacked with a divider (the card grows, no inner scroll). */
+    public bool $flow = false;
+
+    public function setFlow(bool $on): void
+    {
+        $this->flow = $on;
+        if ($on) {
+            $this->spread = false;
+        }
+    }
+
     public function flip(int $dir): void
     {
-        $step = $this->spread ? 2 : 1;
+        $step = ($this->spread || $this->flow) ? 2 : 1;
         $this->go($this->first() + $dir * $step);
     }
 
@@ -167,7 +178,7 @@ class Mushaf extends Component
     {
         $first = $this->first();
         $pages = [$m->page($first)];
-        if ($this->spread && $first < 604 && $first > 1) {
+        if (($this->spread && $first > 1 || $this->flow) && $first < 604) {
             $pages[] = $m->page($first + 1);
         }
         $surahs = array_values(array_unique(array_merge(...array_map(fn ($p) => $p['surahs'], $pages))));
@@ -187,7 +198,7 @@ class Mushaf extends Component
             'canTeach' => $this->child && (auth()->user()?->can('teach', $this->child) ?? false),
             'public' => $this->isPublic(), 'fromLink' => $this->fromLink,
             'audio' => Audio::available(),
-        ])->layout($this->layoutName(), ['child' => $this->child, 'kid' => $this->child, 'tab' => 'mushaf', 'title' => 'المصحف', 'quranFont' => true, 'wide' => true]);
+        ])->layout($this->layoutName(), ['child' => $this->child, 'kid' => $this->child, 'tab' => 'mushaf', 'title' => 'المصحف', 'quranFont' => true, 'wide' => true, 'compact' => true]);
     }
 
     protected function isPublic(): bool

@@ -1,29 +1,26 @@
 {{-- Shared mini player (AUDIO.md §4) — binds to the ONE module singleton $store.player (UPDATE-01 W2). Rendered only when a reciter exists. --}}
 @if (\App\Services\Audio\Audio::available())
-<div x-data x-cloak x-effect="document.body.style.paddingBottom = $store.player.on ? '150px' : ''">
-    {{-- UPDATE-03 W7 dock (design/Mushaf.png): a deep card above the bottom nav — title row + big controls (play 64 px, gold) --}}
-    <div x-show="$store.player.on" class="bg-deep text-on-deep rounded-[24px] shadow-lg px-4 pt-3 pb-3 fixed bottom-[92px] sm:bottom-4 left-3 right-3 sm:right-[124px] z-30 max-w-[620px] mx-auto" role="region" aria-label="المشغل">
-        <div class="flex items-center" x-on:click="$store.player.open = true">
-            <span class="w-11 h-11 rounded-full bg-gold text-on-gold flex items-center justify-center font-bold text-lg flex-shrink-0 ml-3" aria-hidden="true" x-text="($store.player.reciterName() || 'خ').slice(0, 1)"></span>
-            <div class="flex-1 min-w-0 leading-5">
-                <div class="text-[16px] font-bold truncate" x-text="$store.player.reciterName()"></div>
-                <div class="text-[13px] text-head-sub truncate"><span x-text="$store.player.err || $store.player.label()"></span><span x-show="$store.player.loading" x-text="' · جاري التحميل…'"></span><span x-show="$store.player.wait > 0" x-text="' · ردّد… ' + $store.player.ar($store.player.wait)"></span></div>
-            </div>
-            <button type="button" x-show="$store.player.failed" class="h-11 px-3 rounded-[14px] bg-gold text-on-gold text-sm font-bold" x-on:click.stop="$store.player.retry()">حاول تاني</button>
-            <button type="button" class="w-11 h-11 flex items-center justify-center rounded-[14px] border border-white border-opacity-25 text-sm font-bold" x-on:click.stop="$store.player.close()" aria-label="قفل المشغل">✕</button>
+<div x-data x-cloak x-effect="document.body.style.paddingBottom = $store.player.on ? '64px' : ''">
+    {{-- UPDATE-04 W1 mini player: ONE row, 56 px — reciter initial · prev · play 48 · next · repeat · speed; tap the title → full sheet --}}
+    <div data-khota-dock x-show="$store.player.on" class="bg-deep text-on-deep rounded-[18px] shadow-lg h-14 px-1.5 flex items-center fixed left-2 right-2 sm:right-[120px] sm:bottom-3 z-30 max-w-[620px] mx-auto"
+         style="bottom: calc(66px + env(safe-area-inset-bottom))" role="region" aria-label="المشغل">
+        <button type="button" class="w-10 h-10 rounded-full bg-gold text-on-gold font-bold text-[17px] flex-shrink-0" x-on:click="$store.player.open = true" :aria-label="'القارئ: ' + $store.player.reciterName()"
+            x-text="(($store.player.reciterName() || '').replace(/^[^\u0621-\u064A]+/, '').match(/[\u0621-\u064A]/) || ['خ'])[0]"></button>
+        <div class="flex-1 min-w-0 mx-2 leading-4 cursor-pointer" x-on:click="$store.player.open = true">
+            <div class="text-[13px] font-bold truncate" x-text="$store.player.err || $store.player.label()"></div>
+            <div class="text-[11px] text-head-sub truncate"><span x-text="$store.player.reciterName()"></span><span x-show="$store.player.loading" x-text="' · بيحمّل…'"></span><span x-show="$store.player.wait > 0" x-text="' · ردّد ' + $store.player.ar($store.player.wait)"></span></div>
         </div>
-        <div class="flex items-center justify-between mt-3">
-            <button type="button" class="w-14 h-14 rounded-[18px] bg-white bg-opacity-10 flex items-center justify-center" x-on:click="$store.player.open = !$store.player.open" aria-label="إعدادات كرّر واحفظ">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
-            <button type="button" class="w-14 h-14 flex items-center justify-center" x-on:click="$store.player.next()" aria-label="الآية الجاية"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM9 12l10-7v14z"/></svg></button>
-            <button type="button" class="w-16 h-16 rounded-full bg-gold text-on-gold flex items-center justify-center shadow" x-on:click="$store.player.toggle()" :aria-label="$store.player.failed ? 'حاول تاني' : ($store.player.playing ? 'إيقاف مؤقت' : 'تشغيل')">
-                <svg x-show="$store.player.failed" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
-                <svg x-show="!$store.player.failed && !$store.player.playing" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>
-                <svg x-show="!$store.player.failed && $store.player.playing" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
-            </button>
-            <button type="button" class="w-14 h-14 flex items-center justify-center" x-on:click="$store.player.prev()" aria-label="الآية اللي فاتت"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 5h-2v14h2zM15 12L5 5v14z"/></svg></button>
-            <button type="button" class="w-14 h-14 rounded-[18px] border border-white border-opacity-25 text-[14px] font-bold" x-on:click="$store.player.open = true" aria-label="السرعة" x-text="'×' + $store.player.ar($store.player.s.speed)"></button>
-        </div>
+        <button type="button" x-show="$store.player.failed" class="h-10 px-2 rounded-[12px] bg-gold text-on-gold text-xs font-bold" x-on:click="$store.player.retry()">حاول تاني</button>
+        <button type="button" class="w-10 h-10 flex items-center justify-center" x-on:click="$store.player.prev()" aria-label="الآية اللي فاتت"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 5h-2v14h2zM15 12L5 5v14z"/></svg></button>
+        <button type="button" class="w-12 h-12 rounded-full bg-gold text-on-gold flex items-center justify-center flex-shrink-0" x-on:click="$store.player.toggle()" :aria-label="$store.player.failed ? 'حاول تاني' : ($store.player.playing ? 'إيقاف مؤقت' : 'تشغيل')">
+            <svg x-show="$store.player.failed" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+            <svg x-show="!$store.player.failed && !$store.player.playing" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>
+            <svg x-show="!$store.player.failed && $store.player.playing" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+        </button>
+        <button type="button" class="w-10 h-10 flex items-center justify-center" x-on:click="$store.player.next()" aria-label="الآية الجاية"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM9 12l10-7v14z"/></svg></button>
+        <button type="button" class="w-10 h-10 flex items-center justify-center" x-on:click="$store.player.open = !$store.player.open" aria-label="كرّر واحفظ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
+        <button type="button" class="h-10 min-w-[40px] px-1 text-[12px] font-bold" x-on:click="$store.player.open = true" aria-label="السرعة" x-text="'×' + $store.player.ar($store.player.s.speed)"></button>
+        <button type="button" class="w-8 h-10 text-[13px] opacity-80" x-on:click="$store.player.close()" aria-label="قفل المشغل">✕</button>
     </div>
     <div x-show="$store.player.open && $store.player.on" class="fixed top-0 bottom-0 left-0 right-0 z-40 bg-ink bg-opacity-30" x-on:click="$store.player.open = false"></div>
     <div x-show="$store.player.open && $store.player.on" role="dialog" aria-modal="true" aria-label="كرّر واحفظ" class="fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl p-4 max-w-[640px] mx-auto max-h-[80vh] overflow-y-auto space-y-3 text-ink">

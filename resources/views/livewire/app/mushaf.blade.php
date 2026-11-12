@@ -6,7 +6,10 @@
 <div class="space-y-2"
      x-data="{
         sel: null, pick: false, q: '', zoom: +(localStorage.getItem('khota-mz') || 0), x0: 0, y0: 0,
-        wide: false, singleFs: 0, ro: null,
+        wide: false, singleFs: 0, ro: null, fsOpen: false, navOpen: false, navTab: 'surah', immersive: false,
+        // UPDATE-04 W1: S (0) = the page fits the screen; M/L/XL (1–3) = bigger text in «قراءة متصلة» (the card grows, never overflows)
+        sizes: ['ص', 'م', 'ك', 'ك+'],
+        toggleImmersive(e) { if (e.target.closest('[data-k], button, a, input, select')) return; this.immersive = !this.immersive; document.body.classList.toggle('khota-immersive', this.immersive) },
         // UPDATE-03 W2: the spread depends on the READING AREA's own width (ResizeObserver, Chrome 64+), never the viewport
         watchArea() {
             const area = this.$el; // the component root is stable across page flips and spans the reading column
@@ -33,53 +36,98 @@
         manual(fn) { if (this.playing()) $store.player.follow = false; fn() },
         fit() {
             const el = this.$refs.pages; if (!el) return;
-            const avail = Math.max(320, window.innerHeight - el.getBoundingClientRect().top - (window.innerWidth >= 1024 ? 40 : 150));
-            if ($wire.spread) { // never shrink text to fit two pages: each page keeps the single-page size and scrolls
-                el.style.fontSize = ((this.singleFs || +(localStorage.getItem('khota-mfs') || 26)) + this.zoom * 3) + 'px'; el.style.maxHeight = avail + 'px';
+            el.style.maxHeight = '';
+            if (this.zoom > 0 || $wire.spread) { // bigger text / spread: the card grows with the text — never overflow, never inner scroll
+                const base = this.singleFs || +(localStorage.getItem('khota-mfs') || 24);
+                el.style.fontSize = (base + (this.zoom > 0 ? 4 + this.zoom * 4 : 0)) + 'px';
                 return;
             }
-            let fs = 30; el.style.maxHeight = ''; el.style.fontSize = fs + 'px';
+            const avail = Math.max(320, window.innerHeight - el.getBoundingClientRect().top - (window.innerWidth >= 600 ? 100 : 132));
+            let fs = 30; el.style.fontSize = fs + 'px';
             while (fs > 15 && el.scrollHeight > avail) { fs--; el.style.fontSize = fs + 'px' }
             this.singleFs = fs; try { localStorage.setItem('khota-mfs', fs) } catch (e) {}
-            if (this.zoom > 0) { el.style.fontSize = (fs + this.zoom * 3) + 'px'; el.style.maxHeight = avail + 'px' }
         },
-        setZoom(d) { this.zoom = Math.max(0, Math.min(4, this.zoom + d)); localStorage.setItem('khota-mz', this.zoom); this.$nextTick(() => this.fit()) },
+        setZoom(d, abs) {
+            const z = Math.max(0, Math.min(3, abs === undefined ? this.zoom + d : abs));
+            const was = this.zoom; this.zoom = z; localStorage.setItem('khota-mz', z);
+            if ((z > 0) !== $wire.flow) $wire.setFlow(z > 0);
+            if (z > 0 && was === 0) { try { if (!localStorage.getItem('khota-flow-hint')) { localStorage.setItem('khota-flow-hint', '1'); window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'الخط كبير — القراءة بقت متصلة، والصفحات بخط رفيع بينها' } })) } } catch (x) {} }
+            this.$nextTick(() => this.fit())
+        },
         follow(k) {
             if (!$store.player || !$store.player.follow || !k) return;
             if (!document.querySelector('[data-k=&quot;' + k + '&quot;]')) { const [s, a] = k.split(':'); $wire.goAyah(+s, +a) }
         },
         back() { $store.player.follow = true; this.follow($store.player.current()); const el = document.querySelector('.khota-playing'); if (el) el.scrollIntoView({ block: 'center' }) },
      }"
-     x-init="$nextTick(() => { watchArea(); fit(); restoreLast() })"
+     x-init="if (zoom > 3) zoom = 3; if ((zoom > 0) !== $wire.flow) $wire.setFlow(zoom > 0); $nextTick(() => { watchArea(); fit(); restoreLast() })"
      @if ($public) x-effect="saveLast($wire.page)" @endif
      x-on:resize.window.debounce.200ms="fit()"
      x-on:khota-ayah.window="follow($event.detail.k)"
      x-on:keydown.window="if ($event.target.tagName === 'INPUT' || $event.target.tagName === 'SELECT') return; if ($event.key === 'ArrowLeft') manual(() => $wire.flip(1)); if ($event.key === 'ArrowRight') manual(() => $wire.flip(-1))">
 
-    <div class="flex justify-between items-center">
-        <h1 class="m-0 text-xl font-bold">المصحف</h1>
-        <div class="flex items-center">
-            <x-help screen="mushaf" class="ml-1" />
-            <button type="button" class="w-12 h-12 rounded-full border border-pill-line bg-surface text-sm font-bold" x-on:click="setZoom(-1)" aria-label="تصغير الخط">أ-</button>
-            <button type="button" class="w-12 h-12 rounded-full border border-pill-line bg-surface text-sm font-bold mr-1" x-on:click="setZoom(1)" aria-label="تكبير الخط">أ+</button>
-            <button type="button" x-show="wide" x-cloak x-on:click="toggleSpread()" :aria-pressed="$wire.spread ? 'true' : 'false'"
-                class="mr-1 min-h-[48px] px-3 rounded-full text-[13px] font-bold border-[1.5px]" :class="$wire.spread ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line'">صفحتين جنب بعض</button>
-            @if ($child)<x-pill class="mr-1" :on="$overlay" wire:click="toggleOverlay">ثبات الحفظ: {{ $overlay ? 'ظاهر' : 'مخفي' }}</x-pill>@endif
+    {{-- UPDATE-04 W1: ONE 48 px row — [surah · page ▾] · child · Aa · ثبات الحفظ · صفحتين · ؟ --}}
+    @php($curNames = collect($pages)->flatMap(fn ($p) => $p['surahs'])->unique()->map(fn ($s) => $quran->name($s))->implode(' · '))
+    <div data-khota-topbar class="sticky top-0 z-20 bg-paper -mx-4 px-2 h-12 flex items-center" style="padding-top: env(safe-area-inset-top)">
+        <button type="button" class="h-10 px-3 rounded-full bg-surface border border-line text-[14px] font-bold flex items-center min-w-0 flex-1" x-on:click="navOpen = true; navTab = 'surah'" aria-haspopup="dialog">
+            <span class="truncate">{{ $curNames }} · ص {{ ar($first) }}</span><span class="mr-1 text-muted" aria-hidden="true">▾</span></button>
+        @if ($child && ! $kidMode)
+            <button type="button" class="w-10 h-10 mr-1.5 rounded-full bg-gold text-on-gold font-bold flex-shrink-0" x-on:click="$dispatch('khota-open-sheet')" aria-label="اختار الطفل — {{ $child->name }}">{{ $child->initial() }}</button>
+        @endif
+        <div class="relative mr-1.5">
+            <button type="button" class="w-10 h-10 rounded-[12px] bg-surface border border-line text-[15px] font-bold" x-on:click="fsOpen = !fsOpen" :aria-expanded="fsOpen ? 'true' : 'false'" aria-label="حجم الخط">Aa</button>
+            <div x-show="fsOpen" x-cloak x-on:click.outside="fsOpen = false" class="absolute left-0 top-12 z-30 bg-surface border border-line rounded-[16px] shadow-lg p-3 w-[230px]">
+                <div class="text-[13px] font-bold mb-2">حجم الخط</div>
+                <div class="flex items-center">
+                    <button type="button" class="w-10 h-10 rounded-full border border-pill-line font-bold" x-on:click="setZoom(-1)" aria-label="أصغر">−</button>
+                    <input type="range" min="0" max="3" step="1" :value="zoom" x-on:input="setZoom(0, +$event.target.value)" class="flex-1 mx-2" aria-label="حجم الخط">
+                    <button type="button" class="w-10 h-10 rounded-full border border-pill-line font-bold" x-on:click="setZoom(1)" aria-label="أكبر">+</button>
+                </div>
+                <div class="text-[12px] text-muted mt-1" x-text="zoom === 0 ? 'الصفحة كاملة على الشاشة' : 'قراءة متصلة بخط أكبر'"></div>
+            </div>
         </div>
+        @if ($child)
+            <button type="button" wire:click="toggleOverlay" class="w-10 h-10 mr-1.5 rounded-[12px] border flex items-center justify-center {{ $overlay ? 'bg-mint border-green text-accent' : 'bg-surface border-line text-muted' }}"
+                aria-pressed="{{ $overlay ? 'true' : 'false' }}" aria-label="ثبات الحفظ: {{ $overlay ? 'ظاهر' : 'مخفي' }}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></button>
+        @endif
+        <button type="button" x-show="wide" x-cloak x-on:click="toggleSpread()" :aria-pressed="$wire.spread ? 'true' : 'false'" aria-label="صفحتين جنب بعض"
+            class="w-10 h-10 mr-1.5 rounded-[12px] border flex items-center justify-center" :class="$wire.spread ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-line'">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/></svg></button>
+        <x-help screen="mushaf" class="mr-1.5 !w-10 !h-10" />
     </div>
 
-    {{-- Navigation: surah picker, juz / hizb, page number --}}
-    <div class="flex flex-wrap items-center -m-[3px]">
-        <button type="button" class="m-[3px] min-h-[48px] px-3 rounded-full text-[13px] font-bold border-[1.5px] border-accent bg-surface text-accent" x-on:click="pick = true; $nextTick(() => $refs.sq && $refs.sq.focus())">
-            سورة {{ collect($pages)->flatMap(fn ($p) => $p['surahs'])->unique()->map(fn ($s) => $quran->name($s))->implode(' · ') }} ▾</button>
-        <select aria-label="انتقل لجزء" class="m-[3px] min-h-[48px] rounded-full text-[13px] font-bold border-[1.5px] border-pill-line bg-surface px-2" x-on:change="manual(() => $wire.goJuz(+$event.target.value)); $event.target.value = ''">
-            <option value="">الجزء…</option>@for ($j = 1; $j <= 30; $j++)<option value="{{ $j }}">الجزء {{ ar($j) }}</option>@endfor
-        </select>
-        <select aria-label="انتقل لحزب" class="m-[3px] min-h-[48px] rounded-full text-[13px] font-bold border-[1.5px] border-pill-line bg-surface px-2" x-on:change="manual(() => $wire.goHizb(+$event.target.value)); $event.target.value = ''">
-            <option value="">الحزب…</option>@for ($h = 1; $h <= 60; $h++)<option value="{{ $h }}">الحزب {{ ar($h) }}</option>@endfor
-        </select>
-        <form class="m-[3px] flex items-center" x-on:submit.prevent="manual(() => $wire.goPage(+window.khotaWestern($refs.pg.value)))">
-            <input x-ref="pg" inputmode="numeric" placeholder="اذهب لصفحة" aria-label="اذهب لصفحة" class="w-28 min-h-[48px] rounded-full border-[1.5px] border-pill-line bg-surface px-3 text-[13px]">
+    {{-- immersive: tap the page outside the ayat (margins, header band, page number) hides the bars; this pill (or another tap) brings them back --}}
+    <button type="button" x-show="immersive" x-cloak x-on:click="immersive = false; document.body.classList.remove('khota-immersive')" x-on:keydown.escape.window="immersive = false; document.body.classList.remove('khota-immersive')"
+        class="fixed z-30 bottom-[76px] left-3 h-10 px-3 rounded-full bg-surface border border-line shadow text-[13px] font-bold opacity-90" style="margin-bottom: env(safe-area-inset-bottom)">إظهار الأزرار</button>
+
+    {{-- navigation sheet: سورة / جزء / حزب / صفحة --}}
+    <div x-show="navOpen" x-cloak class="fixed inset-0 z-40 bg-ink bg-opacity-40" x-on:click="navOpen = false"></div>
+    <div x-show="navOpen" x-cloak x-data="{ names: @js($names) }" role="dialog" aria-modal="true" aria-label="انتقل في المصحف" x-on:keydown.escape.window="navOpen = false"
+         class="fixed bottom-0 inset-x-0 z-50 bg-surface rounded-t-[22px] max-h-[82vh] flex flex-col max-w-[640px] mx-auto">
+        <div class="grid grid-cols-4 p-2 border-b border-line">
+            @foreach (['surah' => 'سورة', 'juz' => 'جزء', 'hizb' => 'حزب', 'page' => 'صفحة'] as $k => $l)
+                <button type="button" class="min-h-[44px] mx-1 rounded-full font-bold text-[15px]" :class="navTab === '{{ $k }}' ? 'bg-deep text-on-deep' : 'bg-paper'" x-on:click="navTab = '{{ $k }}'">{{ $l }}</button>
+            @endforeach
+        </div>
+        <div x-show="navTab === 'surah'" class="flex flex-col min-h-0">
+            <div class="p-3"><input x-model="q" type="search" placeholder="ابحث باسم السورة أو رقمها" class="w-full min-h-[48px] rounded-btn border border-pill-line px-3" x-ref="sq"></div>
+            <div class="overflow-y-auto px-2 pb-4 grid grid-cols-2 gap-1">
+                <template x-for="s in names.filter(s => !q || String(s.n) === window.khotaWestern(q) || window.khotaNorm(s.name).indexOf(window.khotaNorm(q)) !== -1)" :key="s.n">
+                    <button type="button" class="min-h-[48px] rounded-btn text-right px-3 hover:bg-paper" x-on:click="navOpen = false; manual(() => $wire.goSurah(s.n))">
+                        <span class="text-muted text-xs ml-1" x-text="window.khotaDigits(s.n)"></span><span x-text="s.name"></span></button>
+                </template>
+            </div>
+        </div>
+        <div x-show="navTab === 'juz'" class="overflow-y-auto p-3 grid grid-cols-5 gap-2">
+            @for ($j = 1; $j <= 30; $j++)<button type="button" class="min-h-[48px] rounded-btn bg-paper font-bold" x-on:click="navOpen = false; manual(() => $wire.goJuz({{ $j }}))">{{ ar($j) }}</button>@endfor
+        </div>
+        <div x-show="navTab === 'hizb'" class="overflow-y-auto p-3 grid grid-cols-6 gap-2">
+            @for ($h = 1; $h <= 60; $h++)<button type="button" class="min-h-[48px] rounded-btn bg-paper font-bold" x-on:click="navOpen = false; manual(() => $wire.goHizb({{ $h }}))">{{ ar($h) }}</button>@endfor
+        </div>
+        <form x-show="navTab === 'page'" class="p-4 flex" x-on:submit.prevent="navOpen = false; manual(() => $wire.goPage(+window.khotaWestern($refs.pg.value)))">
+            <input x-ref="pg" inputmode="numeric" placeholder="اذهب لصفحة (١–٦٠٤)" aria-label="اذهب لصفحة" class="flex-1 min-h-[52px] rounded-btn border border-pill-line px-3 text-[16px]">
+            <button class="mr-2 min-h-[52px] px-5 rounded-btn bg-deep text-on-deep font-bold">اذهب</button>
         </form>
     </div>
 
@@ -88,12 +136,13 @@
          x-init="$nextTick(() => { fit(); if ($store.player && $store.player.on) $store.player.remark() })"
          x-on:touchstart.passive="x0 = $event.touches[0].clientX; y0 = $event.touches[0].clientY"
          x-on:touchend="const dx = $event.changedTouches[0].clientX - x0, dy = $event.changedTouches[0].clientY - y0; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) manual(() => $wire.flip(dx > 0 ? 1 : -1))">
-        <div x-ref="pages" class="flex-1 flex items-stretch overflow-y-auto" style="font-size: 26px" wire:loading.class="opacity-60" wire:target="flip,goPage,goSurah,goJuz,goHizb,goAyah">
+        <div x-ref="pages" class="flex-1 flex {{ $flow ? 'flex-col' : 'items-stretch' }}" style="font-size: 26px" x-on:click="toggleImmersive($event)" wire:loading.class="opacity-60" wire:target="flip,goPage,goSurah,goJuz,goHizb,goAyah">
         @foreach ($pages as $pi => $pg)
             @php($qf = config('quran-fonts'))
             @php($glyph = fn (int $s) => mb_chr($qf['surah'][$s] ?? 0x20))
             {{-- UPDATE-03 W6 (design/Mushaf.png): KFGQPC surah title · الحزب · الجزء; band + calligraphic basmala at surah starts --}}
-            <div class="flex-1 min-w-0 bg-page border border-ornament rounded-[22px] px-3 sm:px-5 pt-2 pb-3 flex flex-col shadow-sm {{ $pi ? 'mr-2' : '' }}" data-page="{{ $pg['page'] }}">
+            @if ($flow && $pi)<div class="flex items-center my-3 text-[13px] text-muted font-sans" role="separator"><span class="flex-1 border-t border-line"></span><span class="mx-3">صفحة {{ ar($pg['page']) }}</span><span class="flex-1 border-t border-line"></span></div>@endif
+            <div class="flex-1 min-w-0 bg-page border border-ornament rounded-[22px] px-3 sm:px-5 pt-2 pb-3 flex flex-col shadow-sm {{ $pi && ! $flow ? 'mr-2' : '' }}" data-page="{{ $pg['page'] }}">
                 <div class="flex justify-between items-center text-[13px] font-sans font-bold text-gold-ink pb-1 mb-1" aria-hidden="false">
                     <span class="kfg-alt text-accent font-bold text-[1.25em]">{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}</span><span class="kfg-inline font-sn text-accent" style="font-size: 2.1em" aria-label=""{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}">{{ $glyph($pg['surahs'][0] ?? 1) }}</span>
                     <span class="flex items-center" aria-label="الحزب {{ $pg['hizb'] }}"><span class="kfg-alt ml-1">الحزب</span><span class="kfg-inline font-qs ml-1" style="font-size: 1.7em">{{ mb_chr($qf['symbols']['hizb']) }}</span>{{ ar($pg['hizb']) }}</span>
@@ -114,7 +163,7 @@
                         @if (isset($pg['quarters'][$k]) && ! ($a['a'] === 1))<span class="font-sans text-[11px] text-ornament align-middle mx-1">{{ \App\Services\Quran\MushafData::quarterLabel($pg['quarters'][$k]) }}</span>@endif
                         @php($c = $overlayMap[$k] ?? 'none')
                         <span data-k="{{ $k }}" class="cursor-pointer rounded px-[2px] {{ ! $lite ? ($tint[$c] ?? '') : '' }}"
-                              :class="sel === '{{ $k }}' ? '!bg-gold-soft shadow-[inset_0_-2px_0_#B7862B]' : ''"><span data-t>{{ $a['t'] }}</span>@if ($lite && $overlay)<span class="{{ $dot[$c] }} text-sm align-top">●</span>@endif <span class="text-ornament" aria-label="آية {{ $a['a'] }}">۝{{ ar($a['a']) }}</span></span>
+                              :class="sel === '{{ $k }}' ? '!bg-gold-soft shadow-[inset_0_-2px_0_#B7862B]' : ''"><span data-t>{{ $a['t'] }}</span>@if ($lite && $overlay)<span class="{{ $dot[$c] }} text-sm align-top">●</span>@endif <span class="text-ornament khota-ayah-mark" aria-label="آية {{ $a['a'] }}">۝{{ ar($a['a']) }}</span></span>
                     @endforeach
                 </div>
                 <div class="text-center pt-2"><span class="inline-block min-w-[56px] px-4 py-0.5 rounded-full border border-gold text-gold-ink font-sans font-bold text-[14px]">{{ ar($pg['page']) }}</span></div>
@@ -147,17 +196,6 @@
     @endif
     <p class="text-xs text-muted leading-[1.7]">نص المصحف: مشروع تنزيل <a href="http://tanzil.net" target="_blank" rel="noopener" class="underline">tanzil.net</a> — نُسخ كما هو بدون تعديل. الخط: Digital Khatt · خطوط مجمع الملك فهد لطباعة المصحف الشريف (<a href="{{ route('about') }}#rights" class="underline">الحقوق</a>). الآيات في كل صفحة زي مصحف المدينة؛ تقسيم السطور بيتلف طبيعي.</p>
 
-    {{-- Surah picker (search with Arabic normalisation) → jumps to the surah's first page --}}
-    <template x-if="pick">
-        <div>
-            <div class="fixed top-0 bottom-0 left-0 right-0 z-40 bg-ink bg-opacity-40" x-on:click="pick = false"></div>
-            <div role="dialog" aria-modal="true" aria-label="اختار السورة" class="fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl max-h-[80vh] flex flex-col max-w-[640px] mx-auto" x-on:keydown.escape.window="pick = false" x-data="{ names: @js($names) }">
-                <div class="p-3 border-b border-line"><input x-ref="sq" x-model="q" type="search" placeholder="ابحث باسم السورة أو رقمها" class="w-full min-h-[48px] rounded-btn border border-pill-line px-3"></div>
-                <div class="overflow-y-auto p-2 grid grid-cols-2 gap-1">
-                    <template x-for="s in names.filter(s => !q || String(s.n) === window.khotaWestern(q) || window.khotaNorm(s.name).indexOf(window.khotaNorm(q)) !== -1)" :key="s.n">
-                        <button type="button" class="min-h-[48px] rounded-btn text-right px-3 hover:bg-paper" x-on:click="pick = false; manual(() => $wire.goSurah(s.n))">
-                            <span class="text-muted text-xs ml-1" x-text="window.khotaDigits(s.n)"></span><span x-text="s.name"></span><span class="text-muted text-xs mr-1" x-text="'ص ' + window.khotaDigits(s.p)"></span></button>
-                    </template>
                 </div>
             </div>
         </div>

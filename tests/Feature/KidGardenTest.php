@@ -20,7 +20,7 @@ test('kid PIN session sees garden, plan and mushaf; first surah badge; never pee
     $this->post('/kid', ['code' => $w->childA->code, 'pin' => '4829']);
     $this->get('/kid/home/garden')->assertOk()->assertSee('بستان')->assertSee('الناس')->assertSee('أول سورة')->assertDontSee('أعلى من')->assertDontSee('زملائه');
     $this->get('/kid/home/plan')->assertOk();
-    $this->get('/kid/home/mushaf?surah=114')->assertOk()->assertSee('سورة الناس')->assertDontSee('سمّع');
+    $this->get('/kid/home/mushaf?surah=114')->assertOk()->assertSee('سورة الناس')->assertDontSee('سمّع من')->assertDontSee('/tasmee'); // no tasmee action for the child («سمّع لنفسك» may appear in «ما الجديد»)
     $this->get("/app/{$w->childA->id}/evaluation")->assertRedirect('/login');
 });
 
