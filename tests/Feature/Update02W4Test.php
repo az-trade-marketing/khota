@@ -2,7 +2,6 @@
 
 use App\Livewire\App\GoalWizard;
 use App\Support\GroupContext;
-use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
@@ -26,19 +25,6 @@ function w4_routes(): array
     }
 
     return $out;
-}
-
-/** Livewire swaps `redirect` while a component boots and restores it on dehydrate; a component that aborts in mount (403/404)
- * never restores it — harmless per web request, but in ONE long test process later plain routes would get Livewire's Redirector. */
-function w4_fresh_redirector(): void
-{
-    app()->singleton('redirect', function ($app) {
-        $r = new Redirector($app['url']);
-        $r->setSession($app['session.store']);
-
-        return $r;
-    });
-    app()->forgetInstance('redirect');
 }
 
 function w4_url($route, array $ids): ?string

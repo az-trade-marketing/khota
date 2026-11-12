@@ -84,7 +84,7 @@
     <form wire:submit="create" class="bg-surface rounded-card border border-line p-4 space-y-3">
         <h2 class="font-bold text-[16px]">مجموعة جديدة</h2>
         <div class="flex flex-wrap -m-1">
-            @foreach (\App\Models\Group::TYPES as $k => $l)
+            @foreach (collect(\App\Models\Group::TYPES)->only(\App\Models\Group::GROUP_TYPES) as $k => $l)
                 <x-pill class="m-1" :on="$f['type'] === $k" wire:click="$set('f.type', '{{ $k }}')">{{ \App\Models\Group::WORDS[$k]['icon'] }} {{ $l }}</x-pill>
             @endforeach
         </div>

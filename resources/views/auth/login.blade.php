@@ -23,6 +23,7 @@
 <div class="text-center mt-4">
     <a href="{{ route('public.mushaf') }}" class="flex items-center justify-center min-h-[48px] rounded-btn border-[1.5px] border-accent text-accent font-bold mb-3">افتح المصحف من غير تسجيل</a>
     <a href="{{ route('kid.login') }}" class="text-sm text-green font-bold">دخول الطفل بالرمز</a>
+    <a href="{{ route('signup.show') }}" class="block text-sm text-green font-bold mt-3">ابدأ لوحدك: احفظ وتابع نفسك (مجاني)</a>
     <a href="{{ route('group-request.show') }}" class="block text-sm text-accent font-bold mt-3">مش عندك حساب؟ اطلب مجموعة لعيلتك أو مسجدك أو دارك (مجاني)</a>
 </div>
 @endsection

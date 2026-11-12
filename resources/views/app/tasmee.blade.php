@@ -88,18 +88,34 @@
         <button type="button" class="min-h-[48px] px-2 font-bold underline" x-on:click="errs = []; adj = 0; restored = false">ابدأ من الأول</button>
     </div>
 
+    @if (! empty($selfMode))
+        {{-- UPDATE-03 W4 «سمّع لنفسك»: the text is hidden while you recite — reveal ayah by ayah, tap your own mistakes.
+             Optional voice recording stays in this browser only (never uploaded) to replay against the text. --}}
+        <div class="bg-mint rounded-card p-3 text-sm leading-6 space-y-2" x-data="{ rec: null, chunks: [], url: '', on: false,
+                start() { navigator.mediaDevices.getUserMedia({ audio: true }).then((s) => { this.chunks = []; this.rec = new MediaRecorder(s); this.rec.ondataavailable = (e) => this.chunks.push(e.data);
+                    this.rec.onstop = () => { s.getTracks().forEach((t) => t.stop()); if (this.url) URL.revokeObjectURL(this.url); this.url = URL.createObjectURL(new Blob(this.chunks)); }; this.rec.start(); this.on = true }).catch(() => {}) },
+                stop() { if (this.rec) this.rec.stop(); this.on = false } }">
+            <div><b>سمّع لنفسك:</b> الآيات مستخبية — سمّع من حفظك، وبعدين دوس «اظهر الآية» وعلّم غلطاتك بنفسك. التسميع بيتسجل «ذاتي».</div>
+            <div class="flex items-center flex-wrap -m-1">
+                <button type="button" x-show="!on" class="m-1 min-h-[48px] px-4 rounded-btn bg-surface border border-accent text-accent font-bold" x-on:click="start()">🎙 سجّل صوتك (اختياري)</button>
+                <button type="button" x-show="on" x-cloak class="m-1 min-h-[48px] px-4 rounded-btn bg-red text-white font-bold" x-on:click="stop()">⏹ وقّف التسجيل</button>
+                <audio x-show="url" x-cloak :src="url" controls class="m-1 max-w-full"></audio>
+            </div>
+        </div>
+    @endif
     {{-- ayat --}}
     <div class="bg-surface rounded-card p-2 space-y-1.5">
         <template x-for="(b, i) in cfg.blocks" :key="i">
             <div role="button" tabindex="0" class="text-right rounded-tile px-3 py-2 flex flex-col text-ink select-none"
                  :class="sel === i ? 'bg-gold-soft shadow-[inset_0_0_0_2px_#E3A53A]' : (errsOf(i).length ? 'bg-err-soft' : 'bg-surface')"
-                 x-data="{ t: null, lp: false }"
+                 x-data="{ t: null, lp: false, rv: {{ ! empty($selfMode) ? 'false' : 'true' }} }"
                  x-on:pointerdown="lp = false; t = setTimeout(() => { lp = true; longPress(i) }, 450)"
                  x-on:pointerup="clearTimeout(t)" x-on:pointerleave="clearTimeout(t)" x-on:contextmenu.prevent
                  x-on:click="if (!lp && expanded !== i) pick(i)" x-on:keydown.enter="pick(i)">
+                @if (! empty($selfMode))<button type="button" x-show="!rv" x-on:click.stop="rv = true" class="self-start min-h-[40px] px-3 mb-1 rounded-full bg-mint text-accent text-xs font-bold font-sans">اظهر الآية</button>@endif
                 <span x-show="b.part" class="text-[11px] text-gold-ink font-sans font-bold" x-text="'آية ' + ar(b.a) + ' — جزء ' + ar(b.part) + ' من ' + ar(b.parts) + ' (كلمة ' + ar(b.wf) + '–' + ar(b.wt) + ')'"></span>
                 <template x-if="expanded !== i">
-                    <span class="font-quran text-[24px] leading-[1.9]"><span x-text="b.t"></span> <span class="text-[15px] text-ornament" x-text="'﴿' + ar(b.a) + '﴾'"></span></span>
+                    <span class="font-quran text-[24px] leading-[1.9]" :class="rv ? '' : 'khota-blur'"><span x-text="b.t"></span> <span class="text-[15px] text-ornament" x-text="'﴿' + ar(b.a) + '﴾'"></span></span>
                 </template>
                 <template x-if="expanded === i">
                     <span class="font-quran text-[22px] leading-[2] flex flex-wrap -m-0.5">

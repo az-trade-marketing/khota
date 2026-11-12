@@ -15,13 +15,17 @@ class Group extends Model
 
     protected $casts = ['protected' => 'boolean'];
 
-    public const TYPES = ['family' => 'أسرة', 'mosque' => 'مسجد', 'dar' => 'دار تحفيظ'];
+    public const TYPES = ['family' => 'أسرة', 'mosque' => 'مسجد', 'dar' => 'دار تحفيظ', 'individual' => 'فردي'];
+
+    /** Types a manager / the request form may choose (فردي is created by self sign-up only). */
+    public const GROUP_TYPES = ['family', 'mosque', 'dar'];
 
     /** Wording per type (same features). */
     public const WORDS = [
         'family' => ['sub' => 'مجموعة', 'subs' => 'المجموعات الفرعية', 'icon' => '🏡'],
         'mosque' => ['sub' => 'حلقة', 'subs' => 'الحلقات', 'icon' => '🕌'],
         'dar' => ['sub' => 'حلقة', 'subs' => 'الحلقات', 'icon' => '📖'],
+        'individual' => ['sub' => 'مجموعتي', 'subs' => 'مجموعتي', 'icon' => '🧭'],
     ];
 
     protected static function booted(): void

@@ -196,7 +196,9 @@ class RecitationService
             $sc = self::score($segArr, $errors);
             $auto = $sc['auto'];
             $final = array_key_exists('final_score', $data) && $data['final_score'] !== null ? (float) $data['final_score'] : $auto;
-            $this->checkLimit($by, $auto, $final);
+            if (($data['source'] ?? '') !== 'self') { // UPDATE-03 W4: «سمّع لنفسك» — the self-adjust limit does not apply
+                $this->checkLimit($by, $auto, $final);
+            }
             $role = $this->roleFor($by, $child);
 
             $r = Recitation::create([
@@ -317,7 +319,9 @@ class RecitationService
         if ($this->evaluationLocked($r->child, $r->recorded_at)) {
             throw ValidationException::withMessages(['final_score' => 'تقييم الشهر ده اتقفل — مينفعش تعديل الدرجة.']);
         }
-        $this->checkLimit($by, (float) $r->auto_score, $newFinal);
+        if (! ($r->source === 'self' && (int) $r->recorded_by === (int) $by->id)) {
+            $this->checkLimit($by, (float) $r->auto_score, $newFinal);
+        }
         $old = (float) $r->final_score;
 
         return DB::transaction(function () use ($r, $newFinal, $by, $reason, $note, $old) {

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Policies\ChildPolicy;
+use App\Services\Individual\IndividualAccount;
+use App\Support\GroupContext;
 use Illuminate\Http\Request;
 
 /** Role-based landing. */
@@ -11,6 +13,10 @@ class HomeController extends Controller
     public function __invoke(Request $request)
     {
         $u = $request->user();
+        // UPDATE-03 W4: an individual learner (in his personal group) lands on his own plan
+        if (GroupContext::group()?->type === 'individual' && ($self = IndividualAccount::selfChild($u))) {
+            return redirect()->route('app.plan', $self);
+        }
         if ($u->hasAnyRole(['owner', 'admin', 'supervisor'])) {
             return redirect()->route('admin.dashboard');
         }

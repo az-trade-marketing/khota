@@ -10,6 +10,7 @@ use App\Support\Ar;
 use App\Support\GroupContext;
 use App\Support\Protection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -71,6 +72,16 @@ class Users extends Component
         $r = $inv->issue($u, auth()->user(), 'reset');
         $this->inviteResult = ['name' => $u->name, 'url' => $r['url'], 'wa' => $r['wa'], 'existing' => true];
         $this->showInvite = true;
+    }
+
+    /** UPDATE-03 W4: invite link for individual learners («ابدأ لوحدك») to join THIS group with their whole record. Rotating kills the old one. */
+    public function rotateJoin(): void
+    {
+        abort_unless(auth()->user()->can('users.manage'), 403);
+        $g = GroupContext::group() ?? abort(404);
+        abort_if($g->type === 'individual', 422);
+        $g->update(['join_token' => Str::random(32)]);
+        activity('groups')->causedBy(auth()->user())->performedOn($g)->log('join link rotated');
     }
 
     /** UPDATE-02 W2: remove a member from THIS group (roles in the group + guardian links to the group's children). History is kept. */

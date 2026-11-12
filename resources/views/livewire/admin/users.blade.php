@@ -1,4 +1,16 @@
 <div class="space-y-4">
+    @php($jg = \App\Support\GroupContext::group())
+    @if ($jg && $jg->type !== 'individual' && auth()->user()->can('users.manage'))
+        <div class="bg-surface rounded-card border border-line p-3 text-sm space-y-2">
+            <div class="font-bold">لينك انضمام للي بيحفظوا لوحدهم («ابدأ لوحدك»)</div>
+            <p class="text-muted leading-6">اللي عامل حساب فردي يفتح اللينك ده ويدوس «انضم» — بينضم للمجموعة وحفظه كله معاه. لو اللينك اتنشر غلط، اعمل واحد جديد والقديم يبطل.</p>
+            @if ($jg->join_token)
+                <div class="flex"><input readonly value="{{ route('join.show', $jg->join_token) }}" dir="ltr" class="flex-1 min-h-[44px] rounded-btn border border-line px-2 text-xs" aria-label="لينك الانضمام">
+                    <a href="https://wa.me/?text={{ rawurlencode('انضم لـ«'.$jg->name.'» في «خُطا»: '.route('join.show', $jg->join_token)) }}" target="_blank" rel="noopener" class="mr-2 min-h-[44px] px-3 rounded-btn bg-green text-white font-bold flex items-center">واتساب</a></div>
+            @endif
+            <x-btn variant="outline" wire:click="rotateJoin">{{ $jg->join_token ? 'لينك جديد (القديم يبطل)' : 'اعمل لينك انضمام' }}</x-btn>
+        </div>
+    @endif
     <x-search placeholder="ابحث بالاسم أو الموبايل أو الإيميل" />
     <x-table>
         <thead class="bg-paper text-muted"><tr><th class="text-right p-3">الاسم</th><th class="text-right p-3">الدخول</th><th class="text-right p-3">الأدوار</th><th class="text-right p-3">آخر دخول</th><th class="p-3"></th></tr></thead>

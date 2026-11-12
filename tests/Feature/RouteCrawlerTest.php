@@ -54,6 +54,7 @@ test('owner gets no 403/500 on any page', function () {
         if (! $url || in_array($r->getName(), ['login', 'kid.login', 'logout'], true)) {
             continue;
         }
+        w4_fresh_redirector();
         $res = $this->actingAs($w->owner)->get($url);
         $st = $res->baseResponse->getStatusCode();
         if ($st >= 500 || $st === 403) {

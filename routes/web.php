@@ -14,10 +14,14 @@ use App\Http\Controllers\KidController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ServiceWorkerController;
+use App\Http\Controllers\SignupController;
 use App\Http\Controllers\TasmeeController;
 use App\Http\Controllers\WeeklyReportController;
 use App\Livewire;
 use App\Models\Child;
+use App\Models\Group;
+use App\Services\ChildDataService;
+use App\Services\Individual\IndividualAccount;
 use App\Services\Reports\PdfReports;
 use App\Services\Settings;
 use App\Support\GroupContext;
@@ -65,6 +69,9 @@ Route::post('/audio-error', [AudioController::class, 'error'])->middleware('thro
 Route::post('/audio-reciter', [AudioController::class, 'setReciter'])->name('audio.reciter');
 
 Route::middleware('guest')->group(function () {
+    // UPDATE-03 W4 «ابدأ لوحدك» (self sign-up, 16+)
+    Route::get('/start', [SignupController::class, 'show'])->name('signup.show');
+    Route::post('/start', [SignupController::class, 'store'])->middleware('throttle:5,10')->name('signup.store');
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:30,1');
 });
@@ -102,6 +109,27 @@ Route::middleware('auth')->group(function () {
         return response($pdf->Output('', 'S'), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="khota-guide-'.$role.'.pdf"']);
     })->name('guide.pdf');
     Route::post('/consent', [ConsentController::class, 'accept'])->name('consent.accept');
+    // UPDATE-03 W4 «حسابي» (individual learner) + join a group by its link (the record goes along)
+    Route::get('/me', Livewire\App\Me::class)->name('me');
+    Route::get('/me/export.json', function (Request $r, ChildDataService $svc) {
+        $c = IndividualAccount::selfChild($r->user()) ?? abort(404);
+        activity('individual')->causedBy($r->user())->performedOn($c)->log('self export');
+
+        return response()->json($svc->export($c), 200, ['Content-Disposition' => 'attachment; filename="khota-my-data.json"'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    })->name('me.export');
+    Route::get('/join/{token}', function (string $token) {
+        $g = Group::where('join_token', $token)->where('status', 'active')->firstOrFail();
+
+        return view('pages.join', ['g' => $g, 'self' => IndividualAccount::selfChild(auth()->user())]);
+    })->where('token', '[A-Za-z0-9]{24,48}')->name('join.show');
+    Route::post('/join/{token}', function (Request $r, string $token, IndividualAccount $acc) {
+        $g = Group::where('join_token', $token)->where('status', 'active')->firstOrFail();
+        $acc->join($r->user(), $g);
+        $r->session()->put('group_id', $g->id);
+        $r->user()->setPref('group_id', $g->id);
+
+        return redirect()->route('home')->with('status', 'انضميت لـ«'.$g->name.'» وحفظك كله معاك ✓');
+    })->where('token', '[A-Za-z0-9]{24,48}')->middleware('throttle:10,1')->name('join.accept');
     Route::get('/kid/enter/{child}', [KidController::class, 'enter'])->name('kid.enter');
     Route::get('/notifications', Livewire\App\Notifications::class)->name('notifications');
     Route::get('/my-halaqa-parents', Livewire\App\HalaqaParents::class)->name('halaqa.parents');

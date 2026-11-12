@@ -122,3 +122,6 @@ button { font-family: inherit; cursor: pointer; }
 .khota-playing { background: var(--playing) !important; }
 .khota-word { background: var(--word-fill, #F6D98A); border-radius: 4px; box-shadow: inset 0 -2px 0 #B7862B; transition: background-color .12s; }
 .khota-hide [data-t] { color: transparent; background: #E4E1D8; border-radius: 4px; }
+
+/* UPDATE-03 W4 «سمّع لنفسك»: hidden ayah text (revealed one by one) */
+.khota-blur { filter: blur(7px); user-select: none; }

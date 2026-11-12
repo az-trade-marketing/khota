@@ -14,7 +14,7 @@
             <div>
                 <div class="text-sm font-bold mb-1">النوع</div>
                 <div class="grid grid-cols-3 gap-2" x-data="{ t: '{{ old('type', 'family') }}' }">
-                    @foreach (\App\Models\Group::TYPES as $k => $l)
+                    @foreach (collect(\App\Models\Group::TYPES)->only(\App\Models\Group::GROUP_TYPES) as $k => $l)
                         <label class="min-h-[48px] rounded-btn border-[1.5px] flex items-center justify-center text-sm font-bold cursor-pointer" :class="t === '{{ $k }}' ? 'bg-deep border-deep text-on-deep' : 'border-pill-line'">
                             <input type="radio" name="type" value="{{ $k }}" x-model="t" class="sr-only">{{ \App\Models\Group::WORDS[$k]['icon'] }} {{ $l }}</label>
                     @endforeach

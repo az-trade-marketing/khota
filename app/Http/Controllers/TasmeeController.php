@@ -77,7 +77,8 @@ class TasmeeController extends Controller
         }
 
         return view('app.tasmee', [
-            'child' => $child, 'tab' => 'tasmee', 'title' => 'تسميع', 'quranFont' => true,
+            'child' => $child, 'tab' => 'tasmee', 'title' => (int) $child->self_user_id === (int) $request->user()->id ? 'سمّع لنفسك' : 'تسميع', 'quranFont' => true,
+            'selfMode' => (int) $child->self_user_id === (int) $request->user()->id,
             'surah' => $surah, 'from' => $from, 'to' => $to, 'count' => $count, 'name' => $quran->name($surah),
             'segments' => $segments->map(fn ($s) => ['from' => $s->ayah_from, 'to' => $s->ayah_to, 'wf' => $s->word_from, 'wt' => $s->word_to])->values(),
             'cfg' => [
@@ -115,7 +116,7 @@ class TasmeeController extends Controller
         $recording = $request->input('recording_id') ? HomeRecording::where('child_id', $child->id)->find($request->input('recording_id')) : null;
         $r = DB::transaction(function () use ($rec, $child, $request, $recording) {
             $r = $rec->record($child, $request->user(), $request->only(['kind', 'surah', 'ayah_from', 'word_from', 'ayah_to', 'word_to', 'errors', 'final_score',
-                'adjust_reason', 'adjust_note', 'notes', 'recorded_at', 'offline_uuid', 'duration_sec']) + ['source' => $recording ? 'audio_review' : 'halaqa']);
+                'adjust_reason', 'adjust_note', 'notes', 'recorded_at', 'offline_uuid', 'duration_sec']) + ['source' => $recording ? 'audio_review' : ((int) $child->self_user_id === (int) $request->user()->id ? 'self' : 'halaqa')]);
             if ($recording && $recording->status === 'pending') {
                 $recording->forceFill(['status' => 'reviewed', 'reviewed_recitation_id' => $r->id, 'reviewed_at' => now()])->save();
                 foreach ($child->guardians as $g) {
