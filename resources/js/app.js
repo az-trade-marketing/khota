@@ -3,6 +3,7 @@ import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.e
 import { normalizeAr, arDigits, toWestern } from './ar';
 import './offline-queue';
 import './player';
+import './mushaf'; // UPDATE-06 W4: the Mushaf reader's state lives in the cached bundle
 import './voice'; // UPDATE-06 W3: recordings saved offline upload from ANY screen (≈ 2.6 KB gzip)
 
 // helpers used by inline Alpine expressions (must exist before Alpine starts)

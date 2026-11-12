@@ -201,7 +201,8 @@ Route::middleware('auth')->group(function () {
         return redirect()->route('home');
     })->middleware('throttle:30,1')->name('group.switch');
     Route::post('/prefs/lite', function (Request $r) {
-        $r->user()->setPref('lite', ! $r->user()->pref('lite', false));
+        // UPDATE-06 W4: explicit on/off (the automatic lite mode of a weak device is not a stored choice)
+        $r->user()->setPref('lite', $r->has('on') ? $r->boolean('on') : ! $r->user()->pref('lite', false));
 
         return back();
     })->name('prefs.lite');

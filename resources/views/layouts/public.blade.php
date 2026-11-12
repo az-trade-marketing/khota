@@ -9,14 +9,14 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="khota-rp" content="{{ json_encode((object) ([])) }}">
-    <script>try { if (localStorage.getItem('khota-lite') === '1') document.documentElement.dataset.lite = '1' } catch (e) {}
-    window.khotaLite = function (on) { try { localStorage.setItem('khota-lite', on ? '1' : '0') } catch (e) {} };</script>
+    <script>window.khotaLite = function (on) { try { localStorage.setItem('khota-lite', on ? '1' : '0') } catch (e) {} };</script>
     <title>{{ $title ?? 'المصحف' }} · {{ \App\Services\Brand::name() }}</title>
     <link rel="preload" href="/fonts/cairo/cairo-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="{{ \App\Services\Brand::icon('apple-touch-icon') }}">
     {{-- UPDATE-03 W8 performance gate: the heavy Mushaf fonts (Digital Khatt 218 KB, KFGQPC up to 1.1 MB — never subset, EULA) only on good
          connections; 2G/3G, data-saver or «وضع خفيف» → the light fallbacks (Amiri Quran + text). Hidden elements never download fonts. --}}
+    @include('layouts.partials.lite-auto')
     <script>(function () { try { var d = document.documentElement; /* UPDATE-06 W1: rich Quran fonts ONLY from the downloaded pack (never pulled automatically) */ if (localStorage.getItem('khota-pack') === '{{ config('quran-pack.version') }}' && d.dataset.lite !== '1' && localStorage.getItem('khota-lite') !== '1') d.classList.add('fx-rich'); } catch (e) {} })();</script>
     @livewireScriptConfig
     @vite(['resources/css/app.css', 'resources/js/app.js'])

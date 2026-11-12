@@ -1,0 +1,225 @@
+{
+ "base": "https://test.khota.app",
+ "rows": [
+  {
+   "name": "first visit «home/plan» total (excl. Quran pack)",
+   "val": 154.2,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «home/plan» JS",
+   "val": 75.3,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «home/plan» CSS",
+   "val": 7.4,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «surah map» total (excl. Quran pack)",
+   "val": 156.3,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «surah map» JS",
+   "val": 75.3,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «surah map» CSS",
+   "val": 7.5,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «mushaf» total (excl. Quran pack)",
+   "val": 161.6,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «mushaf» JS",
+   "val": 75.3,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «mushaf» CSS",
+   "val": 7.4,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmee» total (excl. Quran pack)",
+   "val": 159.8,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmee» JS",
+   "val": 77.7,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmee» CSS",
+   "val": 7.4,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmeeat» total (excl. Quran pack)",
+   "val": 151.5,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmeeat» JS",
+   "val": 75.3,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmeeat» CSS",
+   "val": 7.4,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "render-blocking @font-face rules",
+   "val": 0,
+   "max": 0,
+   "unit": "rules",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «home/plan» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «home/plan» data",
+   "val": 14.8,
+   "max": 25,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «surah map» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «surah map» data",
+   "val": 16.6,
+   "max": 25,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «mushaf» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «mushaf» data",
+   "val": 22.1,
+   "max": 25,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «tasmee» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «tasmee» data",
+   "val": 17.9,
+   "max": 25,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «tasmeeat» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «tasmeeat» data",
+   "val": 12.1,
+   "max": 25,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "requests during 20 s idle on home (polling)",
+   "val": 0,
+   "max": 0,
+   "unit": "req",
+   "ok": true
+  },
+  {
+   "name": "mark a plan step → UI updated (ms, server 2 s away)",
+   "val": 18,
+   "max": 100,
+   "unit": "ms",
+   "ok": true
+  },
+  {
+   "name": "Mushaf page DOM nodes",
+   "val": 1160,
+   "max": 1500,
+   "unit": "nodes",
+   "ok": true
+  },
+  {
+   "name": "Mushaf flip → next page painted (ms)",
+   "val": 129,
+   "max": 100,
+   "unit": "ms",
+   "ok": false
+  },
+  {
+   "name": "Mushaf flip network requests",
+   "val": 0,
+   "max": 0,
+   "unit": "req",
+   "ok": true
+  }
+ ],
+ "fails": [
+  "Mushaf flip → next page painted (ms)"
+ ]
+}

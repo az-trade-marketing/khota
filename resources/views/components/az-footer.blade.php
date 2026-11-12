@@ -6,12 +6,14 @@
         <summary class="inline cursor-pointer list-none hover:underline">· الإصدار <span dir="ltr">v{{ $v }}</span> · {{ \App\Support\Ar::date(\Illuminate\Support\Carbon::parse(config('app.build_date')), false, false) }}</summary>
         <div class="mt-2 text-right bg-surface border border-line rounded-card p-3 text-ink max-w-sm mx-auto">
             <div class="font-bold mb-1">ما الجديد</div>
-            @foreach (config('whatsnew') as $ver => $lines)
+            {{-- UPDATE-06 W4: only the LATEST release here (this footer is on every page) — the full history lives on «عن البرنامج» --}}
+            @foreach (collect(config('whatsnew'))->take(1) as $ver => $lines)
                 <div class="text-muted mt-1" dir="ltr" style="text-align: right">v{{ $ver }}</div>
                 <ul class="list-disc pr-5">
                     @foreach ($lines as $l)<li>{{ $l }}</li>@endforeach
                 </ul>
             @endforeach
+            <a href="{{ route('about') }}#whatsnew" class="inline-flex min-h-[44px] items-center font-bold text-accent underline">كل التحديثات</a>
         </div>
     </details>
     <div class="mt-0.5">{{ config('khota.dedication') }}</div>

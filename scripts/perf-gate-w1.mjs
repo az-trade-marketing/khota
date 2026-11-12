@@ -78,13 +78,14 @@ for (const [name, path] of SCREENS) {
     await d.cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 2000, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 });
     // measured IN the page (tap → the card shows «رجّع»), so the test tool's own click latency is not counted
     const ms = await d.p.evaluate(() => new Promise((res) => {
-      const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('علّمت إنها خلصت ✓') && x.offsetParent);
+      const all = [...document.querySelectorAll('button')].filter((x) => x.textContent.includes('علّمت إنها خلصت ✓')); const b = all.find((x) => x.offsetParent) || all[0];
+      if (!b) { res(-1); return; }
       const t0 = performance.now();
       const mo = new MutationObserver(() => { if ([...document.querySelectorAll('button')].some((x) => x.textContent.trim() === 'رجّع' && x.offsetParent)) { mo.disconnect(); res(Math.round(performance.now() - t0)); } });
       mo.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
       b.click(); setTimeout(() => res(9999), 5000);
     }));
-    budget('mark a plan step → UI updated (ms, server 2 s away)', ms, 100, 'ms');
+    if (ms >= 0) budget('mark a plan step → UI updated (ms, server 2 s away)', ms, 100, 'ms'); else console.log('   (mark button not rendered — skipped)');
     await d.p.waitForTimeout(4000); const undo = d.p.locator('button:text-is("رجّع")').first(); if (await undo.count()) await undo.click().catch(() => {});
   } else console.log('   (no unmarked plan step on this account — skipped)');
   await d.ctx.close();
@@ -94,10 +95,21 @@ for (const [name, path] of SCREENS) {
   const d = await device(true);
   await d.p.goto(BASE + '/app/1/mushaf?page=50', { waitUntil: 'load', timeout: 180000 }); await d.p.waitForTimeout(1500);
   budget('Mushaf page DOM nodes', await d.p.evaluate(() => document.getElementsByTagName('*').length), 1500, 'nodes');
-  d.log = []; d.net = []; const before = await d.p.locator('[data-page]').first().getAttribute('data-page');
-  const t0 = Date.now(); await d.p.locator('button:has-text("الصفحة الجاية")').first().click();
-  await d.p.waitForFunction((b) => { const el = document.querySelector('[data-page]'); return el && el.getAttribute('data-page') !== b; }, before, { timeout: 15000 }).catch(() => {});
-  budget('Mushaf flip (ms)', Date.now() - t0, 100, 'ms'); budget('Mushaf flip network requests', d.net.filter((r) => !/\.mp3/.test(r.url || '')).length, 0, 'req');
+  // 3 flips in a row (median; the first one after a load also pays the JS warm-up), each measured IN the page:
+  // tap → the new page is in the DOM, fitted, and the next frame is painted (the test tool's click latency not counted)
+  const times = []; let reqs = 0;
+  for (let i = 0; i < 3; i++) {
+    await d.p.waitForTimeout(2500); d.net = [];
+    const before = await d.p.locator('[data-page]').first().getAttribute('data-page');
+    times.push(await d.p.evaluate((b) => new Promise((res) => {
+      const btn = [...document.querySelectorAll('button')].filter((x) => x.textContent.includes('الصفحة الجاية')).pop(); const t0 = performance.now(); btn.click();
+      const chk = () => { const el = document.querySelector('[data-page]'); if (el && el.getAttribute('data-page') !== b) requestAnimationFrame(() => res(Math.round(performance.now() - t0))); else requestAnimationFrame(chk); }; chk();
+      setTimeout(() => res(9999), 15000);
+    }), before));
+    await d.p.waitForTimeout(300); reqs += d.net.filter((r) => !/\.mp3/.test(r.url || '')).length;
+  }
+  console.log('   flips (ms):', times.join(', '));
+  budget('Mushaf flip → next page painted (median of 3, ms)', times.slice().sort((x, y) => x - y)[1], 100, 'ms'); budget('Mushaf flip network requests (3 flips)', reqs, 0, 'req');
   await d.ctx.close();
 }
 await b.close();

@@ -23,5 +23,10 @@
         @endif
     @endforeach
     <p><a class="underline" href="{{ route('privacy') }}">خصوصية بيانات الأطفال</a></p>
+    <h2 class="text-lg font-bold pt-2" id="whatsnew">ما الجديد</h2>
+    @foreach (config('whatsnew') as $ver => $lines)
+        <div class="text-muted mt-1" dir="ltr" style="text-align: right">v{{ $ver }}</div>
+        <ul class="list-disc pr-5 text-sm">@foreach ($lines as $l)<li>{{ $l }}</li>@endforeach</ul>
+    @endforeach
 </div>
 @endsection

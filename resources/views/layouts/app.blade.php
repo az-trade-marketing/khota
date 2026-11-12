@@ -7,7 +7,7 @@
     $chip = $child ? app(\App\Services\ChildSummary::class)->memorisedSurahs($child) : null;
 @endphp
 <!doctype html>
-<html lang="ar" dir="rtl" data-lite="{{ auth()->user()?->pref('lite') ? 1 : 0 }}" data-audio-cap="{{ (int) $settings->get('audio_offline_cap_mb', 150) }}"{!! \App\Support\Theme::attr() !!}>
+<html lang="ar" dir="rtl" data-lite="{{ auth()->user()?->pref('lite') ? 1 : 0 }}" data-lite-pref="{{ auth()->user()?->pref('lite') === null ? '' : (auth()->user()->pref('lite') ? 1 : 0) }}" data-audio-cap="{{ (int) $settings->get('audio_offline_cap_mb', 150) }}"{!! \App\Support\Theme::attr() !!}>
 <head>
     <meta charset="utf-8">
     <x-theme-head />
@@ -26,6 +26,7 @@
     @stack('head')
     {{-- UPDATE-03 W8 performance gate: the heavy Mushaf fonts (Digital Khatt 218 KB, KFGQPC up to 1.1 MB — never subset, EULA) only on good
          connections; 2G/3G, data-saver or «وضع خفيف» → the light fallbacks (Amiri Quran + text). Hidden elements never download fonts. --}}
+    @include('layouts.partials.lite-auto')
     <script>(function () { try { var d = document.documentElement; /* UPDATE-06 W1: rich Quran fonts ONLY from the downloaded pack (never pulled automatically) */ if (localStorage.getItem('khota-pack') === '{{ config('quran-pack.version') }}' && d.dataset.lite !== '1' && localStorage.getItem('khota-lite') !== '1') d.classList.add('fx-rich'); } catch (e) {} })();</script>
     @livewireScriptConfig
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -111,17 +112,12 @@
 
     <main class="flex-1 px-4 pt-2 pb-32 sm:pb-8" id="main">
         @if ($u && $u->pref('lite') === null)
-            <div x-data="{ show: false }" x-init="show = ((navigator.deviceMemory || 4) <= 1 || (navigator['connection'] && navigator['connection'].saveData)) && !localStorage.getItem('khota-lite-asked')" x-show="show" x-cloak
+            {{-- UPDATE-06 W4: it is already ON by itself on this device — say so once, one tap to turn it off --}}
+            <div x-data="{ show: false }" x-init="show = document.documentElement.dataset.liteAuto === '1' && !localStorage.getItem('khota-lite-asked')" x-show="show" x-cloak
                  class="mb-3 bg-gold-soft text-gold-ink rounded-btn p-3 text-sm flex items-center">
-                <span class="flex-1">الموبايل ده إمكانياته بسيطة — تشغّل «الوضع الخفيف»؟</span>
-                @php($unread = $u->unreadNotifications()->count())
-            <a class="min-h-[48px] flex items-center px-3 rounded-btn {{ $unread ? 'bg-mint text-accent font-bold' : 'bg-paper' }}" href="{{ route('notifications') }}">التنبيهات @if ($unread)({{ ar($unread) }})@endif</a>
-            @if ($u->hasRole('teacher'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('halaqa.parents') }}">أولياء أمور حلقتي</a>@endif
-            <x-group-switcher class="col-span-2" />
-            <div class="col-span-2"><div class="text-xs text-muted mb-1">شكل التطبيق</div><x-theme-switch /></div>
-            <form method="POST" action="{{ route('prefs.hijri') }}">@csrf<button class="w-full min-h-[48px] flex items-center px-3 rounded-btn bg-paper">التاريخ: {{ $u->pref('hijri') ? 'هجري' : 'ميلادي' }}</button></form>
-            <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="font-bold text-accent min-h-[48px] px-2">شغّله</button></form>
-                <button type="button" class="min-h-[48px] px-2" x-on:click="localStorage.setItem('khota-lite-asked', '1'); show = false">لا</button>
+                <span class="flex-1">شغّلنا «الوضع الخفيف» لوحده عشان الموبايل ده يبقى أسرع ويصرف نت أقل.</span>
+                <button type="button" class="font-bold text-accent min-h-[48px] px-2" x-on:click="localStorage.setItem('khota-lite-asked', '1'); show = false">تمام</button>
+                <form method="POST" action="{{ route('prefs.lite') }}">@csrf<input type="hidden" name="on" value="0"><button class="min-h-[48px] px-2" x-on:click="localStorage.setItem('khota-lite-asked', '1')">اقفله</button></form>
             </div>
         @endif
         @if (session('status'))
@@ -196,7 +192,7 @@
             @if ($u->hasRole('parent') && Route::has('parent.home'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('parent.home') }}">أولادي</a>@endif
             @if ($u->hasAnyRole(['owner', 'admin', 'supervisor']))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('admin.dashboard') }}">لوحة الإدارة</a>@endif
             @if (Route::has('help'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('help', ['screen' => $tab ?? 'home']) }}">إزاي أستخدم الشاشة دي</a>@endif
-            <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="w-full min-h-[48px] flex items-center px-3 rounded-btn bg-paper">وضع خفيف: {{ $u->pref('lite') ? 'شغال' : 'مقفول' }}</button></form>
+            <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="w-full min-h-[48px] flex items-center px-3 rounded-btn bg-paper" x-data x-text="'وضع خفيف: ' + (document.documentElement.dataset.lite === '1' ? (document.documentElement.dataset.liteAuto ? 'شغال تلقائي' : 'شغال') : 'مقفول')">وضع خفيف: {{ $u->pref('lite') ? 'شغال' : 'مقفول' }}</button>@if ($u->pref('lite') === null)<input type="hidden" name="on" x-data :value="document.documentElement.dataset.lite === '1' ? 0 : 1">@endif</form>
             <button type="button" data-install hidden class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" onclick="window.khotaDoInstall()">ثبّت التطبيق على الموبايل</button>
             @if (\App\Services\Individual\IndividualAccount::selfChild($u))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" href="{{ route('me') }}">حسابي</a>
             @elseif (Route::has('me.start'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" href="{{ route('me.start') }}">احفظ معاهم — ملفي أنا</a>@endif

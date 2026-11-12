@@ -8,6 +8,7 @@ use App\Services\Audio\Audio;
 use App\Services\Memory\MapData;
 use App\Services\Quran\MushafData;
 use App\Services\Quran\QuranRepo;
+use Livewire\Attributes\Renderless;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -109,6 +110,47 @@ class Mushaf extends Component
     {
         $step = ($this->spread || $this->flow) ? 2 : 1;
         $this->go($this->first() + $dir * $step);
+    }
+
+    /**
+     * UPDATE-06 W4: instant flip. The browser keeps the neighbour pages' HTML (asked for ONCE, in the background, after a
+     * flip) and swaps them in locally — a flip itself is 0 requests. This call also remembers the page the reader is on.
+     *
+     * @param  array<int>  $want
+     * @return array<int, string>
+     */
+    #[Renderless]
+    public function pagesHtml(int $at, array $want): array
+    {
+        if ($this->spread || $this->flow) {
+            return [];
+        }
+        $this->page = max(1, min(604, $at));
+        if ((int) (($this->pref('mushaf_last', [])['page'] ?? 0)) !== $this->page) {
+            $this->setPref('mushaf_last', ['page' => $this->page]);
+        }
+        $out = [];
+        foreach (array_slice(array_unique(array_map('intval', $want)), 0, 4) as $n) {
+            if ($n >= 1 && $n <= 604) {
+                $out[$n] = $this->pageHtml($n);
+            }
+        }
+
+        return $out;
+    }
+
+    private function pageHtml(int $n): string
+    {
+        $m = app(MushafData::class);
+        $quran = app(QuranRepo::class);
+        $pg = $m->page($n);
+
+        return view('livewire.app.partials.mushaf-page', [
+            'pg' => $pg, 'pi' => 0, 'flow' => false, 'quran' => $quran, 'basmala' => $m->basmala(),
+            'overlay' => $this->overlay, 'overlayMap' => $this->overlay && $this->child ? $m->overlay($this->child, $pg['surahs']) : [],
+            'audio' => Audio::available(), 'child' => $this->child, 'kidMode' => ! auth()->check(),
+            'dot' => ['strong' => 'text-green', 'review' => 'text-gold', 'weak' => 'text-red', 'none' => 'hidden'],
+        ])->render();
     }
 
     public function goPage(int $p): void

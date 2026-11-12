@@ -4,110 +4,18 @@
     $kidMode = ! auth()->check();
 @endphp
 <div class="space-y-2"
-     x-data="{
-        sel: null, pick: false, q: '', zoom: +(localStorage.getItem('khota-mz') || 0), x0: 0, y0: 0,
-        wide: false, singleFs: 0, ro: null, fsOpen: false, navOpen: false, navTab: 'surah', immersive: false,
-        // UPDATE-04 W1: S (0) = the page fits the screen; M/L/XL (1–3) = bigger text in «قراءة متصلة» (the card grows, never overflows)
-        sizes: ['ص', 'م', 'ك', 'ك+'],
-        // UPDATE-05-ADD1: free listening + search for everyone (never tied to a plan / goal / tasmee)
-        srOpen: false, srQ: '', srBusy: false, srRes: null, srP: 1,
-        childId: {{ ($kidMode || ! $child) ? 'null' : $child->id }},
-        listen(d) { window.dispatchEvent(new CustomEvent('khota-play', { detail: Object.assign({ child: this.childId }, d) })) },
-        playPage() {
-            if ($store.player && $store.player.on) { $store.player.toggle(); return }
-            const el = document.querySelector('[data-page] [data-k]'); if (!el) return; const [s, a] = el.dataset.k.split(':');
-            this.listen({ surah: +s, from: +a });
-        },
-        playJuz(ranges) { const [f, ...rest] = ranges; this.listen({ surah: f[0], from: f[1], to: f[2], chain: rest.map((r) => ({ surah: r[0], from: r[1], to: r[2] })) }) },
-        search(more) {
-            const q = this.srQ.trim(); if (!q) { this.srRes = null; return }
-            this.srP = more ? this.srP + 1 : 1; this.srBusy = true;
-            fetch('/quran-search?q=' + encodeURIComponent(q) + '&p=' + this.srP, { headers: { Accept: 'application/json' } }).then((r) => r.json()).then((j) => {
-                this.srRes = more && this.srRes ? Object.assign(j, { items: this.srRes.items.concat(j.items) }) : j; this.srBusy = false;
-            }).catch(() => { this.srBusy = false });
-        },
-        goNav(n) { this.srOpen = false; if (n.type === 'page') manual(() => $wire.goPage(n.page)); else if (n.type === 'juz') manual(() => $wire.goJuz(n.juz)); else if (n.type === 'surah') manual(() => $wire.goSurah(n.s)); else manual(() => $wire.goAyah(n.s, n.a)) },
-        copyRef(t) { try { navigator.clipboard.writeText(t).then(() => window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'اتنسخ: ' + t } }))) } catch (e) {} },
-        // UPDATE-05 W4: ONE page per screen always; «قراءة متصلة» (pages one after another) is a separate option, OFF by default
-        flowOpt: (() => { try { return localStorage.getItem('khota-flowopt') === '1' } catch (e) { return false } })(),
-        toggleFlowOpt() { this.flowOpt = !this.flowOpt; try { localStorage.setItem('khota-flowopt', this.flowOpt ? '1' : '0') } catch (e) {} $wire.setFlow(this.flowOpt); this.$nextTick(() => this.fit()) },
-        /** justified on BOTH edges; the last line too when it is well filled and the page does not end a surah */
-        justifyLast() {
-            document.querySelectorAll('.khota-flow').forEach((el) => {
-                el.style.textAlignLast = 'auto';
-                if (el.dataset.end === '1') return;
-                const ks = el.querySelectorAll('[data-k]'); const last = ks[ks.length - 1]; if (!last) return;
-                const rs = last.getClientRects(); const lr = rs[rs.length - 1]; const cr = el.getBoundingClientRect();
-                if (lr && cr.width && (cr.right - lr.left) / cr.width > 0.6) el.style.textAlignLast = 'justify';
-            });
-        },
-        toggleImmersive(e) { if (e.target.closest('[data-k], button, a, input, select')) return; this.immersive = !this.immersive; document.body.classList.toggle('khota-immersive', this.immersive) },
-        // UPDATE-03 W2: the spread depends on the READING AREA's own width (ResizeObserver, Chrome 64+), never the viewport
-        watchArea() {
-            const area = this.$el; // the component root is stable across page flips and spans the reading column
-            const apply = (w) => {
-                this.wide = w >= 900;
-                let want = $wire.spreadPref; try { if (!{{ auth()->check() ? 'true' : 'false' }}) want = localStorage.getItem('khota-spread') === '1' } catch (e) {}
-                const on = this.wide && want;
-                if (on !== $wire.spread) $wire.setSpread(on); else this.$nextTick(() => this.fit());
-            };
-            if (window.ResizeObserver) { this.ro = new ResizeObserver((es) => apply(es[0].contentRect.width)); this.ro.observe(area) } else apply(0); // no RO → single page
-        },
-        // UPDATE-03 W3: a guest's last page lives in the browser (no server writes); a deep link wins
-        restoreLast() {
-            if (!{{ $public ? 'true' : 'false' }} || {{ $fromLink ? 'true' : 'false' }}) return;
-            try { const l = +localStorage.getItem('khota-pm-last'); if (l > 1 && l !== $wire.page) $wire.goPage(l) } catch (e) {}
-        },
-        saveLast(p) { try { localStorage.setItem('khota-pm-last', p) } catch (e) {} },
-        toggleSpread() {
-            const on = !$wire.spread;
-            try { localStorage.setItem('khota-spread', on ? '1' : '0') } catch (e) {}
-            $wire.setSpread(on, true);
-        },
-        playing() { return $store.player && $store.player.on && $store.player.playing },
-        manual(fn) { if (this.playing()) $store.player.follow = false; fn() },
-        fit() {
-            const el = this.$refs.pages; if (!el) return;
-            el.style.maxHeight = '';
-            if (this.zoom > 0 || $wire.spread) { // bigger text / spread: the card grows with the text — never overflow, never inner scroll
-                const base = this.singleFs || +(localStorage.getItem('khota-mfs') || 24);
-                el.style.fontSize = (base + (this.zoom > 0 ? 4 + this.zoom * 4 : 0)) + 'px';
-                this.$nextTick(() => this.justifyLast());
-                return;
-            }
-            const avail = Math.max(320, window.innerHeight - el.getBoundingClientRect().top - (window.innerWidth >= 600 ? 124 : 132));
-            // UPDATE-06 W1: each try is a full re-layout of shaped Arabic text (a long task on a slow phone) → try the last size
-            // first (neighbour pages: 2 layouts), else a binary search (≤ 5) instead of up to 15 linear steps
-            const fits = (f) => { el.style.fontSize = f + 'px'; return el.scrollHeight <= avail };
-            let lo = 15, hi = 30, fs = 15; const c = +(localStorage.getItem('khota-mfs') || 0);
-            if (c >= lo && c <= hi && fits(c) && (c === hi || !fits(c + 1))) fs = c;
-            else { while (lo <= hi) { const m = (lo + hi) >> 1; if (fits(m)) { fs = m; lo = m + 1 } else hi = m - 1 } }
-            el.style.fontSize = fs + 'px';
-            this.singleFs = fs; try { localStorage.setItem('khota-mfs', fs) } catch (e) {}
-            this.justifyLast();
-        },
-        setZoom(d, abs) {
-            const z = Math.max(0, Math.min(3, abs === undefined ? this.zoom + d : abs));
-            const was = this.zoom; this.zoom = z; localStorage.setItem('khota-mz', z);
-            this.$nextTick(() => this.fit())
-        },
-        follow(k) {
-            if (!$store.player || !$store.player.follow || !k) return;
-            if (!document.querySelector('[data-k=&quot;' + k + '&quot;]')) { const [s, a] = k.split(':'); $wire.goAyah(+s, +a) }
-        },
-        back() { $store.player.follow = true; this.follow($store.player.current()); const el = document.querySelector('.khota-playing'); if (el) el.scrollIntoView({ block: 'center' }) },
-     }"
+     x-data="khotaMushaf({ childId: {{ ($kidMode || ! $child) ? 'null' : $child->id }}, auth: {{ auth()->check() ? 'true' : 'false' }}, public: {{ $public ? 'true' : 'false' }}, fromLink: {{ $fromLink ? 'true' : 'false' }} })"
      x-init="if (zoom > 3) zoom = 3; if (flowOpt !== $wire.flow) $wire.setFlow(flowOpt); $nextTick(() => { watchArea(); fit(); restoreLast() })"
      @if ($public) x-effect="saveLast($wire.page)" @endif
      x-on:resize.window.debounce.200ms="fit()"
      x-on:khota-ayah.window="follow($event.detail.k)"
-     x-on:keydown.window="if ($event.target.tagName === 'INPUT' || $event.target.tagName === 'SELECT') return; if ($event.key === 'ArrowLeft') manual(() => $wire.flip(1)); if ($event.key === 'ArrowRight') manual(() => $wire.flip(-1))">
+     x-on:keydown.window="if ($event.target.tagName === 'INPUT' || $event.target.tagName === 'SELECT') return; if ($event.key === 'ArrowLeft') manual(() => flip(1)); if ($event.key === 'ArrowRight') manual(() => flip(-1))">
 
     {{-- UPDATE-04 W1: ONE 48 px row — [surah · page ▾] · child · Aa · ثبات الحفظ · صفحتين · ؟ --}}
     @php($curNames = collect($pages)->flatMap(fn ($p) => $p['surahs'])->unique()->map(fn ($s) => $quran->name($s))->implode(' · '))
     <div data-khota-topbar class="sticky top-0 z-20 bg-paper -mx-4 px-2 h-12 flex items-center" style="padding-top: env(safe-area-inset-top)">
         <button type="button" class="h-10 px-3 rounded-full bg-surface border border-line text-[14px] font-bold flex items-center min-w-0 flex-1" x-on:click="navOpen = true; navTab = 'surah'" aria-haspopup="dialog">
-            <span class="truncate">{{ $curNames }} · ص {{ ar($first) }}</span><span class="mr-1 text-muted" aria-hidden="true">▾</span></button>
+            <span class="truncate" x-text="cur.names ? cur.names + ' · ص ' + window.khotaDigits(cur.p) : $el.textContent">{{ $curNames }} · ص {{ ar($first) }}</span><span class="mr-1 text-muted" aria-hidden="true">▾</span></button>
         @if ($child && ! $kidMode)
             <button type="button" class="w-10 h-10 mr-1.5 rounded-full bg-gold text-on-gold font-bold flex-shrink-0" x-on:click="$dispatch('khota-open-sheet')" aria-label="اختار الطفل — {{ $child->name }}">{{ $child->initial() }}</button>
         @endif
@@ -187,7 +95,7 @@
 
     {{-- navigation sheet: سورة / جزء / حزب / صفحة --}}
     <div x-show="navOpen" x-cloak class="fixed inset-0 z-40 bg-ink bg-opacity-40" x-on:click="navOpen = false"></div>
-    <div x-show="navOpen" x-cloak x-data="{ names: @js($names) }" role="dialog" aria-modal="true" aria-label="انتقل في المصحف" x-on:keydown.escape.window="navOpen = false"
+    <div x-show="navOpen" x-cloak x-data="{ names: {{ json_encode(array_map(fn ($x) => [$x['n'], $x['name']], $names)) }}.map((x) => ({ n: x[0], name: x[1] })), jr: {{ json_encode((object) $juzRanges) }} }" role="dialog" aria-modal="true" aria-label="انتقل في المصحف" x-on:keydown.escape.window="navOpen = false"
          class="fixed bottom-0 inset-x-0 z-50 bg-surface rounded-t-[22px] max-h-[82vh] flex flex-col max-w-[640px] mx-auto">
         <div class="grid grid-cols-4 p-2 border-b border-line">
             @foreach (['surah' => 'سورة', 'juz' => 'جزء', 'hizb' => 'حزب', 'page' => 'صفحة'] as $k => $l)
@@ -207,15 +115,16 @@
             </div>
         </div>
         <div x-show="navTab === 'juz'" class="overflow-y-auto p-3 grid grid-cols-2 gap-2">
-            @for ($j = 1; $j <= 30; $j++)
+            {{-- UPDATE-06 W4: client templates (no 90 server-rendered buttons on every Mushaf page) --}}
+            <template x-for="j in 30" :key="j">
                 <div class="flex items-center rounded-btn bg-paper">
-                    <button type="button" class="flex-1 min-h-[48px] text-right px-3 font-bold" x-on:click="navOpen = false; manual(() => $wire.goJuz({{ $j }}))">الجزء {{ ar($j) }}</button>
-                    @if ($audio)<button type="button" class="w-11 h-11 flex items-center justify-center text-accent" aria-label="استمع للجزء {{ ar($j) }}" x-on:click="navOpen = false; playJuz(@js($juzRanges[$j] ?? []))">▶</button>@endif
+                    <button type="button" class="flex-1 min-h-[48px] text-right px-3 font-bold" x-on:click="navOpen = false; manual(() => $wire.goJuz(j))" x-text="'الجزء ' + window.khotaDigits(j)"></button>
+                    @if ($audio)<button type="button" class="w-11 h-11 flex items-center justify-center text-accent" :aria-label="'استمع للجزء ' + window.khotaDigits(j)" x-on:click="navOpen = false; playJuz(jr[j] || [])">▶</button>@endif
                 </div>
-            @endfor
+            </template>
         </div>
         <div x-show="navTab === 'hizb'" class="overflow-y-auto p-3 grid grid-cols-6 gap-2">
-            @for ($h = 1; $h <= 60; $h++)<button type="button" class="min-h-[48px] rounded-btn bg-paper font-bold" x-on:click="navOpen = false; manual(() => $wire.goHizb({{ $h }}))">{{ ar($h) }}</button>@endfor
+            <template x-for="h in 60" :key="h"><button type="button" class="min-h-[48px] rounded-btn bg-paper font-bold" x-on:click="navOpen = false; manual(() => $wire.goHizb(h))" x-text="window.khotaDigits(h)"></button></template>
         </div>
         <form x-show="navTab === 'page'" class="p-4 flex" x-on:submit.prevent="navOpen = false; manual(() => $wire.goPage(+window.khotaWestern($refs.pg.value)))">
             <input x-ref="pg" inputmode="numeric" placeholder="اذهب لصفحة (١–٦٠٤)" aria-label="اذهب لصفحة" class="flex-1 min-h-[52px] rounded-btn border border-pill-line px-3 text-[16px]">
@@ -241,62 +150,23 @@
 
     {{-- Pages (RTL: the odd page on the right in a spread). Swipe: finger left→right = next page. --}}
     <div class="flex items-stretch relative khota-flip-in sm:px-9" wire:key="pages-{{ $first }}-{{ count($pages) }}"
-         x-init="$nextTick(() => { fit(); if ($store.player && $store.player.on) $store.player.remark() })"
+         x-init="$nextTick(() => { readCur(); fit(); if ($store.player && $store.player.on) $store.player.remark(); prefetch() })"
          x-on:touchstart.passive="x0 = $event.touches[0].clientX; y0 = $event.touches[0].clientY"
-         x-on:touchend="const dx = $event.changedTouches[0].clientX - x0, dy = $event.changedTouches[0].clientY - y0; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) manual(() => $wire.flip(dx > 0 ? 1 : -1))">
+         x-on:touchend="const dx = $event.changedTouches[0].clientX - x0, dy = $event.changedTouches[0].clientY - y0; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) manual(() => flip(dx > 0 ? 1 : -1))">
         {{-- UPDATE-05 W4: small ‹ › on tablet / desktop (phones swipe: finger left→right = next page) --}}
-        <button type="button" class="hidden sm:flex absolute top-1/2 -translate-y-1/2 right-0 z-10 w-8 h-16 items-center justify-center rounded-[12px] bg-surface border border-line text-muted text-xl shadow-sm disabled:opacity-30" x-on:click="manual(() => $wire.flip(-1))" @disabled($first <= 1) aria-label="الصفحة اللي فاتت">›</button>
-        <button type="button" class="hidden sm:flex absolute top-1/2 -translate-y-1/2 left-0 z-10 w-8 h-16 items-center justify-center rounded-[12px] bg-surface border border-line text-muted text-xl shadow-sm disabled:opacity-30" x-on:click="manual(() => $wire.flip(1))" @disabled($first >= 604) aria-label="الصفحة الجاية">‹</button>
+        <button type="button" class="hidden sm:flex absolute top-1/2 -translate-y-1/2 right-0 z-10 w-8 h-16 items-center justify-center rounded-[12px] bg-surface border border-line text-muted text-xl shadow-sm disabled:opacity-30" x-on:click="manual(() => flip(-1))" @disabled($first <= 1) :disabled="cur.p === 1" aria-label="الصفحة اللي فاتت">›</button>
+        <button type="button" class="hidden sm:flex absolute top-1/2 -translate-y-1/2 left-0 z-10 w-8 h-16 items-center justify-center rounded-[12px] bg-surface border border-line text-muted text-xl shadow-sm disabled:opacity-30" x-on:click="manual(() => flip(1))" @disabled($first >= 604) :disabled="cur.p + cur.n > 604" aria-label="الصفحة الجاية">‹</button>
         <div x-ref="pages" class="flex-1 flex {{ $flow ? 'flex-col' : 'items-stretch' }}" style="font-size: 26px" x-on:click="toggleImmersive($event)" wire:loading.class="opacity-60" wire:target="flip,goPage,goSurah,goJuz,goHizb,goAyah">
         @foreach ($pages as $pi => $pg)
-            @php($qf = config('quran-fonts'))
-            @php($glyph = fn (int $s) => mb_chr($qf['surah'][$s] ?? 0x20))
-            {{-- UPDATE-03 W6 (design/Mushaf.png): KFGQPC surah title · الحزب · الجزء; band + calligraphic basmala at surah starts --}}
-            @if ($flow && $pi)<div class="flex items-center my-3 text-[13px] text-muted font-sans" role="separator"><span class="flex-1 border-t border-line"></span><span class="mx-3">صفحة {{ ar($pg['page']) }}</span><span class="flex-1 border-t border-line"></span></div>@endif
-            <div class="flex-1 min-w-0 bg-page border border-ornament rounded-[22px] px-3 sm:px-5 pt-2 pb-3 flex flex-col shadow-sm {{ $pi && ! $flow ? 'mr-2' : '' }}" data-page="{{ $pg['page'] }}">
-                <div class="flex justify-between items-center text-[13px] font-sans font-bold text-gold-ink pb-1 mb-1" aria-hidden="false">
-                    {{-- UPDATE-06 W1: plain text (the 1.1 MB KFGQPC surah-name font is no longer loaded for every page header) --}}
-                    <span class="text-accent font-bold text-[1.2em] truncate">{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}</span>
-                    <span class="font-sans text-muted text-[14px]" aria-label="صفحة {{ $pg['page'] }}">{{ ar($pg['page']) }}</span>
-                    {{-- UPDATE-04 W2: the rub/hizb start on this page = a small Quran Symbols glyph in the header (never an inline word); the ayah itself carries ۞ from the text --}}
-                    @foreach (collect($pg['quarters'])->take(1) as $qk => $qv)
-                        @php($qpart = ($qv - 1) % 4)
-                        <span class="flex items-center text-ornament" title="{{ \App\Services\Quran\MushafData::quarterLabel($qv) }}" aria-label="{{ \App\Services\Quran\MushafData::quarterLabel($qv) }} — آية {{ ar((int) explode(':', $qk)[1]) }}">
-                            <span class="kfg-inline font-qs" style="font-size: 1.7em" aria-hidden="true">{{ mb_chr([$qf['symbols']['hizb'], $qf['symbols']['rub'], $qf['symbols']['thumn'], $qf['symbols']['rub']][$qpart]) }}</span>
-                            <span class="kfg-alt text-[11px] font-normal" aria-hidden="true">۞ {{ ['حزب', 'ربع', 'نصف', '¾'][$qpart] }}</span></span>
-                    @endforeach
-                    <span class="flex items-center" aria-label="الجزء {{ $pg['juz'] }}">الجزء {{ ar($pg['juz']) }}</span>
-                </div>
-                {{-- UPDATE-04-ADD1: ONE natural inline flow (Tanzil-like): justify at the fitted size, right-aligned when bigger (no huge gaps) --}}
-                @php($lastA = end($pg['ayat']))
-                <div class="font-quran leading-[2.25] text-justify text-quran khota-flow" data-end="{{ $lastA && $lastA['a'] === $quran->ayatCount($lastA['s']) ? 1 : 0 }}"
-                     x-on:click="const el = $event.target.closest('[data-k]'); if (el) { sel = el.dataset.k; $wire.openAyah(el.dataset.k); }">
-                    @foreach ($pg['ayat'] as $a)
-                        @if ($a['a'] === 1)
-                            <div class="khota-band relative text-center my-2" role="heading" aria-level="2" aria-label="سورة {{ $quran->name($a['s']) }}">
-                                <span class="kfg-block font-sh" style="font-size: min(6.2em, 21vw)" aria-hidden="true">{{ $glyph($a['s']) }}</span>
-                                <span class="kfg-alt block bg-deep text-banner-gold rounded-[14px] py-1.5 font-bold" style="font-size: .8em">سورة {{ $quran->name($a['s']) }}</span>
-                                @if ($audio)<button type="button" class="absolute top-0 bottom-0 left-1 w-11 font-sans text-base text-deep" aria-label="شغّل السورة" x-on:click.stop="$dispatch('khota-play', { surah: {{ $a['s'] }}, child: {{ ($kidMode || ! $child) ? 'null' : $child->id }} })">▶</button>@endif
-                            </div>
-                            @if ($a['s'] !== 1 && $a['s'] !== 9)<div class="kfg-alt text-center font-quran" style="font-size: .9em">{{ $basmala }}</div><div class="kfg-block text-center font-qs text-quran khota-basmala overflow-hidden" style="font-size: min(1.7em, 8.6vw); line-height: 1.6" aria-label="بسم الله الرحمن الرحيم">{{ mb_chr($qf['symbols']['basmala']) }}</div>@endif
-                        @endif
-                        @php($k = $a['s'].':'.$a['a'])
-                        @php($c = $overlayMap[$k] ?? 'none')
-                        {{-- the marker is glued to the last word (no-break space, no break opportunity) — it can never start a line or sit alone;
-                             «ثبات الحفظ» colours the MARKER (no background blocks, no reflow when toggled) --}}
-                        <span data-k="{{ $k }}" class="cursor-pointer"
-                              :class="sel === '{{ $k }}' ? 'khota-sel' : ''"><span data-t>{{ $a['t'] }}</span><span class="khota-ayah-mark {{ $overlay && $c !== 'none' ? $dot[$c] : 'text-ornament' }}" aria-label="آية {{ $a['a'] }}{{ $overlay && $c !== 'none' ? ' — '.['strong' => 'متين', 'review' => 'محتاجة مراجعة', 'weak' => 'بدأ ينساها'][$c] : '' }}">&nbsp;۝{{ ar($a['a']) }}</span></span>
-                    @endforeach
-                </div>
-            </div>
+            @include('livewire.app.partials.mushaf-page')
         @endforeach
         </div>
     </div>
 
     <div class="flex items-center justify-between">
-        <button type="button" class="min-h-[48px] px-3 rounded-btn border border-pill-line bg-surface text-sm font-bold disabled:opacity-40" x-on:click="manual(() => $wire.flip(-1))" @disabled($first <= 1)>الصفحة اللي فاتت ›</button>
-        <span class="text-sm text-muted">صفحة {{ ar($first) }}@if (count($pages) > 1)–{{ ar($first + 1) }}@endif من ٦٠٤</span>
-        <button type="button" class="min-h-[48px] px-3 rounded-btn border border-pill-line bg-surface text-sm font-bold disabled:opacity-40" x-on:click="manual(() => $wire.flip(1))" @disabled($first + count($pages) > 604)>‹ الصفحة الجاية</button>
+        <button type="button" class="min-h-[48px] px-3 rounded-btn border border-pill-line bg-surface text-sm font-bold disabled:opacity-40" x-on:click="manual(() => flip(-1))" @disabled($first <= 1) :disabled="cur.p === 1">الصفحة اللي فاتت ›</button>
+        <span class="text-sm text-muted" x-text="!cur.p ? $el.textContent : 'صفحة ' + window.khotaDigits(cur.p) + (cur.n > 1 ? '–' + window.khotaDigits(cur.p + 1) : '') + ' من ٦٠٤'">صفحة {{ ar($first) }}@if (count($pages) > 1)–{{ ar($first + 1) }}@endif من ٦٠٤</span>
+        <button type="button" class="min-h-[48px] px-3 rounded-btn border border-pill-line bg-surface text-sm font-bold disabled:opacity-40" x-on:click="manual(() => flip(1))" @disabled($first + count($pages) > 604) :disabled="cur.p + cur.n > 604">‹ الصفحة الجاية</button>
     </div>
 
     {{-- follow-the-recitation: the user flipped away while audio plays --}}
@@ -304,12 +174,12 @@
             class="fixed left-4 right-4 bottom-36 z-30 mx-auto max-w-xs min-h-[48px] rounded-full bg-gold text-on-gold font-bold shadow">ارجع للآية اللي بتتقري</button>
 
     @if (! $kidMode && $canTeach && \Illuminate\Support\Facades\Route::has('app.tasmee'))
-        <a href="{{ route('app.tasmee', [$child, 'surah' => $pages[0]['surahs'][0], 'from' => $pages[0]['ayat'][0]['a'] ?? 1]) }}" class="flex min-h-[48px] items-center justify-center rounded-btn bg-deep text-on-deep text-sm font-bold">سمّع من الصفحة دي</a>
+        <a href="{{ route('app.tasmee', [$child, 'surah' => $pages[0]['surahs'][0], 'from' => $pages[0]['ayat'][0]['a'] ?? 1]) }}" :href="cur.s ? @js(route('app.tasmee', [$child, 'surah' => '__S__', 'from' => '__A__'])).replace('__S__', cur.s).replace('__A__', cur.a) : $el.getAttribute('href')" class="flex min-h-[48px] items-center justify-center rounded-btn bg-deep text-on-deep text-sm font-bold">سمّع من الصفحة دي</a>
     @endif
     @if ($audio)
         <div x-data="{ st: '', n: 0, t: 0 }" class="text-sm">
             <button type="button" class="min-h-[48px] font-bold text-accent" x-show="!st"
-                    x-on:click="st = 'run'; window.khotaOffline.downloadSurah({{ $pages[0]['surahs'][0] }}, {{ ($kidMode || ! $child) ? 'null' : $child->id }}, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')">⬇ نزّل سورة {{ $quran->name($pages[0]['surahs'][0]) }} للاستماع بدون نت</button>
+                    x-on:click="st = 'run'; window.khotaOffline.downloadSurah(cur.s || {{ $pages[0]['surahs'][0] }}, {{ ($kidMode || ! $child) ? 'null' : $child->id }}, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')"><span x-text="cur.names ? '⬇ نزّل سورة ' + cur.names.split(' · ')[0] + ' للاستماع بدون نت' : $el.textContent">⬇ نزّل سورة {{ $quran->name($pages[0]['surahs'][0]) }} للاستماع بدون نت</span></button>
             <span x-show="st === 'run'" x-text="'بيتنزل… ' + window.khotaDigits(n) + ' من ' + window.khotaDigits(t)"></span>
             <span x-show="st === 'done'" class="text-green" x-text="'اتنزلت ✓ — التلاوات المحفوظة: ' + window.khotaDigits(window.khotaOffline.usageMb()) + ' ميجا'"></span>
             <span x-show="st === 'err'" class="text-red">التنزيل فشل — جرّب تاني.</span>
