@@ -66,3 +66,30 @@ Livewire.start();
         });
     });
 })();
+
+// UPDATE-03 W5 reminders — permission ONLY after the in-app explanation («فعّل التذكير»), never on load.
+window.khotaPush = {
+    async enable(vapid) {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return false;
+        // eslint-disable-next-line compat/compat
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') return false;
+        // eslint-disable-next-line compat/compat -- feature-detected above
+        const reg = await navigator.serviceWorker.ready;
+        const key = Uint8Array.from(atob(vapid.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (vapid.length % 4)) % 4)), (c) => c.charCodeAt(0));
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+        const j = sub.toJSON();
+        const m = document.querySelector('meta[name=csrf-token]');
+        const r = await fetch('/push/subscribe', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': m ? m.content : '' }, body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys }) });
+        return r.ok;
+    },
+};
+// in-app banner + the distinctive «خُطا» chime when a reminder arrives while the app is open
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (e) => {
+        if (!e.data || e.data.type !== 'khota-reminder') return;
+        try { const a = new Audio('/sounds/khota-chime.mp3'); a.volume = 0.8; a.play().catch(() => {}); } catch (x) { /* ignore */ }
+        window.dispatchEvent(new CustomEvent('khota-reminder', { detail: e.data }));
+    });
+}

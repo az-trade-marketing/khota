@@ -53,4 +53,15 @@
             </tbody>
         </x-table>
     </div>
+    <div class="bg-surface rounded-card border border-line p-4">
+        <div class="text-sm font-bold mb-2">التذكير — آخر ٧ أيام · أجهزة مفعّلة: {{ ar($reminders['devices']) }}</div>
+        <x-table>
+            <thead class="bg-paper text-muted"><tr><th class="text-right p-2">اليوم</th><th class="text-right p-2">اتبعت</th><th class="text-right p-2">اتفتح</th></tr></thead>
+            <tbody>
+            @foreach ($reminders['days'] as $d => $r)
+                <tr class="border-t border-line"><td class="p-2" dir="ltr" style="text-align: right">{{ $d }}</td><td class="p-2">{{ ar($r['sent']) }}</td><td class="p-2">{{ ar($r['clicked']) }}</td></tr>
+            @endforeach
+            </tbody>
+        </x-table>
+    </div>
 </div>

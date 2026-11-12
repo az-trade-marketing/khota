@@ -131,6 +131,7 @@
             <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="w-full min-h-[48px] flex items-center px-3 rounded-btn bg-paper">وضع خفيف: {{ $u->pref('lite') ? 'شغال' : 'مقفول' }}</button></form>
             <button type="button" data-install hidden class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" onclick="window.khotaDoInstall()">ثبّت التطبيق على الموبايل</button>
             @if (\App\Services\Individual\IndividualAccount::selfChild($u))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" href="{{ route('me') }}">حسابي</a>@endif
+            <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('reminders') }}">🔔 التذكير</a>
             <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('password.change') }}">كلمة السر</a>
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full min-h-[48px] flex items-center px-3 rounded-btn bg-paper text-red">خروج</button></form>
         </div>
@@ -146,6 +147,14 @@
         <x-tour :role="auth()->user()->hasRole('teacher') ? 'teacher' : (auth()->user()->hasRole('parent') ? 'parent' : 'admin')" />
     @endauth
 @endauth
+{{-- UPDATE-03 W5: a reminder arriving while the app is open → banner (+ chime played by app.js) --}}
+<div x-data="{ show: false, d: {} }" x-on:khota-reminder.window="d = $event.detail; show = true; setTimeout(() => show = false, 12000)" x-show="show" x-cloak
+     class="fixed top-2 inset-x-2 z-[80] max-w-md mx-auto bg-deep text-on-deep rounded-card shadow-lg p-3 flex items-start" role="status" aria-live="polite">
+    <span class="text-2xl ml-2" aria-hidden="true">🔔</span>
+    <span class="flex-1 text-sm leading-6"><b x-text="d.title"></b><br><span x-text="d.body"></span></span>
+    <a :href="d.url" class="min-h-[44px] px-3 rounded-btn bg-gold text-on-gold font-bold flex items-center mr-2">افتح</a>
+    <button type="button" class="min-h-[44px] px-2" x-on:click="show = false" aria-label="إغلاق">✕</button>
+</div>
 <x-toast />
 </body>
 </html>

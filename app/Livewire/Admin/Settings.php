@@ -28,13 +28,14 @@ class Settings extends Component
 
     public array $grades = [];
 
-    public const SECTIONS = ['dar' => 'بيانات الدار', 'seg' => 'التقسيم', 'plan' => 'الخطة اليومية', 'tasmee' => 'التسميع والدرجات', 'other' => 'أخرى'];
+    public const SECTIONS = ['dar' => 'بيانات الدار', 'seg' => 'التقسيم', 'plan' => 'الخطة اليومية', 'tasmee' => 'التسميع والدرجات', 'reminders' => 'التذكير (افتراضي للأعضاء)', 'other' => 'أخرى'];
 
     public const KEYS = [
         'dar' => ['dar_name', 'dar_phone'],
         'seg' => ['default_segment_size', 'short_surah_extra', 'long_ayah_words', 'ayah_part_words', 'min_part_words'],
         'plan' => ['far_review_daily', 'near_review_days', 'daily_new_ayat_cap', 'daily_review_segments_cap', 'week_start', 'plan_direction_default'],
         'tasmee' => ['max_manual_adjust'],
+        'reminders' => ['reminder_time_default', 'reminder_quiet_from', 'reminder_quiet_to', 'reminder_max_default'],
         'other' => ['report_day', 'report_time', 'audio_retention_days', 'audio_offline_cap_mb', 'admin_totp'],
     ];
 
@@ -64,6 +65,8 @@ class Settings extends Component
             'plan' => ['f.far_review_daily' => 'required|integer|min:0|max:30', 'f.near_review_days' => 'required|integer|min:1|max:30',
                 'f.daily_new_ayat_cap' => 'required|integer|min:1|max:300', 'f.daily_review_segments_cap' => 'required|integer|min:1|max:100',
                 'f.week_start' => 'required|integer|in:0,1,6', 'f.plan_direction_default' => 'required|in:backward,forward'],
+            'reminders' => ['f.reminder_time_default' => ['nullable', 'regex:/^\d{2}:\d{2}$/'], 'f.reminder_quiet_from' => ['nullable', 'regex:/^\d{2}:\d{2}$/'],
+                'f.reminder_quiet_to' => ['nullable', 'regex:/^\d{2}:\d{2}$/'], 'f.reminder_max_default' => 'nullable|integer|min:1|max:6'],
             'tasmee' => ['f.adjust_mode' => 'required|in:limit,disabled,unlimited', 'f.max_manual_adjust' => 'nullable|numeric|min:0.25|max:10'],
             'other' => ['f.report_day' => 'required|integer|min:0|max:6', 'f.report_time' => ['required', 'regex:/^\d{2}:\d{2}$/'],
                 'f.audio_retention_days' => 'required|integer|min:7|max:3650', 'f.audio_offline_cap_mb' => 'required|integer|min:20|max:2000'],

@@ -46,7 +46,8 @@ class Settings
     /** UPDATE-02 W2: keys a group may override (everything else is platform-level, owner only). */
     public const GROUP_KEYS = ['dar_name', 'dar_logo', 'dar_phone', 'default_segment_size', 'short_surah_extra', 'long_ayah_words', 'ayah_part_words',
         'min_part_words', 'far_review_daily', 'near_review_days', 'daily_new_ayat_cap', 'daily_review_segments_cap', 'week_start', 'max_manual_adjust',
-        'report_day', 'report_time', 'plan_direction_default', 'setup_done', 'certificate_title', 'default_reciter'];
+        'report_day', 'report_time', 'plan_direction_default', 'setup_done', 'certificate_title', 'default_reciter',
+        'reminder_time_default', 'reminder_quiet_from', 'reminder_quiet_to', 'reminder_max_default']; // UPDATE-03 W5 group-manager defaults
 
     private ?array $cache = null;
 

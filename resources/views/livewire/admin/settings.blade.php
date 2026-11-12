@@ -63,6 +63,15 @@
                 <x-input type="number" step="0.25" class="max-w-xs" label="أقصى فرق مسموح (درجة لفوق أو لتحت)" model="f.max_manual_adjust" hint="الإدارة والمشرف مش ليهم حد." />
             @endif
         </x-card>
+    @elseif ($section === 'reminders')
+        <x-card title="التذكير — الافتراضي لأعضاء المجموعة" sub="كل عضو يقدر يغيّر مواعيده من «التذكير» في القائمة">
+            <div class="grid gap-3 sm:grid-cols-2">
+                <x-input type="time" label="معاد التذكير" model="f.reminder_time_default" ltr />
+                <x-input type="number" label="أقصى عدد في اليوم" model="f.reminder_max_default" min="1" max="6" ltr />
+                <x-input type="time" label="الهدوء من" model="f.reminder_quiet_from" ltr />
+                <x-input type="time" label="لحد" model="f.reminder_quiet_to" ltr />
+            </div>
+        </x-card>
     @else
         <x-card title="أخرى">
             <div class="grid lg:grid-cols-3 gap-4">

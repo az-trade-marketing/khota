@@ -5,6 +5,26 @@ self.addEventListener('install', (e) => { e.waitUntil(caches.open(SHELL).then((c
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.indexOf('khota-shell-') === 0 && k !== SHELL).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// UPDATE-03 W5 reminders: show the notification (browser + installed PWA, even closed) and tell open windows
+// (they show the in-app banner + the «خُطا» chime). Tap → the exact screen.
+self.addEventListener('push', (e) => {
+    let d = {};
+    try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'خُطا', body: e.data ? e.data.text() : '' }; }
+    const url = (d.data && d.data.url) || '/';
+    e.waitUntil(Promise.all([
+        self.registration.showNotification(d.title || 'خُطا — تذكير', { body: d.body || '', icon: d.icon || '/icons/icon-192.png', badge: d.badge || '/icons/icon-192.png',
+            dir: 'rtl', lang: 'ar', tag: d.tag || 'khota-reminder', renotify: true, vibrate: d.vibrate || [120, 60, 120, 60, 260], data: { url } }),
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => cs.forEach((c) => c.postMessage({ type: 'khota-reminder', title: d.title, body: d.body, url }))),
+    ]));
+});
+self.addEventListener('notificationclick', (e) => {
+    e.notification.close();
+    const url = (e.notification.data && e.notification.data.url) || '/';
+    e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+        for (const c of cs) { if ('focus' in c) { c.navigate(url).catch(() => {}); return c.focus(); } }
+        return self.clients.openWindow(url);
+    }));
+});
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;

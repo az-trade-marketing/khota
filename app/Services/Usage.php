@@ -75,6 +75,19 @@ class Usage
         return $out;
     }
 
+    /** UPDATE-03 W5: reminders sent / tapped per day (7 days) + devices subscribed to push. */
+    public static function reminders(): array
+    {
+        $days = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $d = now()->subDays($i)->toDateString();
+            $q = DB::table('reminder_log')->whereDate('sent_at', $d);
+            $days[$d] = ['sent' => (clone $q)->count(), 'clicked' => (clone $q)->whereNotNull('clicked_at')->count()];
+        }
+
+        return ['days' => $days, 'devices' => DB::table('push_subscriptions')->count()];
+    }
+
     /** HTTP requests per day for the last 7 days, from the web server access log (cached 10 min). */
     public static function requestsPerDay(): array
     {

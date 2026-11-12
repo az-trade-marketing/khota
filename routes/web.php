@@ -27,6 +27,7 @@ use App\Services\Settings;
 use App\Support\GroupContext;
 use App\Support\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest');
@@ -109,6 +110,29 @@ Route::middleware('auth')->group(function () {
         return response($pdf->Output('', 'S'), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="khota-guide-'.$role.'.pdf"']);
     })->name('guide.pdf');
     Route::post('/consent', [ConsentController::class, 'accept'])->name('consent.accept');
+    // UPDATE-03 W5 reminders: settings, web-push subscription, tap tracking
+    Route::get('/reminders', Livewire\App\Reminders::class)->name('reminders');
+    Route::post('/push/subscribe', function (Request $r) {
+        $d = $r->validate(['endpoint' => 'required|url|max:500', 'keys.p256dh' => 'required|string|max:255', 'keys.auth' => 'required|string|max:255']);
+        $r->user()->updatePushSubscription($d['endpoint'], $d['keys']['p256dh'], $d['keys']['auth'], 'aesgcm');
+        $p = (array) ($r->user()->pref('reminders') ?? []);
+        $r->user()->setPref('reminders', array_merge($p, ['on' => true]));
+
+        return response()->noContent();
+    })->middleware('throttle:20,1')->name('push.subscribe');
+    Route::post('/push/unsubscribe', function (Request $r) {
+        if ($e = $r->input('endpoint')) {
+            $r->user()->deletePushSubscription((string) $e);
+        }
+
+        return response()->noContent();
+    })->middleware('throttle:20,1')->name('push.unsubscribe');
+    Route::get('/reminder/{id}/open', function (Request $r, int $id) {
+        $row = DB::table('reminder_log')->where('id', $id)->where('user_id', $r->user()->id)->first() ?? abort(404);
+        DB::table('reminder_log')->where('id', $id)->whereNull('clicked_at')->update(['clicked_at' => now()]);
+
+        return redirect()->to($row->url);
+    })->whereNumber('id')->name('reminder.open');
     // UPDATE-03 W4 «حسابي» (individual learner) + join a group by its link (the record goes along)
     Route::get('/me', Livewire\App\Me::class)->name('me');
     Route::get('/me/export.json', function (Request $r, ChildDataService $svc) {
