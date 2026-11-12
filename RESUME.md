@@ -1,5 +1,11 @@
 # RESUME
 
+**DO THIS NOW:** execute docs/inbox/UPDATE-03.md items W0→W9 in order (reference files: docs/inbox/update-03-ref/ — design PNG/HTML, fonts, licenses, surah-map.json). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W9 is done: HANDOVER-UPDATE-03.md, VERSION 1.3.0, tag, rewrite this file, recreate ALL_DONE.flag.
+
+---
+
+# RESUME
+
 **ACTIVE INSTRUCTION:** TERMINAL — v1.2.0 released (UPDATE-02 W0–W5 done), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Never run artisan optimize/config:cache on staging. Never type Quran text. Never log in as the real «عائلة عادل» accounts in automated tests (use TEST- clones: `php artisan khota:onboard-group --clones=3 --group=TEST-W1 --out=storage/app/private/e2e/onboard-w1.json`).
 
 ---
