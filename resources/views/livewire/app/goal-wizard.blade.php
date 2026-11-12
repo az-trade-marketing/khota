@@ -7,6 +7,40 @@
             <strong class="text-lg">هدف {{ $c->name }}</strong>
             <button type="button" class="w-12 h-12 text-muted" wire:click="$set('open', false)" aria-label="إغلاق">✕</button>
         </div>
+        @if ($mode === 'edit' && $current)
+            {{-- UPDATE-04 W6 «عدّل الهدف»: change anything, any time — the plan is recomputed from the real position; history kept --}}
+            <div class="bg-paper rounded-card p-3 space-y-1">
+                <div class="font-bold text-[17px]">{{ $current->title }}
+                    @if ($current->status === 'paused')<span class="text-xs font-bold rounded-full px-2 py-0.5 bg-gold-soft text-gold-ink mr-1">متوقف مؤقتًا</span>@endif</div>
+                <div class="text-sm text-muted">من {{ \App\Support\Ar::date($current->start_date) }} لحد {{ \App\Support\Ar::date($current->due_date) }}</div>
+                <button type="button" class="mt-1 min-h-[44px] px-3 rounded-btn border border-accent text-accent text-sm font-bold" wire:click="changeScope">غيّر اللي هيحفظه</button>
+            </div>
+            <form wire:submit="saveEdit" class="space-y-3">
+                <label class="block text-sm font-bold">لحد إمتى؟
+                    <input type="date" wire:model="eDue" min="{{ now()->addDay()->toDateString() }}" class="mt-1 w-full min-h-[48px] rounded-btn border border-pill-line px-3" dir="ltr"></label>
+                <x-field-error name="eDue" />
+                <div><div class="text-sm font-bold mb-1">كام يوم في الأسبوع؟</div>
+                    <div class="flex flex-wrap -m-[3px]">@for ($d = 1; $d <= 7; $d++)<button type="button" class="m-[3px] w-12 min-h-[48px] rounded-full border-[1.5px] font-bold {{ $eDays === $d ? 'bg-deep border-deep text-on-deep' : 'border-pill-line' }}" wire:click="$set('eDays', {{ $d }})">{{ ar($d) }}</button>@endfor</div></div>
+                <div><div class="text-sm font-bold mb-1">الحفظ الجديد كل يوم</div>
+                    <div class="flex items-center">
+                        <button type="button" class="{{ $opt($eDaily === 0) }} ml-2" wire:click="$set('eDaily', 0)">تلقائي حسب الميعاد</button>
+                        <button type="button" class="w-12 h-12 rounded-full border border-pill-line font-bold" wire:click="$set('eDaily', {{ max(1, $eDaily - 1) }})" aria-label="أقل">−</button>
+                        <span class="min-w-[72px] text-center font-bold">{{ $eDaily ? ar($eDaily).' آيات' : '—' }}</span>
+                        <button type="button" class="w-12 h-12 rounded-full border border-pill-line font-bold" wire:click="$set('eDaily', {{ min(60, max(1, $eDaily) + ($eDaily ? 1 : 0)) }})" aria-label="أكتر">+</button>
+                    </div></div>
+                <button class="w-full min-h-[52px] rounded-btn bg-deep text-on-deep font-bold">احفظ التعديل</button>
+            </form>
+            @if ($goalSurahs)
+                <div><div class="text-sm font-bold mb-1">قسّم السورة على قد {{ explode(' ', $c->name)[0] }}</div>
+                    <div class="flex flex-wrap -m-[3px]">
+                        @foreach ($goalSurahs as $n => $nm)<a href="{{ route('app.map', [$c, 's' => $n]) }}#split" class="m-[3px] min-h-[44px] px-3 flex items-center rounded-full border border-pill-line text-sm">{{ $nm }}</a>@endforeach
+                    </div></div>
+            @endif
+            <div class="flex">
+                <button type="button" class="flex-1 min-h-[48px] rounded-btn border border-pill-line font-bold" wire:click="pause">{{ $current->status === 'paused' ? 'كمّل الهدف' : 'وقّف الهدف مؤقتًا' }}</button>
+                <button type="button" class="flex-1 mr-2 min-h-[48px] rounded-btn font-bold {{ $confirmDelete ? 'bg-red text-white' : 'border border-red text-red' }}" wire:click="deleteGoal">{{ $confirmDelete ? 'متأكد؟ امسح الهدف' : 'امسح الهدف' }}</button>
+            </div>
+        @else
         <div class="grid grid-cols-3 gap-1.5 text-center text-xs font-bold" aria-label="الخطوات">
             @foreach (['يحفظ إيه؟', 'في قد إيه؟', 'الملخص'] as $i => $l)
                 <div class="rounded-full py-1.5 {{ $step === $i + 1 ? 'bg-deep text-on-deep' : ($step > $i + 1 ? 'bg-mint text-accent' : 'bg-paper text-muted') }}">{{ ar($i + 1) }} {{ $l }}</div>
@@ -78,6 +112,7 @@
                 <button type="button" class="flex-1 mr-2 min-h-[52px] rounded-btn bg-deep text-on-deep font-bold text-[16px]" wire:click="save">احفظ الهدف</button>
             @endif
         </div>
+        @endif
     </div>
 @endif
 </div>

@@ -87,7 +87,7 @@
     <div class="bg-surface rounded-[24px] border border-line p-5 space-y-3">
         @if ($goal)
             @php($done = $f['total'] ? (int) round(($f['total'] - $f['remaining']) / $f['total'] * 100) : 0)
-            @php($st = $sl[$f['status'] ?? ''] ?? ['لسه بدري نتوقع', 'bg-paper text-muted'])
+            @php($st = $goal->status === 'paused' ? ['متوقف مؤقتًا', 'bg-gold-soft text-gold-ink'] : ($sl[$f['status'] ?? ''] ?? ['لسه بدري نتوقع', 'bg-paper text-muted']))
             <div class="flex items-center justify-between"><div class="text-[19px] font-bold">الهدف: {{ $goal->title }}</div><div class="text-[16px] font-bold text-accent">{{ ar($done) }}٪</div></div>
             <div class="h-3 bg-track rounded-full overflow-hidden"><div class="h-3 bg-green rounded-full" style="width: {{ max(2, $done) }}%"></div></div>
             <div class="text-[15px] text-muted leading-6"><span class="font-bold rounded-full px-2 py-0.5 {{ $st[1] }}">{{ $st[0] }}</span> ·
@@ -96,7 +96,7 @@
         @else
             <div class="text-[17px]">لسه مفيش هدف لـ{{ $first }} — حدد هدف والخطة هتتظبط عليه.</div>
         @endif
-        @can('setGoal', $child)<button type="button" x-on:click="Livewire.dispatch('open-goal', { child: {{ $child->id }} })" class="w-full min-h-[52px] rounded-[16px] border-2 border-accent text-accent text-[17px] font-bold">{{ $goal && $goal->status === 'active' ? 'عدّل الهدف' : 'حدد هدف' }}</button>@endcan
+        @can('setGoal', $child)<button type="button" x-on:click="Livewire.dispatch('open-goal', { child: {{ $child->id }} })" class="w-full min-h-[52px] rounded-[16px] border-2 border-accent text-accent text-[17px] font-bold">{{ $goal && in_array($goal->status, ['active', 'paused'], true) ? 'عدّل الهدف' : 'حدد هدف' }}</button>@endcan
     </div>
     {{-- stats --}}
     <div class="bg-surface rounded-[24px] border border-line py-5 grid grid-cols-3 divide-x divide-x-reverse divide-line text-center">

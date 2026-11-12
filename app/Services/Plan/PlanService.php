@@ -53,8 +53,11 @@ class PlanService
         if ($next) {
             $count = $this->quran->ayatCount($next->surah_no);
             $from = $next->ayah_from;
+            $fixed = Goal::where('child_id', $c->id)->where('status', 'active')->whereNotNull('daily_ayat')->exists();
             if ($next->word_from > 1) {
                 $to = $next->ayah_to; // a part of a split ayah = its own item
+            } elseif (! $fixed && \App\Models\SegmentPlan::where('child_id', $c->id)->where('surah_no', $next->surah_no)->exists()) {
+                $to = $next->ayah_to; // UPDATE-04 W6: the learner's OWN split of this surah = his daily portion (unless a fixed daily amount)
             } else {
                 $to = min($count, $from + $amount - 1);
             }
@@ -94,6 +97,9 @@ class PlanService
     {
         $cap = (int) $this->settings->get('daily_new_ayat_cap', 20);
         $goal = Goal::where('child_id', $c->id)->where('status', 'active')->orderBy('due_date')->first();
+        if ($goal && $goal->daily_ayat) { // UPDATE-04 W6: a fixed daily amount chosen in «عدّل الهدف»
+            return max(1, min($cap, (int) $goal->daily_ayat));
+        }
         if ($goal) {
             $f = $goal->forecast ?: $this->goals->forecast($goal, $at);
             if (($f['daily_pace'] ?? 0) > 0) {

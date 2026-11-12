@@ -32,7 +32,7 @@
     </div>
 
     @if ($canTeach || auth()->user()->isStaffWide())
-    <details class="bg-paper rounded-tile" @if ($manual) open @endif>
+    <details id="split" class="bg-paper rounded-tile" @if ($manual) open @endif x-init="if (location.hash === '#split') { $el.open = true; $nextTick(() => $el.scrollIntoView({ block: 'start' })) }">
     <summary class="min-h-[48px] px-3 flex items-center cursor-pointer text-[15px] font-bold">تقسيم السورة <span class="text-xs text-muted font-normal mr-2">(إعدادات)</span></summary>
     <div class="p-2.5 pt-0 space-y-2">
         
@@ -52,6 +52,28 @@
                 <button type="button" class="{{ $pill($owner === 'parent') }}" @if ($canTeach) wire:click="setOwner('parent')" @else disabled @endif>ولي الأمر</button>
             @endif
         </div>
+        @if ($canEdit)
+            {{-- UPDATE-04 W6 «أعد التقسيم»: on this learner's own daily amount — memorised parts are never touched --}}
+            <div class="border-t border-line pt-2 space-y-2">
+                <div class="text-[14px] font-bold">أعد التقسيم <span class="text-xs text-muted font-normal">— اللي لسه متحفظش بس</span></div>
+                <div class="flex flex-wrap -m-[3px]">
+                    @foreach (\App\Services\Memory\SegmentationService::PRESETS as $pk => [$pm, $pn, $pl])
+                        <button type="button" class="{{ $pill(false) }} m-[3px]" wire:click="resplit('{{ $pm }}', {{ $pn }})">{{ $pl }} <span class="text-[11px] font-normal mr-1">({{ $pm === 'page' ? 'صفحة' : ar($pn).' آيات' }})</span></button>
+                    @endforeach
+                </div>
+                <div class="flex items-center flex-wrap">
+                    <select wire:model.live="rMethod" aria-label="التقسيم بـ" class="min-h-[48px] rounded-btn border border-pill-line bg-surface px-2 text-sm ml-2">
+                        <option value="ayat">آيات</option><option value="lines">سطور</option><option value="half_page">نص صفحة</option><option value="page">صفحة</option>
+                    </select>
+                    @if (in_array($rMethod, ['ayat', 'lines'], true))
+                        <button type="button" class="w-11 h-11 rounded-full border border-pill-line font-bold" wire:click="$set('rN', {{ max(1, $rN - 1) }})" aria-label="أقل">−</button>
+                        <span class="min-w-[44px] text-center font-bold">{{ ar($rN) }}</span>
+                        <button type="button" class="w-11 h-11 rounded-full border border-pill-line font-bold" wire:click="$set('rN', {{ min(60, $rN + 1) }})" aria-label="أكتر">+</button>
+                    @endif
+                    <x-btn class="mr-2" wire:click="resplit('{{ $rMethod }}', {{ $rN }})">قسّم</x-btn>
+                </div>
+            </div>
+        @endif
         @if ($manual)
             <div class="border-t border-line pt-2">
                 <div class="text-xs text-muted mb-1.5">اضغط على رقم الآية اللي يبدأ عندها جزء جديد:</div>

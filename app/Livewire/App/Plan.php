@@ -85,7 +85,7 @@ class Plan extends Component
 
     public function render(PlanService $ps, GoalService $gs, QuranRepo $q)
     {
-        $goal = Goal::where('child_id', $this->child->id)->where('status', 'active')->latest('id')->first()
+        $goal = Goal::where('child_id', $this->child->id)->whereIn('status', ['active', 'paused'])->latest('id')->first()
             ?? Goal::where('child_id', $this->child->id)->where('status', 'done')->latest('id')->first();
         $f = $goal ? ($goal->forecast ?: $gs->forecast($goal)) : null;
 

@@ -78,6 +78,11 @@ class SegmentationService
                     if (Segment::where('child_id', $child->id)->where('surah_no', $s)->lockForUpdate()->exists()) {
                         continue;
                     }
+                    // UPDATE-04 W6: a new learner's default split follows his age band — under 8 → 5 ayat (سهل), written as an
+                    // explicit «auto» plan the first time the surah is segmented, so later changes compare against it
+                    if ($child->birth_date && $child->birth_date->age < 8 && ! SegmentPlan::where('child_id', $child->id)->where('surah_no', $s)->exists()) {
+                        SegmentPlan::create(['child_id' => $child->id, 'surah_no' => $s, 'mode' => 'size', 'segment_size' => min(5, $this->defaultSize()), 'set_by_role' => 'auto']);
+                    }
                     foreach ($this->boundaries($child, $s) as $i => $b) {
                         $insert[] = $b + ['child_id' => $child->id, 'surah_no' => $s, 'idx' => $i + 1, 'status' => 'none', 'created_at' => $now, 'updated_at' => $now];
                     }
@@ -214,11 +219,133 @@ class SegmentationService
             return;
         }
         $now = now();
+        // UPDATE-04 W6: a segment whose boundaries did not change is KEPT as the same row (id, strength, review history untouched)
+        $byKey = $old->keyBy(fn ($s) => implode(':', [$s->ayah_from, $s->word_from, $s->ayah_to, $s->word_to]));
+        $kept = [];
         foreach ($new as $i => $b) {
+            $key = implode(':', array_values($b));
+            if (($same = $byKey->get($key)) && ! isset($kept[$same->id])) {
+                $kept[$same->id] = true;
+                if ((int) $same->idx !== $i + 1) {
+                    $same->forceFill(['idx' => $i + 1])->saveQuietly();
+                }
+
+                continue;
+            }
             $inherit = self::weakestOverlap($old, $b, $now);
             Segment::create($b + ['child_id' => $child->id, 'surah_no' => $surah, 'idx' => $i + 1] + $inherit);
         }
-        Segment::whereIn('id', $old->pluck('id'))->delete(); // soft delete
+        Segment::whereIn('id', $old->pluck('id')->reject(fn ($id) => isset($kept[$id]))->values())->delete(); // soft delete
+    }
+
+    public const PRESETS = ['easy' => ['ayat', 5, 'سهل'], 'medium' => ['ayat', 10, 'متوسط'], 'intense' => ['page', 1, 'مكثّف']];
+
+    /**
+     * UPDATE-04 W6 «أعد التقسيم»: re-split ONLY the not-yet-memorised part of a surah for THIS learner.
+     * $method: ayat (N ayat) | lines (≈ N Madani lines, by words) | half_page | page. Segments already memorised / being learnt
+     * keep their exact boundaries, rows and strength; a new boundary never cuts them (the new split starts after them).
+     * Split ayat (word level) stay as they are. Saved as this learner's manual plan (audited like any plan change).
+     */
+    public function resplitRemaining(Child $child, int $surah, string $method, int $n, User $by): array
+    {
+        $this->authorize($by, $child);
+        $count = $this->quran->ayatCount($surah);
+        $segs = $this->segments($child, $surah);
+        $splits = $this->splitsFor($child, $surah);
+        $keep = $segs->filter(fn ($s) => $s->status !== 'none');
+        $locked = []; // ayah → true when inside a kept whole-ayah segment
+        $starts = [1 => true];
+        foreach ($keep as $s) {
+            if ($s->ayah_from === $s->ayah_to && isset($splits[$s->ayah_from])) {
+                continue; // a part of a split ayah: the split itself is untouched
+            }
+            for ($a = $s->ayah_from; $a <= $s->ayah_to; $a++) {
+                $locked[$a] = true;
+            }
+            $starts[$s->ayah_from] = true;
+            if ($s->ayah_to < $count) {
+                $starts[$s->ayah_to + 1] = true;
+            }
+        }
+        // free runs = consecutive ayat that are neither locked nor split
+        $runs = [];
+        $cur = null;
+        for ($a = 1; $a <= $count + 1; $a++) {
+            $free = $a <= $count && ! isset($locked[$a]) && ! isset($splits[$a]);
+            if ($free && $cur === null) {
+                $cur = $a;
+            } elseif (! $free && $cur !== null) {
+                $runs[] = [$cur, $a - 1];
+                $cur = null;
+            }
+            if ($a <= $count && isset($splits[$a])) {
+                $starts[$a] = true;
+                if ($a < $count) {
+                    $starts[$a + 1] = true;
+                }
+            }
+        }
+        $wc = $this->quran->wordCounts($surah);
+        $pages = DB::table('ayat')->where('surah_no', $surah)->pluck('page', 'ayah_no')->map(fn ($p) => (int) $p)->all();
+        foreach ($runs as [$x, $y]) {
+            foreach (self::runStarts($x, $y, $method, max(1, $n), $wc, $pages) as $st) {
+                $starts[$st] = true;
+            }
+        }
+        $list = array_keys($starts);
+        sort($list);
+        $list = array_values(array_filter($list, fn ($a) => $a >= 1 && $a <= $count));
+        $this->setPlan($child, $surah, 'manual', null, $list, $by);
+        activity('segmentation')->causedBy($by)->performedOn($child)->withProperties(['surah' => $surah, 'method' => $method, 'n' => $n,
+            'kept_segments' => $keep->count()])->log('re-split (not memorised part only)');
+
+        return $list;
+    }
+
+    /** Segment starts inside one free run [x..y] by the chosen daily amount. Pure (unit-tested). */
+    public static function runStarts(int $x, int $y, string $method, int $n, array $wc, array $pages): array
+    {
+        $out = [$x];
+        if ($method === 'ayat') {
+            $a = $x;
+            foreach (SegmentBuilder::evenSplit($y - $x + 1, $n, 0) as $len) {
+                $out[] = $a;
+                $a += $len;
+            }
+        } elseif ($method === 'page' || $method === 'half_page') {
+            $groups = [];
+            for ($a = $x; $a <= $y; $a++) {
+                $groups[$pages[$a] ?? 0][] = $a;
+            }
+            foreach ($groups as $ayat) {
+                $out[] = $ayat[0];
+                if ($method === 'half_page' && count($ayat) > 1) {
+                    $total = array_sum(array_map(fn ($a) => (int) ($wc[$a] ?? 1), $ayat));
+                    $acc = 0;
+                    foreach ($ayat as $i => $a) {
+                        $acc += (int) ($wc[$a] ?? 1);
+                        if ($acc * 2 >= $total && isset($ayat[$i + 1])) {
+                            $out[] = $ayat[$i + 1];
+                            break;
+                        }
+                    }
+                }
+            }
+        } else { // lines: ≈ 8.5 words per Madani line (77 430 words / 604 pages / 15 lines)
+            $target = $n * 8.5;
+            $acc = 0;
+            for ($a = $x; $a <= $y; $a++) {
+                if ($acc >= $target) {
+                    $out[] = $a;
+                    $acc = 0;
+                }
+                $acc += (int) ($wc[$a] ?? 1);
+            }
+        }
+        $out = array_values(array_unique($out));
+        sort($out);
+
+        return $out;
     }
 
     /** State to inherit for boundary $b from overlapping old segments (weakest wins; any unmemorised → none). */

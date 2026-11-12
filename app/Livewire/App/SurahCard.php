@@ -53,6 +53,25 @@ class SurahCard extends Component
         }
     }
 
+    // UPDATE-04 W6 «أعد التقسيم»: only the not-yet-memorised part, on this learner's own amount
+    public string $rMethod = 'ayat';
+
+    public int $rN = 5;
+
+    public function resplit(string $method, int $n, SegmentationService $svc): void
+    {
+        $this->error = '';
+        abort_unless(in_array($method, ['ayat', 'lines', 'half_page', 'page'], true), 422);
+        try {
+            $svc->resplitRemaining($this->child, $this->surah, $method, max(1, min(60, $n)), auth()->user());
+            $this->manual = false;
+            $this->dispatch('map-changed');
+            $this->dispatch('toast', msg: 'اتقسمت السورة تاني ✓ — اللي اتحفظ زي ما هو');
+        } catch (\Throwable $e) {
+            $this->error = $e instanceof AuthorizationException ? 'مش مسموحلك تغيّر التقسيم.' : 'التقسيم مش صحيح.';
+        }
+    }
+
     public function openManual(SegmentationService $svc): void
     {
         $this->manual = true;

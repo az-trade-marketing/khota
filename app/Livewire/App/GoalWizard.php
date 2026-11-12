@@ -50,6 +50,19 @@ class GoalWizard extends Component
 
     public bool $confirmReplace = false;
 
+    // UPDATE-04 W6 «عدّل الهدف»: edit the CURRENT goal in place (date, days/week, daily amount, pause/resume, delete, scope)
+    public string $mode = 'new';           // new | edit
+
+    public ?int $editId = null;
+
+    public string $eDue = '';
+
+    public int $eDays = 5;
+
+    public int $eDaily = 0;                // 0 = automatic (from the date); N = fixed ayat per day
+
+    public bool $confirmDelete = false;
+
     public const PICKS = ['juz30' => 'جزء عمّ', 'juz29' => 'جزء تبارك', 'juz28' => 'جزء قد سمع', 'quran' => 'القرآن كله'];
 
     #[On('open-goal')]
@@ -58,6 +71,16 @@ class GoalWizard extends Component
         $c = Child::with('halaqa')->findOrFail($child);
         abort_unless(auth()->user()->can('setGoal', $c), 403);
         $this->childId = $c->id;
+        $this->mode = 'new';
+        $this->editId = null;
+        $this->confirmDelete = false;
+        if ($g = Goal::where('child_id', $c->id)->whereIn('status', ['active', 'paused'])->latest('id')->first()) {
+            $this->mode = 'edit';
+            $this->editId = $g->id;
+            $this->eDue = $g->due_date->toDateString();
+            $this->eDays = (int) ($g->days_per_week ?: 5);
+            $this->eDaily = (int) ($g->daily_ayat ?? 0);
+        }
         $this->step = 1;
         $this->confirmReplace = false;
         $this->days = $c->halaqa ? max(1, count($c->halaqa->scheduleDays())) : 5;
@@ -122,11 +145,97 @@ class GoalWizard extends Component
         $this->step = max(1, $this->step - 1);
     }
 
+    private function editing(): Goal
+    {
+        $g = Goal::where('child_id', $this->childId)->whereKey($this->editId)->whereIn('status', ['active', 'paused'])->firstOrFail();
+        abort_unless(auth()->user()->can('setGoal', $this->child()), 403);
+
+        return $g;
+    }
+
+    /** Apply + audit (old → new, who, role) + recompute the forecast and the plan from the learner's REAL position. */
+    private function applyEdit(Goal $g, array $new, string $what): void
+    {
+        $u = auth()->user();
+        $c = $this->child();
+        $old = collect($new)->mapWithKeys(fn ($v, $k) => [$k => $g->getOriginal($k) instanceof \DateTimeInterface ? $g->getOriginal($k)->format('Y-m-d') : $g->getOriginal($k)])->all();
+        $g->fill($new)->save();
+        app(GoalService::class)->refresh($g);
+        app(PlanService::class)->build($c, now());
+        $role = $u->isAdmin() ? 'admin' : (ChildPolicy::isHalaqaTeacher($u, $c) ? 'teacher' : ((int) $c->self_user_id === (int) $u->id ? 'self' : 'parent'));
+        activity('goals')->causedBy($u)->performedOn($c)->withProperties(['goal' => $g->id, 'what' => $what, 'role' => $role, 'old' => $old, 'new' => $new])->log('goal edited');
+        // tell the other side (teacher ↔ parents), never the editor himself
+        $to = ($role === 'parent' || $role === 'self' ? collect([$c->halaqa?->teacher]) : collect())->merge($c->guardians)->filter(fn ($x) => $x && $x->id !== $u->id)->unique('id');
+        $label = ['settings' => 'عدّل', 'scope' => 'غيّر', 'pause' => 'وقّف مؤقتًا', 'resume' => 'رجّع', 'delete' => 'مسح'][$what] ?? 'عدّل';
+        foreach ($to as $x) {
+            $x->notify(new SimpleNotice($u->name.' '.$label.' هدف '.$c->name.': '.$g->title, route('app.plan', $c)));
+        }
+    }
+
+    public function saveEdit(): void
+    {
+        $g = $this->editing();
+        $due = Carbon::parse($this->eDue ?: $g->due_date);
+        if ($due->lte(now()->startOfDay())) {
+            $this->addError('eDue', 'الميعاد لازم يكون بعد النهارده.');
+
+            return;
+        }
+        $this->applyEdit($g, ['due_date' => $due->toDateString(), 'days_per_week' => max(1, min(7, $this->eDays)),
+            'daily_ayat' => $this->eDaily > 0 ? min(60, $this->eDaily) : null], 'settings');
+        $this->open = false;
+        $this->dispatch('goal-saved');
+        $this->dispatch('toast', msg: 'اتعدّل الهدف ✓ — الخطة اتحسبت تاني من مكانه الحقيقي');
+    }
+
+    public function pause(): void
+    {
+        $g = $this->editing();
+        $paused = $g->status === 'paused';
+        $this->applyEdit($g, $paused ? ['status' => 'active', 'paused_at' => null] : ['status' => 'paused', 'paused_at' => now()], $paused ? 'resume' : 'pause');
+        $this->open = false;
+        $this->dispatch('goal-saved');
+        $this->dispatch('toast', msg: $paused ? 'الهدف رجع يشتغل ✓' : 'الهدف متوقف مؤقتًا — الخطة بقت بالمعدل العادي');
+    }
+
+    public function deleteGoal(): void
+    {
+        $g = $this->editing();
+        if (! $this->confirmDelete) {
+            $this->confirmDelete = true;
+
+            return;
+        }
+        $this->applyEdit($g, ['status' => 'deleted'], 'delete'); // the row stays (history); the memorisation itself is never touched
+        $this->open = false;
+        $this->dispatch('goal-saved');
+        $this->dispatch('toast', msg: 'اتمسح الهدف — الحفظ نفسه زي ما هو');
+    }
+
+    /** «غيّر اللي هيحفظه» → the scope steps; saving then updates THIS goal (same row) instead of replacing it. */
+    public function changeScope(): void
+    {
+        $this->editing();
+        $this->mode = 'new';
+        $this->step = 1;
+        $this->confirmReplace = true;
+    }
+
     public function save(GoalService $gs, PlanService $ps): void
     {
         $c = $this->child();
         $u = auth()->user();
         abort_unless($u->can('setGoal', $c), 403);
+        if ($this->editId && ($g = Goal::where('child_id', $c->id)->whereKey($this->editId)->whereIn('status', ['active', 'paused'])->first())) {
+            $d = $this->draft();
+            $this->applyEdit($g, ['title' => $d->title, 'target_type' => $d->target_type, 'target' => $d->target, 'due_date' => $d->due_date->toDateString(),
+                'days_per_week' => $d->days_per_week], 'scope');
+            $this->open = false;
+            $this->dispatch('goal-saved');
+            $this->dispatch('toast', msg: 'اتعدّل الهدف ✓');
+
+            return;
+        }
         $existing = Goal::where('child_id', $c->id)->where('status', 'active')->first();
         if ($existing && ! $this->confirmReplace) {
             $this->confirmReplace = true;
@@ -172,6 +281,8 @@ class GoalWizard extends Component
             'c' => $this->childId ? Child::find($this->childId) : null, 'summary' => $summary,
             'surahs' => collect($q->surahs())->map(fn ($s) => $s['name_ar'])->all(),
             'existing' => $this->childId ? Goal::where('child_id', $this->childId)->where('status', 'active')->first() : null,
+            'current' => $cur = ($this->editId ? Goal::find($this->editId) : null),
+            'goalSurahs' => $cur ? collect(array_keys($gs->targetAyat($cur)))->take(30)->mapWithKeys(fn ($n) => [$n => $q->name($n)])->all() : [],
         ]);
     }
 }

@@ -1,4 +1,4 @@
-<div class="space-y-3" x-data="{ sheet: false }">
+<div class="space-y-3" x-data="{ sheet: location.hash === '#split' }">
     <div class="flex justify-between items-center">
         <h1 class="m-0 text-xl font-bold">خريطة السور</h1>
         <x-help screen="map" />
