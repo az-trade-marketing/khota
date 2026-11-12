@@ -30,7 +30,7 @@ const search = p.locator('input[x-ref=sq]');
 if (await search.isVisible()) { await search.fill('الملك'); await sleep(300); await p.locator('[aria-label="انتقل في المصحف"] button:has-text("الملك")').first().click().catch(() => {}); await sleep(1200); }
 check('surah search «الملك» → page 562', (await p.locator('[data-page]').first().getAttribute('data-page')) === '562');
 const before = await p.locator('[data-page]').first().getAttribute('data-page');
-await p.click('button[x-on\\:click="manual(() => $wire.flip(1))"]').catch((e) => console.log(String(e).slice(0, 120))); await sleep(1500);
+await p.click('button:has-text("الصفحة الجاية")').catch((e) => console.log(String(e).slice(0, 120))); await sleep(1500);
 check('flip to next page', +(await p.locator('[data-page]').first().getAttribute('data-page')) === +before + 1);
 // playback + highlight + follow, «كرّر واحفظ», speed
 await p.goto(`${BASE}/mushaf/surah/114`, { waitUntil: 'networkidle' });

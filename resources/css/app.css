@@ -178,3 +178,11 @@ body.khota-immersive [data-khota-dock] { bottom: 0 !important; }
 .khota-ring { display: inline-flex; align-items: center; justify-content: center; width: 2em; height: 2em; margin: 0 .25em; vertical-align: middle; border-radius: 9999px;
   font-family: 'Cairo', sans-serif; font-size: .62em; font-weight: 700; line-height: 1; color: rgb(var(--c-gold-ink));
   background: radial-gradient(closest-side, rgb(var(--c-page)) 72%, transparent 74% 100%), conic-gradient(rgb(var(--c-gold)) calc(var(--p, 1) * 360deg), rgb(var(--c-line)) 0); }
+
+/* UPDATE-05 W4: light page-flip when the page changes (off in «وضع خفيف» and for reduced motion) */
+@keyframes khota-flip { from { opacity: .35; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+.khota-flip-in { animation: khota-flip .22s ease-out; }
+:root[data-lite='1'] .khota-flip-in { animation: none; }
+@media (prefers-reduced-motion: reduce) { .khota-flip-in { animation: none; } }
+.khota-flow { text-justify: inter-word; }
+.khota-flow .khota-band, .khota-flow .text-center { text-align-last: center; } /* the surah band and basmala stay centred */

@@ -9,6 +9,19 @@
         wide: false, singleFs: 0, ro: null, fsOpen: false, navOpen: false, navTab: 'surah', immersive: false,
         // UPDATE-04 W1: S (0) = the page fits the screen; M/L/XL (1–3) = bigger text in «قراءة متصلة» (the card grows, never overflows)
         sizes: ['ص', 'م', 'ك', 'ك+'],
+        // UPDATE-05 W4: ONE page per screen always; «قراءة متصلة» (pages one after another) is a separate option, OFF by default
+        flowOpt: (() => { try { return localStorage.getItem('khota-flowopt') === '1' } catch (e) { return false } })(),
+        toggleFlowOpt() { this.flowOpt = !this.flowOpt; try { localStorage.setItem('khota-flowopt', this.flowOpt ? '1' : '0') } catch (e) {} $wire.setFlow(this.flowOpt); this.$nextTick(() => this.fit()) },
+        /** justified on BOTH edges; the last line too when it is well filled and the page does not end a surah */
+        justifyLast() {
+            document.querySelectorAll('.khota-flow').forEach((el) => {
+                el.style.textAlignLast = 'auto';
+                if (el.dataset.end === '1') return;
+                const ks = el.querySelectorAll('[data-k]'); const last = ks[ks.length - 1]; if (!last) return;
+                const rs = last.getClientRects(); const lr = rs[rs.length - 1]; const cr = el.getBoundingClientRect();
+                if (lr && cr.width && (cr.right - lr.left) / cr.width > 0.6) el.style.textAlignLast = 'justify';
+            });
+        },
         toggleImmersive(e) { if (e.target.closest('[data-k], button, a, input, select')) return; this.immersive = !this.immersive; document.body.classList.toggle('khota-immersive', this.immersive) },
         // UPDATE-03 W2: the spread depends on the READING AREA's own width (ResizeObserver, Chrome 64+), never the viewport
         watchArea() {
@@ -40,18 +53,18 @@
             if (this.zoom > 0 || $wire.spread) { // bigger text / spread: the card grows with the text — never overflow, never inner scroll
                 const base = this.singleFs || +(localStorage.getItem('khota-mfs') || 24);
                 el.style.fontSize = (base + (this.zoom > 0 ? 4 + this.zoom * 4 : 0)) + 'px';
+                this.$nextTick(() => this.justifyLast());
                 return;
             }
-            const avail = Math.max(320, window.innerHeight - el.getBoundingClientRect().top - (window.innerWidth >= 600 ? 100 : 132));
+            const avail = Math.max(320, window.innerHeight - el.getBoundingClientRect().top - (window.innerWidth >= 600 ? 124 : 132));
             let fs = 30; el.style.fontSize = fs + 'px';
             while (fs > 15 && el.scrollHeight > avail) { fs--; el.style.fontSize = fs + 'px' }
             this.singleFs = fs; try { localStorage.setItem('khota-mfs', fs) } catch (e) {}
+            this.justifyLast();
         },
         setZoom(d, abs) {
             const z = Math.max(0, Math.min(3, abs === undefined ? this.zoom + d : abs));
             const was = this.zoom; this.zoom = z; localStorage.setItem('khota-mz', z);
-            if ((z > 0) !== $wire.flow) $wire.setFlow(z > 0);
-            if (z > 0 && was === 0) { try { if (!localStorage.getItem('khota-flow-hint')) { localStorage.setItem('khota-flow-hint', '1'); window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'الخط كبير — القراءة بقت متصلة، والصفحات بخط رفيع بينها' } })) } } catch (x) {} }
             this.$nextTick(() => this.fit())
         },
         follow(k) {
@@ -60,7 +73,7 @@
         },
         back() { $store.player.follow = true; this.follow($store.player.current()); const el = document.querySelector('.khota-playing'); if (el) el.scrollIntoView({ block: 'center' }) },
      }"
-     x-init="if (zoom > 3) zoom = 3; if ((zoom > 0) !== $wire.flow) $wire.setFlow(zoom > 0); $nextTick(() => { watchArea(); fit(); restoreLast() })"
+     x-init="if (zoom > 3) zoom = 3; if (flowOpt !== $wire.flow) $wire.setFlow(flowOpt); $nextTick(() => { watchArea(); fit(); restoreLast() })"
      @if ($public) x-effect="saveLast($wire.page)" @endif
      x-on:resize.window.debounce.200ms="fit()"
      x-on:khota-ayah.window="follow($event.detail.k)"
@@ -83,7 +96,11 @@
                     <input type="range" min="0" max="3" step="1" :value="zoom" x-on:input="setZoom(0, +$event.target.value)" class="flex-1 mx-2" aria-label="حجم الخط">
                     <button type="button" class="w-10 h-10 rounded-full border border-pill-line font-bold" x-on:click="setZoom(1)" aria-label="أكبر">+</button>
                 </div>
-                <div class="text-[12px] text-muted mt-1" x-text="zoom === 0 ? 'الصفحة كاملة على الشاشة' : 'قراءة متصلة بخط أكبر'"></div>
+                <div class="text-[12px] text-muted mt-1" x-text="zoom === 0 ? 'الصفحة كاملة على الشاشة' : 'خط أكبر — الصفحة نفسها بتنزل لتحت'"></div>
+                <label class="flex items-center justify-between mt-3 pt-2 border-t border-line min-h-[44px] cursor-pointer">
+                    <span class="text-[13px] font-bold">قراءة متصلة<span class="block text-[11px] font-normal text-muted">الصفحات ورا بعض لتحت</span></span>
+                    <button type="button" role="switch" :aria-checked="flowOpt ? 'true' : 'false'" x-on:click="toggleFlowOpt()" class="min-h-[36px] px-3 rounded-full text-[12px] font-bold border-[1.5px]" :class="flowOpt ? 'bg-deep border-deep text-on-deep' : 'border-pill-line'" x-text="flowOpt ? 'شغالة' : 'مقفولة'"></button>
+                </label>
             </div>
         </div>
         @if ($child)
@@ -132,10 +149,13 @@
     </div>
 
     {{-- Pages (RTL: the odd page on the right in a spread). Swipe: finger left→right = next page. --}}
-    <div class="flex items-stretch" wire:key="pages-{{ $first }}-{{ count($pages) }}"
+    <div class="flex items-stretch relative khota-flip-in sm:px-9" wire:key="pages-{{ $first }}-{{ count($pages) }}"
          x-init="$nextTick(() => { fit(); if ($store.player && $store.player.on) $store.player.remark() })"
          x-on:touchstart.passive="x0 = $event.touches[0].clientX; y0 = $event.touches[0].clientY"
          x-on:touchend="const dx = $event.changedTouches[0].clientX - x0, dy = $event.changedTouches[0].clientY - y0; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) manual(() => $wire.flip(dx > 0 ? 1 : -1))">
+        {{-- UPDATE-05 W4: small ‹ › on tablet / desktop (phones swipe: finger left→right = next page) --}}
+        <button type="button" class="hidden sm:flex absolute top-1/2 -translate-y-1/2 right-0 z-10 w-8 h-16 items-center justify-center rounded-[12px] bg-surface border border-line text-muted text-xl shadow-sm disabled:opacity-30" x-on:click="manual(() => $wire.flip(-1))" @disabled($first <= 1) aria-label="الصفحة اللي فاتت">›</button>
+        <button type="button" class="hidden sm:flex absolute top-1/2 -translate-y-1/2 left-0 z-10 w-8 h-16 items-center justify-center rounded-[12px] bg-surface border border-line text-muted text-xl shadow-sm disabled:opacity-30" x-on:click="manual(() => $wire.flip(1))" @disabled($first >= 604) aria-label="الصفحة الجاية">‹</button>
         <div x-ref="pages" class="flex-1 flex {{ $flow ? 'flex-col' : 'items-stretch' }}" style="font-size: 26px" x-on:click="toggleImmersive($event)" wire:loading.class="opacity-60" wire:target="flip,goPage,goSurah,goJuz,goHizb,goAyah">
         @foreach ($pages as $pi => $pg)
             @php($qf = config('quran-fonts'))
@@ -156,7 +176,8 @@
                     <span class="flex items-center" aria-label="الجزء {{ $pg['juz'] }}"><span class="kfg-alt ml-1">الجزء</span><span class="kfg-inline font-qs ml-1" style="font-size: 1.7em">{{ mb_chr($qf['symbols']['juz']) }}</span>{{ ar($pg['juz']) }}</span>
                 </div>
                 {{-- UPDATE-04-ADD1: ONE natural inline flow (Tanzil-like): justify at the fitted size, right-aligned when bigger (no huge gaps) --}}
-                <div class="font-quran leading-[2.25] {{ $flow ? 'text-right' : 'text-justify' }} text-quran khota-flow"
+                @php($lastA = end($pg['ayat']))
+                <div class="font-quran leading-[2.25] text-justify text-quran khota-flow" data-end="{{ $lastA && $lastA['a'] === $quran->ayatCount($lastA['s']) ? 1 : 0 }}"
                      x-on:click="const el = $event.target.closest('[data-k]'); if (el) { sel = el.dataset.k; $wire.openAyah(el.dataset.k); }">
                     @foreach ($pg['ayat'] as $a)
                         @if ($a['a'] === 1)
