@@ -1,5 +1,11 @@
 # RESUME
 
+**DO THIS NOW:** execute docs/inbox/UPDATE-06.md items W0→W7 in order (Nasser words: docs/inbox/update-06-ref/). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W7 is done: HANDOVER-UPDATE-06.md, VERSION 1.6.0, tag, rewrite this file, recreate ALL_DONE.flag.
+
+---
+
+# RESUME
+
 **ACTIVE INSTRUCTION:** TERMINAL — v1.5.1 released (UPDATE-05 W0–W7 + ADD1 done), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Staging only; production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched.
 
 ## 2026-11-12 — UPDATE-05-ADD1 DONE (v1.5.1): free listening (top ▶, idle bar, ayah sheet, surah/juz ▶ chain) + /quran-search (ayah_search index, SearchIndex::ensure) + ayah-sheet root-balance fix. Proof scripts/e2e-listen-search.mjs 8/8.
