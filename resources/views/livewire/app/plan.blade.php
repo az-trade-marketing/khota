@@ -18,7 +18,10 @@
     $taskUrl = fn ($b, $it) => route('app.tasmee', [$child, 'surah' => $it['surah'], 'from' => $it['from'], 'to' => $it['to'], 'kind' => $b[2]]);
     $pct = $tot ? $doneN / $tot : 0;
 @endphp
-<div class="lg:grid lg:grid-cols-[1.25fr_1fr] lg:gap-6 lg:items-start">
+@php($pmCfg = ['child' => $child->id, 'day' => today()->toDateString(), 'kinds' => $applicable->pluck(2)->values(), 'done' => (object) $doneKinds,
+    'mins' => $applicable->mapWithKeys(fn ($b) => [$b[2] => collect($itemsOf($b[0]))->sum(fn ($it) => max(2, (int) round(($it['to'] - $it['from'] + 1) * $b[3])))])])
+{{-- UPDATE-06 W3: plan steps are marked LOCALLY (instant, offline) and uploaded by the outbox --}}
+<div class="lg:grid lg:grid-cols-[1.25fr_1fr] lg:gap-6 lg:items-start" x-data="khotaPlanMarks(@js($pmCfg))" wire:ignore.self>
 <div class="space-y-3.5">
     <div class="flex items-center justify-between"><h1 class="m-0 text-[20px] font-bold">الرئيسية
         @if ($youTeach)<span class="text-[13px] font-bold rounded-full px-3 py-1 bg-mint text-accent align-middle mr-2">أنت المحفظ</span>@endif</h1><x-help screen="plan" /></div>
@@ -28,8 +31,7 @@
             <div class="text-[15px] text-head-sub">خطة {{ $first }} النهارده · {{ \App\Support\Ar::date(now(), true) }}</div>
             <div class="text-[22px] font-bold leading-snug mt-1">
                 @if (! $tot) مفيش خطة النهارده — حدد هدف
-                @elseif ($next) فاضل {{ ar($tot - $doneN) }} {{ $tot - $doneN === 1 ? 'حاجة' : ($tot - $doneN === 2 ? 'حاجتين' : 'حاجات') }}، حوالي {{ ar($mins) }} دقيقة
-                @else خلصت خطة النهارده ✓ @endif
+                @else <span x-text="left().length ? 'فاضل ' + window.khotaDigits(left().length) + ' ' + (left().length === 1 ? 'حاجة' : (left().length === 2 ? 'حاجتين' : 'حاجات')) + '، حوالي ' + window.khotaDigits(mins()) + ' دقيقة' : 'خلصت خطة النهارده ✓'">{{ $next ? 'فاضل '.ar($tot - $doneN).' حاجات' : 'خلصت خطة النهارده ✓' }}</span> @endif
             </div>
             @if ($next && $canTeach)
                 @php($ni = $itemsOf($next[0])[0])
@@ -38,10 +40,10 @@
                 @can('setGoal', $child)<button type="button" x-on:click="Livewire.dispatch('open-goal', { child: {{ $child->id }} })" class="mt-4 w-full min-h-[60px] rounded-[18px] bg-gold text-on-gold text-[19px] font-bold">حدد هدف</button>@endcan
             @endif
         </div>
-        <div class="relative w-[120px] h-[120px] flex-shrink-0" role="img" aria-label="خلصت {{ $doneN }} من {{ $tot }}">
+        <div class="relative w-[120px] h-[120px] flex-shrink-0" role="img" aria-label="خلصت {{ $doneN }} من {{ $tot }}" :aria-label="'خلصت ' + doneN() + ' من ' + cfg.kinds.length">
             <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="14"/>
-                <circle cx="60" cy="60" r="50" fill="none" stroke="#E3A53A" stroke-width="14" stroke-linecap="round" stroke-dasharray="{{ round(314.16 * $pct, 1) }} 314.16"/></svg>
-            <span class="absolute inset-0 flex items-center justify-center text-[30px] font-bold" dir="ltr">{{ ar($doneN) }} / {{ ar($tot) }}</span>
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#E3A53A" stroke-width="14" stroke-linecap="round" stroke-dasharray="{{ round(314.16 * $pct, 1) }} 314.16" :stroke-dasharray="(cfg.kinds.length ? Math.round(3141.6 * doneN() / cfg.kinds.length) / 10 : 0) + ' 314.16'"/></svg>
+            <span class="absolute inset-0 flex items-center justify-center text-[30px] font-bold" dir="ltr" x-text="window.khotaDigits(doneN()) + ' / ' + window.khotaDigits(cfg.kinds.length)">{{ ar($doneN) }} / {{ ar($tot) }}</span>
         </div>
     </div>
 
@@ -54,24 +56,26 @@
         @php($it = $items[0])
         @php($sub = collect($items)->map(fn ($x) => $x['name'].' '.ar($x['from']).($x['to'] !== $x['from'] ? ' – '.ar($x['to']) : ''))->implode(' + '))
         @php($m = collect($items)->sum(fn ($x) => max(2, (int) round(($x['to'] - $x['from'] + 1) * $mpa))))
-        <div class="rounded-[24px] p-4 sm:p-5 {{ $isDone ? 'bg-surface opacity-70' : 'bg-surface' }} {{ $isNext ? 'border-2 border-gold' : 'border border-line' }}">
+        <div class="rounded-[24px] p-4 sm:p-5 bg-surface {{ $isNext ? 'border-2 border-gold' : 'border border-line' }}" :class="isDone('{{ $kind }}') ? 'opacity-70' : ''">
             <div class="flex items-center">
                 <span class="w-14 h-14 rounded-[18px] flex items-center justify-center flex-shrink-0 ml-4 {{ $isDone ? 'bg-mint text-accent' : $tile }}"><x-icon :d="$isDone ? 'M5 12l5 5L20 7' : $icon" class="w-[30px] h-[30px]" /></span>
                 <div class="flex-1 min-w-0">
                     <div class="text-[19px] font-bold">{{ $label }}</div>
-                    <div class="text-[15px] text-muted truncate">{{ $sub }} · {{ $isDone ? 'خلص ✓' : 'حوالي '.ar($m).' دقايق' }}</div>
+                    <div class="text-[15px] text-muted truncate">{{ $sub }} · <span x-text="isDone('{{ $kind }}') ? 'خلص ✓' : @js('حوالي '.ar($m).' دقايق')">{{ $isDone ? 'خلص ✓' : 'حوالي '.ar($m).' دقايق' }}</span></div>
                 </div>
                 @if (! $isNext && ! $isDone && $canTeach)<a href="{{ $taskUrl([$k, $label, $kind], $it) }}" class="w-12 h-12 flex items-center justify-center text-muted" aria-label="{{ $label }}"><x-icon d="M15 6l-6 6 6 6" class="w-7 h-7" /></a>@endif
             </div>
             {{-- UPDATE-05 W1: done ONLY by the user — the mark (who / when / how) shows on the card --}}
             @php($mk = $marks[$kind]['mark'] ?? null)
-            @if ($isDone && $mk)
-                <div class="mt-2 flex items-center text-[13px] text-muted">
-                    <span class="flex-1">{{ $mk->how === 'tasmee' ? 'اتعلّمت بالتسميع' : 'علّمها' }} {{ $mk->marked_by ? (\App\Models\User::withoutGlobalScopes()->find($mk->marked_by)?->name ? explode(' ', \App\Models\User::withoutGlobalScopes()->find($mk->marked_by)->name)[0] : '') : $first }} {{ \App\Support\Ar::digits(\Illuminate\Support\Carbon::parse($mk->created_at)->timezone('Africa/Cairo')->format('g:i')) }} {{ \Illuminate\Support\Carbon::parse($mk->created_at)->timezone('Africa/Cairo')->format('A') === 'AM' ? 'ص' : 'م' }}</span>
-                    @if ($canMark)<button type="button" class="min-h-[44px] px-3 underline" wire:click="undoDone('{{ $kind }}')">رجّع</button>@endif
+            @if ($canMark)
+                <div x-show="isDone('{{ $kind }}')" @if (! $isDone) x-cloak @endif class="mt-2 flex items-center text-[13px] text-muted">
+                    <span class="flex-1" x-show="!local['{{ $kind }}']">@if ($mk){{ $mk->how === 'tasmee' ? 'اتعلّمت بالتسميع' : 'علّمها' }} {{ $mk->marked_by ? (\App\Models\User::withoutGlobalScopes()->find($mk->marked_by)?->name ? explode(' ', \App\Models\User::withoutGlobalScopes()->find($mk->marked_by)->name)[0] : '') : $first }} {{ \App\Support\Ar::digits(\Illuminate\Support\Carbon::parse($mk->created_at)->timezone('Africa/Cairo')->format('g:i')) }} {{ \Illuminate\Support\Carbon::parse($mk->created_at)->timezone('Africa/Cairo')->format('A') === 'AM' ? 'ص' : 'م' }}@else اتعلّمت ✓@endif</span>
+                    <span class="flex-1" x-show="local['{{ $kind }}']" x-cloak>علّمتها دلوقتي ✓</span>
+                    <button type="button" class="min-h-[44px] px-3 underline" x-on:click="unmark('{{ $kind }}')">رجّع</button>
                 </div>
-            @elseif (! $isDone && $canMark)
-                <button type="button" class="mt-3 w-full min-h-[52px] rounded-[16px] border-2 border-green text-green text-[17px] font-bold" wire:click="markDone('{{ $kind }}')">علّمت إنها خلصت ✓</button>
+                <button type="button" x-show="!isDone('{{ $kind }}')" @if ($isDone) x-cloak @endif class="mt-3 w-full min-h-[52px] rounded-[16px] border-2 border-green text-green text-[17px] font-bold" x-on:click="mark('{{ $kind }}')">علّمت إنها خلصت ✓</button>
+            @elseif ($isDone && $mk)
+                <div class="mt-2 text-[13px] text-muted">{{ $mk->how === 'tasmee' ? 'اتعلّمت بالتسميع' : 'اتعلّمت ✓' }}</div>
             @endif
             @if ($isNext)
                 <div class="grid grid-cols-2 gap-3 mt-4">

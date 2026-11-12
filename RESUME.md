@@ -2,7 +2,7 @@
 
 **DO THIS NOW:** execute docs/inbox/UPDATE-06.md items W0→W7 in order (Nasser words: docs/inbox/update-06-ref/). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W7 is done: HANDOVER-UPDATE-06.md, VERSION 1.6.0, tag, rewrite this file, recreate ALL_DONE.flag.
 
-## 2026-11-12 — UPDATE-06 progress: W0 ✓ (baseline.md: fonts since v1.3.0 + Mushaf CPU + round-trips) · W1 ✓ (gate scripts/perf-gate-w1.mjs; Quran pack; Mushaf 1.58 MB→219 KB; open: mark-step + flip → W3/W4) · W2 ✓ (SW 2.5 s timeout + cache, update banner, warm daily screens, airplane 8/8) · NEXT: W3 local data + outbox
+## 2026-11-12 — UPDATE-06 progress: W0 ✓ (baseline.md: fonts since v1.3.0 + Mushaf CPU + round-trips) · W1 ✓ (gate scripts/perf-gate-w1.mjs; Quran pack; Mushaf 1.58 MB→219 KB; open: mark-step + flip → W3/W4) · W2 ✓ (SW 2.5 s timeout + cache, update banner, warm daily screens, airplane 8/8) · W3 ✓ (outbox + /sync + offline voice + chip; e2e-offline-sync 11/11) · NEXT: W4 lighten hot screens (client-side Mushaf flip)
 
 ---
 

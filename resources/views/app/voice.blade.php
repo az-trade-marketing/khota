@@ -1,7 +1,4 @@
 @extends('layouts.app')
-@push('head')
-    @vite(['resources/js/voice.js'])
-@endpush
 @section('content')
 {{-- UPDATE-04 W7 review screen: play the recording, words coloured on the text (tap = jump to that moment), toggle any
      verdict, add tajweed errors, set the final score freely — audited; the memory model is replayed from the correction. --}}

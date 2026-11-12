@@ -3,6 +3,7 @@ import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.e
 import { normalizeAr, arDigits, toWestern } from './ar';
 import './offline-queue';
 import './player';
+import './voice'; // UPDATE-06 W3: recordings saved offline upload from ANY screen (≈ 2.6 KB gzip)
 
 // helpers used by inline Alpine expressions (must exist before Alpine starts)
 window.khotaNorm = normalizeAr;
@@ -35,6 +36,26 @@ window.addEventListener('beforeinstallprompt', (e) => {
     document.querySelectorAll('[data-install]').forEach((b) => { b.hidden = false; });
 });
 window.khotaDoInstall = () => { if (window.khotaInstall) { window.khotaInstall.prompt(); window.khotaInstall = null; } };
+
+// UPDATE-06 W3 — plan steps marked LOCALLY first (instant, works offline), uploaded by the outbox
+window.khotaPlanMarks = (cfg) => ({
+    cfg, done: Object.assign({}, cfg.done), local: {},
+    async init() {
+        try {
+            for (const it of await window.khotaOutbox.all()) {
+                if (it.url !== '/sync' || !it.body || it.body.child !== cfg.child || it.body.day !== cfg.day) continue;
+                if (it.type === 'mark') { this.done[it.body.kind] = true; this.local[it.body.kind] = 'pending'; }
+                if (it.type === 'unmark') { this.done[it.body.kind] = false; this.local[it.body.kind] = null; }
+            }
+        } catch (e) { /* no idb */ }
+    },
+    isDone(k) { return !!this.done[k]; },
+    doneN() { return this.cfg.kinds.filter((k) => this.done[k]).length; },
+    left() { return this.cfg.kinds.filter((k) => !this.done[k]); },
+    mins() { return this.left().reduce((a, k) => a + (this.cfg.mins[k] || 0), 0); },
+    mark(k) { this.done[k] = true; this.local[k] = 'now'; window.khotaOutbox.queue('mark', { child: this.cfg.child, day: this.cfg.day, kind: k }); },
+    unmark(k) { this.done[k] = false; this.local[k] = null; window.khotaOutbox.queue('unmark', { child: this.cfg.child, day: this.cfg.day, kind: k }); },
+});
 
 Livewire.start();
 
@@ -193,3 +214,4 @@ Livewire.hook('request', ({ fail }) => {
         if (!navigator.onLine || status === 503) { preventDefault(); window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'محتاج نت — جرّب تاني لما النت يرجع' } })); }
     });
 });
+

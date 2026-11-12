@@ -85,6 +85,7 @@
                 <div class="text-[24px] font-bold leading-tight truncate">{{ $u?->name ?? \App\Services\Brand::name() }}</div>
             </div>
             <div class="flex items-center flex-shrink-0">
+                <x-sync-chip class="ml-2" />
                 <a href="{{ route('notifications') }}" class="relative w-12 h-12 rounded-[16px] bg-surface border border-line flex items-center justify-center" aria-label="التنبيهات{{ $unreadN ? ' ('.$unreadN.' جديدة)' : '' }}">
                     <x-icon d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" class="w-[26px] h-[26px]" />
                     @if ($unreadN)<span class="absolute -top-1 -left-1 min-w-[22px] h-[22px] px-1 rounded-full bg-red text-white text-xs font-bold flex items-center justify-center">{{ ar($unreadN) }}</span>@endif
@@ -133,6 +134,7 @@
 </div>
     @if ($navItems)
         {{-- UPDATE-05 W6: one player across screens (wire:navigate on the nav keeps it playing) --}}
+        @if (! empty($compact))<x-sync-chip :floating="true" />@endif
         @persist('player')
             <x-player />
         @endpersist

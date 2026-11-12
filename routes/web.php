@@ -63,6 +63,7 @@ Route::middleware('throttle:public-mushaf')->group(function () {
 });
 // UPDATE-03 W1: one continuous track per playback session (background / locked-screen safe)
 Route::post('/audio-range', [AudioController::class, 'range'])->middleware('throttle:30,1')->name('audio.range');
+Route::post('/sync', [\App\Http\Controllers\SyncController::class, 'push'])->middleware('throttle:120,1')->name('sync.push'); // UPDATE-06 W3 outbox (members + kid sessions)
 Route::get('/quran-pack/manifest.json', [\App\Http\Controllers\QuranPackController::class, 'manifest'])->name('quran.pack'); // UPDATE-06 W1
 Route::get('/quran-pack/{v}/text.json', [\App\Http\Controllers\QuranPackController::class, 'text'])->where('v', 'q[0-9]+')->name('quran.pack.text');
 Route::get('/quran-search', \App\Http\Controllers\QuranSearchController::class)->middleware('throttle:60,1')->name('quran.search'); // UPDATE-05-ADD1 (guests too)

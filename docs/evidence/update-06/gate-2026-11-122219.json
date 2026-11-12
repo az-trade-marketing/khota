@@ -1,0 +1,228 @@
+{
+ "base": "https://test.khota.app",
+ "rows": [
+  {
+   "name": "first visit «home/plan» total (excl. Quran pack)",
+   "val": 155.3,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «home/plan» JS",
+   "val": 73.3,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «home/plan» CSS",
+   "val": 7.4,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «surah map» total (excl. Quran pack)",
+   "val": 156.8,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «surah map» JS",
+   "val": 73.3,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «surah map» CSS",
+   "val": 7.5,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «mushaf» total (excl. Quran pack)",
+   "val": 163.6,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «mushaf» JS",
+   "val": 73.3,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «mushaf» CSS",
+   "val": 7.4,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmee» total (excl. Quran pack)",
+   "val": 160.4,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmee» JS",
+   "val": 75.8,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmee» CSS",
+   "val": 7.4,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmeeat» total (excl. Quran pack)",
+   "val": 152.2,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmeeat» JS",
+   "val": 73.3,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmeeat» CSS",
+   "val": 7.4,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "render-blocking @font-face rules",
+   "val": 0,
+   "max": 0,
+   "unit": "rules",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «home/plan» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «home/plan» data",
+   "val": 17.8,
+   "max": 25,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «surah map» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «surah map» data",
+   "val": 19.3,
+   "max": 25,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «mushaf» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «mushaf» data",
+   "val": 26.1,
+   "max": 25,
+   "unit": "KB",
+   "ok": false
+  },
+  {
+   "name": "repeat visit «tasmee» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «tasmee» data",
+   "val": 20.5,
+   "max": 25,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «tasmeeat» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «tasmeeat» data",
+   "val": 14.6,
+   "max": 25,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "requests during 20 s idle on home (polling)",
+   "val": 0,
+   "max": 0,
+   "unit": "req",
+   "ok": true
+  },
+  {
+   "name": "mark a plan step → UI updated (ms, server 2 s away)",
+   "val": 166,
+   "max": 100,
+   "unit": "ms",
+   "ok": false
+  },
+  {
+   "name": "Mushaf page DOM nodes",
+   "val": 1237,
+   "max": 1500,
+   "unit": "nodes",
+   "ok": true
+  },
+  {
+   "name": "Mushaf flip (ms)",
+   "val": 696,
+   "max": 100,
+   "unit": "ms",
+   "ok": false
+  },
+  {
+   "name": "Mushaf flip network requests",
+   "val": 1,
+   "max": 0,
+   "unit": "req",
+   "ok": false
+  }
+ ],
+ "fails": [
+  "repeat visit «mushaf» data",
+  "mark a plan step → UI updated (ms, server 2 s away)",
+  "Mushaf flip (ms)",
+  "Mushaf flip network requests"
+ ]
+}

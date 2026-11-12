@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Child;
+use App\Policies\ChildPolicy;
+use App\Services\Deeds\DeedService;
+use App\Services\Plan\PlanMarks;
+use App\Services\Plan\PlanService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * UPDATE-06 W3 — the OUTBOX endpoint: a batch of offline writes (plan marks, worship log), each processed ONCE by uuid
+ * (sync_events) — replays return the stored result. Append-only events → no conflicts. The client never waits for this.
+ */
+class SyncController extends Controller
+{
+    public const TYPES = ['mark', 'unmark', 'deed'];
+
+    public function push(Request $r)
+    {
+        $d = $r->validate(['device' => 'nullable|string|max:40', 'items' => 'required|array|max:100', 'items.*.uuid' => 'required|uuid',
+            'items.*.type' => 'required|in:'.implode(',', self::TYPES), 'items.*.body' => 'required|array', 'items.*.at' => 'nullable|date']);
+        $out = [];
+        foreach ($d['items'] as $it) {
+            $done = DB::table('sync_events')->where('uuid', $it['uuid'])->first();
+            if ($done) {
+                $out[] = ['uuid' => $it['uuid'], 'status' => $done->status, 'message' => $done->message];
+
+                continue;
+            }
+            [$status, $msg, $childId] = $this->apply($r, $it['type'], $it['body'], isset($it['at']) ? Carbon::parse($it['at']) : now());
+            DB::table('sync_events')->insertOrIgnore(['uuid' => $it['uuid'], 'user_id' => $r->user()?->id, 'child_id' => $childId, 'type' => $it['type'],
+                'device' => $d['device'] ?? null, 'status' => $status, 'message' => $msg, 'client_at' => $it['at'] ?? null, 'created_at' => now(), 'updated_at' => now()]);
+            $out[] = ['uuid' => $it['uuid'], 'status' => $status, 'message' => $msg];
+        }
+
+        return response()->json(['items' => $out, 'token' => now()->timestamp]);
+    }
+
+    /** @return array{0:string,1:?string,2:?int} */
+    private function apply(Request $r, string $type, array $b, Carbon $at): array
+    {
+        $u = $r->user();
+        $kidId = (int) $r->session()->get('kid_child_id');
+        $c = Child::withoutGlobalScopes()->find((int) ($b['child'] ?? 0));
+        if (! $c) {
+            return ['rejected', 'learner not found', null];
+        }
+        $asKid = ! $u && $kidId === $c->id;
+        $day = Carbon::parse($b['day'] ?? $at->toDateString())->startOfDay();
+        if ($day->gt(today()) || $day->lt(today()->subDays(7))) {
+            return ['rejected', 'day out of range', $c->id];
+        }
+        try {
+            return \App\Support\GroupContext::run(GroupContextFor::child($u, $c), function () use ($type, $b, $u, $c, $asKid, $day) {
+                if ($type === 'mark' || $type === 'unmark') {
+                    $may = $asKid || ($u && ((int) $c->self_user_id === (int) $u->id || $u->can('teach', $c) || ChildPolicy::guardianLink($u, $c) !== null));
+                    if (! $may || ! in_array($b['kind'] ?? '', PlanMarks::KINDS, true)) {
+                        return ['rejected', 'not allowed', $c->id];
+                    }
+                    if ($type === 'unmark') {
+                        PlanMarks::undo($c, $b['kind'], $u, $day);
+
+                        return ['ok', null, $c->id];
+                    }
+                    $plan = $day->isToday() ? app(PlanService::class)->today($c) : null;
+                    $items = $plan ? (PlanMarks::items($plan)[$b['kind']] ?? []) : array_map(fn ($k) => self::itemFromKey($k), (array) ($b['items'] ?? []));
+                    $role = $asKid ? 'child' : ((int) $c->self_user_id === (int) $u->id ? 'self' : ($u->can('teach', $c) ? 'teacher' : 'parent'));
+                    PlanMarks::mark($c, $b['kind'], array_values(array_filter($items)), $u, 'button', null, $role, $day);
+
+                    return ['ok', null, $c->id];
+                }
+                // deed: the worship log (same rules as the checklist component)
+                $may = $asKid || ($u && ($u->can('recordDeeds', $c) || $u->isAdmin()));
+                if (! $may || ! in_array($b['status'] ?? '', ['done', 'late', 'missed', 'clear'], true)) {
+                    return ['rejected', 'not allowed', $c->id];
+                }
+                app(DeedService::class)->record($c, (int) $b['item'], $day, $b['status'], $asKid ? 'child' : ($u->can('recordDeeds', $c) ? 'parent' : 'admin'), $u);
+                if ($asKid) {
+                    app(\App\Services\Kid\Garden::class)->awardBadges($c); // same as the checklist did in kid mode
+                }
+
+                return ['ok', null, $c->id];
+            });
+        } catch (\Throwable $e) {
+            report($e);
+
+            return ['rejected', mb_substr($e->getMessage(), 0, 200), $c->id];
+        }
+    }
+
+    public static function itemFromKey(string $k): ?array
+    {
+        return preg_match('/^(\d+):(\d+)-(\d+)$/', $k, $m) ? ['surah' => (int) $m[1], 'from' => (int) $m[2], 'to' => (int) $m[3]] : null;
+    }
+}
+
+/** the group to act in for this learner: the active one if the learner is in it, else the learner's own (personal / first) group */
+final class GroupContextFor
+{
+    public static function child($u, Child $c): ?int
+    {
+        $of = \App\Support\GroupContext::groupsOfChild($c->id);
+        $cur = \App\Support\GroupContext::id();
+        if ($u && (int) $c->self_user_id === (int) $u->id && ($pg = \App\Services\Individual\IndividualAccount::personalGroupId($u))) {
+            return $pg;
+        }
+
+        return in_array($cur, $of, true) ? $cur : ($of[0] ?? $cur);
+    }
+}

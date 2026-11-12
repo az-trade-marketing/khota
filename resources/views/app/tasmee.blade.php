@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @push('head')
-    @vite(['resources/js/tasmee.js', 'resources/js/voice.js'])
+    @vite(['resources/js/tasmee.js'])
 @endpush
 @section('content')
 <script type="application/json" id="tasmee-cfg">@json($cfg)</script>
@@ -154,6 +154,7 @@
                             <div class="flex-1 h-3 bg-track rounded-full overflow-hidden mr-3" role="meter" aria-label="مستوى الصوت"><div class="h-3 bg-green rounded-full transition-all" :style="'width:' + Math.round(level * 100) + '%'"></div></div></div>
                         <button type="button" class="w-full min-h-[60px] rounded-btn bg-red text-white text-[18px] font-bold" x-on:click="stop()">⏹ خلصت</button>
                     </div>
+                    <div x-show="st === 'saved'" x-cloak class="bg-mint rounded-btn p-3 text-sm leading-6"><b>اتحفظ التسجيل على الموبايل ✓</b> — مفيش نت دلوقتي، وهيترفع لوحده أول ما النت يرجع، وبعدين يتصحح وتوصلك النتيجة.</div>
                     <div x-show="st === 'up'" x-cloak class="text-sm">بيترفع… <b x-text="ar(pct) + '٪'"></b></div>
                     <div x-show="st === 'wait'" x-cloak class="text-sm leading-6" x-data="{ t: 0 }" x-init="setInterval(() => t++, 1000)"><b>بيتحلل…</b> <span x-text="(t, left() > 0 ? 'حوالي ' + ar(left()) + ' ثانية' : 'خلاص قرّب')"></span><span x-show="ahead > 0" x-text="' · قبلك ' + ar(ahead)"></span>
                         <div class="h-2 bg-track rounded-full overflow-hidden mt-1"><div class="h-2 bg-green rounded-full transition-all" :style="(t, 'width:' + Math.min(95, Math.round((1 - left() / Math.max(1, eta)) * 100)) + '%')"></div></div>

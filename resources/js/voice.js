@@ -1,7 +1,7 @@
 // UPDATE-04 W7 «سمّع بصوتك» — record (opus/webm; mp4/aac on iOS) with a level meter, max 10 min, upload in 512 KB
 // chunks (resumable: the server answers with its size, we continue from there), then poll until the automatic
 // evaluation is ready → the review screen. The review screen (app/voice) is in the same module.
-import { post } from './offline-queue';
+import { post, voiceSave, voiceAll, voiceRemove, status } from './offline-queue';
 
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const ar = (n) => String(n).replace(/[0-9]/g, (d) => AR[d]);
@@ -15,6 +15,50 @@ function pickMime() {
     for (const t of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/aac', 'audio/ogg;codecs=opus']) if (MR.isTypeSupported(t)) return t;
     return '';
 }
+
+/** start → resumable 512 KB chunks → finish; throws {net:true} on network trouble */
+async function sendRecording(cfg, blob, onPct) {
+    let r0;
+    try { r0 = await post(cfg.startUrl, { items: cfg.items, mime: blob.type }); } catch (e) { e.net = true; throw e; }
+    const j0 = await r0.json(); if (!r0.ok) throw new Error(j0.message || (j0.errors && Object.values(j0.errors)[0][0]) || 'start');
+    const id = j0.id; let size = j0.size || 0; let tries = 0;
+    while (size < blob.size) {
+        const part = blob.slice(size, size + CHUNK);
+        try {
+            const r = await fetch(cfg.chunkUrl.replace('__ID__', id), { method: 'POST', credentials: 'same-origin', body: part,
+                headers: { 'Content-Type': 'application/octet-stream', 'X-Offset': String(size), 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' } });
+            const j = await r.json(); if (!r.ok) throw new Error(j.message || 'chunk');
+            size = j.size; tries = 0; if (onPct) onPct(Math.round(size / blob.size * 100));
+        } catch (e) {
+            if (++tries > 8) { e.net = true; throw e; }
+            await new Promise((res) => setTimeout(res, Math.min(15000, 1000 * 2 ** tries))); // weak network: back off and resume
+        }
+    }
+    const rf = await post(cfg.finishUrl.replace('__ID__', id), {});
+    const jf = await rf.json(); if (!rf.ok) throw new Error((jf.errors && Object.values(jf.errors)[0][0]) || jf.message || 'finish');
+    return { id, url: jf.url };
+}
+/** recordings kept on the phone → uploaded when there is internet (app start, «online», visible again) */
+let sendingSaved = false;
+async function sendSaved() {
+    if (sendingSaved || !navigator.onLine) return;
+    sendingSaved = true;
+    try {
+        for (const rec of await voiceAll()) {
+            if (window.khotaVoiceWifiOnly && window.khotaVoiceWifiOnly()) break; // W5 «Wi-Fi only» option
+            try {
+                await sendRecording(rec.cfg, rec.blob);
+                await voiceRemove(rec.id);
+                window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'اترفع تسجيل التسميع اللي كان مستني النت — بيتحلل دلوقتي ✓' } }));
+            } catch (e) { if (e.net || !navigator.onLine) break; await voiceRemove(rec.id); } // a rejected one (e.g. no consent) is dropped
+        }
+    } catch (e) { /* no idb */ }
+    sendingSaved = false; status();
+}
+window.khotaVoiceSendSaved = sendSaved;
+window.addEventListener('online', sendSaved);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sendSaved(); });
+setTimeout(sendSaved, 2500);
 
 window.khotaVoice = (cfg) => ({
     cfg, st: 'idle', // idle | rec | up | wait | done | err
@@ -57,26 +101,19 @@ window.khotaVoice = (cfg) => ({
     async upload() {
         const blob = new Blob(this.chunks, { type: (this.rec && this.rec.mimeType) || 'audio/webm' });
         if (blob.size < 2000) { this.st = 'err'; this.msg = 'التسجيل قصير قوي — جرّب تاني.'; return; }
+        // UPDATE-06 W3: no internet (or it drops) → the recording stays on THIS phone and uploads by itself later
+        const keep = async () => {
+            await voiceSave({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), at: new Date().toISOString(), cfg: JSON.parse(JSON.stringify(this.cfg)), mime: blob.type, blob, ms: this.ms }).catch((e) => console.error('voice keep', e)); // a plain copy: an Alpine proxy cannot be stored
+            status(); this.st = 'saved';
+        };
+        if (!navigator.onLine) { await keep(); return; }
         try {
-            const r0 = await post(this.cfg.startUrl, { items: this.cfg.items, mime: blob.type });
-            const j0 = await r0.json(); if (!r0.ok) throw new Error(j0.message || (j0.errors && Object.values(j0.errors)[0][0]) || 'start');
-            const id = j0.id; let size = j0.size || 0; let tries = 0;
-            while (size < blob.size) {
-                const part = blob.slice(size, size + CHUNK);
-                try {
-                    const r = await fetch(this.cfg.chunkUrl.replace('__ID__', id), { method: 'POST', credentials: 'same-origin', body: part,
-                        headers: { 'Content-Type': 'application/octet-stream', 'X-Offset': String(size), 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' } });
-                    const j = await r.json(); if (!r.ok) throw new Error(j.message || 'chunk');
-                    size = j.size; tries = 0; this.pct = Math.round(size / blob.size * 100);
-                } catch (e) {
-                    if (++tries > 8) throw e;
-                    await new Promise((res) => setTimeout(res, Math.min(15000, 1000 * 2 ** tries))); // weak network: back off and resume
-                }
-            }
-            const rf = await post(this.cfg.finishUrl.replace('__ID__', id), {});
-            const jf = await rf.json(); if (!rf.ok) throw new Error((jf.errors && Object.values(jf.errors)[0][0]) || jf.message || 'finish');
-            this.url = jf.url; this.st = 'wait'; this.eta = Math.max(10, Math.round(this.ms / 1000 * 0.8) + 8); this.waitT0 = Date.now(); this.poll(this.cfg.statusUrl.replace('__ID__', id));
-        } catch (e) { this.st = 'err'; this.msg = String(e.message || e) === 'Failed to fetch' ? 'النت فاصل — جرّب تاني.' : String(e.message || e); }
+            const r = await sendRecording(this.cfg, blob, (p) => { this.pct = p; });
+            this.url = r.url; this.st = 'wait'; this.eta = Math.max(10, Math.round(this.ms / 1000 * 0.8) + 8); this.waitT0 = Date.now(); this.poll(this.cfg.statusUrl.replace('__ID__', r.id));
+        } catch (e) {
+            if (!navigator.onLine || String(e.message || e) === 'Failed to fetch' || e.net) { await keep(); return; }
+            this.st = 'err'; this.msg = String(e.message || e);
+        }
     },
     async poll(u) {
         for (;;) {

@@ -51,15 +51,16 @@ class PlanMarks
         return $out;
     }
 
-    public static function mark(Child $c, string $kind, array $items, ?User $by, string $how = 'button', ?int $recitationId = null, ?string $role = null): int
+    public static function mark(Child $c, string $kind, array $items, ?User $by, string $how = 'button', ?int $recitationId = null, ?string $role = null, ?Carbon $day = null): int
     {
         $n = 0;
-        $active = self::active($c);
+        $day ??= today();
+        $active = self::active($c, $day);
         foreach ($items as $it) {
             if (isset($active[$kind.'|'.self::key($it)])) {
                 continue;
             }
-            DB::table('plan_marks')->insert(['child_id' => $c->id, 'group_id' => GroupContext::id(), 'day' => today()->toDateString(), 'kind' => $kind,
+            DB::table('plan_marks')->insert(['child_id' => $c->id, 'group_id' => GroupContext::id(), 'day' => $day->toDateString(), 'kind' => $kind,
                 'item' => self::key($it), 'how' => $how, 'recitation_id' => $recitationId, 'marked_by' => $by?->id, 'marked_role' => $role,
                 'created_at' => now(), 'updated_at' => now()]);
             $n++;
@@ -71,9 +72,9 @@ class PlanMarks
         return $n;
     }
 
-    public static function undo(Child $c, string $kind, ?User $by): int
+    public static function undo(Child $c, string $kind, ?User $by, ?Carbon $day = null): int
     {
-        $n = DB::table('plan_marks')->where('child_id', $c->id)->where('day', today()->toDateString())->where('kind', $kind)->whereNull('undone_at')
+        $n = DB::table('plan_marks')->where('child_id', $c->id)->where('day', ($day ?? today())->toDateString())->where('kind', $kind)->whereNull('undone_at')
             ->update(['undone_at' => now(), 'undone_by' => $by?->id, 'updated_at' => now()]);
         if ($n) {
             activity('plan')->causedBy($by)->performedOn($c)->withProperties(['kind' => $kind])->log('plan item mark undone');

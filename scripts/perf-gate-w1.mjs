@@ -76,9 +76,15 @@ for (const [name, path] of SCREENS) {
   const btn = d.p.locator('button:has-text("علّمت إنها خلصت ✓")').first();
   if (await btn.count()) {
     await d.cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 2000, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 });
-    const t0 = Date.now(); await btn.click();
-    const ok = await d.p.waitForFunction(() => document.body.innerText.includes('رجّع'), null, { timeout: 5000 }).then(() => true).catch(() => false);
-    budget('mark a plan step → UI updated (ms, server 2 s away)', ok ? Date.now() - t0 : 9999, 100, 'ms');
+    // measured IN the page (tap → the card shows «رجّع»), so the test tool's own click latency is not counted
+    const ms = await d.p.evaluate(() => new Promise((res) => {
+      const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('علّمت إنها خلصت ✓') && x.offsetParent);
+      const t0 = performance.now();
+      const mo = new MutationObserver(() => { if ([...document.querySelectorAll('button')].some((x) => x.textContent.trim() === 'رجّع' && x.offsetParent)) { mo.disconnect(); res(Math.round(performance.now() - t0)); } });
+      mo.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+      b.click(); setTimeout(() => res(9999), 5000);
+    }));
+    budget('mark a plan step → UI updated (ms, server 2 s away)', ms, 100, 'ms');
     await d.p.waitForTimeout(4000); const undo = d.p.locator('button:text-is("رجّع")').first(); if (await undo.count()) await undo.click().catch(() => {});
   } else console.log('   (no unmarked plan step on this account — skipped)');
   await d.ctx.close();
