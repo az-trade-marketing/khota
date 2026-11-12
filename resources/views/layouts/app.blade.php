@@ -23,6 +23,9 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="{{ \App\Services\Brand::icon('apple-touch-icon') }}">
     @stack('head')
+    {{-- UPDATE-03 W8 performance gate: the heavy Mushaf fonts (Digital Khatt 218 KB, KFGQPC up to 1.1 MB — never subset, EULA) only on good
+         connections; 2G/3G, data-saver or «وضع خفيف» → the light fallbacks (Amiri Quran + text). Hidden elements never download fonts. --}}
+    <script>(function () { try { var c = navigator.connection || {}, d = document.documentElement; var slow = c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || '') || d.dataset.lite === '1' || localStorage.getItem('khota-lite') === '1'; if (!slow) d.classList.add('fx-rich'); } catch (e) {} })();</script>
     @livewireScriptConfig
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -48,7 +51,7 @@
     <nav class="hidden sm:flex fixed top-0 bottom-0 right-0 z-30 w-[112px] bg-deep text-on-deep flex-col items-center py-5" aria-label="التنقل">
         <a href="{{ route('home') }}" class="w-[64px] h-[64px] rounded-[20px] bg-gold text-on-gold flex items-center justify-center text-[30px] font-bold mb-6" aria-label="خُطا">خُ</a>
         @foreach ($navItems as [$k, $label, $href, $icon])
-            <a href="{{ $href }}" @if (($tab ?? '') === $k) aria-current="page" @endif
+            <a href="{{ $href }}" aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif
                class="w-[92px] min-h-[88px] mb-2 rounded-[20px] flex flex-col items-center justify-center {{ ($tab ?? '') === $k ? 'bg-white bg-opacity-10 font-bold' : 'opacity-80 hover:opacity-100' }}">
                 <x-icon :d="$icon" class="w-8 h-8" /><span class="text-[15px] mt-1">{{ $label }}</span></a>
         @endforeach
@@ -121,11 +124,11 @@
         <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line grid grid-cols-5 items-end px-1 pt-1 pb-2" aria-label="التنقل">
             @foreach ([$navItems[0], $navItems[1], $navItems[2], $navItems[3]] as $i => [$k, $label, $href, $icon])
                 @if ($i === 2)
-                    <a href="{{ $href }}" @if (($tab ?? '') === $k) aria-current="page" @endif class="flex flex-col items-center -mt-7">
+                    <a href="{{ $href }}" aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif class="flex flex-col items-center -mt-7">
                         <span class="w-16 h-16 rounded-full bg-deep text-on-deep flex items-center justify-center border-4 border-paper shadow-md"><x-icon :d="$icon" class="w-8 h-8" /></span>
                         <span class="text-[13px] font-bold mt-0.5">{{ $label }}</span></a>
                 @else
-                    <a href="{{ $href }}" @if (($tab ?? '') === $k) aria-current="page" @endif class="min-h-[60px] flex flex-col items-center justify-center">
+                    <a href="{{ $href }}" aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif class="min-h-[60px] flex flex-col items-center justify-center">
                         <span class="w-14 h-9 rounded-full flex items-center justify-center {{ ($tab ?? '') === $k ? 'bg-mint text-accent' : 'text-muted' }}"><x-icon :d="$icon" class="w-[26px] h-[26px]" /></span>
                         <span class="text-[13px] {{ ($tab ?? '') === $k ? 'font-bold text-accent' : 'text-muted' }}">{{ $label }}</span></a>
                 @endif

@@ -95,19 +95,20 @@
             {{-- UPDATE-03 W6 (design/Mushaf.png): KFGQPC surah title · الحزب · الجزء; band + calligraphic basmala at surah starts --}}
             <div class="flex-1 min-w-0 bg-page border border-ornament rounded-[22px] px-3 sm:px-5 pt-2 pb-3 flex flex-col shadow-sm {{ $pi ? 'mr-2' : '' }}" data-page="{{ $pg['page'] }}">
                 <div class="flex justify-between items-center text-[13px] font-sans font-bold text-gold-ink pb-1 mb-1" aria-hidden="false">
-                    <span class="font-sn text-accent" style="font-size: 2.1em" aria-label="{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}">{{ $glyph($pg['surahs'][0] ?? 1) }}</span>
-                    <span class="flex items-center" aria-label="الحزب {{ $pg['hizb'] }}"><span class="font-qs ml-1" style="font-size: 1.7em">{{ mb_chr($qf['symbols']['hizb']) }}</span>{{ ar($pg['hizb']) }}</span>
-                    <span class="flex items-center" aria-label="الجزء {{ $pg['juz'] }}"><span class="font-qs ml-1" style="font-size: 1.7em">{{ mb_chr($qf['symbols']['juz']) }}</span>{{ ar($pg['juz']) }}</span>
+                    <span class="kfg-alt text-accent font-bold text-[1.25em]">{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}</span><span class="kfg-inline font-sn text-accent" style="font-size: 2.1em" aria-label=""{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}">{{ $glyph($pg['surahs'][0] ?? 1) }}</span>
+                    <span class="flex items-center" aria-label="الحزب {{ $pg['hizb'] }}"><span class="kfg-alt ml-1">الحزب</span><span class="kfg-inline font-qs ml-1" style="font-size: 1.7em">{{ mb_chr($qf['symbols']['hizb']) }}</span>{{ ar($pg['hizb']) }}</span>
+                    <span class="flex items-center" aria-label="الجزء {{ $pg['juz'] }}"><span class="kfg-alt ml-1">الجزء</span><span class="kfg-inline font-qs ml-1" style="font-size: 1.7em">{{ mb_chr($qf['symbols']['juz']) }}</span>{{ ar($pg['juz']) }}</span>
                 </div>
                 <div class="font-quran leading-[2.05] text-justify text-quran flex-1"
                      x-on:click="const el = $event.target.closest('[data-k]'); if (el) { sel = el.dataset.k; $wire.openAyah(el.dataset.k); }">
                     @foreach ($pg['ayat'] as $a)
                         @if ($a['a'] === 1)
                             <div class="khota-band relative text-center my-2" role="heading" aria-level="2" aria-label="سورة {{ $quran->name($a['s']) }}">
-                                <span class="font-sh block" style="font-size: min(6.2em, 21vw)" aria-hidden="true">{{ $glyph($a['s']) }}</span>
+                                <span class="kfg-block font-sh" style="font-size: min(6.2em, 21vw)" aria-hidden="true">{{ $glyph($a['s']) }}</span>
+                                <span class="kfg-alt block bg-deep text-banner-gold rounded-[14px] py-1.5 font-bold" style="font-size: .8em">سورة {{ $quran->name($a['s']) }}</span>
                                 @if ($audio)<button type="button" class="absolute top-0 bottom-0 left-1 w-11 font-sans text-base text-deep" aria-label="شغّل السورة" x-on:click.stop="$dispatch('khota-play', { surah: {{ $a['s'] }}, child: {{ ($kidMode || ! $child) ? 'null' : $child->id }} })">▶</button>@endif
                             </div>
-                            @if ($a['s'] !== 1 && $a['s'] !== 9)<div class="text-center font-qs text-quran khota-basmala overflow-hidden" style="font-size: min(1.7em, 8.6vw); line-height: 1.6" aria-label="بسم الله الرحمن الرحيم">{{ mb_chr($qf['symbols']['basmala']) }}</div>@endif
+                            @if ($a['s'] !== 1 && $a['s'] !== 9)<div class="kfg-alt text-center font-quran" style="font-size: .9em">{{ $basmala }}</div><div class="kfg-block text-center font-qs text-quran khota-basmala overflow-hidden" style="font-size: min(1.7em, 8.6vw); line-height: 1.6" aria-label="بسم الله الرحمن الرحيم">{{ mb_chr($qf['symbols']['basmala']) }}</div>@endif
                         @endif
                         @php($k = $a['s'].':'.$a['a'])
                         @if (isset($pg['quarters'][$k]) && ! ($a['a'] === 1))<span class="font-sans text-[11px] text-ornament align-middle mx-1">{{ \App\Services\Quran\MushafData::quarterLabel($pg['quarters'][$k]) }}</span>@endif

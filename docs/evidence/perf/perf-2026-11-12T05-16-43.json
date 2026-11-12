@@ -1,0 +1,31 @@
+{
+  "base": "https://test.khota.app",
+  "at": "2026-11-12T05:16:43.575Z",
+  "results": [
+    {
+      "name": "kid-mushaf",
+      "path": "/kid/home/mushaf?surah=112",
+      "role": "child",
+      "kind": "mushaf",
+      "status": 200,
+      "html": 14757,
+      "css": 6856,
+      "js": 69365,
+      "fontMax": 62279,
+      "fonts": [
+        "cairo-arabic-400-normal.woff2:13369",
+        "cairo-arabic-700-normal.woff2:14003",
+        "cairo-latin-700-normal.woff2:15384",
+        "cairo-latin-400-normal.woff2:15067",
+        "amiri-quran.woff2:62279"
+      ],
+      "imgs": 0,
+      "requests": 9,
+      "dom": 414,
+      "ttiMs": 5564,
+      "finalUrl": "https://test.khota.app/kid/home/mushaf",
+      "ttfb": 113,
+      "fails": []
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-11T13:43:44.805Z",
+  "at": "2026-11-12T05:22:15.686Z",
   "checks": [
     {
       "name": "m1 login with temp password (Arabic digits) → forced change",
@@ -10,7 +10,7 @@
       "ok": true
     },
     {
-      "name": "m1 child added → code CH-0025 + PIN + wa.me",
+      "name": "m1 child added → code CH-0029 + PIN + wa.me",
       "ok": true
     },
     {
@@ -54,7 +54,7 @@
       "ok": true
     },
     {
-      "name": "m2 child added → code CH-0026 + PIN + wa.me",
+      "name": "m2 child added → code CH-0030 + PIN + wa.me",
       "ok": true
     },
     {
@@ -102,7 +102,7 @@
       "ok": true
     },
     {
-      "name": "m3 child added → code CH-0027 + PIN + wa.me",
+      "name": "m3 child added → code CH-0031 + PIN + wa.me",
       "ok": true
     },
     {

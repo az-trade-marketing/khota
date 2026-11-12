@@ -1,0 +1,31 @@
+{
+  "base": "https://test.khota.app",
+  "at": "2026-11-12T05:16:34.181Z",
+  "results": [
+    {
+      "name": "tasmee",
+      "path": "/app/1/tasmee?surah=67&from=1&to=10",
+      "role": "parent",
+      "kind": "mobile",
+      "status": 200,
+      "html": 16316,
+      "css": 6856,
+      "js": 71490,
+      "fontMax": 62280,
+      "fonts": [
+        "cairo-arabic-400-normal.woff2:13391",
+        "cairo-arabic-700-normal.woff2:14003",
+        "cairo-latin-400-normal.woff2:15115",
+        "cairo-latin-700-normal.woff2:15335",
+        "amiri-quran.woff2:62280"
+      ],
+      "imgs": 0,
+      "requests": 10,
+      "dom": 827,
+      "ttiMs": 5758,
+      "finalUrl": "https://test.khota.app/app/1/tasmee?surah=67&from=1&to=10",
+      "ttfb": 116,
+      "fails": []
+    }
+  ]
+}

@@ -32,9 +32,11 @@ for (const [w, theme] of [[412, 'light'], [1024, 'dark']]) {
   check(`${w} home → his own plan`, new URL(p.url()).pathname === `/app/${cid}/plan`);
   await p.screenshot({ path: `${EV}w4-plan-${w}-${theme}.png`, fullPage: true });
   await p.goto(`${BASE}/app/${cid}/tasmee?surah=114&from=1&to=6`, { waitUntil: 'networkidle' });
-  check(`${w} «سمّع لنفسك» text hidden`, await p.locator('.khota-blur').count() >= 6 && await p.getByText('اظهر الآية').first().isVisible());
-  await p.locator('button:has-text("اظهر الآية")').first().click(); await sleep(300);
-  check(`${w} reveal ayah by ayah`, await p.locator('.khota-blur').count() === 5);
+  check(`${w} «سمّع لنفسك» text hidden`, await p.locator('.khota-blur:visible').count() === 1 && await p.locator('button:visible:has-text("اظهر الآية")').count() === 1);
+  await p.locator('button:visible:has-text("اظهر الآية")').click({ force: true }); await sleep(300);
+  const shownNow = await p.locator('.khota-blur:visible').count() === 0;
+  await p.locator('button:visible:has-text("الآية التالية")').click({ force: true }); await sleep(300);
+  check(`${w} reveal ayah by ayah (W7 card: shown → next ayah hidden again)`, shownNow && await p.locator('.khota-blur:visible').count() === 1);
   await p.screenshot({ path: `${EV}w4-self-tasmee-${w}-${theme}.png`, fullPage: true });
   await p.goto(`${BASE}/me`, { waitUntil: 'networkidle' });
   check(`${w} «حسابي» page`, await p.getByText('حافظ لحد دلوقتي').isVisible());

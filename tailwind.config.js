@@ -48,7 +48,7 @@ export default {
             },
             fontFamily: {
                 sans: ['Cairo', 'system-ui', 'sans-serif'], // UPDATE-03 W6
-                quran: ['"Digital Khatt"', '"Amiri Quran"', 'serif'],
+                quran: ['"Amiri Quran"', 'serif'], // UPDATE-03 W8: Digital Khatt only under .fx-rich (app.css)
             },
             fontWeight: { medium: '500', bold: '700' }, // Cairo ships 400/500/600/700
             borderRadius: { tile: '14px', card: '22px', btn: '16px' }, // UPDATE-03 W7 (design: cards 20–24, buttons 14–18)

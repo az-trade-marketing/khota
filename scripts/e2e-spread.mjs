@@ -21,7 +21,8 @@ for (const theme of ['light', 'dark']) for (const w of [360, 1024, 1440]) {
   const toggle = p.locator('button:has-text("صفحتين جنب بعض")');
   const shown = await toggle.isVisible();
   await p.screenshot({ path: `${EV}w2-mushaf-single-${w}-${theme}.png` });
-  const r = { w, theme, defaultPages: pages1, toggleShown: shown, fsSingle: fs1 };
+  const area = await p.locator('[x-ref=pages]').evaluate((e) => e.closest('[x-data]').getBoundingClientRect().width);
+  const r = { w, theme, area: Math.round(area), defaultPages: pages1, toggleShown: shown, fsSingle: fs1 };
   if (shown) {
     await toggle.click(); await p.waitForTimeout(1500);
     r.spreadPages = await p.locator('[data-page]').count();
@@ -30,7 +31,8 @@ for (const theme of ['light', 'dark']) for (const w of [360, 1024, 1440]) {
     await p.screenshot({ path: `${EV}w2-mushaf-spread-${w}-${theme}.png` });
     await toggle.click(); await p.waitForTimeout(800); // back to the default for the account
   }
-  r.ok = r.defaultPages === 1 && (w < 1000 ? !shown : shown && r.spreadPages === 2 && r.fsSpread === r.fsSingle && +r.order[0][1] > +r.order[1][1] && r.order[0][0] % 2 === 1);
+  // the rule is the READING AREA (≥ 900 px), not the viewport — with the W7 rail a 1024 px screen leaves ~880 px
+  r.ok = r.defaultPages === 1 && (area < 900 ? !shown : shown && r.spreadPages === 2 && r.fsSpread === r.fsSingle && +r.order[0][1] > +r.order[1][1] && r.order[0][0] % 2 === 1);
   out.push(r); console.log(JSON.stringify(r));
   await ctx.close();
 }

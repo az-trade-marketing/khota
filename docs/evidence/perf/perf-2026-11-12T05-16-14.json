@@ -1,0 +1,31 @@
+{
+  "base": "https://test.khota.app",
+  "at": "2026-11-12T05:16:14.977Z",
+  "results": [
+    {
+      "name": "mushaf-baqarah",
+      "path": "/app/1/mushaf?surah=2",
+      "role": "parent",
+      "kind": "mushaf",
+      "status": 200,
+      "html": 16378,
+      "css": 6871,
+      "js": 69427,
+      "fontMax": 62313,
+      "fonts": [
+        "cairo-arabic-400-normal.woff2:13358",
+        "cairo-arabic-700-normal.woff2:14022",
+        "cairo-latin-700-normal.woff2:15402",
+        "cairo-latin-400-normal.woff2:15132",
+        "amiri-quran.woff2:62313"
+      ],
+      "imgs": 0,
+      "requests": 9,
+      "dom": 452,
+      "ttiMs": 5455,
+      "finalUrl": "https://test.khota.app/app/1/mushaf",
+      "ttfb": 158,
+      "fails": []
+    }
+  ]
+}

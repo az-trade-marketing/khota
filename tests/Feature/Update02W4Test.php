@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\App\GoalWizard;
+use App\Services\Individual\IndividualAccount;
 use App\Support\GroupContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -102,4 +103,54 @@ test('W4: UPDATE-01 features still work inside a second group (plan, tasmee page
     Livewire::actingAs($b['t'])->test(GoalWizard::class)->call('start', $b['c']->id)->set('what', 'juz30')
         ->call('next')->call('next')->call('save');
     expect(DB::table('goals')->where('child_id', $b['c']->id)->value('group_id'))->toBe($b['g']->id);
+});
+
+test('UPDATE-03 W8 crawler: individual learner + guest — own pages never 500, other children 404/403 with no data; guests only see public pages', function () {
+    World::quran();
+    $w = World::make();
+    GroupContext::reset();
+    $res = app(IndividualAccount::class)->create(['name' => 'متعلم فردي', 'mobile' => '01044400001', 'email' => null,
+        'password' => 'learn2026', 'gender' => 'boy', 'birth_date' => now()->subYears(25)->toDateString()]);
+    $u = $res['user'];
+    $self = $res['child'];
+    $this->withoutVite();
+    $bad = [];
+    foreach (w4_routes() as $r) {
+        if (in_array($r->getName(), ['login', 'logout'], true)) {
+            continue;
+        }
+        if ($url = w4_url($r, ['child' => $self->id, 'halaqa' => $self->halaqa_id])) {
+            w4_fresh_redirector();
+            $st = $this->actingAs($u)->get($url)->baseResponse->getStatusCode();
+            if ($st >= 500) {
+                $bad[] = "individual own $url → $st";
+            }
+        }
+        if (array_intersect($r->parameterNames(), ['child', 'halaqa']) && ($url = w4_url($r, ['child' => $w->childA->id, 'halaqa' => $w->halaqaA->id]))) {
+            w4_fresh_redirector();
+            $res2 = $this->actingAs($u)->get($url);
+            $st = $res2->baseResponse->getStatusCode();
+            if (! in_array($st, [403, 404], true) || str_contains((string) $res2->baseResponse->getContent(), 'يوسف')) {
+                $bad[] = "individual OTHER $url → $st";
+            }
+        }
+    }
+    // guests
+    auth()->logout();
+    GroupContext::reset();
+    $public = ['public.mushaf', 'public.mushaf.surah', 'public.mushaf.juz', 'public.mushaf.page', 'privacy', 'about', 'offline', 'manifest', 'sw', 'kid.login',
+        'group-request.show', 'signup.show', 'csrf.token', 'dar.logo', 'audio.manifest', 'audio.silence', 'help'];
+    foreach (w4_routes() as $r) {
+        if (in_array($r->getName(), ['login', 'logout'], true) || ! ($url = w4_url($r, ['child' => $w->childA->id, 'halaqa' => $w->halaqaA->id]))) {
+            continue;
+        }
+        w4_fresh_redirector();
+        $resp = $this->get($url);
+        $st = $resp->baseResponse->getStatusCode();
+        $isPublic = in_array($r->getName(), $public, true) || str_starts_with($r->uri(), 'join/');
+        if ($st >= 500 || (! $isPublic && ! in_array($st, [302, 401, 403, 404], true)) || str_contains((string) $resp->baseResponse->getContent(), 'يوسف')) {
+            $bad[] = "guest $url → $st";
+        }
+    }
+    expect($bad)->toBe([]);
 });

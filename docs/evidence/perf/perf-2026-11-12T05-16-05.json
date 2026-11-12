@@ -1,0 +1,31 @@
+{
+  "base": "https://test.khota.app",
+  "at": "2026-11-12T05:16:05.404Z",
+  "results": [
+    {
+      "name": "public-mushaf",
+      "path": "/mushaf/surah/67",
+      "role": "guest",
+      "kind": "mushaf",
+      "status": 200,
+      "html": 15550,
+      "css": 7180,
+      "js": 69381,
+      "fontMax": 62279,
+      "fonts": [
+        "cairo-arabic-400-normal.woff2:13439",
+        "cairo-latin-700-normal.woff2:15417",
+        "cairo-arabic-700-normal.woff2:14003",
+        "cairo-latin-400-normal.woff2:15067",
+        "amiri-quran.woff2:62279"
+      ],
+      "imgs": 0,
+      "requests": 9,
+      "dom": 379,
+      "ttiMs": 6292,
+      "finalUrl": "https://test.khota.app/mushaf/surah/67",
+      "ttfb": 93,
+      "fails": []
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-11T13:51:41.477Z",
+  "at": "2026-11-12T05:20:32.393Z",
   "base": "https://test.khota.app",
   "accounts": 28,
   "byRole": {
@@ -29,7 +29,7 @@
       "role": "teacher",
       "login": "01099900001",
       "variant": "as-written",
-      "path": "/app/1 (200)",
+      "path": "/app/7 (200)",
       "ok": true
     },
     {

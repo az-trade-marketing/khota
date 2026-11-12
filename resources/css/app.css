@@ -152,3 +152,10 @@ button { font-family: inherit; cursor: pointer; }
   /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- one simple selector inside :not() (CSS3) */
   :root:not([data-theme='light']) .khota-band .font-sh { color: #123B2E; }
 }
+
+/* UPDATE-03 W8: rich Mushaf fonts only on good connections (html.fx-rich, set before first paint); light fallbacks otherwise */
+.fx-rich .font-quran { font-family: 'Digital Khatt', 'Amiri Quran', serif; }
+.kfg-inline, .kfg-block { display: none; }
+.fx-rich .kfg-inline { display: inline; }
+.fx-rich .kfg-block { display: block; }
+.fx-rich .kfg-alt { display: none; }

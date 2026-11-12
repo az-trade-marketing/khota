@@ -1,28 +1,30 @@
 {
   "base": "https://test.khota.app",
-  "at": "2026-11-12T04:30:17.762Z",
+  "at": "2026-11-12T05:16:43.576Z",
   "results": [
     {
-      "name": "public-mushaf",
-      "path": "/mushaf/surah/67",
-      "role": "guest",
+      "name": "kid-mushaf",
+      "path": "/kid/home/mushaf?surah=112",
+      "role": "child",
       "kind": "mushaf",
       "status": 200,
-      "html": 14843,
-      "css": 6006,
-      "js": 69109,
-      "fontMax": 62255,
+      "html": 14757,
+      "css": 6856,
+      "js": 69365,
+      "fontMax": 62279,
       "fonts": [
-        "ibm-plex-sans-arabic-400.woff2:51767",
-        "ibm-plex-sans-arabic-600.woff2:56015",
-        "amiri-quran.woff2:62255"
+        "cairo-arabic-400-normal.woff2:13369",
+        "cairo-arabic-700-normal.woff2:14003",
+        "cairo-latin-700-normal.woff2:15384",
+        "cairo-latin-400-normal.woff2:15067",
+        "amiri-quran.woff2:62279"
       ],
       "imgs": 0,
-      "requests": 7,
-      "dom": 363,
-      "ttiMs": 7095,
-      "finalUrl": "https://test.khota.app/mushaf/surah/67",
-      "ttfb": 84,
+      "requests": 9,
+      "dom": 414,
+      "ttiMs": 5564,
+      "finalUrl": "https://test.khota.app/kid/home/mushaf",
+      "ttfb": 113,
       "fails": []
     }
   ]

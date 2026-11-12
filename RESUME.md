@@ -1,14 +1,6 @@
 # RESUME
 
-**DO THIS NOW:** execute docs/inbox/UPDATE-03.md items W0→W9 in order (reference files: docs/inbox/update-03-ref/ — design PNG/HTML, fonts, licenses, surah-map.json). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W9 is done: HANDOVER-UPDATE-03.md, VERSION 1.3.0, tag, rewrite this file, recreate ALL_DONE.flag.
-
-PROGRESS UPDATE-03: W0 + UPDATE-02-ADD1 done (201ae7b) · W1 done (47d141c) · W2 done (9fc35d4) · W3 done · W4 done · W5 done · W6 done · W7 done (new UI) · NEXT: W8 regression + perf, then W9 release.
-
----
-
-# RESUME
-
-**ACTIVE INSTRUCTION:** TERMINAL — v1.2.0 released (UPDATE-02 W0–W5 done), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Never run artisan optimize/config:cache on staging. Never type Quran text. Never log in as the real «عائلة عادل» accounts in automated tests (use TEST- clones: `php artisan khota:onboard-group --clones=3 --group=TEST-W1 --out=storage/app/private/e2e/onboard-w1.json`).
+**ACTIVE INSTRUCTION:** TERMINAL — v1.3.0 released (UPDATE-03 W0–W9 done, incl. UPDATE-02-ADD1), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Never run artisan optimize/config:cache on staging. Never type Quran text. Never log in as the real «عائلة عادل» accounts in automated tests (TEST- clones only). Never modify/subset/convert the KFGQPC font files.
 
 ---
 
@@ -23,6 +15,10 @@ PROGRESS UPDATE-03: W0 + UPDATE-02-ADD1 done (201ae7b) · W1 done (47d141c) · W
 - Phase 3 DONE → MILESTONE_3.flag, v0.4.0. Demo history seeded (2766 recitations); evaluations 2026-08..11 calculated.
 - Phase 4 DONE → MILESTONE_4.flag, v0.5.0. PDF evidence: `php artisan khota:render-pdfs /tmp --period=YYYY-MM` then pdftoppm.
 - Phase 5 DONE → MILESTONE_5.flag, HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag (2026-11-10).
+- UPDATE-03 DONE (2026-11-12) → HANDOVER-UPDATE-03.md, VERSION 1.3.0, tag v1.3.0, ALL_DONE.flag. Staging only.
+  Playback: continuous track (/audio-range, storage/app/audio-cache 0770, pruned 04:50) + per-ayah fallback; proof scripts/e2e-background.mjs (hidden + timers ≥ 60 s). Public Mushaf /mushaf (guest guard rails, public_usage). Individual learner /start, /me, /join/{token}. Reminders /reminders (webpush VAPID in .env, khota:reminders every 5 min, push proven via mock push service + CDP delivery; headless Chromium can't subscribe to FCM). Fonts: Cairo (PDF build «Cairo PDF» in resources/fonts), Digital Khatt, KFGQPC originals in public/fonts/kfgqpc (sha256-tested); rich fonts only when html.fx-rich (good connection) — perf gate green.
+  Open (Nasser, BLOCKED.md): real-phone screen-off playback test (tab + PWA), real-phone push test. Old e2e scripts were refreshed for the W7 card UI (e2e-tasmee).
+  Avoid `pkill -f <pattern>` in tool commands — the pattern matches the tool's own shell (killed three runs).
 - UPDATE-02 DONE (2026-11-11) → HANDOVER-UPDATE-02-EARLY.md (+ UPDATE02_EARLY.flag) and HANDOVER-UPDATE-02.md, VERSION 1.2.0, tag v1.2.0, ALL_DONE.flag. Staging only.
   Groups = spatie permission teams (team 0 = platform owner). Groups on staging: 1 «دار النور» (demo), 2 TEST-W1 (throw-away clones), 3 «عائلة عادل» (protected; 6 real members from /home/nasser/.secrets/khota-onboard.env, never copy it).
   Proofs: e2e-login-all (32/32, paced for the login throttle), e2e-onboard-w1 (38/38), e2e-shots-w2 (needs a TEMPORARY owner — create/delete, never Nasser's), Pest 119 incl. W4 crawler per role per group + protected-seeder test (~220 s), perf gate green.

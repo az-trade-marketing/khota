@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 — 2026-11-12 (UPDATE-03)
+- UPDATE-02 ADD1: no raw 419 page — back to the form with an Arabic hint, CSRF keep-alive, Livewire 419 hook, 30-day «افتكرني», expired-session message.
+- W1 background-safe playback: one continuous server-built track per session (ffmpeg concat, timing map, cache) + per-ayah fallback (blob prefetch, silent-mp3 pauses), Media Session lock-screen controls; hidden-page proof 4/4 with all timers throttled.
+- W2 Mushaf: one page by default; «صفحتين جنب بعض» only when the reading area ≥ 900 px; no shrinking.
+- W3 public Mushaf without login (all reading/listening features; guest guard rails: short-lived signed audio, no hotlinking, rate limits, usage on the owner dashboard).
+- W4 «ابدأ لوحدك»: individual learner (16+) — personal group, self record, «سمّع لنفسك» (hidden text, «ذاتي»), «حسابي» (progress, garden toggle, join/leave groups keeping the record, export, delete).
+- W5 reminders: web push (VAPID) + in-app bell, bundled only-undone reminders, quiet hours, daily cap, group defaults, «خُطا» chime + banner, tap tracking.
+- W6 fonts: Cairo (UI + PDFs), Digital Khatt (ayat, Amiri fallback), King Fahd Complex surah band/title/basmala/juz-hizb marks (original files), rights page.
+- W7 new UI: shell (child chips, 5-item nav with raised سمّع, tablet rail), home hero + task cards, one-ayah tasmee card, surah map cards, player dock.
+- W8: rich Mushaf fonts only on good connections (perf gate green on 3G / CPU ×4), crawler for individual + guest, full suite 145.
+
 ## 1.2.0 — 2026-11-11 (UPDATE-02)
 - W1 the six real accounts first: `khota:onboard-group` (idempotent, temp password 14 d, forced change, protected), «+ أضف طفل» (age → approx birth, PIN + wa.me), «حافظ إيه قبل كده؟» prior balance (no achievement/badges, counts for retention/goal, plan continues), protected-group guard (all seeders blind, writes throw), `khota:export-group` / `khota:import-group` (dry-run, ids remapped) + nightly protected-group archive.
 - W2 groups (أسرة / مسجد / دار) = permission teams: active group + switcher, isolation scope, sub-groups with responsible people, one child record shared across groups, per-group goals/plans/evaluations/reports/rubric/deed items/settings, multi-membership without cross-group password resets, owner «المجموعات». Staging data moved: «دار النور» (demo), «عائلة عادل» (protected), TEST-W1.
