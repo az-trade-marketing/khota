@@ -16,7 +16,7 @@ window.khotaTasmee = (cfg) => ({
     // UPDATE-01 W12 guided flow: 2 = هيسمّع إيه، 3 = اسمع وعلّم الأخطاء، 4 = النتيجة والحفظ
     st: cfg.prefilled ? 3 : 2,
     hint: (() => { try { return !localStorage.getItem('khota-tasmee-hint'); } catch (e) { return false; } })(),
-    draftKey: 'khota-tasmee-draft:' + cfg.child + ':' + cfg.surah + ':' + cfg.from + '-' + cfg.to,
+    draftKey: 'khota-tasmee-draft:' + cfg.child + ':' + (cfg.parts || []).map((p) => p.s + ':' + p.from + '-' + p.to).join(','),
     init() {
         try {
             const d = JSON.parse(localStorage.getItem(this.draftKey) || 'null');
@@ -34,8 +34,15 @@ window.khotaTasmee = (cfg) => ({
     expanded: -1, word: null, saved: null, busy: false, queued: false, msg: '', uuid: uuid(),
     ar,
     total() { return this.errs.reduce((a, e) => a + e.c, 0); },
-    auto() { return Math.max(0, 10 - this.total()); },
-    score() { return Math.max(0, Math.min(10, this.auto() + this.adj)); },
+    // UPDATE-04 W5: a combined session — every part has its own score; the headline = ayah-weighted average of the parts
+    multi: !!cfg.multi,
+    partOf(i) { const b = this.cfg.blocks[i]; return (this.cfg.parts || [])[b ? b.pi || 0 : 0] || {}; },
+    partN(pi) { return this.cfg.blocks.filter((b) => (b.pi || 0) === pi).length || 1; },
+    partAuto(pi) { return Math.max(0, 10 - this.errs.filter((e) => (this.cfg.blocks[e.b].pi || 0) === pi).reduce((a, e) => a + e.c, 0)); },
+    partScore(pi) { return Math.max(0, Math.min(10, this.partAuto(pi) + this.adj)); },
+    weighted(f) { const ps = this.cfg.parts || [{}]; let n = 0, s = 0; ps.forEach((p, pi) => { const k = this.partN(pi); n += k; s += f(pi) * k; }); return Math.round((s / (n || 1)) * 100) / 100; },
+    auto() { return this.multi ? this.weighted((pi) => this.partAuto(pi)) : Math.max(0, 10 - this.total()); },
+    score() { return this.multi ? this.weighted((pi) => this.partScore(pi)) : Math.max(0, Math.min(10, this.auto() + this.adj)); },
     grade(s) { const g = this.cfg.grades.find((x) => s + 1e-9 >= x[1]); return g ? g[0] : ''; },
     badge() { const s = this.score(); return s >= 9 ? '#1E6B47' : (s >= 7.5 ? '#8A5A0B' : '#B4310A'); },
     errsOf(i) { return this.errs.filter((e) => e.b === i); },
@@ -68,6 +75,18 @@ window.khotaTasmee = (cfg) => ({
     resetAdj() { this.adj = 0; this.reason = ''; if (this.saved) this.adjustSaved(); },
     adjLabel() { return this.adj === 0 ? 'بدون تعديل' : (this.adj > 0 ? '+' : '−') + ar(Math.abs(this.adj)); },
     body() {
+        if (this.multi) {
+            return {
+                parts: this.cfg.parts.map((p, pi) => {
+                    const bs = this.cfg.blocks.filter((b) => (b.pi || 0) === pi), first = bs[0], last = bs[bs.length - 1];
+                    return { kind: p.kind, surah: p.s, ayah_from: first.a, word_from: first.wf, ayah_to: last.a, word_to: last.wt,
+                        errors: this.errs.filter((e) => (this.cfg.blocks[e.b].pi || 0) === pi).map((e) => ({ ayah: e.a, word: e.w, type_id: e.t })),
+                        final_score: this.adj !== 0 ? this.partScore(pi) : null };
+                }),
+                adjust_reason: this.adj !== 0 ? this.reason || null : null, adjust_note: this.adj !== 0 ? this.note || null : null,
+                notes: this.notes || null, offline_uuid: this.uuid, recorded_at: new Date().toISOString(),
+            };
+        }
         const last = this.cfg.blocks[this.cfg.blocks.length - 1];
         const first = this.cfg.blocks[0];
         return {
@@ -95,6 +114,16 @@ window.khotaTasmee = (cfg) => ({
         this.busy = false;
     },
     async adjustSaved() {
+        if (this.saved && this.saved.items) { // combined session: the same correction on every part (each within 0..10)
+            const out = [];
+            for (const [pi, it] of this.saved.items.entries()) {
+                const r = await post(this.cfg.adjustUrl.replace('__ID__', it.id), { final_score: this.partScore(pi), reason: this.reason || null, note: this.note || null }).catch(() => null);
+                if (r && !r.ok) { const j = await r.json().catch(() => ({})); this.msg = (j.errors && Object.values(j.errors)[0][0]) || 'التعديل مش مسموح.'; return; }
+                out.push(r ? Object.assign({}, it, await r.json()) : it);
+            }
+            this.saved = Object.assign({}, this.saved, { items: out });
+            return;
+        }
         if (!this.saved || !this.saved.id) return;
         const r = await post(this.cfg.adjustUrl.replace('__ID__', this.saved.id), { final_score: this.score(), reason: this.reason || null, note: this.note || null }).catch(() => null);
         if (r && !r.ok) { const j = await r.json().catch(() => ({})); this.msg = (j.errors && Object.values(j.errors)[0][0]) || 'التعديل مش مسموح.'; }

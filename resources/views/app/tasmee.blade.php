@@ -7,8 +7,8 @@
 <div class="space-y-3.5" x-data="khotaTasmee(JSON.parse(document.getElementById('tasmee-cfg').textContent))">
     <div class="flex justify-between items-center">
         <div class="flex flex-col">
-            <h1 class="m-0 text-xl font-bold">تسميع: سورة {{ $name }}</h1>
-            <span class="text-sm text-muted">{{ $child->name }} · آية {{ ar($from) }}{{ $from !== $to ? '–'.ar($to) : '' }}</span>
+            <h1 class="m-0 text-xl font-bold">{{ $multi ? 'تسميع مجمّع ('.ar(count($parts)).' أجزاء)' : 'تسميع: سورة '.$name }}</h1>
+            <span class="text-sm text-muted">{{ $child->name }} · {{ collect($parts)->map(fn ($p) => ($multi ? $p['name'].' ' : 'آية ').ar($p['from']).($p['from'] !== $p['to'] ? '–'.ar($p['to']) : ''))->implode(' + ') }}</span>
         </div>
         <x-help screen="tasmee" class="ml-2 mr-auto" />
         <div class="flex flex-col items-center text-white rounded-card px-3 py-2 min-w-[64px]" :style="'background:' + badge()" role="status" aria-live="polite">
@@ -34,7 +34,11 @@
 
     {{-- step 2 summary (collapsed) --}}
     <div x-show="st !== 2" class="bg-surface rounded-btn px-3 py-2 flex items-center">
+        @if ($multi)
+            <div class="flex-1 text-sm leading-6">@foreach ($parts as $p)<div><b>{{ $p['name'] }}</b> {{ ar($p['from']) }}{{ $p['from'] !== $p['to'] ? '–'.ar($p['to']) : '' }} · {{ \App\Models\Recitation::KINDS[$p['kind']] ?? '' }}</div>@endforeach</div>
+        @else
         <div class="flex-1 text-base"><b>سورة {{ $name }}</b> · آية {{ ar($from) }}{{ $from !== $to ? '–'.ar($to) : '' }} · <span x-text="kinds[kind]"></span></div>
+        @endif
         <button type="button" x-show="!saved" class="min-h-[48px] px-4 rounded-btn border border-accent text-accent text-sm font-bold" x-on:click="st = 2">غيّر</button>
     </div>
 
@@ -46,6 +50,24 @@
     @endif
 
     <div x-show="st === 2" x-cloak class="space-y-3">
+    {{-- UPDATE-04 W5: pick one plan item, or tick several and recite them together (one session, results per part) --}}
+    @if (count($queue) > 0)
+        @php($cur = collect($parts)->map(fn ($p) => $p['s'].':'.$p['from'].'-'.$p['to'])->all())
+        <form class="bg-surface rounded-btn p-2.5 space-y-1" x-data="{ n: {{ collect($queue)->filter(fn ($q) => in_array($q['surah'].':'.$q['from'].'-'.$q['to'], $cur, true))->count() }} }"
+              x-on:submit.prevent="const v = [...$el.querySelectorAll('input[name=pick]:checked')].map((i) => i.value); if (v.length) window.location = '{{ route('app.tasmee', $child) }}?items=' + v.join(',')">
+            <div class="text-sm font-bold">من خطة النهارده</div>
+            @foreach ($queue as $q)
+                @php($v = $q['surah'].':'.$q['from'].'-'.$q['to'].':'.$q['kind'])
+                <label class="flex items-center min-h-[48px] px-1 rounded-btn hover:bg-paper cursor-pointer">
+                    <input type="checkbox" name="pick" value="{{ $v }}" class="w-5 h-5 ml-3 accent-[#1E6B47]" @checked(in_array($q['surah'].':'.$q['from'].'-'.$q['to'], $cur, true)) x-on:change="n += $event.target.checked ? 1 : -1">
+                    <span class="flex-1 text-[15px]"><b>{{ $q['name'] }}</b> {{ ar($q['from']) }}{{ $q['from'] !== $q['to'] ? '–'.ar($q['to']) : '' }}</span>
+                    <span class="text-xs text-muted">{{ \App\Models\Recitation::KINDS[$q['kind']] ?? '' }}</span>
+                </label>
+            @endforeach
+            <button class="w-full min-h-[52px] rounded-btn bg-deep text-on-deep font-bold disabled:opacity-50" :disabled="n < 1" x-text="n > 1 ? (n === 2 ? 'سمّع الاتنين مع بعض' : 'سمّع الـ' + window.khotaDigits(n) + ' مع بعض') : 'سمّع ده'"></button>
+        </form>
+        <div class="text-center text-xs text-muted">أو اختار آيات بنفسك</div>
+    @endif
     {{-- range --}}
     <form method="GET" action="{{ route('app.tasmee', $child) }}" class="bg-surface rounded-btn p-2.5 space-y-2">
         <div class="flex items-center">
@@ -58,6 +80,9 @@
             <input name="to" type="number" min="1" max="{{ $count }}" value="{{ $to }}" class="w-16 min-h-[48px] rounded-btn border border-pill-line px-1 mr-1 text-center" aria-label="لآية">
             <button class="min-h-[48px] px-3 mr-1 rounded-btn border border-accent text-accent text-sm font-bold">عرض</button>
         </div>
+        <button type="button" class="w-full min-h-[48px] rounded-btn border border-dashed border-accent text-accent text-sm font-bold"
+            x-on:click="const f = $el.form, t = f.to.value || f.from.value; const add = f.surah.value + ':' + f.from.value + '-' + t + ':' + kind;
+                const cur = (cfg.parts || []).map((p) => p.s + ':' + p.from + '-' + p.to + ':' + p.kind); if (cur.indexOf(add) < 0 && cur.length < 6) cur.push(add); window.location = '{{ route('app.tasmee', $child) }}?items=' + cur.join(',')">+ ضيف الآيات دي للتسميع ده (تسمّعهم مع بعض)</button>
         @if (count($segments) > 1)
             <div class="flex flex-wrap -m-[3px]">
                 @foreach ($segments->unique(fn ($g) => $g['from'].'-'.$g['to']) as $g)
@@ -69,8 +94,8 @@
     </form>
 
     {{-- kind --}}
-    <div class="text-sm font-bold">نوع التسميع</div>
-    <div class="flex flex-wrap -m-[3px]">
+    <div x-show="!multi" class="text-sm font-bold">نوع التسميع</div>
+    <div x-show="!multi" class="flex flex-wrap -m-[3px]">
         @foreach (\App\Models\Recitation::KINDS as $k => $l)
             <button type="button" class="m-[3px] min-h-[48px] px-4 rounded-full text-[13px] font-bold border-[1.5px]" :class="kind === '{{ $k }}' ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line'" x-on:click="kind = '{{ $k }}'">{{ $l }}</button>
         @endforeach
@@ -106,7 +131,7 @@
     {{-- UPDATE-03 W7 (design/Tasmee.png): ONE ayah card — tap the wrong word, pick the error type; tools + next/previous --}}
     <div x-init="if (sel < 0) { sel = 0; expanded = 0 }">
         <div class="flex items-center justify-between mb-2">
-            <span class="text-[15px] text-muted" x-text="'سورة ' + cfg.name + ' ' + ar(cfg.from) + ' – ' + ar(cfg.to)"></span>
+            <span class="text-[15px] text-muted" x-text="multi ? ('سورة ' + partOf(cur()).name + ' ' + ar(partOf(cur()).from) + '–' + ar(partOf(cur()).to) + ' · ' + (kinds[partOf(cur()).kind] || '') + ' · جزء ' + ar((cfg.blocks[cur()].pi || 0) + 1) + ' من ' + ar(cfg.parts.length)) : ('سورة ' + cfg.name + ' ' + ar(cfg.from) + ' – ' + ar(cfg.to))"></span>
             <span class="rounded-full bg-gold-soft text-gold-ink font-bold px-4 py-1.5 text-[15px]" x-text="'آية ' + ar(cur() + 1) + ' من ' + ar(cfg.blocks.length)"></span>
         </div>
         <div class="h-2.5 bg-track rounded-full overflow-hidden mb-3" aria-hidden="true"><div class="h-2.5 bg-green rounded-full transition-all" :style="'width:' + Math.round((cur() + 1) / cfg.blocks.length * 100) + '%'"></div></div>
@@ -140,7 +165,7 @@
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
                 <span x-text="hideTxt ? 'اظهر الآية' : 'خبّي الآية'"></span></button>
             <button type="button" class="min-h-[76px] rounded-[20px] bg-surface border border-line flex flex-col items-center justify-center text-[15px] font-bold"
-                x-on:click="$dispatch('khota-play', { surah: cfg.surah, from: cfg.blocks[cur()].a, to: cfg.blocks[cur()].a, child: cfg.child })">
+                x-on:click="$dispatch('khota-play', { surah: cfg.blocks[cur()].s || cfg.surah, from: cfg.blocks[cur()].a, to: cfg.blocks[cur()].a, child: cfg.child })">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg>اسمع الآية</button>
             <button type="button" class="min-h-[76px] rounded-[20px] bg-surface border border-line flex flex-col items-center justify-center text-[15px] font-bold disabled:opacity-40" x-on:click="undo()" :disabled="!errs.length">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>تراجع</button>
@@ -155,11 +180,23 @@
 
     <div x-show="st === 4" x-cloak class="space-y-3">
     <div class="bg-surface rounded-card p-4 flex flex-col items-center" role="status" aria-live="polite">
-        <span class="text-sm text-muted">الدرجة</span>
+        <span class="text-sm text-muted" x-text="multi ? 'الدرجة المجمّعة' : 'الدرجة'"></span>
         <span class="text-[48px] font-bold leading-[56px]" :style="'color:' + badge()" x-text="ar(score())"></span>
         <span class="text-xl font-bold" x-text="grade(score())"></span>
         <span class="text-sm text-muted" x-text="errs.length ? ar(errs.length) + ' غلطة' : 'من غير ولا غلطة'"></span>
         <span class="text-xs text-muted" x-show="adj !== 0" x-cloak x-text="'آلي ' + ar(auto())"></span>
+    </div>
+
+    {{-- UPDATE-04 W5: each part keeps its own score (and its own plan item / segment strength) --}}
+    <div x-show="multi" x-cloak class="bg-surface rounded-btn divide-y divide-line">
+        <template x-for="(p, pi) in (cfg.parts || [])" :key="pi">
+            <div class="flex items-center min-h-[52px] px-3">
+                <span class="flex-1 text-[15px]"><b x-text="p.name"></b> <span x-text="ar(p.from) + (p.from !== p.to ? '–' + ar(p.to) : '')"></span>
+                    <span class="text-xs text-muted" x-text="' · ' + (kinds[p.kind] || '')"></span></span>
+                <span class="text-xs text-muted ml-2" x-text="grade(partScore(pi))"></span>
+                <span class="text-lg font-bold min-w-[44px] text-left" x-text="ar(partScore(pi))"></span>
+            </div>
+        </template>
     </div>
 
     {{-- adjust row --}}
