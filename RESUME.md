@@ -1,5 +1,13 @@
 # RESUME
 
+**URGENT (Nasser 13:36):** do docs/inbox/UPDATE-04-ADD2.md FIRST (tasmee 403 for real users), then UPDATE-04-ADD1, then continue.
+
+# RESUME
+
+**ALSO (Nasser 13:17):** do docs/inbox/UPDATE-04-ADD1.md (Mushaf page layout like Tanzil + highlight never hides text) as the NEXT item, before continuing.
+
+# RESUME
+
 **DO THIS NOW:** execute docs/inbox/UPDATE-04.md items W0→W9 in order (Nasser words: docs/inbox/update-04-ref/). If UPDATE-03 is not released yet, finish it first (v1.3.0). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W9 is done: HANDOVER-UPDATE-04.md, VERSION 1.4.0, tag, rewrite this file, recreate ALL_DONE.flag.
 
 ---

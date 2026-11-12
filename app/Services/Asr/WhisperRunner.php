@@ -23,7 +23,8 @@ class WhisperRunner
             }
             $dur = max(0, (int) round(((filesize($tmp.'.wav') - 44) / 32000) * 1000) - self::PAD_MS);
             $t = microtime(true);
-            $w = new Process([config('asr.bin'), '-m', config('asr.model'), '-l', 'ar', '-t', (string) config('asr.threads', 4), '-bs', '1', '-bo', '1', '-nfa',
+            // nice 10: the web always wins the CPU (measured: no change in page latency while a job runs)
+            $w = new Process(['nice', '-n', '10', config('asr.bin'), '-m', config('asr.model'), '-l', 'ar', '-t', (string) config('asr.threads', 4), '-bs', '1', '-bo', '1', '-nfa',
                 '-ml', '1', '-sow', '-oj', '-of', $tmp, '-f', $tmp.'.wav', '-np']);
             $w->setTimeout((int) config('asr.timeout', 1500))->run();
             $secs = microtime(true) - $t;

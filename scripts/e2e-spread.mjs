@@ -15,10 +15,10 @@ for (const theme of ['light', 'dark']) for (const w of [360, 1024, 1440]) {
   await p.goto(`${BASE}/login`); await p.fill('#login', login); await p.fill('#password', pw);
   await Promise.all([p.waitForNavigation(), p.click('button[type=submit]')]);
   await p.goto(`${BASE}/app/1/mushaf`, { waitUntil: 'networkidle' });
-  await p.fill('input[aria-label="اذهب لصفحة"]', '3'); await p.press('input[aria-label="اذهب لصفحة"]', 'Enter'); await p.waitForTimeout(1500);
+  await p.click('[data-khota-topbar] button[aria-haspopup=dialog]'); await p.click('[aria-label="انتقل في المصحف"] button:text-is("صفحة")'); await p.fill('input[aria-label="اذهب لصفحة"]', '3'); await p.press('input[aria-label="اذهب لصفحة"]', 'Enter'); await p.waitForTimeout(1500);
   const pages1 = await p.locator('[data-page]').count();
   const fs1 = await p.locator('[x-ref=pages]').evaluate((e) => getComputedStyle(e).fontSize);
-  const toggle = p.locator('button:has-text("صفحتين جنب بعض")');
+  const toggle = p.locator('button[aria-label="صفحتين جنب بعض"]');
   const shown = await toggle.isVisible();
   await p.screenshot({ path: `${EV}w2-mushaf-single-${w}-${theme}.png` });
   const area = await p.locator('[x-ref=pages]').evaluate((e) => e.closest('[x-data]').getBoundingClientRect().width);
