@@ -65,15 +65,33 @@ class ChildPolicy
         return self::guardianLink($u, $c) !== null && self::hasConsent($u, $c);
     }
 
-    /** Teacher actions: tasmee, segmentation plans/splits, goals, listening tasks. */
-    public function teach(User $u, Child $c): bool
+    /** UPDATE-05 W2: does the child have a teacher in the active group (a halaqa with a teacher or a teacher-responsible)? */
+    public static function hasTeacher(Child $c): bool
     {
-        if (self::isHalaqaTeacher($u, $c)) {
-            return true;
+        $q = \DB::table('child_group')->join('halaqat', 'halaqat.id', '=', 'child_group.halaqa_id')->whereNull('halaqat.deleted_at')->where('child_group.child_id', $c->id);
+        if ($gid = GroupContext::id()) {
+            $q->where('child_group.group_id', $gid);
         }
+
+        return $q->where(fn ($w) => $w->whereNotNull('halaqat.teacher_id')->orWhereExists(fn ($r) => $r->selectRaw('1')->from('halaqa_responsibles')
+            ->whereColumn('halaqa_responsibles.halaqa_id', 'halaqat.id')->where('halaqa_responsibles.kind', 'teacher')))->exists();
+    }
+
+    /**
+     * UPDATE-05 W2 «ولي الأمر هو المحفظ»: a guardian teaches his child when the switch is on (guardians.family_teacher)
+     * OR AUTOMATICALLY when the child has no teacher in the active group.
+     */
+    public static function guardianTeaches(User $u, Child $c): bool
+    {
         $g = self::guardianLink($u, $c);
 
-        return $g && $g->family_teacher && self::hasConsent($u, $c);
+        return $g && self::hasConsent($u, $c) && ($g->family_teacher || ! self::hasTeacher($c));
+    }
+
+    /** Teacher actions: tasmee + scoring, segmentation plans/splits, goals, listening tasks, reviews, reports, prior balance. */
+    public function teach(User $u, Child $c): bool
+    {
+        return self::isHalaqaTeacher($u, $c) || self::guardianTeaches($u, $c);
     }
 
     /** UPDATE-01 W6: goals may be set by admin (Gate::before), the halaqa teacher and ANY guardian of the child (family-mode or not). */

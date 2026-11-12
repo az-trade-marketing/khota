@@ -38,7 +38,11 @@ test('scheduler: ONE bundle of what is still undone; nothing if done; once per s
     $id = DB::table('reminder_log')->value('id');
     $this->actingAs($w->parentA)->get(route('reminder.open', $id))->assertRedirect(route('app.plan', $w->childA));
     expect(DB::table('reminder_log')->whereNotNull('clicked_at')->count())->toBe(1);
-    // all done today → no reminder at the next slot
+    // all done today (UPDATE-05 W1: done = MARKED by the user) → no reminder at the next slot
+    $plan = app(App\Services\Plan\PlanService::class)->today($w->childA);
+    foreach (App\Services\Plan\PlanMarks::items($plan) as $k => $its) {
+        App\Services\Plan\PlanMarks::mark($w->childA, $k, $its, $w->parentA);
+    }
     foreach (['new', 'near_review', 'far_review'] as $k) {
         DB::table('recitations')->insert(['child_id' => $w->childA->id, 'recorded_by' => $w->parentA->id, 'role_context' => 'parent', 'kind' => $k, 'surah_no' => 114, 'ayah_from' => 1, 'ayah_to' => 6,
             'word_from' => 1, 'word_to' => 1, 'segment_ids' => '[]', 'auto_score' => 10, 'final_score' => 10, 'grade' => 'ممتاز', 'source' => 'home', 'recorded_at' => now(), 'offline_uuid' => (string) Str::uuid(), 'created_at' => now(), 'updated_at' => now()]);

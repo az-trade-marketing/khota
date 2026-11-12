@@ -104,6 +104,11 @@ class RecitationService
         if ((int) $r->recorded_by === (int) $u->id) {
             return $u->can('teach', $c) || $r->source === 'home';
         }
+        // UPDATE-05 W2: a guardian-teacher adjusts like a teacher (and the automatic «آلي» ones always) — but never a score
+        // recorded by the child's halaqa teacher while a teacher exists (Nasser's rule stays)
+        if (ChildPolicy::guardianTeaches($u, $c)) {
+            return $r->source === 'auto' || ! ChildPolicy::hasTeacher($c) || ! \Illuminate\Support\Facades\DB::table('halaqat')->where('id', $c->halaqa_id)->where('teacher_id', $r->recorded_by)->exists();
+        }
 
         return false;   // e.g. a parent can NOT change a score recorded by the halaqa teacher
     }

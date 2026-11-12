@@ -20,7 +20,8 @@
 @endphp
 <div class="lg:grid lg:grid-cols-[1.25fr_1fr] lg:gap-6 lg:items-start">
 <div class="space-y-3.5">
-    <div class="flex items-center justify-between"><h1 class="m-0 text-[20px] font-bold">الرئيسية</h1><x-help screen="plan" /></div>
+    <div class="flex items-center justify-between"><h1 class="m-0 text-[20px] font-bold">الرئيسية
+        @if ($youTeach)<span class="text-[13px] font-bold rounded-full px-3 py-1 bg-mint text-accent align-middle mr-2">أنت المحفظ</span>@endif</h1><x-help screen="plan" /></div>
     {{-- hero --}}
     <div class="bg-deep text-on-deep rounded-[28px] p-5 sm:p-6 flex items-center">
         <div class="flex-1 min-w-0 ml-4">
@@ -87,6 +88,18 @@
             @endif
         </div>
     @endforeach
+    @if ($canFamily)
+        {{-- UPDATE-05 W2: without a teacher the guardian IS the teacher automatically; the switch also gives it when a teacher exists --}}
+        <div class="bg-surface rounded-[20px] border border-line px-4 py-3 flex items-center">
+            <div class="flex-1 min-w-0"><div class="font-bold text-[15px]">ولي الأمر هو المحفظ</div>
+                <div class="text-[13px] text-muted">{{ $hasTeacher ? 'ليه نفس صلاحيات المحفظ مع المحفظ' : 'مفيش محفظ — ولي الأمر هو المحفظ تلقائي' }}</div></div>
+            @if ($hasTeacher)
+                <button type="button" role="switch" aria-checked="{{ $familyOn ? 'true' : 'false' }}" wire:click="toggleFamily" class="min-h-[44px] px-4 rounded-full font-bold border-[1.5px] {{ $familyOn ? 'bg-deep border-deep text-on-deep' : 'border-pill-line' }}">{{ $familyOn ? 'شغال' : 'مقفول' }}</button>
+            @else
+                <span class="text-green font-bold">✓</span>
+            @endif
+        </div>
+    @endif
     @if (! $tot)
         <div class="bg-surface rounded-[24px] border border-line p-5 text-[16px] text-muted">{{ $plan['new'] === null ? 'خلص الحفظ في الاتجاه ده — حدد هدف جديد.' : 'مفيش حاجة هنا النهارده.' }}</div>
     @endif

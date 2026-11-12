@@ -117,10 +117,10 @@ class SegmentationService
     {
         $o = ($c->prefs ?? [])['seg_owner'] ?? null;
         if ($o === 'parent' || $o === 'teacher') {
-            return $o === 'teacher' && ! $c->halaqa_id ? 'parent' : $o;
+            return $o === 'teacher' && (! $c->halaqa_id || ! ChildPolicy::hasTeacher($c)) ? 'parent' : $o;
         }
 
-        return $c->halaqa_id ? 'teacher' : 'parent';
+        return $c->halaqa_id && ChildPolicy::hasTeacher($c) ? 'teacher' : 'parent'; // UPDATE-05 W2: no teacher → the guardian decides
     }
 
     public function setOwner(Child $c, string $owner, User $by): void
@@ -143,7 +143,8 @@ class SegmentationService
         }
         $role = self::roleFor($u, $c);
 
-        return $role === 'admin' || $role === self::owner($c);
+        // UPDATE-05 W2: a guardian-teacher (switch on, or no teacher) also edits — both have rights, the audit shows who
+        return $role === 'admin' || $role === self::owner($c) || ChildPolicy::guardianTeaches($u, $c);
     }
 
     private function authorize(User $u, Child $c): string

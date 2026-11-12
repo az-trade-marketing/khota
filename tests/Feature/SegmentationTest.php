@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use App\Models\Segment;
 use App\Services\Memory\SegmentationService;
 use App\Services\Memory\Strength;
@@ -52,7 +53,11 @@ test('acceptance: parent (family mode) sets Yusuf\'s Al-Mulk to size 5 → 6 seg
         memorise($s, [1.0, 0.7, 0.8][$i], [20, 4, 8][$i], [1, 5, 2][$i]);
     }
     $before = $segs->map(fn ($s) => Strength::of($s->fresh(), now()))->all();
-    expect(fn () => $svc->setPlan($w->childA, 67, 'size', 5, [], $w->parentA))->toThrow(AuthorizationException::class); // owner = teacher
+    // UPDATE-05 W2: «ولي الأمر هو المحفظ» on → guardian AND teacher both have rights (owner = teacher no longer blocks him);
+    // a plain guardian while a teacher exists is still blocked
+    DB::table('guardians')->where(['user_id' => $w->parentA->id, 'child_id' => $w->childA->id])->update(['family_teacher' => false]);
+    expect(fn () => $svc->setPlan($w->childA, 67, 'size', 5, [], $w->parentA))->toThrow(AuthorizationException::class);
+    DB::table('guardians')->where(['user_id' => $w->parentA->id, 'child_id' => $w->childA->id])->update(['family_teacher' => true]);
     $svc->setOwner($w->childA, 'parent', $w->teacherA);   // «مين بيحدد» → ولي الأمر
     $svc->setPlan($w->childA, 67, 'size', 5, [], $w->parentA);
     $new = $svc->segments($w->childA, 67);

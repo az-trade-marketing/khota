@@ -100,6 +100,19 @@ class Plan extends Component
         $this->dispatch('toast', msg: 'اتعلّمت ✓');
     }
 
+    /** UPDATE-05 W2 «ولي الأمر هو المحفظ»: the guardian (his own link) or the group manager (all guardians) — audited. */
+    public function toggleFamily(): void
+    {
+        $u = auth()->user();
+        $own = \App\Policies\ChildPolicy::guardianLink($u, $this->child);
+        abort_unless($own || $u->isAdmin(), 403);
+        $ids = $own && ! $u->isAdmin() ? [$u->id] : \Illuminate\Support\Facades\DB::table('guardians')->where('child_id', $this->child->id)->where('relation', '!=', 'self')->pluck('user_id')->all();
+        $on = ! \Illuminate\Support\Facades\DB::table('guardians')->where('child_id', $this->child->id)->whereIn('user_id', $ids)->where('family_teacher', true)->exists();
+        \Illuminate\Support\Facades\DB::table('guardians')->where('child_id', $this->child->id)->whereIn('user_id', $ids)->update(['family_teacher' => $on, 'updated_at' => now()]);
+        activity('guardians')->causedBy($u)->performedOn($this->child)->withProperties(['users' => $ids, 'family_teacher' => $on])->log('guardian-is-teacher switched');
+        $this->dispatch('toast', msg: $on ? 'ولي الأمر بقى المحفظ ✓' : 'اتقفل');
+    }
+
     public function undoDone(string $kind): void
     {
         abort_unless($this->canMark() && in_array($kind, \App\Services\Plan\PlanMarks::KINDS, true), 403);
@@ -121,6 +134,11 @@ class Plan extends Component
             'doneKinds' => collect($st)->map(fn ($x) => $x['done'])->filter()->all(),
             'canMark' => $this->canMark(),
             'canTeach' => auth()->user()->can('teach', $this->child),
+            // UPDATE-05 W2
+            'youTeach' => \App\Policies\ChildPolicy::guardianTeaches(auth()->user(), $this->child) && ! $this->child->self_user_id,
+            'hasTeacher' => \App\Policies\ChildPolicy::hasTeacher($this->child),
+            'familyOn' => \Illuminate\Support\Facades\DB::table('guardians')->where('child_id', $this->child->id)->where('relation', '!=', 'self')->where('family_teacher', true)->exists(),
+            'canFamily' => ! $this->child->self_user_id && (\App\Policies\ChildPolicy::guardianLink(auth()->user(), $this->child) || auth()->user()->isAdmin()),
             'surahs' => collect($q->surahs())->map(fn ($s) => $s['name_ar'])->all(),
             'stats' => $this->stats(),
         ])->layout('layouts.app', ['child' => $this->child, 'tab' => 'plan', 'title' => 'خطة اليوم']);
