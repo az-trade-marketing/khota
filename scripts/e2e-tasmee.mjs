@@ -18,11 +18,18 @@ await Promise.all([p.waitForNavigation(), p.click('button[type=submit]')]);
 await p.goto(`${BASE}/app/${childId}/tasmee?surah=113&from=1&to=5&kind=near_review`, { waitUntil: 'networkidle' });
 const go = p.locator('button:has-text("يلا نسمّع")'); if (await go.isVisible()) await go.click(); // a range in the URL opens step 3 directly
 const hint = p.locator('button:has-text("فهمت")'); if (await hint.isVisible()) await hint.click();
-const blocks = p.locator('[role=button].select-none');
-await blocks.nth(1).click(); await p.click('button:has-text("نسيان")');
-await blocks.nth(3).click(); await p.click('button:has-text("تردد")');
+// UPDATE-03 W7 one-ayah card: tap a word → error chip; «الآية التالية» → tap a word → chip
+const word = (n) => p.locator('div.font-quran button:visible').nth(n);
+const chip = (t) => p.locator(`button:visible:has-text("${t}")`).first();
+await word(1).click({ force: true });
+await chip('نسيان').click({ force: true });
+const nextBtn = () => p.locator('button:visible:has-text("الآية التالية")').first();
+await nextBtn().click({ force: true }); await p.waitForTimeout(250); await nextBtn().click({ force: true });
+await p.waitForTimeout(500); await word(0).click({ force: true });
+await chip('تردد').click({ force: true });
 await p.screenshot({ path: `${out}/tasmee-falaq-2errors-390.png`, fullPage: true });
-await p.click('button:has-text("خلص — شوف النتيجة")');
+for (let i = 0; i < 6 && !(await p.locator('button:visible:has-text("خلص — شوف النتيجة")').count()); i++) { await nextBtn().click({ force: true }); await p.waitForTimeout(250); }
+await p.locator('button:visible:has-text("خلص — شوف النتيجة")').first().click({ force: true });
 const score = (await p.locator('[role=status] span').first().textContent().catch(() => '')).trim();
 await p.click('button[x-on\\:click="save()"]');
 await p.waitForSelector('text=اتسجل التسميع', { timeout: 15000 });

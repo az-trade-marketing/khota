@@ -103,49 +103,53 @@
             </div>
         </div>
     @endif
-    {{-- ayat --}}
-    <div class="bg-surface rounded-card p-2 space-y-1.5">
+    {{-- UPDATE-03 W7 (design/Tasmee.png): ONE ayah card — tap the wrong word, pick the error type; tools + next/previous --}}
+    <div x-init="if (sel < 0) { sel = 0; expanded = 0 }">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-[15px] text-muted" x-text="'سورة ' + cfg.name + ' ' + ar(cfg.from) + ' – ' + ar(cfg.to)"></span>
+            <span class="rounded-full bg-gold-soft text-gold-ink font-bold px-4 py-1.5 text-[15px]" x-text="'آية ' + ar(cur() + 1) + ' من ' + ar(cfg.blocks.length)"></span>
+        </div>
+        <div class="h-2.5 bg-track rounded-full overflow-hidden mb-3" aria-hidden="true"><div class="h-2.5 bg-green rounded-full transition-all" :style="'width:' + Math.round((cur() + 1) / cfg.blocks.length * 100) + '%'"></div></div>
         <template x-for="(b, i) in cfg.blocks" :key="i">
-            <div role="button" tabindex="0" class="text-right rounded-tile px-3 py-2 flex flex-col text-ink select-none"
-                 :class="sel === i ? 'bg-gold-soft shadow-[inset_0_0_0_2px_#E3A53A]' : (errsOf(i).length ? 'bg-err-soft' : 'bg-surface')"
-                 x-data="{ t: null, lp: false, rv: {{ ! empty($selfMode) ? 'false' : 'true' }} }"
-                 x-on:pointerdown="lp = false; t = setTimeout(() => { lp = true; longPress(i) }, 450)"
-                 x-on:pointerup="clearTimeout(t)" x-on:pointerleave="clearTimeout(t)" x-on:contextmenu.prevent
-                 x-on:click="if (!lp && expanded !== i) pick(i)" x-on:keydown.enter="pick(i)">
-                @if (! empty($selfMode))<button type="button" x-show="!rv" x-on:click.stop="rv = true" class="self-start min-h-[40px] px-3 mb-1 rounded-full bg-mint text-accent text-xs font-bold font-sans">اظهر الآية</button>@endif
-                <span x-show="b.part" class="text-[11px] text-gold-ink font-sans font-bold" x-text="'آية ' + ar(b.a) + ' — جزء ' + ar(b.part) + ' من ' + ar(b.parts) + ' (كلمة ' + ar(b.wf) + '–' + ar(b.wt) + ')'"></span>
-                <template x-if="expanded !== i">
-                    <span class="font-quran text-[24px] leading-[1.9]" :class="rv ? '' : 'khota-blur'"><span x-text="b.t"></span> <span class="text-[15px] text-ornament" x-text="'﴿' + ar(b.a) + '﴾'"></span></span>
-                </template>
-                <template x-if="expanded === i">
-                    <span class="font-quran text-[22px] leading-[2] flex flex-wrap -m-0.5">
-                        <template x-for="(w, k) in b.w" :key="k">
-                            <button type="button" class="m-0.5 px-1 rounded border" x-on:click.stop="pickWord(i, k)"
-                                    :class="(word === k && sel === i ? 'border-gold bg-gold-soft' : 'border-line') + (wordHas(i, k) ? ' underline decoration-2' : '')"
-                                    :style="wordHas(i, k) ? 'text-decoration-color:' + wordHas(i, k).col : ''" x-text="w"></button>
-                        </template>
-                    </span>
-                </template>
-                <span class="flex flex-wrap -m-0.5 mt-0.5" x-show="errsOf(i).length">
-                    <template x-for="(e, k) in errsOf(i)" :key="k">
-                        <span class="m-0.5 text-xs font-bold text-white rounded-full px-2 py-0.5 font-sans" :style="'background:' + e.col" x-text="e.n + (e.w && !b.part ? ' · كلمة ' + ar(e.w) : '')"></span>
+            <div x-show="cur() === i" class="bg-page border border-line rounded-[26px] p-5 sm:p-6 min-h-[320px] flex flex-col">
+                <div class="flex items-center text-[15px] text-muted mb-3 font-sans"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="ml-2" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                    <span x-text="b.part ? ('آية ' + ar(b.a) + ' — جزء ' + ar(b.part) + ' من ' + ar(b.parts)) : 'المس الكلمة اللي غلط فيها'"></span></div>
+                <div class="font-quran text-[30px] leading-[2.1] flex flex-wrap -mx-1" :class="hideTxt ? 'khota-blur' : ''" dir="rtl">
+                    <template x-for="(w, k) in b.w" :key="k">
+                        <button type="button" class="mx-0.5 my-0.5 px-1.5 rounded-[10px] min-h-[48px]" x-on:click="pickWord(i, k)"
+                            :class="(word === k && sel === i ? 'bg-gold-soft ' : '') + (wordHas(i, k) ? 'underline decoration-[3px] underline-offset-8' : '')"
+                            :style="wordHas(i, k) ? 'text-decoration-color:' + wordHas(i, k).col + ';background:' + wordHas(i, k).col + '22' : ''" x-text="w"></button>
                     </template>
-                </span>
+                    <span class="text-ornament text-[22px] self-center mx-1" x-text="'۝' + ar(b.a)"></span>
+                </div>
+                <div class="flex flex-wrap -m-1 mt-3 font-sans">
+                    <template x-for="t in cfg.types" :key="t.id">
+                        <button type="button" class="m-1 min-h-[48px] px-4 rounded-full text-[16px] font-bold border-2" x-on:click="add(t)"
+                            :style="'border-color:' + t.col + ';color:' + (countOf(t) ? '#fff' : t.col) + ';background:' + (countOf(t) ? t.col : 'transparent')"
+                            x-text="t.n + ' ' + ar(countOf(t))"></button>
+                    </template>
+                </div>
+                <div class="mt-auto pt-4 border-t border-dashed border-line flex items-end justify-between font-sans">
+                    <span class="text-[16px] text-muted">الدرجة لحد دلوقتي</span>
+                    <span class="text-[34px] font-bold leading-none" :style="'color:' + badge()" x-text="ar(score())"></span>
+                </div>
             </div>
         </template>
-    </div>
-
-    {{-- error buttons (icon + word) --}}
-    <div class="grid grid-cols-3 gap-1.5 sticky bottom-[76px] z-10 bg-page/90 -mx-1 p-1 rounded-btn">
-        <template x-for="t in cfg.types" :key="t.id">
-            <button type="button" class="min-h-[52px] rounded-btn text-white text-[15px] font-bold flex flex-col items-center justify-center shadow leading-5" :style="'background:' + t.col" x-on:click="add(t)">
-                <span><span aria-hidden="true" class="ml-1" x-text="icon(t.n)"></span><span x-text="t.n"></span></span><span class="text-xs opacity-90" x-text="'−' + ar(t.c)"></span>
-            </button>
-        </template>
-    </div>
-    <div class="flex">
-        <button type="button" x-on:click="undo()" :disabled="!errs.length" class="min-h-[52px] flex-1 border-[1.5px] border-accent bg-transparent text-accent rounded-btn text-base font-bold disabled:opacity-50">↶ تراجع</button>
-        <button type="button" x-on:click="st = 4" class="min-h-[52px] flex-[2] mr-2 bg-deep text-on-deep rounded-btn text-base font-bold">خلص — شوف النتيجة</button>
+        <div class="grid grid-cols-3 gap-3 mt-3 font-sans">
+            <button type="button" class="min-h-[76px] rounded-[20px] bg-surface border border-line flex flex-col items-center justify-center text-[15px] font-bold" x-on:click="hideTxt = !hideTxt" :aria-pressed="hideTxt ? 'false' : 'true'">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
+                <span x-text="hideTxt ? 'اظهر الآية' : 'خبّي الآية'"></span></button>
+            <button type="button" class="min-h-[76px] rounded-[20px] bg-surface border border-line flex flex-col items-center justify-center text-[15px] font-bold"
+                x-on:click="$dispatch('khota-play', { surah: cfg.surah, from: cfg.blocks[cur()].a, to: cfg.blocks[cur()].a, child: cfg.child })">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg>اسمع الآية</button>
+            <button type="button" class="min-h-[76px] rounded-[20px] bg-surface border border-line flex flex-col items-center justify-center text-[15px] font-bold disabled:opacity-40" x-on:click="undo()" :disabled="!errs.length">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>تراجع</button>
+        </div>
+        <div class="flex mt-3 font-sans">
+            <button type="button" class="min-h-[60px] flex-1 rounded-[18px] border-2 border-accent text-accent text-[18px] font-bold disabled:opacity-40" x-on:click="go(-1)" :disabled="cur() === 0">› السابقة</button>
+            <button type="button" x-show="cur() < cfg.blocks.length - 1" class="min-h-[60px] flex-[2] mr-3 rounded-[18px] bg-deep text-on-deep text-[18px] font-bold" x-on:click="go(1)">الآية التالية ‹</button>
+            <button type="button" x-show="cur() === cfg.blocks.length - 1" class="min-h-[60px] flex-[2] mr-3 rounded-[18px] bg-gold text-on-gold text-[18px] font-bold" x-on:click="st = 4">خلص — شوف النتيجة</button>
+        </div>
     </div>
     </div>
 

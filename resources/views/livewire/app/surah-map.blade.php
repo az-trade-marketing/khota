@@ -3,13 +3,29 @@
         <h1 class="m-0 text-xl font-bold">خريطة السور</h1>
         <x-help screen="map" />
     </div>
-    {{-- legend in words, always visible --}}
-    <div class="grid grid-cols-2 gap-x-3 gap-y-1 bg-surface rounded-tile p-2.5 text-[14px]">
+    {{-- UPDATE-03 W7 (design/Map.png): summary + status chips --}}
+    <div class="bg-surface rounded-[24px] border border-line py-5 grid grid-cols-3 divide-x divide-x-reverse divide-line text-center">
+        <div><div class="text-[30px] font-bold text-green leading-tight">{{ ar($summary['surahs']) }}</div><div class="text-[14px] text-muted">سورة محفوظة</div></div>
+        <div><div class="text-[30px] font-bold text-gold-ink leading-tight">{{ ar($summary['review']) }}</div><div class="text-[14px] text-muted">محتاجة مراجعة</div></div>
+        <div><div class="text-[30px] font-bold leading-tight">{{ $summary['strength'] === null ? '—' : ar($summary['strength']).'٪' }}</div><div class="text-[14px] text-muted">قوة الحفظ</div></div>
+    </div>
+    <div class="flex overflow-x-auto -mx-1 pb-1" role="group" aria-label="حالة السورة">
+        @foreach (['' => 'الكل', 'learning' => 'بيتحفظ', 'review' => 'مراجعة', 'none' => 'لسه'] as $k => $l)
+            <button type="button" wire:click="$set('st', '{{ $k }}')" aria-pressed="{{ $st === $k ? 'true' : 'false' }}"
+                class="mx-1 flex-shrink-0 min-h-[52px] px-6 rounded-full text-[17px] font-bold {{ $st === $k ? 'bg-deep text-on-deep' : 'bg-surface border-[1.5px] border-pill-line' }}">{{ $l }}</button>
+        @endforeach
+    </div>
+
+    {{-- legend in words — UPDATE-03 W7: folded under the summary (the approved design leads with summary → chips → rows) --}}
+    <details class="bg-surface rounded-tile">
+    <summary class="min-h-[48px] px-3 flex items-center font-bold text-[15px] cursor-pointer">دليل الألوان</summary>
+    <div class="grid grid-cols-2 gap-x-3 gap-y-1 p-2.5 pt-0 text-[14px]">
         @foreach (['strong' => 'bg-green', 'review' => 'bg-gold', 'weak' => 'bg-red', 'none' => 'bg-sand'] as $k => $bg)
             <span class="flex items-center"><span class="w-3.5 h-3.5 rounded-[3px] ml-2 flex-shrink-0 {{ $bg }}"></span>{{ config('glossary.legend.'.$k) }}</span>
         @endforeach
         <span class="col-span-2 text-xs text-muted">كل مربع = جزء من السورة. {{ config('glossary.strength_hint') }}</span>
     </div>
+    </details>
     @if ($weak)
         <div class="bg-gold-soft rounded-card p-3">
             <div class="text-[15px] font-bold text-gold-ink mb-2">محتاج مراجعة النهارده</div>
@@ -41,16 +57,6 @@
             <a href="{{ route('app.plan', $child) }}" class="inline-flex items-center min-h-[48px] px-4 rounded-btn bg-deep text-on-deep text-base font-bold">افتح خطة النهارده</a>
         </div>
     @endif
-    <div class="grid grid-cols-4 gap-1.5">
-        @foreach (['strong' => ['bg-green', 'متين'], 'review' => ['bg-gold', 'يراجَع'], 'weak' => ['bg-red', 'بيتنسي'], 'none' => ['bg-sand', 'لسه']] as $k => [$bg, $l])
-            <div class="bg-surface rounded-tile py-2 px-1 flex flex-col items-center">
-                <span class="w-3 h-3 rounded-[3px] {{ $bg }}"></span>
-                <strong class="text-base mt-0.5">{{ ar($counts[$k]) }}</strong>
-                <span class="text-xs text-muted">{{ $l }}</span>
-            </div>
-        @endforeach
-    </div>
-
     <div x-show="sheet" x-cloak class="fixed top-0 bottom-0 left-0 right-0 z-40 bg-ink bg-opacity-40" x-on:click="sheet = false"></div>
     <div x-show="sheet" x-cloak role="dialog" aria-modal="true" aria-label="السورة" id="surah-card"
          class="fixed bottom-0 left-0 right-0 z-50 max-w-[640px] mx-auto max-h-[88vh] overflow-y-auto rounded-t-2xl" x-on:keydown.escape.window="sheet = false">
@@ -58,18 +64,31 @@
         <livewire:app.surah-card :child="$child" :surah="$sel" :key="'card-'.$child->id" /></div>
     </div>
 
-    <div class="bg-surface rounded-card p-1.5"
-         x-data x-on:click="const b = $event.target.closest('[data-n]'); if (!b) return; $el.querySelectorAll('[data-n].bg-mint').forEach((x) => x.classList.remove('bg-mint')); b.classList.add('bg-mint'); Livewire.dispatch('pick-surah', { surah: +b.dataset.n }); sheet = true">
+    @php($stateUi = ['strong' => ['متين', 'bg-mint text-accent', 'text-green', '#1E6B47'], 'review' => ['محتاجة مراجعة', 'bg-gold-soft text-gold-ink', 'text-gold-ink', '#E3A53A'],
+        'weak' => ['بدأ ينساها', 'bg-red-soft text-red', 'text-red', '#B4310A'], 'learning' => ['بيتحفظ دلوقتي', 'bg-mint text-accent', 'text-accent', '#1E6B47'], 'none' => ['لسه', 'bg-paper text-muted', 'text-muted', '#DDD9CE']])
+    <div class="space-y-2.5"
+         x-data x-on:click="const b = $event.target.closest('[data-n]'); if (!b) return; Livewire.dispatch('pick-surah', { surah: +b.dataset.n }); sheet = true">
         @foreach ($rows as $r)
-            <button type="button" wire:key="row-{{ $r['n'] }}" data-n="{{ $r['n'] }}" aria-label="سورة {{ $r['name'] }}"
-                    class="w-full flex items-center p-2 rounded-tile text-ink text-right {{ $sel === $r['n'] ? 'bg-mint' : '' }}">
-                <span class="w-[74px] flex-shrink-0 flex flex-col text-right ml-2">
-                    <span class="text-sm font-bold">{{ $r['name'] }}</span>
-                    <span class="text-[11px] text-muted">{{ ar($r['n']) }} · {{ ar($r['ayat']) }} آية</span>
+            @php($u = $stateUi[$r['state']])
+            @php($active = $sel === $r['n'])
+            <button type="button" wire:key="row-{{ $r['n'] }}" data-n="{{ $r['n'] }}" aria-label="سورة {{ $r['name'] }} — {{ $u[0] }}"
+                    class="w-full text-right rounded-[24px] p-4 bg-surface {{ $active ? 'border-2 border-green' : 'border border-line' }} {{ $r['state'] === 'none' ? 'opacity-75' : '' }}">
+                <span class="flex items-center">
+                    <span class="w-14 h-14 rounded-[18px] flex items-center justify-center text-[19px] font-bold flex-shrink-0 ml-4 {{ $u[1] }}">{{ ar($r['n']) }}</span>
+                    <span class="flex-1 min-w-0">
+                        <span class="block text-[20px] font-bold leading-tight">{{ $r['name'] }}</span>
+                        <span class="block text-[15px] {{ $u[2] }}">{{ $u[0] }}@if ($r['state'] === 'learning') · {{ ar($r['memAyat']) }} من {{ ar($r['ayat']) }} آية@elseif ($r['state'] === 'none') · {{ ar($r['ayat']) }} آية@endif</span>
+                    </span>
+                    @if (! $active && $r['avg'] !== null)
+                        <span class="w-[120px] h-3 rounded-full bg-track overflow-hidden flex-shrink-0 mr-2" aria-hidden="true"><span class="block h-3 rounded-full" style="width: {{ max(6, (int) round($r['avg'] * 100)) }}%; background: {{ $u[3] }}"></span></span>
+                    @endif
+                    @if ($active && $r['avg'] !== null)<span class="text-[16px] font-bold text-green mr-2">{{ ar((int) round($r['avg'] * 100)) }}٪</span>@endif
                 </span>
-                <span class="flex-1 grid gap-[3px]" style="grid-template-columns: repeat(auto-fill, 15px)">
-                    @foreach ($r['cells'] as $c)<x-seg-cell :c="$c" />@endforeach
-                </span>
+                @if ($active || $r['state'] === 'learning')
+                    <span class="flex mt-3 -mx-[3px]" aria-hidden="true">
+                        @foreach ($r['cells'] as $c)<span class="flex-1 mx-[3px] h-3 rounded-full" style="background: {{ ['strong' => '#1E6B47', 'review' => '#E3A53A', 'weak' => '#B4310A', 'none' => '#E4E1D8'][$c] ?? '#E4E1D8' }}"></span>@endforeach
+                    </span>
+                @endif
             </button>
         @endforeach
         @if ($canMore)

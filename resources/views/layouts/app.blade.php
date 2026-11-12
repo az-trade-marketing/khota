@@ -27,27 +27,72 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-paper text-ink" x-data="{ sheet: false }">
-<div class="min-h-screen flex flex-col {{ ! empty($wide) ? 'max-w-[640px] lg:max-w-[1180px]' : 'max-w-[640px]' }} mx-auto bg-paper">
-    <header class="bg-deep text-on-deep px-5 pt-[18px] pb-3 sticky top-0 z-20">
-        <button type="button" class="w-full flex items-center text-right" @click="sheet = true" aria-haspopup="dialog" aria-label="اختيار الطفل والقائمة">
-            @if ($child)
-                <span class="w-[46px] h-[46px] rounded-full bg-gold text-on-gold flex items-center justify-center font-bold text-xl flex-shrink-0 ml-3">{{ $child->initial() }}</span>
-                <span class="flex flex-col flex-1 min-w-0">
-                    <span class="text-lg font-bold truncate">{{ $child->name }}</span>
-                    <span class="text-[13px] text-head-sub truncate">{{ $child->subtitle() }}</span>
-                </span>
-                <span class="flex flex-col items-center bg-green rounded-btn px-2.5 py-1.5 flex-shrink-0 mr-2">
-                    <span class="text-lg font-bold leading-6">{{ ar($chip ?? 0) }}</span>
-                    <span class="text-[11px] text-head-sub">سورة</span>
-                </span>
-            @else
-                <span class="flex-1"><x-wordmark :size="24" color="#F7F5EF" /></span>
-                <x-icon d="M4 6h16M4 12h16M4 18h16" />
-            @endif
-        </button>
+@php
+    // UPDATE-03 W7 shell (design/Main.png + Tablet.png): light header + child chips; phone bottom nav (5, raised «سمّع»);
+    // ≥ 600 px a 112 px side rail; content never hidden behind the fixed nav.
+    $selfMe = $u ? \App\Services\Individual\IndividualAccount::selfChild($u) : null;
+    $tabRoute = ['plan' => 'app.plan', 'map' => 'app.map', 'mushaf' => 'app.mushaf', 'tasmee' => 'app.tasmee', 'eval' => 'app.eval'][$tab ?? ''] ?? 'app.plan';
+    $chips = collect($switcher ?? [])->flatMap(fn ($g) => $g['children'])->unique('id')->values();
+    $navItems = $child ? [
+        ['plan', 'الرئيسية', route('app.plan', $child), 'M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5'],
+        ['map', 'السور', route('app.map', $child), 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
+        ['tasmee', 'سمّع', route('app.tasmee', $child), 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],
+        ['mushaf', 'المصحف', route('app.mushaf', $child), 'M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z'],
+        ['eval', 'التقييم', route('app.eval', $child), 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
+    ] : [];
+    $meIcon = 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0';
+    $unreadN = $u ? $u->unreadNotifications()->count() : 0;
+@endphp
+@if ($navItems)
+    {{-- tablet / desktop rail --}}
+    <nav class="hidden sm:flex fixed top-0 bottom-0 right-0 z-30 w-[112px] bg-deep text-on-deep flex-col items-center py-5" aria-label="التنقل">
+        <a href="{{ route('home') }}" class="w-[64px] h-[64px] rounded-[20px] bg-gold text-on-gold flex items-center justify-center text-[30px] font-bold mb-6" aria-label="خُطا">خُ</a>
+        @foreach ($navItems as [$k, $label, $href, $icon])
+            <a href="{{ $href }}" @if (($tab ?? '') === $k) aria-current="page" @endif
+               class="w-[92px] min-h-[88px] mb-2 rounded-[20px] flex flex-col items-center justify-center {{ ($tab ?? '') === $k ? 'bg-white bg-opacity-10 font-bold' : 'opacity-80 hover:opacity-100' }}">
+                <x-icon :d="$icon" class="w-8 h-8" /><span class="text-[15px] mt-1">{{ $label }}</span></a>
+        @endforeach
+        <span class="flex-1"></span>
+        @if ($selfMe)
+            <a href="{{ route('me') }}" class="w-[92px] min-h-[88px] rounded-[20px] flex flex-col items-center justify-center {{ ($tab ?? '') === 'me' ? 'bg-white bg-opacity-10 font-bold' : 'opacity-80' }}"><x-icon :d="$meIcon" class="w-8 h-8" /><span class="text-[15px] mt-1">حسابي</span></a>
+        @else
+            <button type="button" @click="sheet = true" class="w-[92px] min-h-[88px] rounded-[20px] flex flex-col items-center justify-center opacity-80"><x-icon :d="$meIcon" class="w-8 h-8" /><span class="text-[15px] mt-1">حسابي</span></button>
+        @endif
+    </nav>
+@endif
+<div class="min-h-screen flex flex-col {{ $navItems ? 'sm:pr-[112px]' : '' }}">
+<div class="w-full flex-1 flex flex-col {{ ! empty($wide) ? 'max-w-[760px] lg:max-w-[1180px]' : 'max-w-[760px] lg:max-w-[1120px]' }} mx-auto">
+    <header class="px-4 pt-4 pb-1">
+        <div class="flex items-start justify-between">
+            <div class="min-w-0">
+                <div class="text-[15px] text-muted">أهلًا بيك</div>
+                <div class="text-[24px] font-bold leading-tight truncate">{{ $u?->name ?? \App\Services\Brand::name() }}</div>
+            </div>
+            <div class="flex items-center flex-shrink-0">
+                <a href="{{ route('notifications') }}" class="relative w-12 h-12 rounded-[16px] bg-surface border border-line flex items-center justify-center" aria-label="التنبيهات{{ $unreadN ? ' ('.$unreadN.' جديدة)' : '' }}">
+                    <x-icon d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" class="w-[26px] h-[26px]" />
+                    @if ($unreadN)<span class="absolute -top-1 -left-1 min-w-[22px] h-[22px] px-1 rounded-full bg-red text-white text-xs font-bold flex items-center justify-center">{{ ar($unreadN) }}</span>@endif
+                </a>
+                <button type="button" class="w-12 h-12 rounded-[16px] bg-surface border border-line flex items-center justify-center mr-2" @click="sheet = true" aria-haspopup="dialog" aria-label="القائمة">
+                    <x-icon d="M4 6h16M4 12h16M4 18h16" class="w-[26px] h-[26px]" /></button>
+            </div>
+        </div>
+        @if ($chips->count() > 1 || ($u && \App\Policies\ChildPolicy::canAddChildren($u) && ! $selfMe))
+            <div class="flex items-center overflow-x-auto -mx-1 mt-3 pb-1" role="list" aria-label="الأطفال">
+                @foreach ($chips as $c)
+                    @php($on = $child && $child->id === $c->id)
+                    <a role="listitem" href="{{ Route::has($tabRoute) ? route($tabRoute, $c) : route('app.map', $c) }}" @if ($on) aria-current="true" @endif
+                       class="mx-1 flex-shrink-0 h-[48px] pr-1.5 pl-4 rounded-full flex items-center font-bold text-[16px] {{ $on ? 'bg-deep text-on-deep' : 'bg-surface border-[1.5px] border-pill-line text-ink' }}">
+                        <span class="w-9 h-9 rounded-full {{ $on ? 'bg-gold text-on-gold' : 'bg-mint text-accent' }} flex items-center justify-center ml-2 text-[15px]">{{ $c->initial() }}</span>{{ explode(' ', $c->name)[0] }}</a>
+                @endforeach
+                @if ($u && \App\Policies\ChildPolicy::canAddChildren($u) && ! $selfMe && Route::has('parent.children.new'))
+                    <a href="{{ route('parent.children.new') }}" class="mx-1 flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-pill-line flex items-center justify-center text-[24px] text-muted" aria-label="أضف طفل">+</a>
+                @endif
+            </div>
+        @endif
     </header>
 
-    <main class="flex-1 px-4 py-4" id="main">
+    <main class="flex-1 px-4 pt-2 pb-32 sm:pb-8" id="main">
         @if ($u && $u->pref('lite') === null)
             <div x-data="{ show: false }" x-init="show = ((navigator.deviceMemory || 4) <= 1 || (navigator['connection'] && navigator['connection'].saveData)) && !localStorage.getItem('khota-lite-asked')" x-show="show" x-cloak
                  class="mb-3 bg-gold-soft text-gold-ink rounded-btn p-3 text-sm flex items-center">
@@ -69,25 +114,27 @@
         @yield('content')
         <x-az-footer class="mt-6" />
     </main>
-
-    @if ($child)
-        @php($tabs = [
-            ['map', 'السور', 'app.map', 'M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z'],
-            ['mushaf', 'المصحف', 'app.mushaf', 'M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zM21 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z'],
-            ['tasmee', 'تسميع', 'app.tasmee', 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],
-            ['eval', 'التقييم', 'app.eval', 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
-        ])
+</div>
+    @if ($navItems)
         <x-player />
-        <nav class="grid grid-cols-4 bg-surface border-t border-line px-1.5 pt-1.5 pb-2.5 sticky bottom-0 z-20" aria-label="التنقل">
-            @foreach ($tabs as [$k, $label, $route, $icon])
-                @if (Route::has($route))
-                <a href="{{ route($route, $child) }}" wire:navigate aria-label="{{ $label }}" @if ($tab === $k) aria-current="page" @endif
-                   class="min-h-[52px] rounded-btn flex flex-col items-center justify-center {{ $tab === $k ? 'bg-mint text-accent' : 'text-muted' }}">
-                    <x-icon :d="$icon" />
-                    <span class="text-xs font-bold mt-0.5">{{ $label }}</span>
-                </a>
+        {{-- phone bottom nav: 5 items, «سمّع» raised in the centre --}}
+        <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line grid grid-cols-5 items-end px-1 pt-1 pb-2" aria-label="التنقل">
+            @foreach ([$navItems[0], $navItems[1], $navItems[2], $navItems[3]] as $i => [$k, $label, $href, $icon])
+                @if ($i === 2)
+                    <a href="{{ $href }}" @if (($tab ?? '') === $k) aria-current="page" @endif class="flex flex-col items-center -mt-7">
+                        <span class="w-16 h-16 rounded-full bg-deep text-on-deep flex items-center justify-center border-4 border-paper shadow-md"><x-icon :d="$icon" class="w-8 h-8" /></span>
+                        <span class="text-[13px] font-bold mt-0.5">{{ $label }}</span></a>
+                @else
+                    <a href="{{ $href }}" @if (($tab ?? '') === $k) aria-current="page" @endif class="min-h-[60px] flex flex-col items-center justify-center">
+                        <span class="w-14 h-9 rounded-full flex items-center justify-center {{ ($tab ?? '') === $k ? 'bg-mint text-accent' : 'text-muted' }}"><x-icon :d="$icon" class="w-[26px] h-[26px]" /></span>
+                        <span class="text-[13px] {{ ($tab ?? '') === $k ? 'font-bold text-accent' : 'text-muted' }}">{{ $label }}</span></a>
                 @endif
             @endforeach
+            @if ($selfMe)
+                <a href="{{ route('me') }}" class="min-h-[60px] flex flex-col items-center justify-center {{ ($tab ?? '') === 'me' ? 'text-accent font-bold' : 'text-muted' }}"><span class="w-14 h-9 rounded-full flex items-center justify-center {{ ($tab ?? '') === 'me' ? 'bg-mint' : '' }}"><x-icon :d="$meIcon" class="w-[26px] h-[26px]" /></span><span class="text-[13px]">حسابي</span></a>
+            @else
+                <button type="button" @click="sheet = true" class="min-h-[60px] flex flex-col items-center justify-center text-muted"><span class="w-14 h-9 flex items-center justify-center"><x-icon :d="$meIcon" class="w-[26px] h-[26px]" /></span><span class="text-[13px]">حسابي</span></button>
+            @endif
         </nav>
     @endif
 </div>

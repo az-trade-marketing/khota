@@ -20,6 +20,10 @@ class SurahMap extends Component
     #[Url(except: '')]
     public string $filter = '';        // j30 | j29 | j28 | juzN | all ('' = the child's current juz)
 
+    /** UPDATE-03 W7 status chips: '' الكل · learning بيتحفظ · review مراجعة · none لسه */
+    #[Url(as: 'st', except: '')]
+    public string $st = '';
+
     #[Url(as: 's', except: 0)]
     public int $sel = 0;
 
@@ -103,15 +107,37 @@ class SurahMap extends Component
         $all = $map->all($this->child);
         $rows = [];
         foreach ($this->surahList() as $n) {
-            $rows[] = ['n' => $n, 'name' => $quran->name($n), 'ayat' => $quran->ayatCount($n), 'cells' => array_column($all[$n] ?? [], 'c')];
+            $segs = $all[$n] ?? [];
+            $mem = array_values(array_filter($segs, fn ($g) => $g['status'] === 'memorised'));
+            $memAyat = array_sum(array_map(fn ($g) => $g['to'] - $g['from'] + 1, $mem));
+            if (! $mem) {
+                $state = 'none';
+            } elseif (count($mem) < count($segs)) {
+                $state = 'learning';
+            } else {
+                $worst = collect($mem)->sortBy(fn ($g) => $g['s'] ?? 0)->first();
+                $state = $worst['c'] === 'strong' ? 'strong' : ($worst['c'] === 'review' ? 'review' : 'weak');
+            }
+            $avg = $mem ? collect($mem)->avg('s') : null;
+            $rows[] = ['n' => $n, 'name' => $quran->name($n), 'ayat' => $quran->ayatCount($n), 'cells' => array_column($segs, 'c'),
+                'state' => $state, 'avg' => $avg, 'memAyat' => min($memAyat, $quran->ayatCount($n))];
         }
+        if ($this->st !== '') {
+            $rows = array_values(array_filter($rows, fn ($r) => $this->st === 'review' ? in_array($r['state'], ['review', 'weak'], true) : $r['state'] === $this->st));
+        }
+        // summary (whole Quran, not the filtered list)
+        $fullSurahs = collect($all)->filter(fn ($segs) => $segs && collect($segs)->every(fn ($g) => $g['status'] === 'memorised'));
+        $memAll = collect($all)->flatten(1)->filter(fn ($g) => $g['status'] === 'memorised');
+        $summary = ['surahs' => $fullSurahs->count(),
+            'review' => $fullSurahs->filter(fn ($segs) => collect($segs)->contains(fn ($g) => in_array($g['c'], ['review', 'weak'], true)))->count(),
+            'strength' => $memAll->isNotEmpty() ? (int) round($memAll->avg('s') * 100) : null];
 
         // «محتاج مراجعة النهارده»: the 3 weakest memorised parts
         $weak = collect($all)->flatMap(fn ($segs, $n) => collect($segs)->filter(fn ($g) => $g['s'] !== null)->map(fn ($g) => $g + ['n' => $n]))
             ->sortBy('s')->take(3)->values()->all();
 
         return view('livewire.app.surah-map', [
-            'rows' => $rows, 'weak' => $weak,
+            'rows' => $rows, 'weak' => $weak, 'summary' => $summary,
             'counts' => $map->counts($this->child),
             'canMore' => $this->filter === 'all' && $this->allLoaded < 30 && trim($this->q) === '',
         ])->layout('layouts.app', ['child' => $this->child, 'tab' => 'map', 'title' => 'خريطة السور']);

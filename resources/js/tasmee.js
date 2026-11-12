@@ -39,6 +39,11 @@ window.khotaTasmee = (cfg) => ({
     grade(s) { const g = this.cfg.grades.find((x) => s + 1e-9 >= x[1]); return g ? g[0] : ''; },
     badge() { const s = this.score(); return s >= 9 ? '#1E6B47' : (s >= 7.5 ? '#8A5A0B' : '#B4310A'); },
     errsOf(i) { return this.errs.filter((e) => e.b === i); },
+    // UPDATE-03 W7 one-ayah card: current ayah, next/previous, per-type counts, «اظهر الآية» (hidden by default in «سمّع لنفسك»)
+    hideTxt: !!cfg.self,
+    cur() { return this.sel < 0 ? 0 : this.sel; },
+    go(d) { const n = this.cfg.blocks.length; const i = Math.max(0, Math.min(n - 1, this.cur() + d)); this.sel = i; this.expanded = i; this.word = null; if (this.cfg.self) this.hideTxt = true; },
+    countOf(t) { return this.errsOf(this.cur()).filter((e) => e.t === t.id).length; },
     pick(i) { this.sel = i; this.saved = null; this.msg = ''; if (this.expanded !== i) { this.expanded = -1; this.word = null; } },
     longPress(i) { this.sel = i; this.expanded = this.expanded === i ? -1 : i; this.word = null; },
     pickWord(i, k) { this.sel = i; this.word = k; },

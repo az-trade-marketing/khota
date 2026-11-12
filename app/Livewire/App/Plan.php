@@ -5,6 +5,7 @@ namespace App\Livewire\App;
 use App\Models\Child;
 use App\Models\Goal;
 use App\Models\Recitation;
+use App\Services\Memory\MapData;
 use App\Services\Plan\GoalService;
 use App\Services\Plan\PlanService;
 use App\Services\Quran\QuranRepo;
@@ -71,6 +72,17 @@ class Plan extends Component
         $this->dispatch('toast', msg: 'اتحفظ الهدف ✓');
     }
 
+    /** UPDATE-03 W7 home stats: memorised surahs · segments needing review · average memory strength. */
+    private function stats(): array
+    {
+        $all = app(MapData::class)->all($this->child);
+        $mem = collect($all)->flatten(1)->filter(fn ($g) => $g['status'] === 'memorised');
+        $surahs = collect($all)->filter(fn ($segs) => $segs && collect($segs)->every(fn ($g) => $g['status'] === 'memorised'))->count();
+
+        return ['surahs' => $surahs, 'review' => $mem->filter(fn ($g) => in_array($g['c'], ['review', 'weak'], true))->count(),
+            'strength' => $mem->isNotEmpty() ? (int) round($mem->avg('s') * 100) : null];
+    }
+
     public function render(PlanService $ps, GoalService $gs, QuranRepo $q)
     {
         $goal = Goal::where('child_id', $this->child->id)->where('status', 'active')->latest('id')->first()
@@ -83,6 +95,7 @@ class Plan extends Component
             'doneKinds' => Recitation::where('child_id', $this->child->id)->whereDate('recorded_at', today())->pluck('kind')->unique()->flip()->map(fn () => true)->all(),
             'canTeach' => auth()->user()->can('teach', $this->child),
             'surahs' => collect($q->surahs())->map(fn ($s) => $s['name_ar'])->all(),
+            'stats' => $this->stats(),
         ])->layout('layouts.app', ['child' => $this->child, 'tab' => 'plan', 'title' => 'خطة اليوم']);
     }
 }

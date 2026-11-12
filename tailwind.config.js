@@ -51,7 +51,7 @@ export default {
                 quran: ['"Digital Khatt"', '"Amiri Quran"', 'serif'],
             },
             fontWeight: { medium: '500', bold: '700' }, // Cairo ships 400/500/600/700
-            borderRadius: { tile: '10px', card: '14px', btn: '12px' },
+            borderRadius: { tile: '14px', card: '22px', btn: '16px' }, // UPDATE-03 W7 (design: cards 20–24, buttons 14–18)
         },
     },
     plugins: [],

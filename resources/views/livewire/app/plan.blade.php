@@ -2,77 +2,129 @@
     $sl = ['on_track' => ['ماشي في معاده', 'bg-mint text-accent'], 'at_risk' => ['محتاج يسرّع شوية', 'bg-gold-soft text-gold-ink'], 'behind' => ['متأخر', 'bg-red-soft text-red'], 'done' => ['خلص الهدف', 'bg-mint text-accent']];
     $range = fn ($it) => ($it['from'] === $it['to'] && ($it['wf'] ?? 1) > 1 ? 'آية '.ar($it['from']).' (كلمة '.ar($it['wf']).'–'.ar($it['wt']).')' : ($it['from'] === $it['to'] ? 'آية '.ar($it['from']) : 'الآيات '.ar($it['from']).'–'.ar($it['to'])));
 @endphp
+{{-- UPDATE-03 W7 home (design/Main.png, Tablet.png): plan hero → 3 task cards → goal / stats / quick tiles --}}
+@php
+    $first = explode(' ', $child->name)[0];
+    $blocks = [['new', 'احفظ الجديد', 'new', 2.0, 'M5 12l5 5L20 7', 'bg-mint text-accent'],
+        ['near', 'راجع اللي حفظته قريب', 'near_review', 0.6, 'M3 12a9 9 0 1 0 3-6.7M3 4v5h5', 'bg-gold-soft text-gold-ink'],
+        ['far', 'راجع القديم', 'far_review', 0.6, 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11', 'bg-red-soft text-red']];
+    $itemsOf = fn ($k) => $k === 'new' ? ($plan['new'] ? [$plan['new']] : []) : $plan[$k];
+    $applicable = collect($blocks)->filter(fn ($b) => count($itemsOf($b[0])) > 0)->values();
+    $doneN = $applicable->filter(fn ($b) => $doneKinds[$b[2]] ?? false)->count();
+    $tot = $applicable->count();
+    $next = $applicable->first(fn ($b) => ! ($doneKinds[$b[2]] ?? false));
+    $mins = $applicable->filter(fn ($b) => ! ($doneKinds[$b[2]] ?? false))->sum(fn ($b) => collect($itemsOf($b[0]))->sum(fn ($it) => max(2, (int) round(($it['to'] - $it['from'] + 1) * $b[3]))));
+    $audioOn = \App\Services\Audio\Audio::available();
+    $taskUrl = fn ($b, $it) => route('app.tasmee', [$child, 'surah' => $it['surah'], 'from' => $it['from'], 'to' => $it['to'], 'kind' => $b[2]]);
+    $pct = $tot ? $doneN / $tot : 0;
+@endphp
+<div class="lg:grid lg:grid-cols-[1.25fr_1fr] lg:gap-6 lg:items-start">
 <div class="space-y-3.5">
-    <div class="flex justify-between items-baseline"><h1 class="m-0 text-xl font-bold">الهدف وخطة اليوم</h1><span class="text-[13px] text-muted">{{ \App\Support\Ar::date(now(), true) }}</span></div>
-
-    {{-- goal card --}}
-    <div class="bg-deep text-on-deep rounded-2xl p-4 space-y-2">
-        @if ($goal)
-            <div class="flex items-center justify-between">
-                <div><div class="text-xs text-head-sub">الهدف</div><div class="text-lg font-bold">{{ $goal->title }}</div></div>
-                @php($st = $sl[$f['status'] ?? ''] ?? ['لسه بدري نتوقع', 'bg-surface bg-opacity-10 text-on-deep'])
-                <span class="text-xs font-bold rounded-full px-2.5 py-1 {{ $st[1] }}">{{ $st[0] }}</span>
+    <div class="flex items-center justify-between"><h1 class="m-0 text-[20px] font-bold">الرئيسية</h1><x-help screen="plan" /></div>
+    {{-- hero --}}
+    <div class="bg-deep text-on-deep rounded-[28px] p-5 sm:p-6 flex items-center">
+        <div class="flex-1 min-w-0 ml-4">
+            <div class="text-[15px] text-head-sub">خطة {{ $first }} النهارده · {{ \App\Support\Ar::date(now(), true) }}</div>
+            <div class="text-[22px] font-bold leading-snug mt-1">
+                @if (! $tot) مفيش خطة النهارده — حدد هدف
+                @elseif ($next) فاضل {{ ar($tot - $doneN) }} {{ $tot - $doneN === 1 ? 'حاجة' : ($tot - $doneN === 2 ? 'حاجتين' : 'حاجات') }}، حوالي {{ ar($mins) }} دقيقة
+                @else خلصت خطة النهارده ✓ @endif
             </div>
-            @php($done = $f['total'] ? (int) round(($f['total'] - $f['remaining']) / $f['total'] * 100) : 0)
-            <div class="h-2 bg-surface bg-opacity-20 rounded overflow-hidden"><div class="h-2 bg-gold" style="width: {{ $done }}%"></div></div>
-            <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                <div><div class="text-lg font-bold">{{ ar($f['remaining']) }}</div><div class="text-head-sub">آية باقية</div></div>
-                <div><div class="text-lg font-bold">{{ ar($f['daily_pace']) }}</div><div class="text-head-sub">آية في اليوم (≈ {{ \App\Support\Ar::num($f['pages_per_day']) }} صفحة)</div></div>
-                <div><div class="text-lg font-bold">{{ \App\Support\Ar::date($goal->due_date) }}</div><div class="text-head-sub">الميعاد</div></div>
-            </div>
-            <div class="text-[13px] text-head-sub leading-6">
-                @if ($f['actual_pace'] === null) لسه بدري نتوقع — محتاجين أسبوع تسميع على الأقل.
-                @elseif ($f['forecast_date']) بالسرعة الحالية ({{ \App\Support\Ar::num($f['actual_pace'], 1) }} آية في اليوم) هيخلص يوم {{ \App\Support\Ar::date(\Illuminate\Support\Carbon::parse($f['forecast_date'])) }}.
-                @else بالسرعة الحالية مش هيلحق — محتاج يحفظ جديد كل يوم. @endif
-            </div>
-        @else
-            <div class="text-base">لسه مفيش هدف لـ{{ $child->name }}. حدد هدف (سور أو أجزاء + ميعاد) والخطة اليومية هتتظبط عليه.</div>
-        @endif
-        @can('setGoal', $child)<button type="button" x-on:click="Livewire.dispatch('open-goal', { child: {{ $child->id }} })" class="min-h-[48px] px-4 rounded-btn bg-gold text-on-gold text-[15px] font-bold">{{ $goal && $goal->status === 'active' ? 'عدّل الهدف' : 'حدد هدف' }}</button>@endcan
+            @if ($next && $canTeach)
+                @php($ni = $itemsOf($next[0])[0])
+                <a href="{{ $taskUrl($next, $ni) }}" class="mt-4 w-full min-h-[60px] rounded-[18px] bg-gold text-on-gold text-[19px] font-bold flex items-center justify-center">كمّل الخطة</a>
+            @elseif (! $tot)
+                @can('setGoal', $child)<button type="button" x-on:click="Livewire.dispatch('open-goal', { child: {{ $child->id }} })" class="mt-4 w-full min-h-[60px] rounded-[18px] bg-gold text-on-gold text-[19px] font-bold">حدد هدف</button>@endcan
+            @endif
+        </div>
+        <div class="relative w-[120px] h-[120px] flex-shrink-0" role="img" aria-label="خلصت {{ $doneN }} من {{ $tot }}">
+            <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="14"/>
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#E3A53A" stroke-width="14" stroke-linecap="round" stroke-dasharray="{{ round(314.16 * $pct, 1) }} 314.16"/></svg>
+            <span class="absolute inset-0 flex items-center justify-center text-[30px] font-bold" dir="ltr">{{ ar($doneN) }} / {{ ar($tot) }}</span>
+        </div>
     </div>
 
-    {{-- UPDATE-01 W12: today's plan = a 3-step checklist --}}
-    @php($blocks = [['new', 'احفظ الجديد', 'new', 2.0], ['near', 'راجع اللي حفظته قريب', 'near_review', 0.6], ['far', 'راجع القديم', 'far_review', 0.6]])
-    @php($applicable = collect($blocks)->filter(fn ($b) => $b[0] === 'new' ? (bool) $plan['new'] : count($plan[$b[0]]) > 0))
-    @php($doneN = $applicable->filter(fn ($b) => $doneKinds[$b[2]] ?? false)->count())
-    @php($tot = max(1, $applicable->count()))
-    <div class="flex items-center bg-surface rounded-card p-3.5">
-        <svg width="54" height="54" viewBox="0 0 36 36" class="ml-3 flex-shrink-0" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgb(var(--c-mint))" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="rgb(var(--c-green))" stroke-width="5" stroke-dasharray="{{ round(94.2 * $doneN / $tot, 1) }} 94.2" transform="rotate(-90 18 18)"/></svg>
-        <div class="flex-1"><div class="text-[17px] font-bold">خطة النهارده</div><div class="text-[15px] text-muted">خلصت {{ ar($doneN) }} من {{ ar($applicable->count()) }}</div></div>
-        <x-help screen="plan" />
-    </div>
-    @foreach ($blocks as $bi => [$k, $label, $kind, $mpa])
-        @php($items = $k === 'new' ? ($plan['new'] ? [$plan['new']] : []) : $plan[$k])
+    {{-- task cards --}}
+    @foreach ($blocks as [$k, $label, $kind, $mpa, $icon, $tile])
+        @php($items = $itemsOf($k))
+        @continue(! $items)
         @php($isDone = $doneKinds[$kind] ?? false)
-        <div class="rounded-card p-4 space-y-2.5 border-2 {{ $isDone ? 'bg-mint border-green' : 'bg-surface border-line' }}">
+        @php($isNext = $next && $next[0] === $k)
+        @php($it = $items[0])
+        @php($sub = collect($items)->map(fn ($x) => $x['name'].' '.ar($x['from']).($x['to'] !== $x['from'] ? ' – '.ar($x['to']) : ''))->implode(' + '))
+        @php($m = collect($items)->sum(fn ($x) => max(2, (int) round(($x['to'] - $x['from'] + 1) * $mpa))))
+        <div class="rounded-[24px] p-4 sm:p-5 {{ $isDone ? 'bg-surface opacity-70' : 'bg-surface' }} {{ $isNext ? 'border-2 border-gold' : 'border border-line' }}">
             <div class="flex items-center">
-                <span class="w-9 h-9 rounded-full flex items-center justify-center font-bold ml-3 flex-shrink-0 {{ $isDone ? 'bg-green text-white' : 'bg-paper text-ink' }}">{{ $isDone ? '✓' : ar($bi + 1) }}</span>
-                <strong class="text-[18px] flex-1">{{ $label }}</strong>
-            </div>
-            @forelse ($items as $ii => $it)
-                @php($n = $it['to'] - $it['from'] + 1)
-                <div class="{{ $ii ? 'border-t border-line pt-2.5' : '' }}">
-                    <div class="text-[16px] leading-7">سورة <b>{{ $it['name'] }}</b> {{ $range($it) }} — حوالي {{ ar(max(2, (int) round($n * $mpa))) }} دقايق
-                        @if (isset($it['s']) && $it['s'] !== null)<span class="text-sm text-muted">· ثبات الحفظ {{ ar((int) round($it['s'] * 100)) }}٪</span>@endif</div>
-                    <div class="flex mt-2">
-                        @if ($canTeach)
-                            <a href="{{ route('app.tasmee', [$child, 'surah' => $it['surah'], 'from' => $it['from'], 'to' => $it['to'], 'kind' => $kind]) }}"
-                               class="flex-1 min-h-[48px] flex items-center justify-center rounded-btn bg-deep text-on-deep text-[16px] font-bold">سمّع</a>
-                        @endif
-                        @if (\App\Services\Audio\Audio::available())
-                            <button type="button" class="{{ $canTeach ? 'mr-2 px-4' : 'flex-1' }} min-h-[48px] rounded-btn border-[1.5px] border-accent text-accent text-[16px] font-bold"
-                                    x-on:click="$dispatch('khota-play', { surah: {{ $it['surah'] }}, from: {{ $it['from'] }}, to: {{ $it['to'] }}, child: {{ $child->id }}, preset: { each: {{ $k === 'new' ? 5 : 1 }}, pause: {{ $k === 'new' ? 1 : 0 }} } })">اسمع</button>
-                        @endif
-                        <a href="{{ route('app.mushaf', [$child, 'surah' => $it['surah'], 'ayah' => $it['from']]) }}" class="mr-2 min-h-[48px] px-3 flex items-center rounded-btn border border-pill-line text-[15px]" aria-label="افتح في المصحف">المصحف</a>
-                    </div>
+                <span class="w-14 h-14 rounded-[18px] flex items-center justify-center flex-shrink-0 ml-4 {{ $isDone ? 'bg-mint text-accent' : $tile }}"><x-icon :d="$isDone ? 'M5 12l5 5L20 7' : $icon" class="w-[30px] h-[30px]" /></span>
+                <div class="flex-1 min-w-0">
+                    <div class="text-[19px] font-bold">{{ $label }}</div>
+                    <div class="text-[15px] text-muted truncate">{{ $sub }} · {{ $isDone ? 'خلص ✓' : 'حوالي '.ar($m).' دقايق' }}</div>
                 </div>
-            @empty
-                <div class="text-[15px] text-muted">{{ $k === 'new' ? 'خلص الحفظ في الاتجاه ده — حدد هدف جديد.' : 'مفيش حاجة هنا النهارده.' }}</div>
-            @endforelse
+                @if (! $isNext && ! $isDone && $canTeach)<a href="{{ $taskUrl([$k, $label, $kind], $it) }}" class="w-12 h-12 flex items-center justify-center text-muted" aria-label="{{ $label }}"><x-icon d="M15 6l-6 6 6 6" class="w-7 h-7" /></a>@endif
+            </div>
+            @if ($isNext)
+                <div class="grid grid-cols-2 gap-3 mt-4">
+                    @if ($audioOn)
+                        <button type="button" class="min-h-[56px] rounded-[16px] border-2 border-accent text-accent text-[18px] font-bold flex items-center justify-center"
+                            x-on:click="$dispatch('khota-play', { surah: {{ $it['surah'] }}, from: {{ $it['from'] }}, to: {{ $it['to'] }}, child: {{ $child->id }}, preset: { each: {{ $k === 'new' ? 5 : 1 }}, pause: {{ $k === 'new' ? 1 : 0 }} } })">
+                            <x-icon d="M3 14v-2a9 9 0 0 1 18 0v2M3 14h3v6H3zM18 14h3v6h-3z" class="w-[26px] h-[26px] ml-2" />اسمع</button>
+                    @endif
+                    @if ($canTeach)
+                        <a href="{{ $taskUrl([$k, $label, $kind], $it) }}" class="{{ $audioOn ? '' : 'col-span-2' }} min-h-[56px] rounded-[16px] bg-deep text-on-deep text-[18px] font-bold flex items-center justify-center">
+                            <x-icon d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3" class="w-[26px] h-[26px] ml-2" />سمّع</a>
+                    @endif
+                </div>
+            @endif
         </div>
     @endforeach
+    @if (! $tot)
+        <div class="bg-surface rounded-[24px] border border-line p-5 text-[16px] text-muted">{{ $plan['new'] === null ? 'خلص الحفظ في الاتجاه ده — حدد هدف جديد.' : 'مفيش حاجة هنا النهارده.' }}</div>
+    @endif
+</div>
+
+<div class="space-y-3.5 mt-3.5 lg:mt-0">
+    {{-- goal --}}
+    <div class="bg-surface rounded-[24px] border border-line p-5 space-y-3">
+        @if ($goal)
+            @php($done = $f['total'] ? (int) round(($f['total'] - $f['remaining']) / $f['total'] * 100) : 0)
+            @php($st = $sl[$f['status'] ?? ''] ?? ['لسه بدري نتوقع', 'bg-paper text-muted'])
+            <div class="flex items-center justify-between"><div class="text-[19px] font-bold">الهدف: {{ $goal->title }}</div><div class="text-[16px] font-bold text-accent">{{ ar($done) }}٪</div></div>
+            <div class="h-3 bg-track rounded-full overflow-hidden"><div class="h-3 bg-green rounded-full" style="width: {{ max(2, $done) }}%"></div></div>
+            <div class="text-[15px] text-muted leading-6"><span class="font-bold rounded-full px-2 py-0.5 {{ $st[1] }}">{{ $st[0] }}</span> ·
+                {{ ar($f['remaining']) }} آية باقية · لحد {{ \App\Support\Ar::date($goal->due_date) }}
+                @if ($f['actual_pace'] !== null && $f['forecast_date']) · بالسرعة دي يخلص {{ \App\Support\Ar::date(\Illuminate\Support\Carbon::parse($f['forecast_date'])) }}@endif</div>
+        @else
+            <div class="text-[17px]">لسه مفيش هدف لـ{{ $first }} — حدد هدف والخطة هتتظبط عليه.</div>
+        @endif
+        @can('setGoal', $child)<button type="button" x-on:click="Livewire.dispatch('open-goal', { child: {{ $child->id }} })" class="w-full min-h-[52px] rounded-[16px] border-2 border-accent text-accent text-[17px] font-bold">{{ $goal && $goal->status === 'active' ? 'عدّل الهدف' : 'حدد هدف' }}</button>@endcan
+    </div>
+    {{-- stats --}}
+    <div class="bg-surface rounded-[24px] border border-line py-5 grid grid-cols-3 divide-x divide-x-reverse divide-line text-center">
+        <div><div class="text-[30px] font-bold text-green leading-tight">{{ ar($stats['surahs']) }}</div><div class="text-[14px] text-muted">سورة محفوظة</div></div>
+        <div><div class="text-[30px] font-bold text-gold-ink leading-tight">{{ ar($stats['review']) }}</div><div class="text-[14px] text-muted">محتاجة مراجعة</div></div>
+        <div><div class="text-[30px] font-bold leading-tight">{{ $stats['strength'] === null ? '—' : ar($stats['strength']).'٪' }}</div><div class="text-[14px] text-muted">قوة الحفظ</div></div>
+    </div>
+    {{-- quick tiles --}}
+    @php($tiles = array_filter([
+        ['الهدف', null, 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'bg-mint text-accent', 'goal'],
+        auth()->user()->can('viewDeeds', $child) ? ['طاعاتي', route('app.deeds', $child), 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z', 'bg-gold-soft text-gold-ink', null] : null,
+        ['التقارير', route('app.reports', $child), 'M4 20V10M10 20V4M16 20v-7M22 20H2', 'bg-paper text-ink', null],
+        \App\Policies\ChildPolicy::guardianLink(auth()->user(), $child) && Route::has('kid.enter') ? ['البستان', route('kid.enter', $child), 'M12 22V12M12 12C12 7 8 4 4 4c0 5 3 8 8 8zM12 12c0-5 4-8 8-8 0 5-3 8-8 8z', 'bg-mint text-accent', null] : null,
+    ]))
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3">
+        @foreach ($tiles as [$label, $href, $icon, $tc, $act])
+            @if ($act === 'goal')
+                <button type="button" x-on:click="Livewire.dispatch('open-goal', { child: {{ $child->id }} })" class="bg-surface rounded-[22px] border border-line p-4 min-h-[112px] flex flex-col items-start justify-between text-right">
+                    <span class="w-14 h-14 rounded-[18px] {{ $tc }} flex items-center justify-center"><x-icon :d="$icon" class="w-[28px] h-[28px]" /></span><span class="text-[17px] font-bold mt-2">{{ $label }}</span></button>
+            @else
+                <a href="{{ $href }}" class="bg-surface rounded-[22px] border border-line p-4 min-h-[112px] flex flex-col items-start justify-between">
+                    <span class="w-14 h-14 rounded-[18px] {{ $tc }} flex items-center justify-center"><x-icon :d="$icon" class="w-[28px] h-[28px]" /></span><span class="text-[17px] font-bold mt-2">{{ $label }}</span></a>
+            @endif
+        @endforeach
+    </div>
  <livewire:app.listening-tasks :child="$child" :key="'lt-'.$child->id" />
     <button type="button" wire:click="refreshPlan" class="text-sm text-accent font-bold min-h-[48px]">تحديث الخطة</button>
     <div class="text-xs text-muted">الاتجاه: {{ $plan['direction'] === 'forward' ? 'من الفاتحة للأمام' : 'من الناس للبقرة' }} · الخطة بتتحسب كل يوم الساعة ٣ الفجر.</div>
 
+</div>
 </div>

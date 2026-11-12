@@ -82,3 +82,11 @@ On the mobile shell it sits at the end of the scroll content (not over the botto
 ## Process
 Screenshot each built screen at 390 and 1440 next to the prototype, save in docs/evidence/, fix
 differences before ticking the item.
+
+## UPDATE-03 W7 — approved new UI (design/{Main,Tasmee,Map,Mushaf,Tablet}.png) — this section wins over older sections
+- Colours unchanged (deep #123B2E, green #1E6B47, gold #E3A53A, paper #F4F2EC / page #FFFCF3, text #13261F, muted #55645D, warn #8A5A0B on #FBF0DA, danger #A63A12 on #F8E3DA). Font: Cairo (UI), Digital Khatt (ayat), KFGQPC (surah band/title, basmala, juz/hizb marks).
+- Radii: card 22 (hero 28, ayah card 26), button 16 (big actions 18), tile 14, icon tile 18, chips/pills full. Tailwind tokens: rounded-card 22px, rounded-btn 16px, rounded-tile 14px.
+- Sizes: every tap target ≥ 48 px; primary actions 52–64 px tall (hero «كمّل الخطة» 60, task «اسمع/سمّع» 56, tasmee next/prev 60); tasmee tools 76 px; icons 26–32 px, always with a text label; icon tiles 56×56.
+- Shell: phone (< 600) light header «أهلًا بيك» + name + bell (badge) + menu; child chips (h 48, active = deep, avatar gold) + dashed «+»; bottom nav 5: الرئيسية · السور · سمّع (raised 64 px deep circle) · المصحف · حسابي; content padded so nothing hides behind it. ≥ 600: 112 px deep side rail (gold «خُ» logo, icon+label items, حسابي at the bottom); ≥ 1024: two columns where the board shows them (home: plan | goal + stats + tiles). Chrome 80 safe: no container queries, no :has, no nesting, no flex-gap (space-x / margins).
+- Components: plan hero (deep, progress ring 120 px gold arc, gold CTA); task card (icon tile by type: new mint/check, near gold/refresh, far red/book; next task = 2 px gold border + اسمع/سمّع; done = faded + check); stats card (3 numbers, dividers); quick tiles (icon tile + label, 112 px); tasmee ayah card (words = 48 px targets in Digital Khatt, error chips with per-ayah counts, live score, 3 tools, footer السابقة / الآية التالية → «خلص — شوف النتيجة» on the last ayah); surah row card (number tile coloured by state, plain words متين / محتاجة مراجعة / بدأ ينساها / بيتحفظ دلوقتي / لسه, strength bar; the active row shows segment bars); player dock (deep rounded 24 card above the nav, title row + big controls, gold 64 px play).
+- Outlined buttons use the theme-aware accent (not deep) so they stay visible in dark mode.

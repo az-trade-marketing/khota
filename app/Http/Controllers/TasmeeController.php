@@ -82,7 +82,8 @@ class TasmeeController extends Controller
             'surah' => $surah, 'from' => $from, 'to' => $to, 'count' => $count, 'name' => $quran->name($surah),
             'segments' => $segments->map(fn ($s) => ['from' => $s->ayah_from, 'to' => $s->ayah_to, 'wf' => $s->word_from, 'wt' => $s->word_to])->values(),
             'cfg' => [
-                'child' => $child->id, 'surah' => $surah, 'from' => $from, 'to' => $to,
+                'self' => (int) $child->self_user_id === (int) $request->user()->id, // UPDATE-03 W7/W4: text hidden per ayah
+                'child' => $child->id, 'surah' => $surah, 'from' => $from, 'to' => $to, 'name' => $quran->name($surah),
                 'blocks' => $blocks,
                 'types' => ErrorType::where('active', true)->orderBy('sort')->get(['id', 'name_ar', 'cost', 'color'])->map(fn ($t) => ['id' => $t->id, 'n' => $t->name_ar, 'c' => (float) $t->cost, 'col' => $t->color])->values(),
                 'grades' => GradeScale::orderByDesc('min_score')->get(['name_ar', 'min_score'])->map(fn ($g) => [$g->name_ar, (float) $g->min_score])->values(),
