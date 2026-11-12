@@ -49,6 +49,10 @@ Route::get('/r/{report}', [WeeklyReportController::class, 'public'])->middleware
 // Recitation audio (signed, cacheable, Range) + manifest/log for logged-in users or kid sessions
 Route::get('/audio/{slug}/{q}/{surah}/{ayah}.mp3', [AudioController::class, 'file'])->whereNumber(['surah', 'ayah'])->middleware('signed:relative')->name('audio.file');
 Route::get('/audio-manifest/{surah}', [AudioController::class, 'manifest'])->whereNumber('surah')->name('audio.manifest');
+// UPDATE-03 W1: one continuous track per playback session (background / locked-screen safe)
+Route::post('/audio-range', [AudioController::class, 'range'])->middleware('throttle:30,1')->name('audio.range');
+Route::get('/audio-silence/{q}/{ms}.mp3', [AudioController::class, 'silence'])->whereNumber('ms')->middleware('throttle:120,1')->name('audio.silence');
+Route::get('/audio-range/{hash}.mp3', [AudioController::class, 'rangeFile'])->middleware('signed:relative')->name('audio.range.file');
 Route::post('/audio-log', [AudioController::class, 'log'])->middleware('throttle:120,1')->name('audio.log');
 Route::post('/audio-error', [AudioController::class, 'error'])->middleware('throttle:60,1')->name('audio.error');
 Route::post('/audio-reciter', [AudioController::class, 'setReciter'])->name('audio.reciter');

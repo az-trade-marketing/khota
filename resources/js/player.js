@@ -27,7 +27,10 @@ function lite() {
 // ---------- DOM sync (pages mark ayat with data-k="s:a" and the text with data-t)
 let wrapped = null;
 function unwrapWord() { if (wrapped) { wrapped.el.textContent = wrapped.text; wrapped = null; } }
+let pendingK; // UPDATE-03 W1: highlight / follow-the-recitation flip queued while the page is hidden, applied on return
 function markAyah(k) {
+    if (typeof document !== 'undefined' && document.hidden && k) { pendingK = k; return; }
+    pendingK = undefined;
     document.querySelectorAll('.khota-playing').forEach((e) => e.classList.remove('khota-playing'));
     unwrapWord();
     if (!k) return;
@@ -43,6 +46,7 @@ function markAyah(k) {
     }
 }
 function markWord(k, cs, ce) {
+    if (document.hidden) return;
     const host = document.querySelector(`[data-k="${k}"] [data-t]`);
     if (!host) return;
     if (!wrapped || wrapped.el !== host) { unwrapWord(); wrapped = { el: host, text: host.textContent }; }
@@ -73,6 +77,8 @@ function newSession() {
     ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     if (audio) { audio.pause(); audio.removeAttribute('src'); audio.dataset.sid = ''; try { audio.load(); } catch (e) { /* ignore */ } }
     S.wait = 0; S.loading = false; S.failed = false; S.err = ''; tries = 0; lastW = -1;
+    if (audio) { audio.loop = false; audio.dataset.track = ''; }
+    mode = 'chain'; lastT = 0;
     return S.sid;
 }
 const signal = () => (ctrl ? ctrl.signal : undefined);
@@ -97,9 +103,106 @@ const item = () => S.q[S.i];
 const ayah = () => { const it = item(); return it && S.m ? S.m.items.find((x) => x.a === it.a) : null; };
 const urlFor = (x) => ((quality || (lite() || !navigator.onLine ? 'low' : 'std')) === 'low' ? x.l : x.u);
 
+// ---------- UPDATE-03 W1: background-safe engine
+// mode 'track': ONE continuous server-built mp3 for the whole queue (no src change / network / timer between ayat →
+//               nothing for a hidden tab or a locked screen to throttle). Item index, highlight and follow come from
+//               the audio clock (timeupdate) + the timing map; range repeats = audio.loop with wrap counting.
+// mode 'chain': per-ayah files (first seconds while the track builds, offline, ∞-repeat of one ayah, fallback).
+//               Next 2 files prefetched as blobs (instant src change), pauses = silent mp3 through the SAME element.
+let track = null;       // {url, map: [[i, a, startMs, endMs, fromMs]], duration}
+let mode = 'chain';     // chain | silence | track
+let lastT = 0;
+let seekPending = false; // new track src: ignore its currentTime=0 until our seek has landed (no stray «ayah 1» flash / flip)
+const blobs = new Map(); // network url → object URL
+const q = () => (quality || (lite() || !navigator.onLine ? 'low' : 'std'));
+const silenceUrl = (ms) => `/audio-silence/${q()}/${Math.max(250, Math.min(30000, Math.round(ms / 250) * 250))}.mp3`;
+const csrf = () => { const m = document.querySelector('meta[name=csrf-token]'); return m ? m.content : ''; };
+
+function prefetch(i) {
+    const keep = new Set();
+    for (const j of [i + 1, i + 2]) {
+        const n = S.q[j]; const y = n && S.m.items.find((z) => z.a === n.a);
+        if (!y) continue;
+        const u = urlFor(y); keep.add(u);
+        if (!blobs.has(u)) {
+            blobs.set(u, null);
+            fetch(u, { credentials: 'same-origin', signal: signal() }).then((r) => (r.ok ? r.blob() : null))
+                .then((b) => { if (b && blobs.has(u)) blobs.set(u, URL.createObjectURL(b)); }).catch(() => blobs.delete(u));
+        }
+    }
+    const cur = S.q[i] && S.m.items.find((z) => z.a === S.q[i].a);
+    if (cur) keep.add(urlFor(cur));
+    for (const [u, o] of blobs) if (!keep.has(u)) { if (o) URL.revokeObjectURL(o); blobs.delete(u); }
+}
+
+function meta(a) {
+    if (!('mediaSession' in navigator) || !window.MediaMetadata || !S.m) return;
+    const ic = document.querySelector('link[rel="apple-touch-icon"]');
+    try {
+        // eslint-disable-next-line compat/compat -- feature-detected above
+        navigator.mediaSession.metadata = new MediaMetadata({ title: `سورة ${S.m.name} — آية ${ar(a)}`, artist: S.m.reciter.name,
+            album: 'خُطا', artwork: ic ? [{ src: ic.href, sizes: '180x180', type: 'image/png' }] : [] });
+    } catch (e) { /* ignore */ }
+    position();
+}
+function position() {
+    if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState || !audio) return;
+    const d = audio.duration;
+    if (!isFinite(d) || d <= 0) return;
+    // eslint-disable-next-line compat/compat -- feature-detected above
+    try { navigator.mediaSession.setPositionState({ duration: d, playbackRate: audio.playbackRate || 1, position: Math.min(d, audio.currentTime || 0) }); } catch (e) { /* ignore */ }
+}
+function onItem(i) {
+    const it = S.q[i]; if (!it) return;
+    S.i = i;
+    markAyah(`${S.m.surah}:${it.a}`);
+    meta(it.a);
+    window.khotaPlayLog.push({ t: performance.now(), sid: S.sid, r: S.reciterSlug, k: `${S.m.surah}:${it.a}`, src: (mode === 'track' && track ? `track:${track.reciter}` : audio.src.split('?')[0]), mode });
+    if (window.khotaPlayLog.length > 500) window.khotaPlayLog.shift();
+}
+
+/** Ask the server for the continuous track of the current queue (one cycle); handed over at the next item boundary. */
+function requestTrack(sid) {
+    track = null;
+    if (!S.m || S.s.each === 0 || !navigator.onLine || window.khotaNoTrack) return;
+    const items = S.q.map((x) => ({ a: x.a, from: x.from, to: x.to, pause: x.pause || 0 }));
+    fetch('/audio-range', { method: 'POST', credentials: 'same-origin', signal: signal(),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf() },
+        body: JSON.stringify({ surah: S.m.surah, reciter: S.reciterSlug, q: q(), items }) })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((t) => { if (t && sid === S.sid && t.reciter === S.reciterSlug && t.map && t.map.length === S.q.length) track = t; })
+        .catch(() => {});
+}
+
+function playTrackAt(sid, i) {
+    if (sid !== S.sid || !track) return;
+    clearTimers();
+    mode = 'track';
+    const m = track.map[i];
+    audio.dataset.sid = String(sid);
+    audio.loop = S.cycles - S.cycle > 1;
+    seekPending = true;
+    const go = () => { if (sid !== S.sid) return; audio.currentTime = m[2] / 1000; lastT = m[2]; audio.playbackRate = S.s.speed; audio.play().catch(() => {}); };
+    if (audio.dataset.track !== track.url) {
+        audio.dataset.track = track.url;
+        audio.src = track.url;
+        audio.addEventListener('loadedmetadata', go, { once: true });
+        audio.play().catch(() => {});
+    } else go();
+    S.loading = true;
+    bufferT = setTimeout(() => { if (sid === S.sid && S.loading) { track = null; mode = 'chain'; audio.dataset.track = ''; play(sid); } }, 20000); // track stalls → per-ayah
+    onItem(i);
+}
+const trackIdx = (ms) => { // last map item that started at or before ms
+    let lo = 0, hi = track.map.length - 1, r = 0;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; if (track.map[mid][2] <= ms + 30) { r = mid; lo = mid + 1; } else hi = mid - 1; }
+    return r;
+};
+
 function play(sid) {
     if (sid !== S.sid || !audio) return;
     clearTimers();
+    mode = 'chain'; audio.dataset.track = ''; audio.loop = S.s.each === 0;
     const it = item(), x = ayah();
     if (!it || !x) return;
     const src = urlFor(x);
@@ -107,26 +210,18 @@ function play(sid) {
     if (src.indexOf(`/audio/${S.reciterSlug}/`) !== 0 || src.indexOf(`/${S.m.surah}/${x.a}.mp3`) === -1) { restart(true); return; }
     audio.dataset.sid = String(sid);
     audio.dataset.k = `${S.m.surah}:${x.a}`;
-    audio.src = src;
+    audio.src = blobs.get(src) || src;
     audio.playbackRate = S.s.speed; audio.preservesPitch = true;
     if (it.from !== null) audio.currentTime = it.from / 1000;
     S.loading = true;
     bufferT = setTimeout(() => { if (sid === S.sid && S.loading) fail(sid, 'timeout'); }, 25000);
     audio.play().catch(() => {});
     startedAt = Date.now(); lastW = -1;
-    markAyah(`${S.m.surah}:${it.a}`);
-    if ('mediaSession' in navigator && window.MediaMetadata) {
-        navigator.mediaSession.metadata = new MediaMetadata({ title: `سورة ${S.m.name} — آية ${ar(it.a)}`, artist: S.m.reciter.name, album: document.title.split(' · ').pop() || 'Khota' });
-    }
+    onItem(S.i);
     if (!navigator.onLine || lite()) {
-        cachedUrl(x.l).then((u) => { if (u && sid === S.sid && audio.dataset.k === `${S.m.surah}:${x.a}`) { const t = audio.currentTime; audio.src = u; audio.currentTime = t; audio.play().catch(() => {}); } });
+        cachedUrl(x.l).then((u) => { if (u && sid === S.sid && mode === 'chain' && audio.dataset.k === `${S.m.surah}:${x.a}`) { const t = audio.currentTime; audio.src = u; audio.currentTime = t; audio.play().catch(() => {}); } });
     }
-    // preload the next ayah's file (1 only), abortable with the session
-    const nx = S.q[S.i + 1];
-    if (nx && nx.a !== it.a) {
-        const y = S.m.items.find((z) => z.a === nx.a);
-        if (y) fetch(urlFor(y), { credentials: 'same-origin', signal: signal() }).catch(() => {});
-    }
+    prefetch(S.i);
 }
 
 function fail(sid, code) {
@@ -147,22 +242,28 @@ function fail(sid, code) {
     post('/audio-error', { reciter: S.reciterSlug, surah: S.m ? S.m.surah : 0, ayah: x ? x.a : 0, quality: quality || 'std', code: String(code || (audio && audio.error && audio.error.code) || ''), net: nt }).catch(() => {});
 }
 
+/** chain mode: an item (or its silent pause) ended — decided synchronously inside 'ended', never on a timer. */
 function itemDone(sid) {
     if (sid !== S.sid) return;
     played += (Date.now() - startedAt) / 1000; tries = 0;
     const it = item();
-    const go = S.s.each === 0 ? () => play(sid) : () => advance(sid);  // ∞ each: repeat until «التالي»
-    if (it.pause) {
+    if (S.s.each === 0) { play(sid); return; }      // ∞ each: audio.loop already repeats; safety net
+    if (mode === 'chain' && it.pause) {             // pause = silent mp3 through the same element (no timer)
+        mode = 'silence';
         S.wait = Math.ceil(it.pause / 1000);
-        const tick = () => { if (sid !== S.sid) return; S.wait--; if (S.wait > 0) timers.push(setTimeout(tick, 1000)); };
-        timers.push(setTimeout(tick, 1000));
-        later(sid, it.pause, () => { S.wait = 0; go(); });
-    } else go();
+        audio.src = silenceUrl(it.pause);
+        audio.play().catch(() => {});
+        return;
+    }
+    S.wait = 0;
+    // hand over to the continuous track at this boundary once it is ready
+    if (track && S.i + 1 < S.q.length) { playTrackAt(sid, S.i + 1); return; }
+    advance(sid);
 }
 function advance(sid) {
     if (S.i + 1 < S.q.length) { S.i++; play(sid); return; }
     S.cycle++; logListening(1);
-    if (S.cycle < S.cycles) { S.i = 0; applyHide(); play(sid); return; }
+    if (S.cycle < S.cycles) { S.i = 0; applyHide(); if (track) playTrackAt(sid, 0); else play(sid); return; }
     stop();
 }
 function applyHide() {
@@ -190,6 +291,7 @@ async function restart(reloadManifest) {
     const j = a === null ? 0 : S.q.findIndex((x) => x.a === a);
     S.i = j < 0 ? 0 : j; S.cycle = 0;
     play(sid);
+    requestTrack(sid);
 }
 
 function stop() {
@@ -204,46 +306,93 @@ if (audio) {
     window.khotaAudio = audio; // exposed for e2e sync checks
     audio.preload = 'auto';
     const mine = () => audio.dataset.sid === String(S.sid);
-    audio.addEventListener('ended', () => { if (mine()) itemDone(S.sid); });
+    audio.addEventListener('ended', () => {
+        if (!mine()) return;
+        if (mode === 'silence') { mode = 'chain'; S.wait = 0; if (track && S.i + 1 < S.q.length) playTrackAt(S.sid, S.i + 1); else advance(S.sid); return; }
+        if (mode === 'track') { // only the LAST cycle ends (earlier cycles loop)
+            played += audio.duration || 0; S.cycle++; logListening(1);
+            if (S.cycle < S.cycles) { applyHide(); playTrackAt(S.sid, 0); } else stop();
+            return;
+        }
+        itemDone(S.sid);
+    });
     audio.addEventListener('playing', () => {
         if (!mine()) { audio.pause(); return; }
         clearTimeout(bufferT); S.loading = false; S.playing = true; tries = 0;
-        window.khotaPlayLog.push({ t: performance.now(), sid: S.sid, r: S.reciterSlug, k: audio.dataset.k, src: audio.src.split('?')[0] });
-        if (window.khotaPlayLog.length > 500) window.khotaPlayLog.shift();
+        position();
     });
+    audio.addEventListener('seeked', () => { seekPending = false; });
     audio.addEventListener('waiting', () => { if (mine()) S.loading = true; });   // buffering is not an error
     audio.addEventListener('pause', () => { if (mine()) S.playing = false; });
     audio.addEventListener('error', () => {
         if (!mine() || !audio.getAttribute('src')) return;
         const sid = S.sid;
+        if (mode === 'track' || mode === 'silence') { track = null; mode = 'chain'; audio.dataset.track = ''; play(sid); return; } // fall back to per-ayah files
         // 403 → refresh the signed URLs; anything else → retry/back-off
         fetch(audio.src, { method: 'HEAD', credentials: 'same-origin', signal: signal() }).then((r) => fail(sid, r.status === 403 ? 403 : r.status)).catch(() => fail(sid, 'net'));
     });
     audio.addEventListener('timeupdate', () => {
         if (!mine() || !S.m) return;
-        const it = item(), x = ayah();
-        if (!it || !x) return;
         const ms = audio.currentTime * 1000;
-        if (it.to !== null && ms >= it.to - 80) { audio.pause(); itemDone(S.sid); return; }
-        if (x.t && !lite()) {
-            const w = x.t.find((z) => ms >= z[1] && ms < z[2]);
-            if (w && w[0] !== lastW) { lastW = w[0]; markWord(`${S.m.surah}:${x.a}`, w[3], w[4]); }
-            const nx = x.t.find((z) => z[1] > ms);
-            if (nx && nx[1] - ms < 400) {
-                const sid = S.sid;
-                timers.push(setTimeout(() => { if (sid === S.sid && !audio.paused && ayah() === x) { lastW = nx[0]; markWord(`${S.m.surah}:${x.a}`, nx[3], nx[4]); } }, Math.max(0, (nx[1] - ms) / (audio.playbackRate || 1))));
+        if (mode === 'track' && track) {
+            if (seekPending) return;
+            if (ms + 1000 < lastT) { // looped → next cycle of the range
+                S.cycle++; logListening(1); applyHide();
+                audio.loop = S.cycles - S.cycle > 1;
+            }
+            lastT = ms;
+            const i = trackIdx(ms);
+            if (i !== S.i) onItem(i);
+            const m = track.map[i];
+            S.wait = ms > m[3] && track.map[i + 1] ? Math.ceil((track.map[i + 1][2] - ms) / 1000) : 0;
+            const x = ayah();
+            if (x && x.t && !lite() && !document.hidden && ms <= m[3]) {
+                const inA = ms - m[2] + m[4];
+                const w = x.t.find((z) => inA >= z[1] && inA < z[2]);
+                if (w && w[0] !== lastW) { lastW = w[0]; markWord(`${S.m.surah}:${x.a}`, w[3], w[4]); }
+            }
+        } else if (mode === 'chain') {
+            const it = item(), x = ayah();
+            if (!it || !x) return;
+            if (it.to !== null && ms >= it.to - 80) { audio.pause(); itemDone(S.sid); return; }
+            if (x.t && !lite() && !document.hidden) {
+                const w = x.t.find((z) => ms >= z[1] && ms < z[2]);
+                if (w && w[0] !== lastW) { lastW = w[0]; markWord(`${S.m.surah}:${x.a}`, w[3], w[4]); }
+                const nx = x.t.find((z) => z[1] > ms);
+                if (nx && nx[1] - ms < 400) {
+                    const sid = S.sid;
+                    timers.push(setTimeout(() => { if (sid === S.sid && !audio.paused && ayah() === x) { lastW = nx[0]; markWord(`${S.m.surah}:${x.a}`, nx[3], nx[4]); } }, Math.max(0, (nx[1] - ms) / (audio.playbackRate || 1))));
+                }
             }
         }
         if (sleepAt && Date.now() > sleepAt) api.close();
     });
+    // back in view: apply the queued highlight / page flip and resync the word
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        if (pendingK) markAyah(pendingK); else if (S.on) api.remark();
+        lastW = -1; position();
+    });
 }
 if (chan) chan.onmessage = (e) => { if (e.data && e.data.type === 'play' && e.data.tab !== tabId && S.on) stop(); };
-if ('mediaSession' in navigator) {
+if ('mediaSession' in navigator) { // lock-screen / notification controls
     const ms = navigator.mediaSession;
-    ms.setActionHandler('play', () => api.toggle());
-    ms.setActionHandler('pause', () => api.toggle());
-    ms.setActionHandler('nexttrack', () => api.next());
-    ms.setActionHandler('previoustrack', () => api.prev());
+    const h = (k, f) => { try { ms.setActionHandler(k, f); } catch (e) { /* unsupported action */ } };
+    h('play', () => { if (audio && audio.paused) api.toggle(); });
+    h('pause', () => { if (audio && !audio.paused) api.toggle(); });
+    h('nexttrack', () => api.next());
+    h('previoustrack', () => api.prev());
+    h('seekto', (d) => { if (audio && d && isFinite(d.seekTime)) { audio.currentTime = d.seekTime; position(); } });
+    h('seekbackward', (d) => { if (audio) { audio.currentTime = Math.max(0, audio.currentTime - ((d && d.seekOffset) || 10)); position(); } });
+    h('seekforward', (d) => { if (audio) { audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + ((d && d.seekOffset) || 10)); position(); } });
+}
+
+/** track mode: prev / next / jump = a seek inside the same src (no new load → works on the lock screen too) */
+function seekItem(i) {
+    if (!track || !track.map[i]) return;
+    audio.currentTime = track.map[i][2] / 1000; lastT = track.map[i][2]; lastW = -1;
+    if (audio.paused) audio.play().catch(() => {});
+    onItem(i); position();
 }
 
 // ---------- public API (also the Alpine store)
@@ -260,7 +409,7 @@ const api = Object.assign(S, {
         if (sid !== S.sid) return;
         if (!m || !m.items.length) { S.loading = false; S.failed = true; S.err = S.err || 'التلاوة دي مش متاحة للمدى ده'; return; }
         S.m = m; S.reciterSlug = m.reciter.slug; S.cycle = 0; S.i = 0;
-        build(); applyHide(); play(sid);
+        build(); applyHide(); play(sid); requestTrack(sid);
     },
     toggle() {
         if (!audio || !S.m) return;
@@ -268,8 +417,8 @@ const api = Object.assign(S, {
         if (audio.paused) { S.follow = true; audio.play().catch(() => {}); } else audio.pause();
     },
     retry() { tries = 0; quality = null; S.failed = false; S.err = ''; restart(true); },
-    next() { if (!S.m) return; const sid = newSession(); if (S.i + 1 < S.q.length) { S.i++; play(sid); } else advance(sid); },
-    prev() { if (!S.m) return; const sid = newSession(); if (S.i > 0) S.i--; play(sid); },
+    next() { if (!S.m) return; if (mode === 'track' && track) { if (S.i + 1 < S.q.length) seekItem(S.i + 1); return; } const sid = newSession(); if (S.i + 1 < S.q.length) { S.i++; play(sid); } else advance(sid); },
+    prev() { if (!S.m) return; if (mode === 'track' && track) { seekItem(Math.max(0, S.i - 1)); return; } const sid = newSession(); if (S.i > 0) S.i--; play(sid); },
     /** Settings apply at once from the current ayah; rapid toggles debounced (last wins). */
     set(k, v) {
         S.s[k] = v;
@@ -286,7 +435,7 @@ const api = Object.assign(S, {
         post('/audio-reciter', { reciter: slug }).catch(() => {});
         clearTimeout(applyT); applyT = setTimeout(() => restart(true), 150);
     },
-    jump(a) { const j = S.q.findIndex((x) => x.a === a); if (j < 0) return; const sid = newSession(); S.i = j; S.follow = true; play(sid); },
+    jump(a) { const j = S.q.findIndex((x) => x.a === a); if (j < 0) return; S.follow = true; if (mode === 'track' && track) { seekItem(j); return; } const sid = newSession(); S.i = j; play(sid); },
     close() { stop(); if (played > 5) logListening(0); S.on = false; S.open = false; sleepAt = 0; },
     current() { const it = item(); return it && S.m ? `${S.m.surah}:${it.a}` : null; },
     /** Re-apply the playing-ayah highlight after the page DOM was replaced (Mushaf flip). */

@@ -1,0 +1,52 @@
+{
+  "at": "2026-11-12T04:12:27.663Z",
+  "results": [
+    {
+      "mode": "continuous",
+      "hidden": "hidden",
+      "hiddenAtEnd": "hidden",
+      "items": 40,
+      "distinctOrder": 40,
+      "ok": true,
+      "engine": [
+        "chain",
+        "track"
+      ]
+    },
+    {
+      "mode": "repeat-each2-pause",
+      "hidden": "hidden",
+      "hiddenAtEnd": "hidden",
+      "items": 30,
+      "distinctOrder": 15,
+      "ok": true,
+      "engine": [
+        "chain",
+        "track"
+      ]
+    },
+    {
+      "mode": "chain-fallback-each2-pause",
+      "hidden": "hidden",
+      "hiddenAtEnd": "hidden",
+      "items": 30,
+      "distinctOrder": 15,
+      "ok": true,
+      "engine": [
+        "chain"
+      ]
+    },
+    {
+      "mode": "range-x2",
+      "hidden": "hidden",
+      "hiddenAtEnd": "hidden",
+      "items": 30,
+      "distinctOrder": 30,
+      "ok": true,
+      "engine": [
+        "chain",
+        "track"
+      ]
+    }
+  ]
+}

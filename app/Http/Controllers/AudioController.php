@@ -6,6 +6,7 @@ use App\Models\Child;
 use App\Models\Reciter;
 use App\Models\User;
 use App\Services\Audio\AudioStore;
+use App\Services\Audio\RangeTrack;
 use App\Services\Quran\QuranRepo;
 use App\Services\Settings;
 use App\Support\Ar;
@@ -147,5 +148,46 @@ class AudioController extends Controller
         }
 
         return response()->noContent();
+    }
+
+    /**
+     * UPDATE-03 W1: build (or reuse) ONE continuous track for the client's play queue → signed URL + timing map.
+     * Body: {surah, reciter, q: std|low, items: [{a, from, to, pause}]}.
+     */
+    public function range(Request $r, RangeTrack $tracks)
+    {
+        [$u, $kid] = $this->viewer($r);
+        $d = $r->validate(['surah' => 'required|integer|min:1|max:114', 'reciter' => 'nullable|string|max:40', 'q' => 'required|in:std,low',
+            'items' => 'required|array|min:1|max:'.RangeTrack::MAX_ITEMS, 'items.*.a' => 'required|integer|min:1|max:286',
+            'items.*.from' => 'nullable|integer|min:0', 'items.*.to' => 'nullable|integer|min:0', 'items.*.pause' => 'nullable|integer|min:0|max:30000']);
+        $rec = self::reciterFor($kid ? null : $u, $kid, $d['reciter'] ?? null);
+        abort_unless($rec && (! ($d['reciter'] ?? null) || $rec->slug === $d['reciter']), 404);
+        try {
+            $t = $tracks->build($rec, $d['q'], (int) $d['surah'], $d['items']);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => 'المدى ده مش متاح كتلاوة متواصلة'], 422);
+        }
+
+        return response()->json([
+            'url' => URL::temporarySignedRoute('audio.range.file', now()->addHours(12), ['hash' => $t['hash']], absolute: false),
+            'map' => $t['map'], 'duration' => $t['duration'], 'reciter' => $rec->slug,
+        ])->header('Cache-Control', 'no-store');
+    }
+
+    /** UPDATE-03 W1: silent pause between repetitions (chain mode) — played through the same element, never a timer. */
+    public function silence(string $q, int $ms, RangeTrack $tracks)
+    {
+        abort_unless(isset(RangeTrack::FORMATS[$q]) && $ms >= 250 && $ms <= 30000 && $ms % 250 === 0, 404);
+
+        return response()->file($tracks->silence($q, $ms), ['Content-Type' => 'audio/mpeg', 'Cache-Control' => 'public, max-age=31536000, immutable']);
+    }
+
+    public function rangeFile(string $hash)
+    {
+        abort_unless(preg_match('/^[a-f0-9]{40}$/', $hash), 404);
+        $f = RangeTrack::dir()."/$hash.mp3";
+        abort_unless(is_file($f), 404);
+
+        return response()->file($f, ['Content-Type' => 'audio/mpeg', 'Cache-Control' => 'private, max-age=43200', 'Accept-Ranges' => 'bytes', 'X-Robots-Tag' => 'noindex']);
     }
 }

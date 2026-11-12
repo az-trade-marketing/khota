@@ -53,6 +53,7 @@ class Mushaf extends Component
     {
         $this->child = $child;
         $this->overlay = (bool) $this->pref('mushaf_overlay', true);
+        $this->spreadPref = (bool) (auth()->user()?->pref('mushaf_spread', false) ?? false); // default: ONE page everywhere
         $m = app(MushafData::class);
         if ($this->surah) {
             $this->page = $this->ayah ? $m->pageOf($this->surah, $this->ayah) : (int) (app(QuranRepo::class)->surah($this->surah)['page_start'] ?? 1);
@@ -78,9 +79,16 @@ class Mushaf extends Component
         return $this->spread && $this->page > 1 ? ($this->page % 2 ? $this->page : $this->page - 1) : $this->page;
     }
 
-    public function setSpread(bool $on): void
+    /** UPDATE-03 W2: the reader's choice («صفحتين جنب بعض»); the view only offers it when the READING AREA is ≥ 900 px. */
+    public bool $spreadPref = false;
+
+    public function setSpread(bool $on, bool $remember = false): void
     {
         $this->spread = $on;
+        if ($remember) {
+            $this->spreadPref = $on;
+            auth()->user()?->setPref('mushaf_spread', $on);
+        }
     }
 
     public function flip(int $dir): void

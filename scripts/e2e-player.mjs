@@ -55,7 +55,7 @@ const ctx = await loginCtx();
   await store(p, `reciter('${B}')`); await store(p, "set('pause', 0)"); await store(p, "set('each', 1)");
   await waitPlays(p, 3, T);
   const after = await logAfter(p, T);
-  check('1 nasser scenario (map, A pause×3 → B plain)', after, (x) => x.r === B && x.src.includes(`/audio/${B}/`));
+  check('1 nasser scenario (map, A pause×3 → B plain)', after, (x) => x.r === B && (x.src.includes(`/audio/${B}/`) || x.src === `track:${B}`)); // UPDATE-03 W1: continuous track carries the server-built reciter
   // settings applied: no immediate repeat of the same ayah after the switch
   results.push({ name: '1b each=1 applied', plays: after.length, bad: after.filter((x, i) => i && x.k === after[i - 1].k).length });
   await store(p, 'close()'); await p.close();

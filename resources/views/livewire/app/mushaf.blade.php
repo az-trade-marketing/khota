@@ -6,13 +6,35 @@
 <div class="space-y-2"
      x-data="{
         sel: null, pick: false, q: '', zoom: +(localStorage.getItem('khota-mz') || 0), x0: 0, y0: 0,
+        wide: false, singleFs: 0, ro: null,
+        // UPDATE-03 W2: the spread depends on the READING AREA's own width (ResizeObserver, Chrome 64+), never the viewport
+        watchArea() {
+            const area = this.$el; // the component root is stable across page flips and spans the reading column
+            const apply = (w) => {
+                this.wide = w >= 900;
+                let want = $wire.spreadPref; try { if (!{{ auth()->check() ? 'true' : 'false' }}) want = localStorage.getItem('khota-spread') === '1' } catch (e) {}
+                const on = this.wide && want;
+                if (on !== $wire.spread) $wire.setSpread(on); else this.$nextTick(() => this.fit());
+            };
+            if (window.ResizeObserver) { this.ro = new ResizeObserver((es) => apply(es[0].contentRect.width)); this.ro.observe(area) } else apply(0); // no RO → single page
+        },
+        toggleSpread() {
+            const on = !$wire.spread;
+            try { localStorage.setItem('khota-spread', on ? '1' : '0') } catch (e) {}
+            $wire.setSpread(on, true);
+        },
         playing() { return $store.player && $store.player.on && $store.player.playing },
         manual(fn) { if (this.playing()) $store.player.follow = false; fn() },
         fit() {
             const el = this.$refs.pages; if (!el) return;
             const avail = Math.max(320, window.innerHeight - el.getBoundingClientRect().top - (window.innerWidth >= 1024 ? 40 : 150));
+            if ($wire.spread) { // never shrink text to fit two pages: each page keeps the single-page size and scrolls
+                el.style.fontSize = ((this.singleFs || +(localStorage.getItem('khota-mfs') || 26)) + this.zoom * 3) + 'px'; el.style.maxHeight = avail + 'px';
+                return;
+            }
             let fs = 30; el.style.maxHeight = ''; el.style.fontSize = fs + 'px';
             while (fs > 15 && el.scrollHeight > avail) { fs--; el.style.fontSize = fs + 'px' }
+            this.singleFs = fs; try { localStorage.setItem('khota-mfs', fs) } catch (e) {}
             if (this.zoom > 0) { el.style.fontSize = (fs + this.zoom * 3) + 'px'; el.style.maxHeight = avail + 'px' }
         },
         setZoom(d) { this.zoom = Math.max(0, Math.min(4, this.zoom + d)); localStorage.setItem('khota-mz', this.zoom); this.$nextTick(() => this.fit()) },
@@ -22,7 +44,7 @@
         },
         back() { $store.player.follow = true; this.follow($store.player.current()); const el = document.querySelector('.khota-playing'); if (el) el.scrollIntoView({ block: 'center' }) },
      }"
-     x-init="if (window.innerWidth >= 1024 && !$wire.spread) $wire.setSpread(true); $nextTick(() => fit())"
+     x-init="$nextTick(() => { watchArea(); fit() })"
      x-on:resize.window.debounce.200ms="fit()"
      x-on:khota-ayah.window="follow($event.detail.k)"
      x-on:keydown.window="if ($event.target.tagName === 'INPUT' || $event.target.tagName === 'SELECT') return; if ($event.key === 'ArrowLeft') manual(() => $wire.flip(1)); if ($event.key === 'ArrowRight') manual(() => $wire.flip(-1))">
@@ -33,6 +55,8 @@
             <x-help screen="mushaf" class="ml-1" />
             <button type="button" class="w-12 h-12 rounded-full border border-pill-line bg-surface text-sm font-bold" x-on:click="setZoom(-1)" aria-label="تصغير الخط">أ-</button>
             <button type="button" class="w-12 h-12 rounded-full border border-pill-line bg-surface text-sm font-bold mr-1" x-on:click="setZoom(1)" aria-label="تكبير الخط">أ+</button>
+            <button type="button" x-show="wide" x-cloak x-on:click="toggleSpread()" :aria-pressed="$wire.spread ? 'true' : 'false'"
+                class="mr-1 min-h-[48px] px-3 rounded-full text-[13px] font-bold border-[1.5px]" :class="$wire.spread ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line'">صفحتين جنب بعض</button>
             <x-pill class="mr-1" :on="$overlay" wire:click="toggleOverlay">ثبات الحفظ: {{ $overlay ? 'ظاهر' : 'مخفي' }}</x-pill>
         </div>
     </div>
