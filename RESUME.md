@@ -1,24 +1,6 @@
 # RESUME
 
-**URGENT (Nasser 13:36):** do docs/inbox/UPDATE-04-ADD2.md FIRST (tasmee 403 for real users), then UPDATE-04-ADD1, then continue.
-
-# RESUME
-
-**ALSO (Nasser 13:17):** do docs/inbox/UPDATE-04-ADD1.md (Mushaf page layout like Tanzil + highlight never hides text) as the NEXT item, before continuing.
-
-# RESUME
-
-**DO THIS NOW:** execute docs/inbox/UPDATE-04.md items W0→W9 in order (Nasser words: docs/inbox/update-04-ref/). If UPDATE-03 is not released yet, finish it first (v1.3.0). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W9 is done: HANDOVER-UPDATE-04.md, VERSION 1.4.0, tag, rewrite this file, recreate ALL_DONE.flag.
-
----
-
-# RESUME
-
-**ALSO (Nasser 09:46):** do docs/inbox/UPDATE-03-ADD1.md right after the item you are on (small, urgent, real users blocked).
-
-# RESUME
-
-**ACTIVE INSTRUCTION:** TERMINAL — v1.3.0 released (UPDATE-03 W0–W9 done, incl. UPDATE-02-ADD1), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Never run artisan optimize/config:cache on staging. Never type Quran text. Never log in as the real «عائلة عادل» accounts in automated tests (TEST- clones only). Never modify/subset/convert the KFGQPC font files.
+**ACTIVE INSTRUCTION:** TERMINAL — v1.4.0 released (UPDATE-04 W0–W9 done), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Staging only; production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched.
 
 ---
 
@@ -33,6 +15,8 @@
 - Phase 3 DONE → MILESTONE_3.flag, v0.4.0. Demo history seeded (2766 recitations); evaluations 2026-08..11 calculated.
 - Phase 4 DONE → MILESTONE_4.flag, v0.5.0. PDF evidence: `php artisan khota:render-pdfs /tmp --period=YYYY-MM` then pdftoppm.
 - Phase 5 DONE → MILESTONE_5.flag, HANDOVER.md, VERSION 1.0.0, tag v1.0.0, ALL_DONE.flag (2026-11-10).
+- UPDATE-04 DONE (2026-11-12) → HANDOVER-UPDATE-04.md, VERSION 1.4.0, tag v1.4.0, ALL_DONE.flag. Staging only. W0 forced change (double submit), W1 Mushaf compact bar + «قراءة متصلة» + immersive, W2 word highlight (lite gate) + QS marks, W3 pause in seconds, W4 «ملفي أنا» (personal group, SetActiveGroup follows own record), W5 combined tasmee (one recitation per part), W6 goal edit in place + «أعد التقسيم» (memorised untouched; resegment keeps unchanged rows), W7 automatic tasmee (whisper.cpp q8_0 in /opt/khota-asr, scripts/asr-install.sh, queue redis-asr worker cron line, khota:asr-eval, voice_tasmees), W8 regression green.
+  Open (Nasser, BLOCKED.md): real-phone «سمّع بصوتك» (Android + iPhone), screen-off playback re-check, optional GPU box decision.
 - UPDATE-03 DONE (2026-11-12) → HANDOVER-UPDATE-03.md, VERSION 1.3.0, tag v1.3.0, ALL_DONE.flag. Staging only.
   Playback: continuous track (/audio-range, storage/app/audio-cache 0770, pruned 04:50) + per-ayah fallback; proof scripts/e2e-background.mjs (hidden + timers ≥ 60 s). Public Mushaf /mushaf (guest guard rails, public_usage). Individual learner /start, /me, /join/{token}. Reminders /reminders (webpush VAPID in .env, khota:reminders every 5 min, push proven via mock push service + CDP delivery; headless Chromium can't subscribe to FCM). Fonts: Cairo (PDF build «Cairo PDF» in resources/fonts), Digital Khatt, KFGQPC originals in public/fonts/kfgqpc (sha256-tested); rich fonts only when html.fx-rich (good connection) — perf gate green.
   Open (Nasser, BLOCKED.md): real-phone screen-off playback test (tab + PWA), real-phone push test. Old e2e scripts were refreshed for the W7 card UI (e2e-tasmee).

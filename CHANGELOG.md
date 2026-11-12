@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0 — 2026-11-12 (UPDATE-04)
+- W0 forced password change: root cause = double submit; one-tap submit, idempotent resubmission, no current password right after login, show/hide.
+- W1 Mushaf screen: one 48 px bar (surah·page sheet سورة/جزء/حزب/صفحة, child, Aa, ثبات الحفظ, ؟), sizes ص/م/ك/ك+ with «قراءة متصلة» (card grows, page dividers), inline line-following highlight, 56 px mini player, compact nav, immersive tap-to-hide.
+- W2 word highlight back (root cause: lite mode switched it off), rub/hizb marks as Quran Symbols glyphs in the page header + ۞ in the text, reciter-initial avatar.
+- W3 «كرّر واحفظ» pause in seconds (0/5/10/20/30, custom 1–120, ×1/×2 ayah length), remembered per user + child, silent audio up to 120 s, countdown ring.
+- W4 «ملفي أنا»: adult members' own private learner record (chip «أنا» first, share per group), context follows the record; switcher includes co-taught halaqat.
+- W5 tasmee scope: plan items as checkboxes («سمّع الاتنين مع بعض»), custom ranges added, one session saved per part, combined score, idempotent replay.
+- W6 «عدّل الهدف» in place (date, days, fixed daily amount, pause/resume, delete, scope; audited) + per-learner «أعد التقسيم» (presets, ayat/lines/half page/page) touching only the not-memorised part; unchanged segments keep their rows.
+- W7 automatic tasmee «سمّع بصوتك»: resumable upload → our-server ASR (tarteel-ai/whisper-base-ar-quran, whisper.cpp q8_0, RTF ≈ 0.6–0.85) → word alignment → provisional «آلي» per part → human review (tap word = jump, toggle, tajweed, free score, memory replay); consent, 30-day retention, daily quota; quality gate recall 1.00 / precision 0.83.
+- W8 crawler for the «أنا» record, perf gate green, ASR does not slow web requests (nice 10), UPDATE-01/02/03 e2e battery re-run.
+
 ## 1.3.0 — 2026-11-12 (UPDATE-03)
 - UPDATE-02 ADD1: no raw 419 page — back to the form with an Arabic hint, CSRF keep-alive, Livewire 419 hook, 30-day «افتكرني», expired-session message.
 - W1 background-safe playback: one continuous server-built track per session (ffmpeg concat, timing map, cache) + per-ayah fallback (blob prefetch, silent-mp3 pauses), Media Session lock-screen controls; hidden-page proof 4/4 with all timers throttled.
