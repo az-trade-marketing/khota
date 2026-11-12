@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Services\Settings;
 use App\Support\GroupContext;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -19,6 +20,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         setPermissionsTeamId(0); // UPDATE-02: platform level until a group is active (console, guests)
+        // UPDATE-02 ADD1: «افتكرني» = 30 days on this device
+        $guard = Auth::guard('web');
+        if (method_exists($guard, 'setRememberDuration')) {
+            $guard->setRememberDuration(60 * 24 * 30);
+        }
         if (str_starts_with((string) config('app.url'), 'https://') && ! $this->app->environment('testing')) {
             URL::forceScheme('https');
         }

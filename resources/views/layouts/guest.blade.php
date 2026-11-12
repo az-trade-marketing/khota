@@ -12,6 +12,9 @@
     <link rel="apple-touch-icon" href="{{ \App\Services\Brand::icon('apple-touch-icon') }}">
     <link rel="icon" href="{{ \App\Services\Brand::icon('favicon-32') }}" type="image/png">
     @vite(['resources/css/app.css'])
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    {{-- UPDATE-02 ADD1: keep the form's token fresh while the page stays open (every 10 min + when the tab comes back) --}}
+    <script>(function(){var last=Date.now();function r(){last=Date.now();fetch('/csrf-token',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(x){return x.ok?x.json():null}).then(function(j){if(!j)return;var m=document.querySelector('meta[name=csrf-token]');if(m)m.content=j.token;document.querySelectorAll('input[name=_token]').forEach(function(i){i.value=j.token})}).catch(function(){})}setInterval(r,600000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-last>600000)r()})})();</script>
 </head>
 <body class="bg-paper text-ink min-h-screen flex flex-col">
     <main class="flex-1 flex flex-col items-center justify-center px-4 py-8">
@@ -24,6 +27,8 @@
                 <div class="mt-2 text-sm text-muted">{{ \App\Services\Brand::tagline() }}</div>
                 <div class="mt-1 text-base font-bold">{{ $settings->get('dar_name') }}</div>
             </div>
+            @if (session('status_warn'))<div class="mb-3 bg-gold-soft text-gold-ink rounded-btn p-3 text-sm font-bold" role="alert">{{ session('status_warn') }}</div>@endif
+            @if (session('status'))<div class="mb-3 bg-mint text-accent rounded-btn p-3 text-sm font-bold" role="status">{{ session('status') }}</div>@endif
             @yield('content')
         </div>
     </main>

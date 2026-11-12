@@ -28,6 +28,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest');
 Route::get('/sw.js', ServiceWorkerController::class)->name('sw');
 Route::view('/offline', 'pwa.offline')->name('offline');
+// UPDATE-02 ADD1: keep-alive for long-open pages (fresh CSRF token + touches the session)
+Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store'))->middleware('throttle:30,1')->name('csrf.token');
 Route::get('/dar-logo', [FileController::class, 'darLogo'])->name('dar.logo');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
 // UPDATE-02 W3: public group request (free platform; rate-limited, honeypot)

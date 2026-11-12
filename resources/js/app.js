@@ -37,3 +37,32 @@ window.addEventListener('beforeinstallprompt', (e) => {
 window.khotaDoInstall = () => { if (window.khotaInstall) { window.khotaInstall.prompt(); window.khotaInstall = null; } };
 
 Livewire.start();
+
+// UPDATE-02 ADD1: no raw «PAGE EXPIRED». Keep the CSRF token fresh on long-open pages (every 10 min, and when the tab
+// comes back after > 10 min) — Livewire reads the meta tag live; on a 419 anyway: refresh the token and ask to tap again.
+(function () {
+    let last = Date.now();
+    const refresh = () => {
+        last = Date.now();
+        return fetch('/csrf-token', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((j) => {
+                if (!j) return;
+                const m = document.querySelector('meta[name=csrf-token]');
+                if (m) m.content = j.token;
+                document.querySelectorAll('input[name=_token]').forEach((i) => { i.value = j.token; });
+            })
+            .catch(() => {});
+    };
+    setInterval(refresh, 600000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - last > 600000) refresh(); });
+    document.addEventListener('livewire:init', () => {
+        window.Livewire.hook('request', ({ fail }) => {
+            fail(({ status, preventDefault }) => {
+                if (status !== 419) return;
+                preventDefault(); // never Livewire's native confirm()
+                refresh().then(() => window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'الصفحة فضلت مفتوحة كتير، دوس تاني' } })));
+            });
+        });
+    });
+})();

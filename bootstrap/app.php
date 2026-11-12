@@ -11,10 +11,12 @@ use App\Http\Middleware\SetActiveGroup;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -40,9 +42,33 @@ return Application::configure(basePath: dirname(__DIR__))
             'kid' => KidMode::class,
         ]);
         $middleware->encryptCookies(except: ['khota_theme']);
-        $middleware->redirectGuestsTo('/login');
+        // UPDATE-02 ADD1: an expired session lands on the login page with a message (not silently)
+        $middleware->redirectGuestsTo(function (Request $request) {
+            if ($request->hasCookie(config('session.cookie')) && ! $request->is('login')) {
+                session()->flash('status_warn', 'الجلسة خلصت — ادخل تاني وهترجع مكانك.');
+            }
+
+            return route('login');
+        });
         $middleware->redirectUsersTo('/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // UPDATE-02 ADD1: never the raw «419 PAGE EXPIRED» page — back to the same form, input kept (never secrets), Arabic hint
+        // (Laravel maps TokenMismatchException → HttpException 419 before render callbacks run)
+        $exceptions->render(function (HttpException $e, Request $request) {
+            if ($e->getStatusCode() !== 419) {
+                return null;
+            }
+            $msg = 'الصفحة فضلت مفتوحة كتير، دوس تاني';
+            if ($request->expectsJson() || $request->hasHeader('X-Livewire')) {
+                return response()->json(['message' => $msg, 'csrf' => csrf_token()], 419);
+            }
+            $prev = (string) $request->headers->get('referer');
+            $same = $prev !== '' && parse_url($prev, PHP_URL_HOST) === $request->getHost();
+            $to = $same ? $prev : (auth()->check() ? url('/') : route('login'));
+
+            return redirect()->to($to)
+                ->withInput($request->except(['_token', 'password', 'password_confirmation', 'current_password', 'pin']))
+                ->with('status_warn', $msg);
+        });
     })->create();
