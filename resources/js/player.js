@@ -32,7 +32,7 @@ function markAyah(k) {
     if (typeof document !== 'undefined' && document.hidden && k) { pendingK = k; return; }
     pendingK = undefined;
     document.querySelectorAll('.khota-playing').forEach((e) => e.classList.remove('khota-playing'));
-    unwrapWord();
+    unwrapWord(); ring(null);
     if (!k) return;
     window.dispatchEvent(new CustomEvent('khota-ayah', { detail: { k } }));
     const el = document.querySelector(`[data-k="${k}"]`);
@@ -57,11 +57,37 @@ function markWord(k, cs, ce) {
     host.append(document.createTextNode(t.slice(ce)));
 }
 
+// ---------- UPDATE-04 W3: countdown ring on the ayah during the repetition pause (driven by the audio clock, no timer)
+let ringEl = null;
+function ring(k, left, total) {
+    if (!k || !(left > 0) || document.hidden) { if (ringEl) { ringEl.remove(); ringEl = null; } return; }
+    const host = document.querySelector(`[data-k="${k}"]`);
+    if (!host) return;
+    if (!ringEl || ringEl.parentNode !== host) { if (ringEl) ringEl.remove(); unwrapWord(); lastW = -1; ringEl = document.createElement('span'); ringEl.className = 'khota-ring'; ringEl.setAttribute('role', 'timer'); host.append(ringEl); }
+    const secs = Math.ceil(left / 1000);
+    ringEl.style.setProperty('--p', Math.max(0, Math.min(1, left / total)).toFixed(3));
+    if (ringEl.dataset.s !== String(secs)) { ringEl.dataset.s = String(secs); ringEl.textContent = ar(secs); ringEl.setAttribute('aria-label', `ردّد — فاضل ${ar(secs)} ثانية`); }
+}
+
+/** Remembered pause per user and per child: <meta name="khota-rp"> = {"_": v, "<childId>": v}; v = seconds | "x1" | "x2". */
+function rememberedPause(child) {
+    try {
+        const m = document.querySelector('meta[name="khota-rp"]');
+        const j = m ? JSON.parse(m.content || '{}') : {};
+        const v = j[child ? String(child) : '_'];
+        return v === undefined ? (child && j._ !== undefined ? j._ : null) : v;
+    } catch (e) { return null; }
+}
+function applyPause(v) {
+    if (v === null || v === undefined) return;
+    if (v === 'x1' || v === 'x2') { S.s.psec = null; S.s.pause = v === 'x1' ? 1 : 2; } else { S.s.psec = Math.max(0, Math.min(120, +v || 0)); S.s.pause = 0; }
+}
+
 // ---------- the singleton state (made reactive by Alpine.store in app.js)
 const S = Alpine.reactive({
     on: false, open: false, playing: false, loading: false, err: '', failed: false, wait: 0, follow: true,
     m: null, q: [], i: 0, cycle: 0, cycles: 1, ctx: {}, task: null, reciterSlug: null,
-    s: { each: 1, range: 1, pause: 0, speed: 1, hide: false, cumulative: false, sleep: 0 },
+    s: { each: 1, range: 1, pause: 0, psec: null, speed: 1, hide: false, cumulative: false, sleep: 0 },
     sid: 0, ar,
 });
 let timers = [];
@@ -96,7 +122,7 @@ async function loadManifest(sid, slug) {
 
 function build() {
     const part = S.ctx.wf && S.ctx.wt ? { wf: S.ctx.wf, wt: S.ctx.wt } : null;
-    S.q = buildQueue(S.m.items, { each: S.s.each === 0 ? 1 : S.s.each, range: 1, pause: S.s.pause, cumulative: S.s.cumulative, part });
+    S.q = buildQueue(S.m.items, { each: S.s.each === 0 ? 1 : S.s.each, range: 1, pause: S.s.pause, psec: S.s.psec, cumulative: S.s.cumulative, part });
     S.cycles = S.s.range === 0 ? Infinity : S.s.range;
 }
 const item = () => S.q[S.i];
@@ -115,7 +141,7 @@ let lastT = 0;
 let seekPending = false; // new track src: ignore its currentTime=0 until our seek has landed (no stray «ayah 1» flash / flip)
 const blobs = new Map(); // network url → object URL
 const q = () => (quality || (lite() || !navigator.onLine ? 'low' : 'std'));
-const silenceUrl = (ms) => `/audio-silence/${q()}/${Math.max(250, Math.min(30000, Math.round(ms / 250) * 250))}.mp3`;
+const silenceUrl = (ms) => `/audio-silence/${q()}/${Math.max(250, Math.min(120000, Math.round(ms / 250) * 250))}.mp3`;
 const csrf = () => { const m = document.querySelector('meta[name=csrf-token]'); return m ? m.content : ''; };
 
 function prefetch(i) {
@@ -345,12 +371,17 @@ if (audio) {
             if (i !== S.i) onItem(i);
             const m = track.map[i];
             S.wait = ms > m[3] && track.map[i + 1] ? Math.ceil((track.map[i + 1][2] - ms) / 1000) : 0;
+            const pz = item() && item().pause;
+            ring(pz && ms > m[3] && track.map[i + 1] ? `${S.m.surah}:${item().a}` : null, track.map[i + 1] ? track.map[i + 1][2] - ms : 0, pz);
             const x = ayah();
             if (x && x.t && !document.hidden && ms <= m[3]) {
                 const inA = ms - m[2] + m[4];
                 const w = x.t.find((z) => inA >= z[1] && inA < z[2]);
                 if (w && w[0] !== lastW) { lastW = w[0]; markWord(`${S.m.surah}:${x.a}`, w[3], w[4]); }
             }
+        } else if (mode === 'silence') {
+            const it = item();
+            if (it && it.pause) { const left = it.pause - ms; S.wait = Math.max(0, Math.ceil(left / 1000)); ring(`${S.m.surah}:${it.a}`, left, it.pause); }
         } else if (mode === 'chain') {
             const it = item(), x = ayah();
             if (!it || !x) return;
@@ -403,6 +434,8 @@ const api = Object.assign(S, {
         S.ctx = d; S.task = d.task || null; quality = null; played = 0;
         const p = Object.assign({ each: 1, range: 1, pause: 0, cumulative: false }, d.preset || {});
         S.s = Object.assign({}, S.s, p, { hide: !!p.hide });
+        if (!('psec' in p)) S.s.psec = null;
+        applyPause(rememberedPause(d.child || null)); // the learner's own choice wins over the screen's preset
         S.on = true; S.open = !!d.sheet; S.follow = true; S.loading = true; S.m = null; S.q = []; S.i = 0;
         if (chan) chan.postMessage({ type: 'play', tab: tabId });
         let saved = null; try { saved = localStorage.getItem('khota-reciter'); } catch (e) { /* ignore */ }
@@ -429,6 +462,16 @@ const api = Object.assign(S, {
         S.sid++; clearTimers(); if (audio) audio.pause();   // old session stops NOW
         clearTimeout(applyT); applyT = setTimeout(() => restart(false), 150);
     },
+    /** UPDATE-04 W3: pause in seconds (0–120) or «قد طول الآية» 'x1' / 'x2' — applied now, remembered per user + child. */
+    setPause(v) {
+        applyPause(v);
+        const child = S.ctx.child || null;
+        try { const m = document.querySelector('meta[name="khota-rp"]'); if (m) { const j = JSON.parse(m.content || '{}'); j[child ? String(child) : '_'] = v; if (!child) j._ = v; m.content = JSON.stringify(j); } } catch (e) { /* ignore */ }
+        post('/audio-pause', { pause: String(v), child }).catch(() => {});
+        S.sid++; clearTimers(); if (audio) audio.pause();
+        clearTimeout(applyT); applyT = setTimeout(() => restart(false), 150);
+    },
+    pauseKey() { return S.s.psec === null ? (S.s.pause ? 'x' + S.s.pause : 0) : S.s.psec; },
     reciter(slug) {
         if (!slug || slug === S.reciterSlug) return;
         S.reciterSlug = slug;                                // UI shows the new reciter immediately

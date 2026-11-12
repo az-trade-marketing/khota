@@ -24,3 +24,13 @@ test('part of an ayah ×3 → 3 items with seek/stop from timings; pause = facto
 test('pause factor uses each ayah duration', () => {
     assert.deepEqual(buildQueue(three, { each: 1, range: 1, pause: 0.5 }).map((x) => x.pause), [500, 1000, 1500]);
 });
+
+test('UPDATE-04 W3: pause in SECONDS wins over the factor; clamped to 0–120 s', () => {
+    assert.deepEqual(buildQueue(three, { each: 1, range: 1, pause: 1, psec: 10 }).map((x) => x.pause), [10000, 10000, 10000]);
+    assert.deepEqual(buildQueue(three, { each: 1, range: 1, pause: 1, psec: 0 }).map((x) => x.pause), [0, 0, 0]);
+    assert.deepEqual(buildQueue(three, { each: 1, range: 1, psec: 500 }).map((x) => x.pause), [120000, 120000, 120000]);
+});
+
+test('UPDATE-04 W3: «قد طول الآية» ×2 (psec null) = twice each ayah duration', () => {
+    assert.deepEqual(buildQueue(three, { each: 1, range: 1, pause: 2, psec: null }).map((x) => x.pause), [2000, 4000, 6000]);
+});

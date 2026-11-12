@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#123B2E">
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="khota-rp" content="{{ json_encode((object) ([])) }}">
     <script>try { if (localStorage.getItem('khota-lite') === '1') document.documentElement.dataset.lite = '1' } catch (e) {}
     window.khotaLite = function (on) { try { localStorage.setItem('khota-lite', on ? '1' : '0') } catch (e) {} };</script>
     <title>{{ $title ?? 'المصحف' }} · {{ \App\Services\Brand::name() }}</title>

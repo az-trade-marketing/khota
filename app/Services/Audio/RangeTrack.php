@@ -53,7 +53,7 @@ class RangeTrack
             $row = $rows[$a] ?? throw new InvalidArgumentException('ayah not in library');
             $from = isset($i['from']) && $i['from'] !== null ? max(0, (int) $i['from']) : null;
             $to = isset($i['to']) && $i['to'] !== null ? min((int) $row->duration_ms, (int) $i['to']) : null;
-            $pause = max(0, min(30000, (int) ($i['pause'] ?? 0)));
+            $pause = max(0, min(120000, (int) ($i['pause'] ?? 0))); // UPDATE-04 W3: up to 120 s
             $clean[] = ['a' => $a, 'from' => $from, 'to' => $to, 'pause' => (int) (round($pause / 250) * 250)];
             $total += (($to ?? $row->duration_ms) - ($from ?? 0)) + $pause;
         }

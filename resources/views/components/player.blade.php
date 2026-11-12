@@ -26,7 +26,38 @@
     <div x-show="$store.player.open && $store.player.on" role="dialog" aria-modal="true" aria-label="كرّر واحفظ" class="fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl p-4 max-w-[640px] mx-auto max-h-[80vh] overflow-y-auto space-y-3 text-ink">
         <div class="flex justify-between items-center"><strong>كرّر واحفظ</strong><button type="button" class="w-12 h-12 text-muted" x-on:click="$store.player.open = false" aria-label="إغلاق">✕</button></div>
         @php($pill = "m-[3px] min-h-[48px] px-3 rounded-full text-[13px] font-bold border-[1.5px]")
-        <template x-for="row in [['each','كرّر كل آية',[1,2,3,5,10,20,0]],['range','كرّر المدى كله',[1,2,3,5,10,20,0]],['pause','وقفة للترديد',[0,0.5,1,1.5,2]],['speed','السرعة',[0.75,1,1.25]],['sleep','إيقاف بعد (دقيقة)',[0,10,20,30]]]" :key="row[0]">
+        <template x-for="row in [['each','كرّر كل آية',[1,2,3,5,10,20,0]],['range','كرّر المدى كله',[1,2,3,5,10,20,0]]]" :key="row[0]">
+            <div><div class="text-xs text-muted mb-1" x-text="row[1]"></div>
+                <div class="flex flex-wrap -m-[3px]">
+                    <template x-for="v in row[2]" :key="v">
+                        <button type="button" class="{{ $pill }}" :class="$store.player.s[row[0]] === v ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line'" x-on:click="$store.player.set(row[0], v)"
+                                x-text="row[0] === 'pause' ? (v === 0 ? 'بدون' : $store.player.ar(v) + '×') : (row[0] === 'speed' ? $store.player.ar(v) + '×' : (v === 0 ? (row[0] === 'sleep' ? 'لا' : '∞') : $store.player.ar(v)))"></button>
+                    </template>
+                </div>
+            </div>
+        </template>
+        {{-- UPDATE-04 W3: pause after each repetition, in SECONDS (+ custom 1–120) or «قد طول الآية» ×1 / ×2 — remembered per user + child --}}
+        <div x-data="{ other: false, n: '' }">
+            <div class="text-xs text-muted mb-1">وقفة بعد كل تكرار عشان تردّد</div>
+            <div class="flex flex-wrap items-center -m-[3px]">
+                <template x-for="v in [0, 5, 10, 20, 30]" :key="'ps' + v">
+                    <button type="button" class="{{ $pill }}" :class="$store.player.pauseKey() === v ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line'" x-on:click="other = false; $store.player.setPause(v)"
+                            x-text="v === 0 ? 'بدون' : $store.player.ar(v) + ' ث'"></button>
+                </template>
+                <button type="button" class="{{ $pill }}" :class="(other || ([0, 5, 10, 20, 30].indexOf($store.player.pauseKey()) === -1 && typeof $store.player.pauseKey() === 'number')) ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line'"
+                        x-on:click="other = !other; $nextTick(() => $refs.pn && $refs.pn.focus())"
+                        x-text="(typeof $store.player.pauseKey() === 'number' && [0, 5, 10, 20, 30].indexOf($store.player.pauseKey()) === -1) ? $store.player.ar($store.player.pauseKey()) + ' ث' : 'رقم تاني'"></button>
+                <template x-for="f in ['x1', 'x2']" :key="f">
+                    <button type="button" class="{{ $pill }}" :class="$store.player.pauseKey() === f ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line'" x-on:click="other = false; $store.player.setPause(f)"
+                            x-text="'قد طول الآية ' + (f === 'x1' ? '×١' : '×٢')"></button>
+                </template>
+            </div>
+            <form x-show="other" x-cloak class="flex items-center mt-2" x-on:submit.prevent="const s = parseInt(window.khotaWestern ? window.khotaWestern(n) : n, 10); if (s >= 1 && s <= 120) { $store.player.setPause(s); other = false }">
+                <input x-ref="pn" x-model="n" inputmode="numeric" maxlength="3" placeholder="من ١ لـ ١٢٠ ثانية" aria-label="الوقفة بالثواني (١–١٢٠)" class="w-40 min-h-[48px] rounded-btn border border-pill-line px-3">
+                <button class="mr-2 min-h-[48px] px-4 rounded-btn bg-deep text-on-deep font-bold">تمام</button>
+            </form>
+        </div>
+        <template x-for="row in [['speed','السرعة',[0.75,1,1.25]],['sleep','إيقاف بعد (دقيقة)',[0,10,20,30]]]" :key="row[0]">
             <div><div class="text-xs text-muted mb-1" x-text="row[1]"></div>
                 <div class="flex flex-wrap -m-[3px]">
                     <template x-for="v in row[2]" :key="v">

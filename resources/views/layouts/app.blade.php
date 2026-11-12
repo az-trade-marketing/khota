@@ -14,6 +14,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#123B2E">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="khota-rp" content="{{ json_encode((object) (auth()->user()?->pref('repeat_pause') ?? [])) }}">
     <title>{{ $title ?? \App\Services\Brand::name() }} · {{ $settings->get('dar_name') }}</title>
     <link rel="preload" href="/fonts/cairo/cairo-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/cairo/cairo-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>

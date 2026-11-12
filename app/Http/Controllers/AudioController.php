@@ -152,6 +152,27 @@ class AudioController extends Controller
         return response()->noContent();
     }
 
+    /** UPDATE-04 W3: the «كرّر واحفظ» pause the learner chose — seconds 0–120 or «قد طول الآية» x1/x2 — remembered per user and per child. */
+    public function setPause(Request $r)
+    {
+        [$u, $kid] = $this->viewer($r, true);
+        $d = $r->validate(['pause' => ['required', 'string', 'regex:/^(x1|x2|\d{1,3})$/'], 'child' => 'nullable|integer']);
+        $v = in_array($d['pause'], ['x1', 'x2'], true) ? $d['pause'] : min(120, (int) $d['pause']);
+        if ($kid) {
+            $kid->forceFill(['prefs' => array_merge($kid->prefs ?? [], ['repeat_pause' => ['_' => $v]])])->save();
+        } elseif ($u) {
+            $map = (array) ($u->pref('repeat_pause') ?? []);
+            $child = (int) ($d['child'] ?? 0);
+            if ($child && ($c = Child::find($child)) && $u->can('view', $c)) {
+                $map[(string) $child] = $v;
+            }
+            $map['_'] = $v;
+            $u->setPref('repeat_pause', $map);
+        }
+
+        return response()->noContent();
+    }
+
     /** Final playback failures from the player (after retries) → admin report (UPDATE-01 W3). */
     public function error(Request $r)
     {
@@ -204,7 +225,7 @@ class AudioController extends Controller
         [$u, $kid] = $this->viewer($r, true);
         $d = $r->validate(['surah' => 'required|integer|min:1|max:114', 'reciter' => 'nullable|string|max:40', 'q' => 'required|in:std,low',
             'items' => 'required|array|min:1|max:'.RangeTrack::MAX_ITEMS, 'items.*.a' => 'required|integer|min:1|max:286',
-            'items.*.from' => 'nullable|integer|min:0', 'items.*.to' => 'nullable|integer|min:0', 'items.*.pause' => 'nullable|integer|min:0|max:30000']);
+            'items.*.from' => 'nullable|integer|min:0', 'items.*.to' => 'nullable|integer|min:0', 'items.*.pause' => 'nullable|integer|min:0|max:120000']);
         $rec = self::reciterFor($kid ? null : $u, $kid, $d['reciter'] ?? null);
         abort_unless($rec && (! ($d['reciter'] ?? null) || $rec->slug === $d['reciter']), 404);
         try {
@@ -222,7 +243,7 @@ class AudioController extends Controller
     /** UPDATE-03 W1: silent pause between repetitions (chain mode) — played through the same element, never a timer. */
     public function silence(string $q, int $ms, RangeTrack $tracks)
     {
-        abort_unless(isset(RangeTrack::FORMATS[$q]) && $ms >= 250 && $ms <= 30000 && $ms % 250 === 0, 404);
+        abort_unless(isset(RangeTrack::FORMATS[$q]) && $ms >= 250 && $ms <= 120000 && $ms % 250 === 0, 404);
 
         return response()->file($tracks->silence($q, $ms), ['Content-Type' => 'audio/mpeg', 'Cache-Control' => 'public, max-age=31536000, immutable']);
     }

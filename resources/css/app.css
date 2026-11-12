@@ -168,3 +168,8 @@ button { font-family: inherit; cursor: pointer; }
 body.khota-immersive [data-khota-nav], body.khota-immersive [data-khota-topbar] { display: none !important; }
 body.khota-immersive [data-khota-dock] { bottom: 0 !important; }
 .khota-ayah-mark { display: inline-block; line-height: 1; vertical-align: middle; }
+
+/* UPDATE-04 W3: countdown ring on the ayah during the repetition pause (--p = fraction left, set from the audio clock) */
+.khota-ring { display: inline-flex; align-items: center; justify-content: center; width: 2em; height: 2em; margin: 0 .25em; vertical-align: middle; border-radius: 9999px;
+  font-family: 'Cairo', sans-serif; font-size: .62em; font-weight: 700; line-height: 1; color: rgb(var(--c-gold-ink));
+  background: radial-gradient(closest-side, rgb(var(--c-page)) 72%, transparent 74% 100%), conic-gradient(rgb(var(--c-gold)) calc(var(--p, 1) * 360deg), rgb(var(--c-line)) 0); }

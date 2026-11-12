@@ -8,6 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#1E6B47">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="khota-rp" content="{{ json_encode((object) ((session('kid_child_id') ? (\App\Models\Child::find(session('kid_child_id'))?->prefs['repeat_pause'] ?? []) : []))) }}">
     <title>بستان {{ $kid?->name }} · {{ \App\Services\Brand::name() }}</title>
     <link rel="preload" href="/fonts/cairo/cairo-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/cairo/cairo-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>

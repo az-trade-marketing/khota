@@ -68,6 +68,7 @@ Route::get('/audio-range/{hash}.mp3', [AudioController::class, 'rangeFile'])->mi
 Route::post('/audio-log', [AudioController::class, 'log'])->middleware('throttle:120,1')->name('audio.log');
 Route::post('/audio-error', [AudioController::class, 'error'])->middleware('throttle:60,1')->name('audio.error');
 Route::post('/audio-reciter', [AudioController::class, 'setReciter'])->name('audio.reciter');
+Route::post('/audio-pause', [AudioController::class, 'setPause'])->middleware('throttle:60,1')->name('audio.pause');
 
 Route::middleware('guest')->group(function () {
     // UPDATE-03 W4 «ابدأ لوحدك» (self sign-up, 16+)
