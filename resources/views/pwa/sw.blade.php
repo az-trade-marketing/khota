@@ -12,6 +12,8 @@ self.addEventListener('push', (e) => {
     try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'خُطا', body: e.data ? e.data.text() : '' }; }
     const url = (d.data && d.data.url) || '/';
     e.waitUntil(Promise.all([
+        // UPDATE-05 W0: «آخر تذكير وصل» for the device status panel
+        caches.open('khota-meta').then((c) => c.put('/__khota/last-push', new Response(String(Date.now())))).catch(() => {}),
         self.registration.showNotification(d.title || 'خُطا — تذكير', { body: d.body || '', icon: d.icon || '/icons/icon-192.png', badge: d.badge || '/icons/icon-192.png',
             dir: 'rtl', lang: 'ar', tag: d.tag || 'khota-reminder', renotify: true, vibrate: d.vibrate || [120, 60, 120, 60, 260], data: { url } }),
         self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => cs.forEach((c) => c.postMessage({ type: 'khota-reminder', title: d.title, body: d.body, url }))),

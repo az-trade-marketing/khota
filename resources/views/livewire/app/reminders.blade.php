@@ -1,12 +1,41 @@
 <div class="space-y-3">
     <h1 class="text-xl font-bold">التذكير</h1>
-    <div class="bg-mint rounded-card p-4 text-sm leading-7 space-y-2" x-data="{ st: '{{ $subs ? 'on' : 'off' }}' }">
+    <div class="bg-mint rounded-card p-4 text-sm leading-7 space-y-2" >
         <p><b>إزاي بيشتغل؟</b> في المعاد اللي تختاره، لو لسه في حاجة متعملتش النهارده (حفظ، مراجعة، ورد، طاعات…) هيوصلك تذكير واحد بيلم كل حاجة — حتى لو البرنامج مقفول. ولو كله خلص، مش هيضايقك.</p>
         <p class="text-xs text-muted">الصوت: جوه البرنامج بتسمع نغمة «خُطا» المميزة. برّه البرنامج الموبايل بيستخدم صوت التنبيهات بتاعه (المتصفحات مش بتسمح بصوت مخصوص)، مع اهتزاز مميز. على الآيفون: لازم تضيف البرنامج للشاشة الرئيسية الأول (iOS 16.4 أو أحدث).</p>
-        <button type="button" x-show="st !== 'on'" class="w-full min-h-[52px] rounded-btn bg-deep text-on-deep font-bold"
-            x-on:click="st = 'wait'; window.khotaPush.enable('{{ $vapid }}').then((ok) => { st = ok ? 'on' : 'denied'; if (ok) { $wire.set('p.on', true); $wire.save() } })">فعّل التذكير على الجهاز ده</button>
-        <div x-show="st === 'on'" x-cloak class="font-bold text-green">التذكير شغال على الجهاز ده ✓</div>
-        <div x-show="st === 'denied'" x-cloak class="font-bold text-red">الموبايل رفض الإذن — افتح إعدادات المتصفح ← الإشعارات ← اسمح لـ test.khota.app. التذكير هيفضل يظهر في الجرس جوه البرنامج.</div>
+        {{-- UPDATE-05 W0: per-DEVICE status (not per account) — the button always appears when THIS phone is not subscribed --}}
+        <div wire:ignore x-data="{ s: null, busy: false, res: null,
+                load() { window.khotaPush.status().then((x) => this.s = x) },
+                done(r) { this.busy = false; this.res = r; this.load(); if (r.ok) { $wire.set('p.on', true); $wire.save() } },
+                on() { this.busy = true; this.res = null; window.khotaPush.enable('{{ $vapid }}').then((r) => this.done(r)) },
+                renew() { this.busy = true; this.res = null; window.khotaPush.renew('{{ $vapid }}').then((r) => this.done(r)) } }" x-init="setTimeout(() => load(), 0)">
+            <button type="button" x-show="s && !s.sub && s.perm !== 'denied' && !s.reason" class="w-full min-h-[52px] rounded-btn bg-deep text-on-deep font-bold disabled:opacity-60" :disabled="busy" x-on:click="on()">فعّل التذكير على الجهاز ده</button>
+            <div x-show="s && s.sub" x-cloak class="font-bold text-green">التذكير شغال على الجهاز ده ✓</div>
+            <div x-show="(s && s.perm === 'denied') || (res && res.reason === 'denied')" x-cloak class="bg-surface rounded-btn p-3 text-ink">
+                <b class="text-red">الإشعارات مقفولة للموقع ده على الموبايل.</b>
+                <ol class="list-decimal pr-5 mt-1 leading-7"><li>دوس على 🔒 (أو ⓘ) جنب العنوان فوق</li><li>«الأذونات» أو «إعدادات الموقع»</li><li>«الإشعارات» ← «سماح»</li><li>ارجع هنا ودوس «فعّل» تاني</li></ol>
+                <div class="text-xs text-muted mt-1">لو ظهر جرس صغير عليه شرطة في شريط العنوان، دوس عليه واختار «سماح».</div>
+            </div>
+            <div x-show="(s && s.reason === 'ios-not-installed') || (res && res.reason === 'ios-not-installed')" x-cloak class="bg-surface rounded-btn p-3 text-ink">على الآيفون التذكير بيشتغل بس لما «خُطا» يبقى على الشاشة الرئيسية: Share ⬆ ← «إضافة إلى الشاشة الرئيسية» ← افتحه من الأيقونة ← فعّل من هنا (iOS 16.4 أو أحدث).</div>
+            <div x-show="(s && s.reason === 'unsupported') || (res && res.reason === 'unsupported')" x-cloak class="text-red font-bold">المتصفح ده مش بيدعم الإشعارات — جرّب Chrome، والتذكير هيفضل يظهر في الجرس جوه البرنامج.</div>
+            <div x-show="res && res.reason === 'dismissed'" x-cloak class="text-gold-ink font-bold">قفلت رسالة الإذن من غير ما تختار — دوس «فعّل» تاني واختار «سماح».</div>
+            <div x-show="res && (res.reason === 'subscribe' || res.reason === 'server')" x-cloak class="text-red font-bold">محصلش اشتراك (<span x-text="res && res.detail"></span>) — دوس «اعمل اشتراك من جديد».</div>
+
+            <details class="mt-2 bg-surface rounded-btn p-3 text-ink" open>
+                <summary class="font-bold cursor-pointer">حالة التذكير على الجهاز ده</summary>
+                <ul class="mt-2 space-y-1 text-[14px]" x-show="s">
+                    <li>تشغيل في الخلفية (Service Worker): <b x-text="s && s.sw ? '✓ شغال' : '✗ مش شغال'"></b></li>
+                    <li>إذن الإشعارات: <b x-text="s ? ({ granted: 'مسموح', denied: 'ممنوع', default: 'لسه متسألش', unsupported: 'مش مدعوم' })[s.perm] : ''"></b></li>
+                    <li>مشترك: <b x-text="s && s.sub ? '✓' : '✗'"></b></li>
+                    <li>آخر تذكير وصل: <b x-text="s && s.last ? new Date(s.last).toLocaleString('ar-EG') : 'لسه'"></b></li>
+                </ul>
+                <div class="flex flex-wrap -m-1 mt-2">
+                    <button type="button" class="m-1 min-h-[44px] px-3 rounded-btn bg-deep text-on-deep font-bold text-sm" :disabled="busy" x-on:click="on()">فعّل</button>
+                    <button type="button" class="m-1 min-h-[44px] px-3 rounded-btn border border-accent text-accent font-bold text-sm" wire:click="test">جرّب دلوقتي</button>
+                    <button type="button" class="m-1 min-h-[44px] px-3 rounded-btn border border-pill-line font-bold text-sm" :disabled="busy" x-on:click="renew()">اعمل اشتراك من جديد</button>
+                </div>
+            </details>
+        </div>
     </div>
 
     <form wire:submit="save" class="bg-surface rounded-card border border-line p-4 space-y-4">

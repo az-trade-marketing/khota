@@ -115,7 +115,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/reminders', Livewire\App\Reminders::class)->name('reminders');
     Route::post('/push/subscribe', function (Request $r) {
         $d = $r->validate(['endpoint' => 'required|url|max:500', 'keys.p256dh' => 'required|string|max:255', 'keys.auth' => 'required|string|max:255']);
-        $r->user()->updatePushSubscription($d['endpoint'], $d['keys']['p256dh'], $d['keys']['auth'], 'aesgcm');
+        $r->user()->updatePushSubscription($d['endpoint'], $d['keys']['p256dh'], $d['keys']['auth'], in_array($r->input('enc'), ['aes128gcm', 'aesgcm'], true) ? $r->input('enc') : 'aesgcm'); // UPDATE-05 W0: the browser's own encoding
         $p = (array) ($r->user()->pref('reminders') ?? []);
         $r->user()->setPref('reminders', array_merge($p, ['on' => true]));
 

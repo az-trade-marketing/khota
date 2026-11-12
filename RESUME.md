@@ -2,6 +2,8 @@
 
 **DO THIS NOW:** execute docs/inbox/UPDATE-05.md items W0→W7 in order (Nasser words: docs/inbox/update-05-ref/). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W7 is done: HANDOVER-UPDATE-05.md, VERSION 1.5.0, tag, rewrite this file, recreate ALL_DONE.flag.
 
+## 2026-11-12 — UPDATE-05 progress: W0 ✓ (push per-device status + reasons) · NEXT: W1 plan marked by the user
+
 ---
 
 # RESUME

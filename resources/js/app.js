@@ -67,22 +67,64 @@ Livewire.start();
     });
 })();
 
-// UPDATE-03 W5 reminders — permission ONLY after the in-app explanation («فعّل التذكير»), never on load.
+// UPDATE-03 W5 / UPDATE-05 W0 reminders — permission ONLY from the user's tap on «فعّل» (requestPermission is the FIRST
+// call in the handler: no await / Livewire round-trip before it, or Chrome drops the prompt). Every failure returns a
+// REASON shown in Arabic — never a silent nothing. State is PER DEVICE (this browser), not per account.
+const b64 = (v) => Uint8Array.from(atob(v.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (v.length % 4)) % 4)), (c) => c.charCodeAt(0));
+const csrfTok = () => { const m = document.querySelector('meta[name=csrf-token]'); return m ? m.content : ''; };
 window.khotaPush = {
-    async enable(vapid) {
-        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return false;
-        // eslint-disable-next-line compat/compat
-        const perm = await Notification.requestPermission();
-        if (perm !== 'granted') return false;
-        // eslint-disable-next-line compat/compat -- feature-detected above
-        const reg = await navigator.serviceWorker.ready;
-        const key = Uint8Array.from(atob(vapid.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (vapid.length % 4)) % 4)), (c) => c.charCodeAt(0));
-        let sub = await reg.pushManager.getSubscription();
-        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    ios() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
+    standalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; },
+    /** {sw, perm, sub, last, reason} for THIS device */
+    async status() {
+        const out = { sw: false, perm: 'Notification' in window ? Notification.permission : 'unsupported', sub: false, last: null, reason: '' };
+        if (this.ios() && !this.standalone()) out.reason = 'ios-not-installed';
+        else if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) out.reason = 'unsupported';
+        else if (!window.isSecureContext) out.reason = 'insecure';
+        try {
+            const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration('/') : null;
+            out.sw = !!(reg && reg.active);
+            if (reg && reg.pushManager) out.sub = !!(await reg.pushManager.getSubscription());
+            if ('caches' in window) { const r = await caches.match('/__khota/last-push'); if (r) out.last = +(await r.text()); }
+        } catch (e) { /* ignore */ }
+        return out;
+    },
+    /** MUST be called directly from a click handler. Resolves {ok, reason}. */
+    enable(vapid) {
+        if (this.ios() && !this.standalone()) return Promise.resolve({ ok: false, reason: 'ios-not-installed' });
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return Promise.resolve({ ok: false, reason: 'unsupported' });
+        if (Notification.permission === 'denied') return Promise.resolve({ ok: false, reason: 'denied' });
+        // eslint-disable-next-line compat/compat -- feature-detected above; called synchronously inside the user gesture
+        const ask = Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
+        return ask.then(async (perm) => {
+            if (perm !== 'granted') return { ok: false, reason: perm === 'denied' ? 'denied' : 'dismissed' };
+            try {
+                let reg = await navigator.serviceWorker.getRegistration('/');
+                if (!reg) reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+                reg = await navigator.serviceWorker.ready;
+                let sub = await reg.pushManager.getSubscription();
+                if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(vapid) });
+                return await this.save(sub);
+            } catch (e) { return { ok: false, reason: 'subscribe', detail: String(e && e.message || e) }; }
+        });
+    },
+    async save(sub) {
         const j = sub.toJSON();
-        const m = document.querySelector('meta[name=csrf-token]');
-        const r = await fetch('/push/subscribe', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': m ? m.content : '' }, body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys }) });
-        return r.ok;
+        const enc = (window.PushManager && PushManager.supportedContentEncodings || []).includes('aes128gcm') ? 'aes128gcm' : 'aesgcm';
+        const r = await fetch('/push/subscribe', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrfTok() }, body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys, enc }) });
+        return r.ok ? { ok: true } : { ok: false, reason: 'server', detail: 'HTTP ' + r.status };
+    },
+    /** «اعمل اشتراك من جديد»: drop this device's subscription (server + browser) and subscribe again (from a tap). */
+    renew(vapid) {
+        const again = () => this.enable(vapid);
+        return navigator.serviceWorker.getRegistration('/').then(async (reg) => {
+            const sub = reg ? await reg.pushManager.getSubscription() : null;
+            if (sub) {
+                await fetch('/push/unsubscribe', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfTok() }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {});
+                await sub.unsubscribe().catch(() => {});
+            }
+            return again();
+        });
     },
 };
 // in-app banner + the distinctive «خُطا» chime when a reminder arrives while the app is open

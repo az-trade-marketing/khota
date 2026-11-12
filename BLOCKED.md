@@ -15,3 +15,10 @@ Proven here: server sends real encrypted VAPID pushes (mock push service), dead 
 ## UPDATE-04 W7 — needs Nasser (not blocking the release)
 - Real phones: «سمّع بصوتك» on an Android phone and an iPhone (iOS records mp4/aac — supported, but only a real device proves it). 5 minutes: افتح «ملفي أنا» ← سمّع ← «سمّع بصوتك» ← سمّع آيتين ← «خلصت» ← استنى التنبيه ← راجع.
 - Speed decision: on this server the automatic evaluation takes ≈ 0.6–0.85× the recording length (1 minute of reciting ≈ 40–50 s), one at a time. If many users record at once they queue. A small separate GPU box would make it near-instant — your decision, nothing needed now.
+
+## UPDATE-05 W0 — real phone push test (needs Nasser, 3 minutes)
+1. من Chrome على الموبايل افتح test.khota.app وادخل بحسابك.
+2. القائمة ☰ ← «🔔 التذكير» ← «فعّل التذكير على الجهاز ده».
+3. هتظهر رسالة «السماح بالإشعارات؟» ← «سماح». (لو ماظهرتش: هتلاقي الخطوات مكتوبة في الشاشة — 🔒 جنب العنوان ← الأذونات ← الإشعارات ← سماح.)
+4. افتح «حالة التذكير على الجهاز ده» ← لازم تشوف: شغال ✓ / مسموح / مشترك ✓.
+5. دوس «جرّب دلوقتي» واقفل الشاشة — المفروض يوصلك إشعار خلال ثواني، و«آخر تذكير وصل» يتحدّث.
