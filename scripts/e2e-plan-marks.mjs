@@ -31,14 +31,14 @@ try {
       await p.reload({ waitUntil: 'networkidle' });
       check('after listening + waiting: still «لسه» (0 / n)', (await p.locator('[role=img][aria-label^="خلصت 0"]').count()) === 1);
     }
-    await p.screenshot({ path: `${EV}w1-before-${w}-${theme}.png` });
-    await Promise.all([p.waitForResponse((r) => r.url().includes('/livewire/update')), p.locator('button:has-text("علّمت إنها خلصت ✓")').first().click()]);
-    await p.waitForTimeout(500);
+    await p.screenshot({ path: `${EV}w1-before-${w}-${theme}.png` }); 
+    await p.locator('button:has-text("علّمت إنها خلصت ✓")').first().click();
+    await p.waitForSelector('[role=img][aria-label^="خلصت 1"]', { timeout: 30000 }).catch(() => {}); // wait for the RESULT, not a network event
     const txt = await p.locator('body').innerText();
     if (first) check('button → done with «علّمها …» on the card', txt.includes('علّمها') && (await p.locator('[role=img][aria-label^="خلصت 1"]').count()) === 1);
     await p.screenshot({ path: `${EV}w1-after-${w}-${theme}.png` });
-    await Promise.all([p.waitForResponse((r) => r.url().includes('/livewire/update')), p.locator('button:text-is("رجّع")').first().click()]);
-    await p.waitForTimeout(500);
+    await p.locator('button:text-is("رجّع")').first().click();
+    await p.waitForSelector('[role=img][aria-label^="خلصت 0"]', { timeout: 30000 }).catch(() => {});
     if (first) check('«رجّع» → back to «لسه»', (await p.locator('[role=img][aria-label^="خلصت 0"]').count()) === 1);
     if (first) check('no JS errors', errs.length === 0, errs[0] || '');
     first = false;

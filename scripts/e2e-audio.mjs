@@ -11,8 +11,9 @@ const errs = []; p.on('pageerror', (e) => errs.push(String(e))); p.on('console',
 await p.goto('https://test.khota.app/login'); await p.fill('input[name=login]', login); await p.fill('input[name=password]', pw);
 await Promise.all([p.waitForNavigation(), p.click('button[type=submit]')]);
 await p.goto(`https://test.khota.app/app/1/mushaf?surah=${surah}&mode=surah`, { waitUntil: 'networkidle' });
-const man = await p.evaluate(async (s) => (await fetch(`/audio-manifest/${s}?child=1`)).json(), surah);
-await p.click('button[aria-label="شغّل السورة"]');
+const man = await p.evaluate(async (s) => (await fetch(`/audio-manifest/${s}?child=1&reciter=afasy`)).json(), surah);
+// a reciter WITH word timings (the account's saved reciter may be one without — then nothing can be sampled)
+await p.evaluate((s) => window.dispatchEvent(new CustomEvent('khota-play', { detail: { surah: s, child: 1, reciter: 'afasy' } })), surah);
 await p.waitForFunction(() => window.khotaAudio && !window.khotaAudio.paused && window.khotaAudio.currentTime > 0.3, null, { timeout: 20000 });
 const samples = []; const ayahsSeen = new Set();
 for (let i = 0; i < 120 && samples.length < 20; i++) {

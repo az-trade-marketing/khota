@@ -39,6 +39,15 @@ class SetActiveGroup
                 // a member's private personal group is only "active" on pages about his own record — any other page = his main group
                 $id = \App\Services\Individual\IndividualAccount::mainGroupId($u) ?? $id;
             }
+            // UPDATE-05 W6: a Livewire update about MY OWN «أنا» record always runs in my personal group (whatever another tab or
+            // page did to the session meanwhile) — request-only, the session group is left alone
+            if ($request->is('livewire/update') && ! $u->pref('individual') && ($self = \Illuminate\Support\Facades\DB::table('children')->where('self_user_id', $u->getKey())->whereNull('deleted_at')->value('id'))
+                && preg_match('/Models\\\\+Child\\\\*"[^}]{0,40}?key\\\\*"\s*:\s*'.(int) $self.'\b/', (string) $request->getContent())
+                && ($pg = \App\Services\Individual\IndividualAccount::personalGroupId($u))) {
+                GroupContext::set($pg);
+
+                return $next($request);
+            }
             GroupContext::set($id);
             if ($id && (int) $request->session()->get('group_id') !== $id) {
                 $request->session()->put('group_id', $id);

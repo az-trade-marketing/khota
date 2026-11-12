@@ -1,8 +1,12 @@
 # RESUME
 
+**ALSO (Nasser 18:00):** do docs/inbox/UPDATE-05-ADD1.md (free listening + search for every account) BEFORE W6 regression / W7 release; if already released, do it now and release 1.5.1.
+
+# RESUME
+
 **DO THIS NOW:** execute docs/inbox/UPDATE-05.md items W0→W7 in order (Nasser words: docs/inbox/update-05-ref/). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W7 is done: HANDOVER-UPDATE-05.md, VERSION 1.5.0, tag, rewrite this file, recreate ALL_DONE.flag.
 
-## 2026-11-12 — UPDATE-05 progress: W0 ✓ (push per-device status + reasons) · W1 ✓ (plan_marks: button / covering tasmee only) · W2 ✓ (guardianTeaches: switch or no teacher) · W3 ✓ (التسميعات list/inbox, auto-open, notify recorder) · W4 ✓ (one page, fit, swipe/flip, justify both edges) · W5 ✓ (temp password from «المستخدمين») · NEXT: W6 regression + perf
+## 2026-11-12 — UPDATE-05 progress: W0 ✓ (push per-device status + reasons) · W1 ✓ (plan_marks: button / covering tasmee only) · W2 ✓ (guardianTeaches: switch or no teacher) · W3 ✓ (التسميعات list/inbox, auto-open, notify recorder) · W4 ✓ (one page, fit, swipe/flip, justify both edges) · W5 ✓ (temp password from «المستخدمين») · W6 ✓ (battery + perf green; persist player, own-record Livewire group, toast click-through) · NEXT: W7 release v1.5.0
 
 ---
 

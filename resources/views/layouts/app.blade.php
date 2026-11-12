@@ -52,7 +52,7 @@
     <nav data-khota-rail class="hidden sm:flex fixed top-0 bottom-0 right-0 z-30 w-[112px] bg-deep text-on-deep flex-col items-center py-5" aria-label="التنقل">
         <a href="{{ route('home') }}" class="w-[64px] h-[64px] rounded-[20px] bg-gold text-on-gold flex items-center justify-center text-[30px] font-bold mb-6" aria-label="خُطا">خُ</a>
         @foreach ($navItems as [$k, $label, $href, $icon])
-            <a href="{{ $href }}" aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif
+            <a href="{{ $href }}" wire:navigate aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif
                class="w-[92px] min-h-[88px] mb-2 rounded-[20px] flex flex-col items-center justify-center {{ ($tab ?? '') === $k ? 'bg-white bg-opacity-10 font-bold' : 'opacity-80 hover:opacity-100' }}">
                 <x-icon :d="$icon" class="w-8 h-8" /><span class="text-[15px] mt-1">{{ $label }}</span></a>
         @endforeach
@@ -121,16 +121,19 @@
     </main>
 </div>
     @if ($navItems)
-        <x-player />
+        {{-- UPDATE-05 W6: one player across screens (wire:navigate on the nav keeps it playing) --}}
+        @persist('player')
+            <x-player />
+        @endpersist
         {{-- phone bottom nav: 5 items, «سمّع» raised in the centre --}}
         <nav data-khota-nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line grid grid-cols-5 items-end px-1 pt-1 {{ ! empty($compact) ? 'khota-nav-compact' : 'pb-2' }}" style="padding-bottom: max(env(safe-area-inset-bottom), {{ ! empty($compact) ? '2px' : '8px' }})" aria-label="التنقل">
             @foreach ([$navItems[0], $navItems[1], $navItems[2], $navItems[3]] as $i => [$k, $label, $href, $icon])
                 @if ($i === 2)
-                    <a href="{{ $href }}" aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif class="flex flex-col items-center -mt-7">
+                    <a href="{{ $href }}" wire:navigate aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif class="flex flex-col items-center -mt-7">
                         <span class="w-16 h-16 rounded-full bg-deep text-on-deep flex items-center justify-center border-4 border-paper shadow-md"><x-icon :d="$icon" class="w-8 h-8" /></span>
                         <span class="text-[13px] font-bold mt-0.5">{{ $label }}</span></a>
                 @else
-                    <a href="{{ $href }}" aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif class="min-h-[60px] flex flex-col items-center justify-center">
+                    <a href="{{ $href }}" wire:navigate aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif class="min-h-[60px] flex flex-col items-center justify-center">
                         <span class="w-14 h-9 rounded-full flex items-center justify-center {{ ($tab ?? '') === $k ? 'bg-mint text-accent' : 'text-muted' }}"><x-icon :d="$icon" class="w-[26px] h-[26px]" /></span>
                         <span class="text-[13px] {{ ($tab ?? '') === $k ? 'font-bold text-accent' : 'text-muted' }}">{{ $label }}</span></a>
                 @endif

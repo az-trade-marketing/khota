@@ -50,13 +50,24 @@ class Tasmeeat extends Component
         return $ids->unique()->values()->all();
     }
 
+    /** «محتاج مراجعة» badge — cheap: count first, check review rights only when something is pending; the global one cached 30 s. */
     public static function pendingCount(\App\Models\User $u, ?Child $c = null): int
     {
-        $q = VoiceTasmee::whereIn('status', ['done', 'needs_review']);
-        $q = $c ? $q->where('child_id', $c->id) : $q->whereIn('child_id', self::reviewableIds($u));
+        if ($c) {
+            $n = VoiceTasmee::where('child_id', $c->id)->whereIn('status', ['done', 'needs_review'])->count();
 
-        return $c ? (VoiceTasmeeService::canReview($u, $c) ? $q->count() : 0)
-            : $q->get(['id', 'child_id'])->filter(fn ($v) => VoiceTasmeeService::canReview($u, Child::withoutGlobalScopes()->find($v->child_id)))->count();
+            return $n && VoiceTasmeeService::canReview($u, $c) ? $n : 0;
+        }
+
+        return (int) \Illuminate\Support\Facades\Cache::remember('khota:pending-voice:'.$u->id.':'.(\App\Support\GroupContext::id() ?? 0), 30, function () use ($u) {
+            $rows = VoiceTasmee::whereIn('status', ['done', 'needs_review'])->whereIn('child_id', self::reviewableIds($u))->pluck('child_id');
+            if ($rows->isEmpty()) {
+                return 0;
+            }
+            $ok = $rows->unique()->filter(fn ($id) => VoiceTasmeeService::canReview($u, Child::withoutGlobalScopes()->find($id)))->flip();
+
+            return $rows->filter(fn ($id) => $ok->has($id))->count();
+        });
     }
 
     public function render(QuranRepo $quran)
