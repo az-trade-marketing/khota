@@ -7,7 +7,6 @@ use App\Models\Goal;
 use App\Models\Group;
 use App\Models\User;
 use App\Notifications\Reminder;
-use App\Services\Individual\IndividualAccount;
 use App\Services\Plan\PlanService;
 use App\Support\Ar;
 use App\Support\GroupConfig;
@@ -76,10 +75,7 @@ class ReminderService
     /** Children this user is reminded about: his own record (individual) or his children (guardian), per-child opt-out. */
     private function children(User $u, array $p)
     {
-        if ($self = IndividualAccount::selfChild($u)) {
-            return collect([$self]);
-        }
-
+        // the self record (individual learner or a member's «ملفي أنا») has a guardians row (relation self) → included here
         return Child::withoutGlobalScopes()->whereIn('id', DB::table('guardians')->where('user_id', $u->id)->select('child_id'))
             ->where('status', 'active')->whereNull('deleted_at')->get()
             ->filter(fn ($c) => ($p['children'][$c->id] ?? true) !== false)->values();
@@ -133,7 +129,7 @@ class ReminderService
                 return $out;
             });
             if ($items) {
-                $parts[] = ($c->self_user_id ? '' : explode(' ', $c->name)[0].': ').implode(' + ', $items);
+                $parts[] = ((int) $c->self_user_id === (int) $u->id ? ($u->pref('individual') ? '' : 'أنا: ') : explode(' ', $c->name)[0].': ').implode(' + ', $items);
                 $url ??= route('app.plan', $c); // tap → the exact screen: the plan lists every open item with «سمّع» / «اسمع»
             }
         }

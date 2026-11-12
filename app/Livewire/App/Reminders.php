@@ -3,7 +3,6 @@
 namespace App\Livewire\App;
 
 use App\Models\Child;
-use App\Services\Individual\IndividualAccount;
 use App\Services\Reminders\ReminderService;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -58,7 +57,7 @@ class Reminders extends Component
     public function render()
     {
         $u = auth()->user();
-        $kids = IndividualAccount::selfChild($u) ? collect()
+        $kids = $u->pref('individual') ? collect() // UPDATE-04 W4: a member with «ملفي أنا» sees his own record in the list too
             : Child::withoutGlobalScopes()->whereIn('id', DB::table('guardians')->where('user_id', $u->id)->select('child_id'))->whereNull('deleted_at')->orderBy('name')->get(['id', 'name']);
 
         return view('livewire.app.reminders', ['types' => ReminderService::TYPES, 'kids' => $kids, 'subs' => $u->pushSubscriptions()->count(),

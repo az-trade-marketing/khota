@@ -88,7 +88,7 @@
                     @php($on = $child && $child->id === $c->id)
                     <a role="listitem" href="{{ Route::has($tabRoute) ? route($tabRoute, $c) : route('app.map', $c) }}" @if ($on) aria-current="true" @endif
                        class="mx-1 flex-shrink-0 h-[48px] pr-1.5 pl-4 rounded-full flex items-center font-bold text-[16px] {{ $on ? 'bg-deep text-on-deep' : 'bg-surface border-[1.5px] border-pill-line text-ink' }}">
-                        <span class="w-9 h-9 rounded-full {{ $on ? 'bg-gold text-on-gold' : 'bg-mint text-accent' }} flex items-center justify-center ml-2 text-[15px]">{{ $c->initial() }}</span>{{ explode(' ', $c->name)[0] }}</a>
+                        <span class="w-9 h-9 rounded-full {{ $on ? 'bg-gold text-on-gold' : 'bg-mint text-accent' }} flex items-center justify-center ml-2 text-[15px]">{{ $c->initial() }}</span>{{ $u && (int) $c->self_user_id === (int) $u->id ? 'أنا' : explode(' ', $c->name)[0] }}</a>
                 @endforeach
                 @if ($u && \App\Policies\ChildPolicy::canAddChildren($u) && ! $selfMe && Route::has('parent.children.new'))
                     <a href="{{ route('parent.children.new') }}" class="mx-1 flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-pill-line flex items-center justify-center text-[24px] text-muted" aria-label="أضف طفل">+</a>
@@ -157,7 +157,7 @@
                 @foreach ($group['children'] as $c)
                     <a href="{{ Route::has('app.map') ? route('app.map', $c) : '#' }}" class="flex items-center min-h-[52px] px-2 rounded-btn {{ $child && $child->id === $c->id ? 'bg-mint' : 'hover:bg-paper' }}">
                         <span class="w-9 h-9 rounded-full bg-gold text-on-gold flex items-center justify-center font-bold ml-3">{{ $c->initial() }}</span>
-                        <span class="flex-1 min-w-0"><span class="block font-bold truncate">{{ $c->name }}</span><span class="block text-xs text-muted truncate">{{ $c->subtitle() }}</span></span>
+                        <span class="flex-1 min-w-0"><span class="block font-bold truncate">{{ (int) $c->self_user_id === (int) $u->id ? 'أنا — '.$c->name : $c->name }}</span><span class="block text-xs text-muted truncate">{{ (int) $c->self_user_id === (int) $u->id ? (\App\Services\Individual\IndividualAccount::isMemberSelf($u) ? 'ملفي — خاص بيا' : 'حفظي') : $c->subtitle() }}</span></span>
                     </a>
                 @endforeach
             </div>
@@ -169,7 +169,7 @@
             @if ($child)<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.reports', $child) }}">التقارير الأسبوعية</a>@endif
             @if ($child && $u->can('viewDeeds', $child))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.deeds', $child) }}">طاعات {{ explode(' ', $child->name)[0] }}</a>@endif
             @if ($child && $u->can('setGoal', $child))<button type="button" class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" x-on:click="sheet = false; Livewire.dispatch('open-goal', { child: {{ $child->id }} })">حدد هدف لـ{{ explode(' ', $child->name)[0] }}</button>@endif
-            @if ($child && Route::has('kid.enter') && \App\Policies\ChildPolicy::guardianLink($u, $child))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('kid.enter', $child) }}">افتح بستان {{ $child->name }}</a>@endif
+            @if ($child && Route::has('kid.enter') && \App\Policies\ChildPolicy::guardianLink($u, $child) && (! $child->self_user_id || ($child->prefs['garden'] ?? false)))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('kid.enter', $child) }}">افتح بستان {{ $child->name }}</a>@endif
             @if ($u->hasRole('teacher'))
                 @foreach ($u->halaqat()->where('active', true)->get() as $h)
                     <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('attendance.sheet', $h) }}">حضور {{ $h->name }}</a>
@@ -182,7 +182,8 @@
             @if (Route::has('help'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('help', ['screen' => $tab ?? 'home']) }}">إزاي أستخدم الشاشة دي</a>@endif
             <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="w-full min-h-[48px] flex items-center px-3 rounded-btn bg-paper">وضع خفيف: {{ $u->pref('lite') ? 'شغال' : 'مقفول' }}</button></form>
             <button type="button" data-install hidden class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" onclick="window.khotaDoInstall()">ثبّت التطبيق على الموبايل</button>
-            @if (\App\Services\Individual\IndividualAccount::selfChild($u))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" href="{{ route('me') }}">حسابي</a>@endif
+            @if (\App\Services\Individual\IndividualAccount::selfChild($u))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" href="{{ route('me') }}">حسابي</a>
+            @elseif (Route::has('me.start'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" href="{{ route('me.start') }}">احفظ معاهم — ملفي أنا</a>@endif
             <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('reminders') }}">🔔 التذكير</a>
             <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('password.change') }}">كلمة السر</a>
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full min-h-[48px] flex items-center px-3 rounded-btn bg-paper text-red">خروج</button></form>

@@ -136,6 +136,23 @@ Route::middleware('auth')->group(function () {
     })->whereNumber('id')->name('reminder.open');
     // UPDATE-03 W4 «حسابي» (individual learner) + join a group by its link (the record goes along)
     Route::get('/me', Livewire\App\Me::class)->name('me');
+    // UPDATE-04 W4 «ملفي أنا»: any adult member memorises too — own private record (shared with a group only if he chooses)
+    Route::get('/me/start', function (Request $r) {
+        if ($c = IndividualAccount::selfChild($r->user())) {
+            return redirect()->route('app.plan', $c);
+        }
+        abort_if($r->user()->getRoleNames()->isEmpty() && ! GroupContext::isOwner($r->user()), 403);
+
+        return view('pages.me-start');
+    })->name('me.start');
+    Route::post('/me/start', function (Request $r, IndividualAccount $acc) {
+        $r->merge(['birth_year' => \App\Support\Ar::toWestern(trim((string) $r->input('birth_year'))) ?: null]);
+        $d = $r->validate(['gender' => 'required|in:boy,girl', 'birth_year' => 'nullable|integer|min:1930|max:'.(now()->year - 12)]);
+        abort_if($r->user()->getRoleNames()->isEmpty() && ! GroupContext::isOwner($r->user()), 403);
+        $c = $acc->enableSelf($r->user(), ['gender' => $d['gender'], 'birth_date' => ! empty($d['birth_year']) ? $d['birth_year'].'-07-01' : null]);
+
+        return redirect()->route('app.prior', $c)->with('status', 'ملفك جاهز — خاص بيك ومحدش شايفه ✓ قولّنا حافظ إيه قبل كده.');
+    })->middleware('throttle:10,1')->name('me.start.save');
     Route::get('/me/export.json', function (Request $r, ChildDataService $svc) {
         $c = IndividualAccount::selfChild($r->user()) ?? abort(404);
         activity('individual')->causedBy($r->user())->performedOn($c)->log('self export');
