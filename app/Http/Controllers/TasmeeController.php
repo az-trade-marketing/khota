@@ -25,7 +25,11 @@ class TasmeeController extends Controller
 
     public function show(Request $request, Child $child, QuranRepo $quran, SegmentationService $seg, RecitationService $rec)
     {
-        abort_unless($request->user()->can('teach', $child), 403);
+        // UPDATE-04-ADD2: «سمّع» is in EVERY member's nav. A guardian who is not the child's teacher cannot mark a tasmee,
+        // but may record one («سمّع بصوتك», evaluated automatically and reviewed by the teacher) → a guardian screen, never a 403.
+        if (! $request->user()->can('teach', $child)) {
+            return $this->guardianScreen($request, $child, $quran);
+        }
         // UPDATE-01 W12: no range given → pre-fill from today's plan (new, then near, then far)
         $plan = app(PlanService::class)->today($child);
         $queue = array_values(array_filter(array_merge(
@@ -105,6 +109,32 @@ class TasmeeController extends Controller
             // «سمّع اللي بعده»: the next plan item after this range
             'nextUrl' => ($nx = collect($queue)->first(fn ($x) => ! ($x['surah'] === $surah && $x['from'] === $from))) ? route('app.tasmee', [$child, 'surah' => $nx['surah'], 'from' => $nx['from'], 'to' => $nx['to'], 'kind' => $nx['kind']]) : null,
             'surahs' => collect($quran->surahs())->map(fn ($s) => ['n' => (int) $s['id'], 'name' => $s['name_ar'], 'ayat' => (int) $s['ayat_count']])->values(),
+        ]);
+    }
+
+    private function guardianScreen(Request $request, Child $child, QuranRepo $quran)
+    {
+        $plan = app(PlanService::class)->today($child);
+        $queue = array_values(array_filter(array_merge(
+            $plan['new'] ? [$plan['new'] + ['kind' => 'new']] : [],
+            array_map(fn ($x) => $x + ['kind' => 'near_review'], $plan['near']),
+            array_map(fn ($x) => $x + ['kind' => 'far_review'], $plan['far']),
+        )));
+        $parts = self::parseItems((string) $request->query('items', ''), $quran)
+            ?: ($queue ? [['s' => $queue[0]['surah'], 'from' => $queue[0]['from'], 'to' => $queue[0]['to'], 'kind' => $queue[0]['kind']]] : []);
+        $canRecord = config('asr.enabled') && \App\Services\Asr\VoiceTasmeeService::canRecord($request->user(), $child);
+
+        return view('app.tasmee-guardian', [
+            'child' => $child, 'tab' => 'tasmee', 'title' => 'تسميع', 'queue' => $queue,
+            'parts' => array_map(fn ($p) => $p + ['name' => $quran->name($p['s'])], $parts),
+            'voice' => $canRecord && $parts ? [
+                'items' => collect($parts)->map(fn ($p) => $p['s'].':'.$p['from'].'-'.$p['to'].':'.$p['kind'])->implode(','),
+                'startUrl' => route('app.voice.start', $child), 'chunkUrl' => url('/app/'.$child->id.'/voice/__ID__/chunk'),
+                'finishUrl' => url('/app/'.$child->id.'/voice/__ID__/finish'), 'statusUrl' => url('/app/'.$child->id.'/voice/__ID__/status'),
+                'consent' => \App\Services\Asr\VoiceTasmeeService::consented($child), 'guardian' => \App\Policies\ChildPolicy::guardianLink($request->user(), $child) !== null,
+                'consentUrl' => route('app.voice.consent', $child),
+            ] : null,
+            'canHome' => \App\Policies\ChildPolicy::guardianLink($request->user(), $child) !== null && \Illuminate\Support\Facades\Route::has('app.record'),
         ]);
     }
 

@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('title', 'مش مسموح')
+@section('code', '403')
+@section('message', 'الصفحة دي مش متاحة لحسابك')
+@section('sub', 'لو المفروض تشوفها، كلم المحفظ أو مسؤول المجموعة.')

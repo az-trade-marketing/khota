@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('title', 'مش موجود')
+@section('code', '404')
+@section('message', 'الصفحة دي مش موجودة')
+@section('sub', 'يمكن اللينك قديم أو اتكتب غلط.')

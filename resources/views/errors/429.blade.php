@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('title', 'استنى شوية')
+@section('code', '429')
+@section('message', 'طلبات كتير ورا بعض')
+@section('sub', 'استنى دقيقة وجرّب تاني.')
