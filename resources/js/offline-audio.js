@@ -39,4 +39,24 @@ export async function downloadSurah(surah, child, onProgress) {
     return n;
 }
 
-window.khotaOffline = { downloadSurah, usageMb, cachedUrl };
+/** UPDATE-06 W2 «حمّل جزء عمّ / حمّل الخطة»: several ranges [{surah, from, to}] for offline listening (same cap / eviction). */
+export async function downloadRanges(ranges, child, onProgress) {
+    if (!('caches' in window)) throw new Error('no cache');
+    const c = await caches.open(CACHE); const jobs = [];
+    for (const g of ranges) {
+        const m = await (await fetch(`/audio-manifest/${g.surah}` + (child ? `?child=${child}` : ''), { credentials: 'same-origin' })).json();
+        for (const it of m.items) if (it.a >= (g.from || 1) && it.a <= (g.to || 9999)) jobs.push(it);
+    }
+    let n = 0;
+    for (const it of jobs) {
+        const o = idx();
+        if (!o[it.l]) {
+            const r = await fetch(it.l, { credentials: 'same-origin' });
+            if (r.ok) { const b = await r.clone().blob(); await evict(c, b.size); await c.put(it.l, r); const o2 = idx(); o2[it.l] = { b: b.size, t: Date.now() }; save(o2); }
+        }
+        n++; if (onProgress) onProgress(n, jobs.length);
+    }
+    return n;
+}
+
+window.khotaOffline = { downloadSurah, downloadRanges, usageMb, cachedUrl };

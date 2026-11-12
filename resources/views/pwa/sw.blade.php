@@ -1,7 +1,17 @@
 /* Khota service worker {{ $version }} */
 const V = '{{ $version }}', SHELL = 'khota-shell-' + V, PAGES = 'khota-pages-v1', AUDIO = 'khota-audio-v1';
 const PRECACHE = @json($assets);
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting())); });
+// UPDATE-06 W2: a new version installs quietly and WAITS — the page shows «فيه تحديث جديد — حدّث» (no silent reloads)
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE))); });
+self.addEventListener('message', (e) => {
+  const d = e.data || {};
+  if (d.type === 'skip-waiting') self.skipWaiting();
+  // warm the daily screens of the user's learners (small HTML, only when the page asks — online, not data-saver)
+  if (d.type === 'warm' && Array.isArray(d.urls)) {
+    e.waitUntil(caches.open(PAGES).then((c) => Promise.all(d.urls.slice(0, 40).map((u) => fetch(u, { credentials: 'include', headers: { Accept: 'text/html' } })
+      .then((res) => { if (res.ok && res.headers.get('content-type') && res.headers.get('content-type').indexOf('text/html') === 0 && !res.redirected) return c.put(u, res); }).catch(() => {})))));
+  }
+});
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.indexOf('khota-shell-') === 0 && k !== SHELL).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
@@ -41,9 +51,16 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then((res) => {
-      if (res.ok && !/\/(login|logout|invite|kid$)/.test(u.pathname)) { const c = res.clone(); caches.open(PAGES).then((x) => x.put(r, c)); }
-      return res;
-    }).catch(() => caches.match(r).then((m) => m || caches.match('/offline'))));
+    // UPDATE-06 W2: network first but never wait more than 2.5 s — then the cached copy of the page (offline / very slow)
+    const cacheable = !/\/(login|logout|invite|kid$|admin|owner|password)/.test(u.pathname);
+    e.respondWith(new Promise((resolve) => {
+      let done = false;
+      const fallback = () => caches.match(r, { ignoreSearch: false }).then((m) => m || caches.match(u.pathname, { ignoreSearch: true })).then((m) => m || caches.match('/offline'));
+      const timer = setTimeout(() => { fallback().then((m) => { if (m && !done) { done = true; resolve(m); } }); }, 2500);
+      fetch(r).then((res) => {
+        if (res.ok && cacheable && !res.redirected) { const c = res.clone(); caches.open(PAGES).then((x) => x.put(r, c)); }
+        if (!done) { done = true; clearTimeout(timer); resolve(res); }
+      }).catch(() => { clearTimeout(timer); fallback().then((m) => { if (!done) { done = true; resolve(m || Response.error()); } }); });
+    }));
   }
 });

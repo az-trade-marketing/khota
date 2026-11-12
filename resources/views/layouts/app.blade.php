@@ -30,7 +30,18 @@
     @livewireScriptConfig
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-paper text-ink {{ ! empty($compact) ? 'khota-compact' : '' }}" x-data="{ sheet: false }" x-on:khota-open-sheet.window="sheet = true">
+@php
+    // UPDATE-06 W2: the daily screens of my learners, warmed into the offline cache while online
+    $warmUrls = [];
+    if (! empty($switcher)) {
+        foreach (collect($switcher)->flatMap(fn ($g) => $g['children'])->unique('id')->take(6) as $wc) {
+            foreach (['app.plan', 'app.map', 'app.mushaf', 'app.tasmee', 'app.tasmeeat'] as $wr) {
+                if (\Illuminate\Support\Facades\Route::has($wr)) { $warmUrls[] = route($wr, $wc, false); }
+            }
+        }
+    }
+@endphp
+<body data-warm="{{ json_encode($warmUrls) }}" class="bg-paper text-ink {{ ! empty($compact) ? 'khota-compact' : '' }}" x-data="{ sheet: false }" x-on:khota-open-sheet.window="sheet = true">
 @php
     // UPDATE-03 W7 shell (design/Main.png + Tablet.png): light header + child chips; phone bottom nav (5, raised «سمّع»);
     // ≥ 600 px a 112 px side rail; content never hidden behind the fixed nav.

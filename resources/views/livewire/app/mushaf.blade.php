@@ -314,6 +314,14 @@
             <span x-show="st === 'done'" class="text-green" x-text="'اتنزلت ✓ — التلاوات المحفوظة: ' + window.khotaDigits(window.khotaOffline.usageMb()) + ' ميجا'"></span>
             <span x-show="st === 'err'" class="text-red">التنزيل فشل — جرّب تاني.</span>
         </div>
+        {{-- UPDATE-06 W2 --}}
+        <div x-data="{ st: '', n: 0, t: 0 }" class="text-sm">
+            <button type="button" class="min-h-[48px] font-bold text-accent" x-show="!st"
+                    x-on:click="st = 'run'; window.khotaOffline.downloadRanges(@js(collect($juzRanges[30] ?? [])->map(fn ($r) => ['surah' => $r[0], 'from' => $r[1], 'to' => $r[2]])->values()), {{ ($kidMode || ! $child) ? 'null' : $child->id }}, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')">⬇ حمّل جزء عمّ للاستماع بدون نت</button>
+            <span x-show="st === 'run'" x-text="'بيتنزل… ' + window.khotaDigits(n) + ' من ' + window.khotaDigits(t)"></span>
+            <span x-show="st === 'done'" class="text-green">جزء عمّ اتنزل ✓</span>
+            <span x-show="st === 'err'" class="text-red">التنزيل فشل — جرّب تاني.</span>
+        </div>
     @endif
     <p class="text-xs text-muted leading-[1.7]">نص المصحف: مشروع تنزيل <a href="http://tanzil.net" target="_blank" rel="noopener" class="underline">tanzil.net</a> — نُسخ كما هو بدون تعديل. الخط: Digital Khatt · خطوط مجمع الملك فهد لطباعة المصحف الشريف (<a href="{{ route('about') }}#rights" class="underline">الحقوق</a>). الآيات في كل صفحة زي مصحف المدينة؛ تقسيم السطور بيتلف طبيعي.</p>
     </template>

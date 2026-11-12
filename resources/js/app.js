@@ -27,7 +27,7 @@ Alpine.data('khotaSelect', (options, nullable) => ({
 
 // PWA (N4): service worker + install banner — progressive enhancement, older browsers simply skip this
 if ('serviceWorker' in navigator && window.isSecureContext) {
-    window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); });
+    window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).then((reg) => khotaSwReady(reg)).catch(() => {}); });
 }
 window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -156,3 +156,40 @@ window.khotaPack = {
         return m;
     },
 };
+
+// UPDATE-06 W2 — offline-first shell helpers
+function khotaUpdateBanner(reg) {
+    if (document.getElementById('khota-update')) return;
+    const b = document.createElement('div');
+    b.id = 'khota-update'; b.setAttribute('role', 'status');
+    b.style.cssText = 'position:fixed;top:8px;left:8px;right:8px;z-index:60;max-width:460px;margin:0 auto;background:#12392C;color:#fff;border-radius:14px;padding:10px 14px;display:flex;align-items:center;font:600 14px Cairo,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.2)';
+    b.innerHTML = '<span style="flex:1">فيه تحديث جديد لـ«خُطا»</span><button type="button" style="min-height:40px;padding:0 14px;border-radius:10px;background:#E3A53A;color:#12392C;font-weight:700">حدّث</button>';
+    b.querySelector('button').addEventListener('click', () => { if (reg.waiting) reg.waiting.postMessage({ type: 'skip-waiting' }); });
+    document.body.appendChild(b);
+}
+function khotaSwReady(reg) {
+    if (reg.waiting && navigator.serviceWorker.controller) khotaUpdateBanner(reg);
+    reg.addEventListener('updatefound', () => {
+        const w = reg.installing; if (!w) return;
+        w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) khotaUpdateBanner(reg); });
+    });
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded && document.getElementById('khota-update')) { reloaded = true; location.reload(); } });
+    // warm the daily screens of my learners — online only, not on data-saver / lite, at most every 6 hours
+    const warm = document.body && document.body.dataset.warm;
+    const c = navigator.connection || {};
+    if (warm && navigator.onLine && !c.saveData && document.documentElement.dataset.lite !== '1') {
+        let last = 0; try { last = +(localStorage.getItem('khota-warm-at') || 0); } catch (e) { /* private */ }
+        if (Date.now() - last > 6 * 3600e3) {
+            const go = () => navigator.serviceWorker.ready.then((r) => { if (r.active) { r.active.postMessage({ type: 'warm', urls: JSON.parse(warm) }); try { localStorage.setItem('khota-warm-at', String(Date.now())); } catch (e) { /* ignore */ } } });
+            if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 8000 }); else setTimeout(go, 4000);
+        }
+    }
+}
+// a Livewire action without internet → a clear message. Livewire itself absorbs a rejected (offline) fetch without a modal;
+// this only tells the user why nothing happened.
+Livewire.hook('request', ({ fail }) => {
+    fail(({ status, preventDefault }) => {
+        if (!navigator.onLine || status === 503) { preventDefault(); window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'محتاج نت — جرّب تاني لما النت يرجع' } })); }
+    });
+});

@@ -147,6 +147,16 @@
         @endforeach
     </div>
  <livewire:app.listening-tasks :child="$child" :key="'lt-'.$child->id" />
+    @if (\App\Services\Audio\Audio::available())
+        {{-- UPDATE-06 W2 «حمّل الخطة»: today's items for offline listening --}}
+        <div x-data="{ st: '', n: 0, t: 0 }" class="text-sm">
+            <button type="button" class="min-h-[48px] font-bold text-accent" x-show="!st"
+                    x-on:click="st = 'run'; window.khotaOffline.downloadRanges(@js(collect([$plan['new']])->filter()->merge($plan['near'] ?? [])->merge($plan['far'] ?? [])->map(fn ($x) => ['surah' => $x['surah'], 'from' => $x['from'], 'to' => $x['to']])->values()), {{ $child->id }}, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')">⬇ حمّل تلاوة خطة النهارده للاستماع بدون نت</button>
+            <span x-show="st === 'run'" x-text="'بيتنزل… ' + window.khotaDigits(n) + ' من ' + window.khotaDigits(t)"></span>
+            <span x-show="st === 'done'" class="text-green">اتنزلت ✓</span>
+            <span x-show="st === 'err'" class="text-red">التنزيل فشل — جرّب تاني.</span>
+        </div>
+    @endif
     <button type="button" wire:click="refreshPlan" class="text-sm text-accent font-bold min-h-[48px]">تحديث الخطة</button>
     <div class="text-xs text-muted">الاتجاه: {{ $plan['direction'] === 'forward' ? 'من الفاتحة للأمام' : 'من الناس للبقرة' }} · الخطة بتتحسب كل يوم الساعة ٣ الفجر.</div>
 
