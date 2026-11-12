@@ -61,6 +61,20 @@ class Usage
         return $rows;
     }
 
+    /** UPDATE-03 W3: public Mushaf — visits, audio files and GB per day (last 7 days). */
+    public static function publicMushaf(): array
+    {
+        $rows = DB::table('public_usage')->where('day', '>=', now()->subDays(6)->toDateString())->get()->keyBy(fn ($r) => (string) $r->day);
+        $out = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $d = now()->subDays($i)->toDateString();
+            $r = $rows[$d] ?? null;
+            $out[$d] = ['visits' => (int) ($r->visits ?? 0), 'audio' => (int) ($r->audio_requests ?? 0), 'gb' => round(((int) ($r->audio_bytes ?? 0)) / 1073741824, 3)];
+        }
+
+        return $out;
+    }
+
     /** HTTP requests per day for the last 7 days, from the web server access log (cached 10 min). */
     public static function requestsPerDay(): array
     {

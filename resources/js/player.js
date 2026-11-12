@@ -405,7 +405,8 @@ const api = Object.assign(S, {
         S.s = Object.assign({}, S.s, p, { hide: !!p.hide });
         S.on = true; S.open = !!d.sheet; S.follow = true; S.loading = true; S.m = null; S.q = []; S.i = 0;
         if (chan) chan.postMessage({ type: 'play', tab: tabId });
-        const m = await loadManifest(sid, d.reciter || null);
+        let saved = null; try { saved = localStorage.getItem('khota-reciter'); } catch (e) { /* ignore */ }
+        const m = await loadManifest(sid, d.reciter || saved || null);
         if (sid !== S.sid) return;
         if (!m || !m.items.length) { S.loading = false; S.failed = true; S.err = S.err || 'التلاوة دي مش متاحة للمدى ده'; return; }
         S.m = m; S.reciterSlug = m.reciter.slug; S.cycle = 0; S.i = 0;
@@ -433,6 +434,7 @@ const api = Object.assign(S, {
         S.reciterSlug = slug;                                // UI shows the new reciter immediately
         S.sid++; clearTimers(); if (audio) { audio.pause(); audio.removeAttribute('src'); }
         post('/audio-reciter', { reciter: slug }).catch(() => {});
+        try { localStorage.setItem('khota-reciter', slug); } catch (e) { /* private mode */ } // guests (public Mushaf): kept in the browser
         clearTimeout(applyT); applyT = setTimeout(() => restart(true), 150);
     },
     jump(a) { const j = S.q.findIndex((x) => x.a === a); if (j < 0) return; S.follow = true; if (mode === 'track' && track) { seekItem(j); return; } const sid = newSession(); S.i = j; play(sid); },

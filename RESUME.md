@@ -2,6 +2,8 @@
 
 **DO THIS NOW:** execute docs/inbox/UPDATE-03.md items W0→W9 in order (reference files: docs/inbox/update-03-ref/ — design PNG/HTML, fonts, licenses, surah-map.json). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W9 is done: HANDOVER-UPDATE-03.md, VERSION 1.3.0, tag, rewrite this file, recreate ALL_DONE.flag.
 
+PROGRESS UPDATE-03: W0 + UPDATE-02-ADD1 done (201ae7b) · W1 done (47d141c) · W2 done (9fc35d4) · NEXT: W3 public Mushaf.
+
 ---
 
 # RESUME

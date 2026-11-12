@@ -1,0 +1,78 @@
+[
+  {
+    "name": "login page has «افتح المصحف من غير تسجيل»",
+    "ok": true
+  },
+  {
+    "name": "public Mushaf opens logged out",
+    "ok": true
+  },
+  {
+    "name": "header: product + «دخول»",
+    "ok": true
+  },
+  {
+    "name": "no child data / no strength overlay",
+    "ok": true
+  },
+  {
+    "name": "go to page (Arabic digits) → 50",
+    "ok": true
+  },
+  {
+    "name": "juz 30 jump → page 582",
+    "ok": true
+  },
+  {
+    "name": "surah search «الملك» → page 562",
+    "ok": true
+  },
+  {
+    "name": "flip to next page",
+    "ok": true
+  },
+  {
+    "name": "guest playback with «كرّر واحفظ» ×2 + speed",
+    "ok": true
+  },
+  {
+    "name": "ayah highlight on the page",
+    "ok": true
+  },
+  {
+    "name": "reciter choice (verified only) available",
+    "ok": true
+  },
+  {
+    "name": "«وضع خفيف» toggles for guests",
+    "ok": true
+  },
+  {
+    "name": "offline download per surah offered",
+    "ok": true
+  },
+  {
+    "name": "logged-out /app → login",
+    "ok": true
+  },
+  {
+    "name": "logged-out /parent → login",
+    "ok": true
+  },
+  {
+    "name": "logged-out /admin → login",
+    "ok": true
+  },
+  {
+    "name": "logged-out /app/1 → login",
+    "ok": true
+  },
+  {
+    "name": "logged-out /notifications → login",
+    "ok": true
+  },
+  {
+    "name": "no JS errors",
+    "ok": true
+  }
+]

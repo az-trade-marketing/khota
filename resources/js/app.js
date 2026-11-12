@@ -60,7 +60,7 @@ Livewire.start();
         window.Livewire.hook('request', ({ fail }) => {
             fail(({ status, preventDefault }) => {
                 if (status !== 419) return;
-                preventDefault(); // never Livewire's native confirm()
+                preventDefault(); // never Livewire's native browser dialog
                 refresh().then(() => window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'الصفحة فضلت مفتوحة كتير، دوس تاني' } })));
             });
         });

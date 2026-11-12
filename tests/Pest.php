@@ -4,10 +4,12 @@ use App\Models\Child;
 use App\Models\Consent;
 use App\Models\Group;
 use App\Models\Halaqa;
+use App\Models\Reciter;
 use App\Models\User;
 use App\Services\Settings;
 use App\Support\GroupContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\World;
 use Tests\TestCase;
 
@@ -40,4 +42,23 @@ function secondGroup(World $w): array
 
         return compact('g', 'mgr', 't', 'p', 'h', 'c');
     });
+}
+
+// UPDATE-03 shared fixture (W1/W3 tests)
+/** A temporary audio store with real (generated) mp3s for surah 112, ayat 1–4 (1.0 / 1.5 / 2.0 / 2.5 s tones). */
+function w1_store(): Reciter
+{
+    $dir = sys_get_temp_dir().'/khota-audio-'.uniqid();
+    config(['khota.audio_store' => $dir]);
+    $rec = Reciter::create(['slug' => 'tst', 'name_ar' => 'قارئ تجربة', 'active' => true, 'verified_pct' => 100, 'is_default' => true, 'sort' => 1]);
+    foreach ([1 => 1.0, 2 => 1.5, 3 => 2.0, 4 => 2.5] as $a => $sec) {
+        foreach (['std' => [44100, '64k'], 'low' => [22050, '32k']] as $q => [$r, $br]) {
+            @mkdir("$dir/tst/$q", 0777, true);
+            exec(sprintf('ffmpeg -nostdin -v error -y -f lavfi -i sine=f=440:r=%d -t %.1f -ac 1 -c:a libmp3lame -b:a %s %s', $r, $sec, $br, escapeshellarg("$dir/tst/$q/112".str_pad($a, 3, '0', STR_PAD_LEFT).'.mp3')));
+        }
+        DB::table('ayah_audio')->insert(['reciter_id' => $rec->id, 'surah_no' => 112, 'ayah_no' => $a, 'path_std' => 'tst/std/112'.str_pad($a, 3, '0', STR_PAD_LEFT).'.mp3',
+            'path_low' => 'tst/low/112'.str_pad($a, 3, '0', STR_PAD_LEFT).'.mp3', 'duration_ms' => (int) ($sec * 1000), 'sha256' => str_repeat('0', 64), 'bytes_std' => 1, 'bytes_low' => 1, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    return $rec;
 }

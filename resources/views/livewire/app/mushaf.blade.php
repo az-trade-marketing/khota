@@ -18,6 +18,12 @@
             };
             if (window.ResizeObserver) { this.ro = new ResizeObserver((es) => apply(es[0].contentRect.width)); this.ro.observe(area) } else apply(0); // no RO → single page
         },
+        // UPDATE-03 W3: a guest's last page lives in the browser (no server writes); a deep link wins
+        restoreLast() {
+            if (!{{ $public ? 'true' : 'false' }} || {{ $fromLink ? 'true' : 'false' }}) return;
+            try { const l = +localStorage.getItem('khota-pm-last'); if (l > 1 && l !== $wire.page) $wire.goPage(l) } catch (e) {}
+        },
+        saveLast(p) { try { localStorage.setItem('khota-pm-last', p) } catch (e) {} },
         toggleSpread() {
             const on = !$wire.spread;
             try { localStorage.setItem('khota-spread', on ? '1' : '0') } catch (e) {}
@@ -44,7 +50,8 @@
         },
         back() { $store.player.follow = true; this.follow($store.player.current()); const el = document.querySelector('.khota-playing'); if (el) el.scrollIntoView({ block: 'center' }) },
      }"
-     x-init="$nextTick(() => { watchArea(); fit() })"
+     x-init="$nextTick(() => { watchArea(); fit(); restoreLast() })"
+     @if ($public) x-effect="saveLast($wire.page)" @endif
      x-on:resize.window.debounce.200ms="fit()"
      x-on:khota-ayah.window="follow($event.detail.k)"
      x-on:keydown.window="if ($event.target.tagName === 'INPUT' || $event.target.tagName === 'SELECT') return; if ($event.key === 'ArrowLeft') manual(() => $wire.flip(1)); if ($event.key === 'ArrowRight') manual(() => $wire.flip(-1))">
@@ -57,13 +64,13 @@
             <button type="button" class="w-12 h-12 rounded-full border border-pill-line bg-surface text-sm font-bold mr-1" x-on:click="setZoom(1)" aria-label="تكبير الخط">أ+</button>
             <button type="button" x-show="wide" x-cloak x-on:click="toggleSpread()" :aria-pressed="$wire.spread ? 'true' : 'false'"
                 class="mr-1 min-h-[48px] px-3 rounded-full text-[13px] font-bold border-[1.5px]" :class="$wire.spread ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line'">صفحتين جنب بعض</button>
-            <x-pill class="mr-1" :on="$overlay" wire:click="toggleOverlay">ثبات الحفظ: {{ $overlay ? 'ظاهر' : 'مخفي' }}</x-pill>
+            @if ($child)<x-pill class="mr-1" :on="$overlay" wire:click="toggleOverlay">ثبات الحفظ: {{ $overlay ? 'ظاهر' : 'مخفي' }}</x-pill>@endif
         </div>
     </div>
 
     {{-- Navigation: surah picker, juz / hizb, page number --}}
     <div class="flex flex-wrap items-center -m-[3px]">
-        <button type="button" class="m-[3px] min-h-[48px] px-3 rounded-full text-[13px] font-bold border-[1.5px] border-accent bg-surface text-accent" x-on:click="pick = true; $nextTick(() => $refs.sq.focus())">
+        <button type="button" class="m-[3px] min-h-[48px] px-3 rounded-full text-[13px] font-bold border-[1.5px] border-accent bg-surface text-accent" x-on:click="pick = true; $nextTick(() => $refs.sq && $refs.sq.focus())">
             سورة {{ collect($pages)->flatMap(fn ($p) => $p['surahs'])->unique()->map(fn ($s) => $quran->name($s))->implode(' · ') }} ▾</button>
         <select aria-label="انتقل لجزء" class="m-[3px] min-h-[48px] rounded-full text-[13px] font-bold border-[1.5px] border-pill-line bg-surface px-2" x-on:change="manual(() => $wire.goJuz(+$event.target.value)); $event.target.value = ''">
             <option value="">الجزء…</option>@for ($j = 1; $j <= 30; $j++)<option value="{{ $j }}">الجزء {{ ar($j) }}</option>@endfor
@@ -93,7 +100,7 @@
                     @foreach ($pg['ayat'] as $a)
                         @if ($a['a'] === 1)
                             <div class="bg-deep text-banner-gold rounded text-center py-1 my-1.5 font-quran font-bold relative" style="font-size: .8em" role="heading" aria-level="2">سورة {{ $quran->name($a['s']) }}
-                                @if ($audio)<button type="button" class="absolute top-0 bottom-0 left-2 w-10 font-sans text-base" aria-label="شغّل السورة" x-on:click.stop="$dispatch('khota-play', { surah: {{ $a['s'] }}, child: {{ $kidMode ? 'null' : $child->id }} })">▶</button>@endif</div>
+                                @if ($audio)<button type="button" class="absolute top-0 bottom-0 left-2 w-10 font-sans text-base" aria-label="شغّل السورة" x-on:click.stop="$dispatch('khota-play', { surah: {{ $a['s'] }}, child: {{ ($kidMode || ! $child) ? 'null' : $child->id }} })">▶</button>@endif</div>
                             @if ($a['s'] !== 1 && $a['s'] !== 9)<div class="text-center font-quran" style="font-size: .9em">{{ $basmala }}</div>@endif
                         @endif
                         @php($k = $a['s'].':'.$a['a'])
@@ -125,7 +132,7 @@
     @if ($audio)
         <div x-data="{ st: '', n: 0, t: 0 }" class="text-sm">
             <button type="button" class="min-h-[48px] font-bold text-accent" x-show="!st"
-                    x-on:click="st = 'run'; window.khotaOffline.downloadSurah({{ $pages[0]['surahs'][0] }}, {{ $kidMode ? 'null' : $child->id }}, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')">⬇ نزّل سورة {{ $quran->name($pages[0]['surahs'][0]) }} للاستماع بدون نت</button>
+                    x-on:click="st = 'run'; window.khotaOffline.downloadSurah({{ $pages[0]['surahs'][0] }}, {{ ($kidMode || ! $child) ? 'null' : $child->id }}, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')">⬇ نزّل سورة {{ $quran->name($pages[0]['surahs'][0]) }} للاستماع بدون نت</button>
             <span x-show="st === 'run'" x-text="'بيتنزل… ' + window.khotaDigits(n) + ' من ' + window.khotaDigits(t)"></span>
             <span x-show="st === 'done'" class="text-green" x-text="'اتنزلت ✓ — التلاوات المحفوظة: ' + window.khotaDigits(window.khotaOffline.usageMb()) + ' ميجا'"></span>
             <span x-show="st === 'err'" class="text-red">التنزيل فشل — جرّب تاني.</span>
@@ -157,6 +164,7 @@
                 <strong>سورة {{ $info['name'] }} · الآية {{ ar($info['a']) }}</strong>
                 <button type="button" class="w-12 h-12 text-muted" wire:click="$set('sheet', null)" x-on:click="sel = null" aria-label="إغلاق">✕</button>
             </div>
+            @if (empty($info['public']))
             @php($cat = \App\Services\Memory\Strength::CATS[$info['cat']])
             <div class="flex items-center text-sm">
                 <span class="w-3 h-3 rounded-[3px] ml-2" style="background: {{ $cat['color'] }}"></span>
@@ -171,19 +179,20 @@
                     <span class="text-xs text-muted">مفيش غلطات متسجلة.</span>
                 @endforelse
             </div>
+            @endif
             @if ($audio)
             <div class="flex">
                 <button type="button" class="flex-1 min-h-[48px] rounded-btn border-[1.5px] border-accent text-accent text-sm font-bold" wire:click="$set('sheet', null)"
-                        x-on:click="sel = null; $dispatch('khota-play', { surah: {{ $info['s'] }}, from: {{ $info['a'] }}, child: {{ $kidMode ? 'null' : $child->id }} })">▶ اسمع</button>
+                        x-on:click="sel = null; $dispatch('khota-play', { surah: {{ $info['s'] }}, from: {{ $info['a'] }}, child: {{ ($kidMode || ! $child) ? 'null' : $child->id }} })">▶ اسمع</button>
                 <button type="button" class="flex-1 mr-2 min-h-[48px] rounded-btn border-[1.5px] border-accent text-accent text-sm font-bold" wire:click="$set('sheet', null)"
-                        x-on:click="sel = null; $dispatch('khota-play', { surah: {{ $info['s'] }}, from: {{ $info['a'] }}, to: {{ $info['a'] }}, child: {{ $kidMode ? 'null' : $child->id }}, sheet: true, preset: { each: 5, pause: 1 } })">كرّر واحفظ</button>
+                        x-on:click="sel = null; $dispatch('khota-play', { surah: {{ $info['s'] }}, from: {{ $info['a'] }}, to: {{ $info['a'] }}, child: {{ ($kidMode || ! $child) ? 'null' : $child->id }}, sheet: true, preset: { each: 5, pause: 1 } })">كرّر واحفظ</button>
             </div>
             @endif
             <div class="flex">
                 @if (! $kidMode && $canTeach && \Illuminate\Support\Facades\Route::has('app.tasmee'))
                     <a href="{{ route('app.tasmee', [$child, 'surah' => $info['s'], 'from' => $info['a']]) }}" class="flex-1 min-h-[48px] flex items-center justify-center rounded-btn bg-deep text-on-deep text-sm font-bold">سمّع من هنا</a>
                 @endif
-                @if (auth()->check() && \App\Services\Memory\SegmentationService::canEdit(auth()->user(), $child) && \Illuminate\Support\Facades\Route::has('app.split'))
+                @if ($child && auth()->check() && \App\Services\Memory\SegmentationService::canEdit(auth()->user(), $child) && \Illuminate\Support\Facades\Route::has('app.split'))
                     <a href="{{ route('app.split', [$child, $info['s'], 'ayah' => $info['a']]) }}" class="mr-2 min-h-[48px] px-4 flex items-center justify-center rounded-btn border-[1.5px] border-accent text-accent text-sm font-bold">قسّم الآية</a>
                 @endif
             </div>

@@ -18,7 +18,7 @@ use Livewire\Component;
  */
 class Mushaf extends Component
 {
-    public Child $child;
+    public ?Child $child = null; // UPDATE-03 W3: null on the public Mushaf (no child data at all)
 
     #[Url]
     public int $page = 0;
@@ -31,25 +31,28 @@ class Mushaf extends Component
 
     public bool $spread = false;
 
+    /** UPDATE-03 W3: opened from a deep link (/mushaf/{page}, /surah/{n}, /juz/{n}) → do not jump to the guest's last page */
+    public bool $fromLink = false;
+
     public bool $overlay = true;
 
     public ?string $sheet = null;
 
     protected function pref(string $k, mixed $d = null): mixed
     {
-        return auth()->user() ? auth()->user()->pref($k, $d) : (($this->child->prefs ?? [])[$k] ?? $d);
+        return auth()->user() ? auth()->user()->pref($k, $d) : (($this->child?->prefs ?? [])[$k] ?? $d);
     }
 
     protected function setPref(string $k, mixed $v): void
     {
         if (auth()->user()) {
             auth()->user()->setPref($k, $v);
-        } else {
+        } elseif ($this->child) { // guests on the public Mushaf: no server writes (their browser keeps the last page)
             $this->child->forceFill(['prefs' => array_merge($this->child->prefs ?? [], [$k => $v])])->saveQuietly();
         }
     }
 
-    public function mount(Child $child): void
+    public function mount(?Child $child = null): void
     {
         $this->child = $child;
         $this->overlay = (bool) $this->pref('mushaf_overlay', true);
@@ -142,6 +145,11 @@ class Mushaf extends Component
         if (! $this->sheet) {
             return null;
         }
+        if (! $this->child) { // public Mushaf: the ayah sheet has play / repeat only — no strength, no errors
+            [$s, $a] = array_map('intval', explode(':', $this->sheet));
+
+            return ['s' => $s, 'a' => $a, 'name' => app(QuranRepo::class)->name($s), 'strength' => null, 'cat' => 'none', 'last' => null, 'errors' => collect(), 'public' => true];
+        }
         [$s, $a] = array_map('intval', explode(':', $this->sheet));
         $segs = collect(app(MapData::class)->all($this->child)[$s] ?? [])->filter(fn ($g) => $g['from'] <= $a && $g['to'] >= $a);
         $weak = $segs->sortBy(fn ($g) => $g['s'] ?? -1)->first();
@@ -172,13 +180,19 @@ class Mushaf extends Component
 
         return view('livewire.app.mushaf', [
             'pages' => $pages, 'first' => $first, 'basmala' => $m->basmala(),
-            'overlayMap' => $this->overlay ? $m->overlay($this->child, $surahs) : [],
+            'overlayMap' => $this->overlay && $this->child ? $m->overlay($this->child, $surahs) : [],
             'lite' => (bool) $this->pref('lite', false), 'quran' => $quran,
             'names' => collect($quran->surahs())->map(fn ($s) => ['n' => (int) $s['id'], 'name' => $s['name_ar'], 'p' => (int) $s['page_start']])->values()->all(),
             'info' => $this->sheetData(),
-            'canTeach' => auth()->user()?->can('teach', $this->child) ?? false,
+            'canTeach' => $this->child && (auth()->user()?->can('teach', $this->child) ?? false),
+            'public' => $this->isPublic(), 'fromLink' => $this->fromLink,
             'audio' => Audio::available(),
         ])->layout($this->layoutName(), ['child' => $this->child, 'kid' => $this->child, 'tab' => 'mushaf', 'title' => 'المصحف', 'quranFont' => true, 'wide' => true]);
+    }
+
+    protected function isPublic(): bool
+    {
+        return false;
     }
 
     protected function layoutName(): string

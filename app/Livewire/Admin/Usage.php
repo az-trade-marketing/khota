@@ -19,7 +19,7 @@ class Usage extends Component
     {
         return view('livewire.admin.usage', [
             'disk' => U::disk(), 'audio' => U::dirBytes((string) config('khota.audio_store')), 'recs' => U::dirBytes(storage_path('app/private/recordings')) + U::dirBytes(storage_path('app/recordings')),
-            'groups' => U::groups(), 'requests' => U::requestsPerDay(), 'alert' => U::ALERT_PCT,
+            'groups' => U::groups(), 'requests' => U::requestsPerDay(), 'alert' => U::ALERT_PCT, 'public' => U::publicMushaf(),
         ]);
     }
 }

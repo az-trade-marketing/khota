@@ -12,6 +12,12 @@
     "kind": "guest"
   },
   {
+    "name": "public-mushaf",
+    "path": "/mushaf/surah/67",
+    "role": "guest",
+    "kind": "mushaf"
+  },
+  {
     "name": "parent-home",
     "path": "/parent",
     "role": "parent",

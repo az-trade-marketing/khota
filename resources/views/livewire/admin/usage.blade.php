@@ -42,4 +42,15 @@
             @endforeach
         </div>
     </div>
+    <div class="bg-surface rounded-card border border-line p-4">
+        <div class="text-sm font-bold mb-2">المصحف العام (من غير تسجيل) — آخر ٧ أيام</div>
+        <x-table>
+            <thead class="bg-paper text-muted"><tr><th class="text-right p-2">اليوم</th><th class="text-right p-2">زيارات</th><th class="text-right p-2">ملفات تلاوة</th><th class="text-right p-2">جيجا</th></tr></thead>
+            <tbody>
+            @foreach ($public as $d => $u)
+                <tr class="border-t border-line"><td class="p-2" dir="ltr" style="text-align: right">{{ $d }}</td><td class="p-2">{{ ar($u['visits']) }}</td><td class="p-2">{{ ar($u['audio']) }}</td><td class="p-2">{{ \App\Support\Ar::num($u['gb']) }}</td></tr>
+            @endforeach
+            </tbody>
+        </x-table>
+    </div>
 </div>

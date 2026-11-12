@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Services\Settings;
 use App\Support\GroupContext;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -20,6 +22,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         setPermissionsTeamId(0); // UPDATE-02: platform level until a group is active (console, guests)
+        // UPDATE-03 W3: public Mushaf guard rails — guests per IP, signed-in users per account
+        RateLimiter::for('public-mushaf', fn ($r) => $r->user() ? Limit::perMinute(300)->by('u'.$r->user()->id) : Limit::perMinute(90)->by('ip'.$r->ip()));
+        RateLimiter::for('audio', fn ($r) => ($r->user() || $r->session()->get('kid_child_id')) ? Limit::perMinute(1200)->by('u'.($r->user()?->id ?? 'k'.$r->session()->get('kid_child_id'))) : Limit::perMinute(400)->by('ip'.$r->ip()));
         // UPDATE-02 ADD1: «افتكرني» = 30 days on this device
         $guard = Auth::guard('web');
         if (method_exists($guard, 'setRememberDuration')) {

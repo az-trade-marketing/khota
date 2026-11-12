@@ -21,11 +21,16 @@ class AudioController extends Controller
     public function file(Request $r, string $slug, string $q, int $surah, int $ayah)
     {
         abort_unless(in_array($q, ['low', 'std'], true), 404);
+        abort_unless(self::sameSite($r), 403);
         $rec = Reciter::where('slug', $slug)->where('active', true)->firstOrFail();
         $row = DB::table('ayah_audio')->where(['reciter_id' => $rec->id, 'surah_no' => $surah, 'ayah_no' => $ayah])->first();
         abort_unless($row, 404);
         $path = AudioStore::path($q === 'low' ? $row->path_low : $row->path_std);
         abort_unless(is_file($path), 404);
+        $range = (string) $r->headers->get('range');
+        if (! $r->user() && ! $r->session()->get('kid_child_id') && ($range === '' || str_starts_with($range, 'bytes=0-'))) { // count a file once, not every byte range
+            self::countPublic('audio', (int) ($q === 'low' ? $row->bytes_low : $row->bytes_std));
+        }
 
         return response()->file($path, ['Content-Type' => 'audio/mpeg', 'Cache-Control' => 'private, max-age=31536000, immutable', 'Accept-Ranges' => 'bytes', 'X-Robots-Tag' => 'noindex']);
     }
@@ -43,18 +48,48 @@ class AudioController extends Controller
         return (clone $q)->where('is_default', true)->first() ?? $q->orderBy('sort')->first() ?? Reciter::default();
     }
 
-    private function viewer(Request $r): array
+    private function viewer(Request $r, bool $guestOk = false): array
     {
         $u = $r->user();
         $kid = $r->session()->get('kid_child_id') ? Child::find($r->session()->get('kid_child_id')) : null;
-        abort_unless($u || $kid, 403);
+        abort_unless($u || $kid || $guestOk, 403);
 
         return [$u, $kid];
     }
 
+    /** UPDATE-03 W3: no hotlinking — a Referer/Origin from another site is refused (none = direct/app use, allowed). */
+    public static function sameSite(Request $r): bool
+    {
+        $host = $r->getHost();
+        foreach (['origin', 'referer'] as $h) {
+            $v = (string) $r->headers->get($h);
+            if ($v !== '' && parse_url($v, PHP_URL_HOST) !== $host) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static function countPublic(string $what, int $bytes = 0): void
+    {
+        try {
+            $day = now()->toDateString();
+            DB::table('public_usage')->insertOrIgnore(['day' => $day, 'created_at' => now(), 'updated_at' => now()]);
+            $q = DB::table('public_usage')->where('day', $day);
+            $what === 'visit' ? $q->increment('visits') : $q->incrementEach(['audio_requests' => 1, 'audio_bytes' => $bytes]);
+        } catch (\Throwable $e) { /* usage counters never break a page */
+        }
+    }
+
     public function manifest(Request $r, int $surah)
     {
-        [$u, $kid] = $this->viewer($r);
+        abort_unless(self::sameSite($r), 403);
+        [$u, $kid] = $this->viewer($r, true); // UPDATE-03 W3: guests (public Mushaf) get verified reciters only, short-lived URLs
+        $guest = ! $u && ! $kid;
+        if ($guest) {
+            $r->query->remove('child');
+        }
         $child = $kid ?? ($r->query('child') ? Child::find($r->query('child')) : null);
         if ($child && $u && ! $kid) {
             abort_unless($u->can('view', $child), 403);
@@ -77,13 +112,16 @@ class AudioController extends Controller
             }
         }
         $lite = $u?->pref('lite', false);
-        $items = $audio->map(function ($a) use ($rec, $surah, $timings, $offsets) {
+        $sign = fn (string $q, int $ayah) => $guest
+            ? URL::temporarySignedRoute('audio.file', now()->addHours(3), ['slug' => $rec->slug, 'q' => $q, 'surah' => $surah, 'ayah' => $ayah], absolute: false)
+            : URL::signedRoute('audio.file', ['slug' => $rec->slug, 'q' => $q, 'surah' => $surah, 'ayah' => $ayah], absolute: false);
+        $items = $audio->map(function ($a) use ($timings, $offsets, $sign) {
             $t = isset($timings[$a->ayah_no]) ? json_decode($timings[$a->ayah_no], true) : null;
 
             return [
                 'a' => (int) $a->ayah_no, 'd' => (int) $a->duration_ms,
-                'u' => URL::signedRoute('audio.file', ['slug' => $rec->slug, 'q' => 'std', 'surah' => $surah, 'ayah' => $a->ayah_no], absolute: false),
-                'l' => URL::signedRoute('audio.file', ['slug' => $rec->slug, 'q' => 'low', 'surah' => $surah, 'ayah' => $a->ayah_no], absolute: false),
+                'u' => $sign('std', $a->ayah_no),
+                'l' => $sign('low', $a->ayah_no),
                 // [word, start, end, charStart, charEnd] (offsets in the DISPLAYED ayah text)
                 't' => $t ? array_map(fn ($x) => [$x[0], $x[1], $x[2], ...($offsets[$a->ayah_no][$x[0]] ?? [0, 0])], $t) : null,
             ];
@@ -99,7 +137,10 @@ class AudioController extends Controller
 
     public function setReciter(Request $r)
     {
-        [$u, $kid] = $this->viewer($r);
+        [$u, $kid] = $this->viewer($r, true);
+        if (! $u && ! $kid) {
+            return response()->noContent(); // guests keep it in the browser
+        }
         $slug = (string) $r->input('reciter');
         abort_unless(Reciter::where('slug', $slug)->where('active', true)->exists(), 422);
         if ($kid) {
@@ -125,7 +166,10 @@ class AudioController extends Controller
     /** Listening log (one row per child/range/day) + listening task progress (completed range repeats). */
     public function log(Request $r)
     {
-        [$u, $kid] = $this->viewer($r);
+        [$u, $kid] = $this->viewer($r, true);
+        if (! $u && ! $kid) {
+            return response()->noContent(); // public Mushaf: no server writes
+        }
         $d = $r->validate(['child' => 'nullable|integer', 'surah' => 'required|integer|min:1|max:114', 'from' => 'required|integer|min:1', 'to' => 'required|integer|min:1',
             'repeats' => 'required|integer|min:0|max:100', 'seconds' => 'required|integer|min:0|max:7200', 'task' => 'nullable|integer']);
         $child = $kid ?? (isset($d['child']) ? Child::find($d['child']) : null);
@@ -156,7 +200,8 @@ class AudioController extends Controller
      */
     public function range(Request $r, RangeTrack $tracks)
     {
-        [$u, $kid] = $this->viewer($r);
+        abort_unless(self::sameSite($r), 403);
+        [$u, $kid] = $this->viewer($r, true);
         $d = $r->validate(['surah' => 'required|integer|min:1|max:114', 'reciter' => 'nullable|string|max:40', 'q' => 'required|in:std,low',
             'items' => 'required|array|min:1|max:'.RangeTrack::MAX_ITEMS, 'items.*.a' => 'required|integer|min:1|max:286',
             'items.*.from' => 'nullable|integer|min:0', 'items.*.to' => 'nullable|integer|min:0', 'items.*.pause' => 'nullable|integer|min:0|max:30000']);
@@ -182,8 +227,9 @@ class AudioController extends Controller
         return response()->file($tracks->silence($q, $ms), ['Content-Type' => 'audio/mpeg', 'Cache-Control' => 'public, max-age=31536000, immutable']);
     }
 
-    public function rangeFile(string $hash)
+    public function rangeFile(Request $r, string $hash)
     {
+        abort_unless(self::sameSite($r), 403);
         abort_unless(preg_match('/^[a-f0-9]{40}$/', $hash), 404);
         $f = RangeTrack::dir()."/$hash.mp3";
         abort_unless(is_file($f), 404);
