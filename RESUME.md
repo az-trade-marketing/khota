@@ -1,6 +1,6 @@
 # RESUME
 
-**ACTIVE INSTRUCTION:** TERMINAL — v1.4.0 released (UPDATE-04 W0–W9 done), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Staging only; production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched.
+**DO THIS NOW:** docs/inbox/UPDATE-04-ADD2.md (URGENT raw 403 on «سمّع») then docs/inbox/UPDATE-04-ADD1.md (Mushaf Tanzil-like layout + highlight). v1.4.0 already released (UPDATE-04 W0–W9); ship these as v1.4.1. Then recreate ALL_DONE.flag. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Staging only; production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched.
 
 ---
 
