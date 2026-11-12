@@ -1,5 +1,5 @@
 <html dir="rtl"><head><meta charset="utf-8"><style>
-  body { font-family: plex; color: #13261F; direction: rtl; text-align: center; }
+  body { font-family: cairo; color: #13261F; direction: rtl; text-align: center; }
   .frame { border: 4pt double #B7862B; padding: 26pt 30pt; height: 150mm; }
 </style></head><body>
 <div class="frame">

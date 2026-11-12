@@ -26,6 +26,13 @@ class Pdf
             'tempDir' => $tmp,
             'fontDir' => array_merge($fontDirs, [resource_path('fonts')]),
             'fontdata' => $fontData + [
+                // UPDATE-03 W6: Cairo everywhere (static 400/700 instanced from google/fonts Cairo[slnt,wght], OFL)
+                'cairo' => [
+                    'R' => 'cairo-pdf-400.ttf',
+                    'B' => 'cairo-pdf-700.ttf',
+                    'useOTL' => 0xFF,
+                    'useKashida' => 75,
+                ],
                 'plex' => [
                     'R' => 'ibm-plex-sans-arabic-400.ttf',
                     'B' => 'ibm-plex-sans-arabic-600.ttf',
@@ -37,7 +44,7 @@ class Pdf
                     'useOTL' => 0xFF,
                 ],
             ],
-            'default_font' => 'plex',
+            'default_font' => 'cairo',
             'directionality' => 'rtl',
             'autoScriptToLang' => true,
             'autoLangToFont' => false,
@@ -57,8 +64,8 @@ class Pdf
     {
         $v = e(config('app.version'));
 
-        return '<div style="font-family:plex;font-size:8pt;color:#55645D;text-align:center;direction:rtl">'
+        return '<div style="font-family:cairo;font-size:8pt;color:#55645D;text-align:center;direction:rtl">'
             .'نظام من تصميم وتنفيذ AZ · az-eg.net · v'.$v.'</div>'
-            .'<div style="font-family:plex;font-size:8pt;color:#55645D;text-align:center;direction:rtl">'.e(config('khota.dedication')).'</div>';
+            .'<div style="font-family:cairo;font-size:8pt;color:#55645D;text-align:center;direction:rtl">'.e(config('khota.dedication')).'</div>';
     }
 }

@@ -55,7 +55,7 @@ class MushafData
     {
         $p = max(1, min(604, $p));
 
-        return Cache::rememberForever("mushaf:page:$p:".$this->settings->get('quran_text_sha256'), function () use ($p) {
+        return Cache::rememberForever("mushaf:page:v2:$p:".$this->settings->get('quran_text_sha256'), function () use ($p) {
             $ayat = $this->ayat(null, $p);
             $prevQ = (int) DB::table('ayat')->where('id', '<', DB::table('ayat')->where('page', $p)->min('id'))->orderByDesc('id')->value('hizb_quarter');
             $quarters = [];
@@ -70,6 +70,7 @@ class MushafData
                 'page' => $p, 'ayat' => $ayat, 'quarters' => $quarters,
                 'surahs' => array_values(array_unique(array_column($ayat, 's'))),
                 'juz' => $ayat ? $ayat[0]['juz'] : null,
+                'hizb' => $ayat ? (int) ceil(((int) $ayat[0]['q']) / 4) : null, // UPDATE-03 W6 header «الحزب n»
             ];
         });
     }

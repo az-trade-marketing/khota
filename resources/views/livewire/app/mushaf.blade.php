@@ -90,27 +90,33 @@
          x-on:touchend="const dx = $event.changedTouches[0].clientX - x0, dy = $event.changedTouches[0].clientY - y0; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) manual(() => $wire.flip(dx > 0 ? 1 : -1))">
         <div x-ref="pages" class="flex-1 flex items-stretch overflow-y-auto" style="font-size: 26px" wire:loading.class="opacity-60" wire:target="flip,goPage,goSurah,goJuz,goHizb,goAyah">
         @foreach ($pages as $pi => $pg)
-            <div class="flex-1 min-w-0 bg-page border-[3px] border-double border-ornament rounded-md px-3 pt-2 pb-2 flex flex-col {{ $pi ? 'mr-2' : '' }}" data-page="{{ $pg['page'] }}">
-                <div class="flex justify-between text-[12px] font-sans text-muted border-b border-line pb-1 mb-1">
-                    <span>{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}</span>
-                    <span>الجزء {{ ar($pg['juz']) }}</span>
+            @php($qf = config('quran-fonts'))
+            @php($glyph = fn (int $s) => mb_chr($qf['surah'][$s] ?? 0x20))
+            {{-- UPDATE-03 W6 (design/Mushaf.png): KFGQPC surah title · الحزب · الجزء; band + calligraphic basmala at surah starts --}}
+            <div class="flex-1 min-w-0 bg-page border border-ornament rounded-[22px] px-3 sm:px-5 pt-2 pb-3 flex flex-col shadow-sm {{ $pi ? 'mr-2' : '' }}" data-page="{{ $pg['page'] }}">
+                <div class="flex justify-between items-center text-[13px] font-sans font-bold text-gold-ink pb-1 mb-1" aria-hidden="false">
+                    <span class="font-sn text-accent" style="font-size: 2.1em" aria-label="{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}">{{ $glyph($pg['surahs'][0] ?? 1) }}</span>
+                    <span class="flex items-center" aria-label="الحزب {{ $pg['hizb'] }}"><span class="font-qs ml-1" style="font-size: 1.7em">{{ mb_chr($qf['symbols']['hizb']) }}</span>{{ ar($pg['hizb']) }}</span>
+                    <span class="flex items-center" aria-label="الجزء {{ $pg['juz'] }}"><span class="font-qs ml-1" style="font-size: 1.7em">{{ mb_chr($qf['symbols']['juz']) }}</span>{{ ar($pg['juz']) }}</span>
                 </div>
                 <div class="font-quran leading-[2.05] text-justify text-quran flex-1"
                      x-on:click="const el = $event.target.closest('[data-k]'); if (el) { sel = el.dataset.k; $wire.openAyah(el.dataset.k); }">
                     @foreach ($pg['ayat'] as $a)
                         @if ($a['a'] === 1)
-                            <div class="bg-deep text-banner-gold rounded text-center py-1 my-1.5 font-quran font-bold relative" style="font-size: .8em" role="heading" aria-level="2">سورة {{ $quran->name($a['s']) }}
-                                @if ($audio)<button type="button" class="absolute top-0 bottom-0 left-2 w-10 font-sans text-base" aria-label="شغّل السورة" x-on:click.stop="$dispatch('khota-play', { surah: {{ $a['s'] }}, child: {{ ($kidMode || ! $child) ? 'null' : $child->id }} })">▶</button>@endif</div>
-                            @if ($a['s'] !== 1 && $a['s'] !== 9)<div class="text-center font-quran" style="font-size: .9em">{{ $basmala }}</div>@endif
+                            <div class="khota-band relative text-center my-2" role="heading" aria-level="2" aria-label="سورة {{ $quran->name($a['s']) }}">
+                                <span class="font-sh block" style="font-size: min(6.2em, 21vw)" aria-hidden="true">{{ $glyph($a['s']) }}</span>
+                                @if ($audio)<button type="button" class="absolute top-0 bottom-0 left-1 w-11 font-sans text-base text-deep" aria-label="شغّل السورة" x-on:click.stop="$dispatch('khota-play', { surah: {{ $a['s'] }}, child: {{ ($kidMode || ! $child) ? 'null' : $child->id }} })">▶</button>@endif
+                            </div>
+                            @if ($a['s'] !== 1 && $a['s'] !== 9)<div class="text-center font-qs text-quran khota-basmala overflow-hidden" style="font-size: min(1.7em, 8.6vw); line-height: 1.6" aria-label="بسم الله الرحمن الرحيم">{{ mb_chr($qf['symbols']['basmala']) }}</div>@endif
                         @endif
                         @php($k = $a['s'].':'.$a['a'])
-                        @if (isset($pg['quarters'][$k]) && ! ($a['a'] === 1))<span class="font-sans text-[11px] text-ornament align-middle mx-1">۞ {{ \App\Services\Quran\MushafData::quarterLabel($pg['quarters'][$k]) }}</span>@endif
+                        @if (isset($pg['quarters'][$k]) && ! ($a['a'] === 1))<span class="font-sans text-[11px] text-ornament align-middle mx-1">{{ \App\Services\Quran\MushafData::quarterLabel($pg['quarters'][$k]) }}</span>@endif
                         @php($c = $overlayMap[$k] ?? 'none')
                         <span data-k="{{ $k }}" class="cursor-pointer rounded px-[2px] {{ ! $lite ? ($tint[$c] ?? '') : '' }}"
-                              :class="sel === '{{ $k }}' ? '!bg-gold-soft shadow-[inset_0_-2px_0_#B7862B]' : ''"><span data-t>{{ $a['t'] }}</span>@if ($lite && $overlay)<span class="{{ $dot[$c] }} text-sm align-top">●</span>@endif <span class="text-ornament" style="font-size: .75em">﴿{{ ar($a['a']) }}﴾</span></span>
+                              :class="sel === '{{ $k }}' ? '!bg-gold-soft shadow-[inset_0_-2px_0_#B7862B]' : ''"><span data-t>{{ $a['t'] }}</span>@if ($lite && $overlay)<span class="{{ $dot[$c] }} text-sm align-top">●</span>@endif <span class="text-ornament" aria-label="آية {{ $a['a'] }}">۝{{ ar($a['a']) }}</span></span>
                     @endforeach
                 </div>
-                <div class="text-center text-[13px] font-sans text-muted pt-1">{{ ar($pg['page']) }}</div>
+                <div class="text-center pt-2"><span class="inline-block min-w-[56px] px-4 py-0.5 rounded-full border border-gold text-gold-ink font-sans font-bold text-[14px]">{{ ar($pg['page']) }}</span></div>
             </div>
         @endforeach
         </div>
@@ -138,7 +144,7 @@
             <span x-show="st === 'err'" class="text-red">التنزيل فشل — جرّب تاني.</span>
         </div>
     @endif
-    <p class="text-xs text-muted leading-[1.7]">نص المصحف: مشروع تنزيل <a href="http://tanzil.net" target="_blank" rel="noopener" class="underline">tanzil.net</a> — نُسخ كما هو بدون تعديل. الخط: Amiri Quran. الآيات في كل صفحة زي مصحف المدينة؛ تقسيم السطور بيتلف طبيعي.</p>
+    <p class="text-xs text-muted leading-[1.7]">نص المصحف: مشروع تنزيل <a href="http://tanzil.net" target="_blank" rel="noopener" class="underline">tanzil.net</a> — نُسخ كما هو بدون تعديل. الخط: Digital Khatt · خطوط مجمع الملك فهد لطباعة المصحف الشريف (<a href="{{ route('about') }}#rights" class="underline">الحقوق</a>). الآيات في كل صفحة زي مصحف المدينة؛ تقسيم السطور بيتلف طبيعي.</p>
 
     {{-- Surah picker (search with Arabic normalisation) → jumps to the surah's first page --}}
     <template x-if="pick">

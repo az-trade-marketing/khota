@@ -1,6 +1,6 @@
 <html dir="rtl"><head><meta charset="utf-8">
 <style>
-  body { font-family: plex; color: #13261F; font-size: 11pt; direction: rtl; }
+  body { font-family: cairo; color: #13261F; font-size: 11pt; direction: rtl; }
   h1 { font-size: 18pt; color: #123B2E; margin: 0 0 4pt 0; }
   h2 { font-size: 13pt; color: #123B2E; margin: 12pt 0 6pt 0; }
   .muted { color: #55645D; }

@@ -11,7 +11,17 @@
         <p><b>التلاوات:</b> EveryAyah.com — {{ $reciters->implode('، ') }}.</p>
         <p><b>توقيت الكلمات:</b> quran-align (Collin Fair) — CC BY 4.0.</p>
     @endif
-    <p><b>خط الواجهة:</b> IBM Plex Sans Arabic (SIL OFL).</p>
+    {{-- UPDATE-03 W6: «الحقوق» — fonts and their licences (texts shipped verbatim in resources/licenses) --}}
+    <h2 class="text-lg font-bold pt-2" id="rights">الحقوق</h2>
+    <p><b>خطوط المصحف:</b> خطوط مجمع الملك فهد لطباعة المصحف الشريف (عنوان السورة، إطار السورة، البسملة وعلامات الجزء والحزب) — مستخدمة كما هي بدون أي تعديل، والبرنامج مجاني.</p>
+    <p><b>خط الآيات:</b> Digital Khatt V2 (SIL OFL 1.1) — وبديله Amiri Quran (SIL OFL 1.1).</p>
+    <p><b>خط الواجهة:</b> Cairo (SIL OFL 1.1).</p>
+    @foreach (['KFGQPC-fonts.txt' => 'ترخيص خطوط مجمع الملك فهد', 'DigitalKhatt-V2-NOTICE.txt' => 'Digital Khatt V2', 'OFL-1.1.txt' => 'SIL Open Font License 1.1', 'OFL-Cairo.txt' => 'Cairo — OFL'] as $f => $t)
+        @if (is_file(resource_path('licenses/'.$f)))
+            <details class="bg-surface rounded-btn border border-line p-2"><summary class="cursor-pointer font-bold text-sm min-h-[44px] flex items-center">{{ $t }}</summary>
+                <pre class="text-[11px] whitespace-pre-wrap leading-5 max-h-72 overflow-y-auto" dir="ltr" style="text-align: left">{{ file_get_contents(resource_path('licenses/'.$f)) }}</pre></details>
+        @endif
+    @endforeach
     <p><a class="underline" href="{{ route('privacy') }}">خصوصية بيانات الأطفال</a></p>
 </div>
 @endsection

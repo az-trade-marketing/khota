@@ -30,7 +30,7 @@ test('mushaf = real pages: 562 Al-Mulk + basmala; overlay toggles; At-Tawbah has
     $this->actingAs($w->parentA);
     $basmala = app(Settings::class)->get('quran_basmala');
     $t = Livewire::test(Mushaf::class, ['child' => $w->childA])->call('goPage', 562)
-        ->assertSee('سورة الملك')->assertSee($basmala)->assertSee('﴿١﴾')->assertSee('٥٦٢')
+        ->assertSee('سورة الملك')->assertSee(mb_chr(0xF023), false)->assertSee("\u{06DD}١", false)->assertSee('٥٦٢') // UPDATE-03 W6: KFGQPC basmala glyph + DK ayah marker
         ->assertDontSee('شغّل السورة')->assertDontSee('نزّل سورة');   // no reciter installed → no listen buttons
     $t->call('toggleOverlay')->assertSee('ثبات الحفظ: مخفي')->call('toggleOverlay')->assertSee('ثبات الحفظ: ظاهر');
     $ayah1 = DB::table('ayat')->where(['surah_no' => 9, 'ayah_no' => 1])->value('text_uthmani');

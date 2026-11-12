@@ -19,7 +19,7 @@ class ServiceWorkerController extends Controller
                 $assets[] = '/build/'.$css;
             }
         }
-        $assets = array_values(array_unique(array_merge($assets, ['/fonts/ibm-plex-sans-arabic-400.woff2', '/fonts/ibm-plex-sans-arabic-600.woff2', '/offline', '/icons/icon-192.png'])));
+        $assets = array_values(array_unique(array_merge($assets, ['/fonts/cairo/cairo-arabic-400-normal.woff2', '/fonts/cairo/cairo-arabic-700-normal.woff2', '/fonts/cairo/cairo-latin-400-normal.woff2', '/offline', '/icons/icon-192.png'])));
         $version = substr(md5(json_encode($assets).config('app.version')), 0, 10);
         $js = view('pwa.sw', ['assets' => $assets, 'version' => $version])->render();
 

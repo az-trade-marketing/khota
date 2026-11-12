@@ -11,7 +11,7 @@
     <script>try { if (localStorage.getItem('khota-lite') === '1') document.documentElement.dataset.lite = '1' } catch (e) {}
     window.khotaLite = function (on) { try { localStorage.setItem('khota-lite', on ? '1' : '0') } catch (e) {} };</script>
     <title>{{ $title ?? 'المصحف' }} · {{ \App\Services\Brand::name() }}</title>
-    <link rel="preload" href="/fonts/ibm-plex-sans-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/cairo/cairo-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="{{ \App\Services\Brand::icon('apple-touch-icon') }}">
     @livewireScriptConfig

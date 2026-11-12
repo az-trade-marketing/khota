@@ -47,10 +47,10 @@ export default {
                 'garden-ink': 'rgb(var(--c-garden-ink) / <alpha-value>)',
             },
             fontFamily: {
-                sans: ['"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
-                quran: ['"Amiri Quran"', 'serif'],
+                sans: ['Cairo', 'system-ui', 'sans-serif'], // UPDATE-03 W6
+                quran: ['"Digital Khatt"', '"Amiri Quran"', 'serif'],
             },
-            fontWeight: { medium: '400', bold: '600' },
+            fontWeight: { medium: '500', bold: '700' }, // Cairo ships 400/500/600/700
             borderRadius: { tile: '10px', card: '14px', btn: '12px' },
         },
     },
