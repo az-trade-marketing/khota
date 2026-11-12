@@ -67,7 +67,7 @@ for (const [name, path] of SCREENS) {
     d.net = []; await d.p.goto(BASE + path, { waitUntil: 'load', timeout: 180000 }); await d.p.waitForTimeout(1500);
     const shell = tally(d.net, (r) => ['js', 'css', 'font', 'img'].includes(kind(r.mime || '', r.url || '')));
     const data = tally(d.net, (r) => !['js', 'css', 'font', 'img'].includes(kind(r.mime || '', r.url || '')));
-    budget(`repeat visit «${name}» app shell from network`, KB(shell.total), 0); budget(`repeat visit «${name}» data`, KB(data.total), 25);
+    budget(`repeat visit «${name}» app shell from network`, KB(shell.total), 0); if (shell.total) console.log('   ', d.net.filter((r) => ['js', 'css', 'font', 'img'].includes(kind(r.mime || '', r.url || ''))).map((r) => r.url.replace(BASE, '') + ' ' + r.bytes).join(' | ')); budget(`repeat visit «${name}» data`, KB(data.total), 25);
   }
   await d.p.goto(BASE + '/app/1/plan', { waitUntil: 'load' }); await d.p.waitForTimeout(1500);
   d.log = []; d.net = []; await d.p.waitForTimeout(20000);

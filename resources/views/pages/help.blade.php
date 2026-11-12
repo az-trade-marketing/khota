@@ -5,7 +5,12 @@
     <h1 class="text-xl font-bold">إزاي أستخدم الشاشة دي: {{ $title }}</h1>
     <div class="bg-surface rounded-card p-4 space-y-3">
         @if (is_file(public_path("img/help/$screen.webp")))
-            <img src="{{ asset("img/help/$screen.webp") }}" alt="صورة مصغّرة للشاشة" width="180" height="280" loading="lazy" class="mx-auto w-[150px] h-auto rounded-tile border border-line">
+            {{-- UPDATE-06 W5: with «توفير البيانات» the picture loads on tap --}}
+            <div x-data="{ show: !(window.khotaDataSaver && window.khotaDataSaver()) }" class="text-center">
+                <template x-if="show"><img src="{{ asset("img/help/$screen.webp") }}" alt="صورة مصغّرة للشاشة" width="180" height="280" loading="lazy" class="mx-auto w-[150px] h-auto rounded-tile border border-line"></template>
+                <button type="button" x-show="!show" x-cloak class="min-h-[44px] px-3 rounded-btn border border-pill-line text-sm" x-on:click="show = true">اعرض صورة الشاشة (توفير البيانات شغال)</button>
+                <noscript><img src="{{ asset("img/help/$screen.webp") }}" alt="صورة مصغّرة للشاشة" width="180" height="280" class="mx-auto w-[150px] h-auto"></noscript>
+            </div>
         @endif
         <ol class="[list-style-type:arabic-indic] pr-5 space-y-2 text-base leading-7">@foreach ($lines as $l)<li>{{ $l }}</li>@endforeach</ol>
     </div>

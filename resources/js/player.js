@@ -6,7 +6,7 @@
 import { Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import { buildQueue } from './queue';
 import { post } from './offline-queue';
-import { cachedUrl } from './offline-audio';
+import { cachedUrl, withUrls } from './offline-audio';
 
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const ar = (n) => String(n).replace(/[0-9]/g, (d) => AR[d]);
@@ -21,7 +21,7 @@ function lite() {
     // feature-detected: missing on iOS / old WebViews → treated as a normal connection
     // eslint-disable-next-line compat/compat
     const c = navigator.connection || {};
-    return document.documentElement.dataset.lite === '1' || c.saveData || /2g/.test(c.effectiveType || '');
+    return document.documentElement.dataset.lite === '1' || c.saveData || /2g/.test(c.effectiveType || '') || !!(window.khotaDataSaver && window.khotaDataSaver()); // W5: 32 kbps
 }
 
 // ---------- DOM sync (pages mark ayat with data-k="s:a" and the text with data-t)
@@ -111,12 +111,12 @@ const signal = () => (ctrl ? ctrl.signal : undefined);
 
 async function loadManifest(sid, slug) {
     const d = S.ctx;
-    const u = `/audio-manifest/${d.surah}?from=${d.from || 1}&to=${d.to || 999}` + (d.child ? `&child=${d.child}` : '') + (slug ? `&reciter=${slug}` : '');
+    const u = `/audio-manifest/${d.surah}?k=1&from=${d.from || 1}&to=${d.to || 999}` + (d.child ? `&child=${d.child}` : '') + (slug ? `&reciter=${slug}` : ''); // W5: compact (one token per surah)
     try {
         const r = await fetch(u, { credentials: 'same-origin', headers: { Accept: 'application/json' }, signal: signal() });
         if (sid !== S.sid) return null;
         if (r.status === 409) { const j = await r.json().catch(() => ({})); S.err = j.message || 'التلاوة دي لسه بتتجهز'; return null; }
-        return r.ok ? await r.json() : null;
+        return r.ok ? withUrls(await r.json()) : null;
     } catch (e) { return null; }
 }
 
@@ -146,7 +146,9 @@ const csrf = () => { const m = document.querySelector('meta[name=csrf-token]'); 
 
 function prefetch(i) {
     const keep = new Set();
-    for (const j of [i + 1, i + 2]) {
+    // UPDATE-06 W5: data saver / mobile data → only the NEXT ayah ahead
+    const one = (window.khotaDataSaver && window.khotaDataSaver()) || (window.khotaCellular && window.khotaCellular());
+    for (const j of (one ? [i + 1] : [i + 1, i + 2])) {
         const n = S.q[j]; const y = n && S.m.items.find((z) => z.a === n.a);
         if (!y) continue;
         const u = urlFor(y); keep.add(u);

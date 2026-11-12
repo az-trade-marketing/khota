@@ -22,13 +22,15 @@ class AudioController extends Controller
     {
         abort_unless(in_array($q, ['low', 'std'], true), 404);
         abort_unless(self::sameSite($r), 403);
+        abort_unless(self::fileAllowed($r, $slug, $surah), 403);
         $rec = Reciter::where('slug', $slug)->where('active', true)->firstOrFail();
         $row = DB::table('ayah_audio')->where(['reciter_id' => $rec->id, 'surah_no' => $surah, 'ayah_no' => $ayah])->first();
         abort_unless($row, 404);
         $path = AudioStore::path($q === 'low' ? $row->path_low : $row->path_std);
         abort_unless(is_file($path), 404);
         $range = (string) $r->headers->get('range');
-        if (! $r->user() && ! $r->session()->get('kid_child_id') && ($range === '' || str_starts_with($range, 'bytes=0-'))) { // count a file once, not every byte range
+        // guests get expiring links (members' are stable) → count a guest file once, not every byte range; no session here (W5)
+        if (($r->query('expires') || (int) $r->query('e', 0) > 0) && ($range === '' || str_starts_with($range, 'bytes=0-'))) {
             self::countPublic('audio', (int) ($q === 'low' ? $row->bytes_low : $row->bytes_std));
         }
 
@@ -115,13 +117,16 @@ class AudioController extends Controller
         $sign = fn (string $q, int $ayah) => $guest
             ? URL::temporarySignedRoute('audio.file', now()->addHours(3), ['slug' => $rec->slug, 'q' => $q, 'surah' => $surah, 'ayah' => $ayah], absolute: false)
             : URL::signedRoute('audio.file', ['slug' => $rec->slug, 'q' => $q, 'surah' => $surah, 'ayah' => $ayah], absolute: false);
-        $items = $audio->map(function ($a) use ($timings, $offsets, $sign) {
+        // UPDATE-06 W5 (k=1, current app): ONE token for the surah instead of two 64-hex signatures per ayah (Al-Baqarah 82 → ~30 KB
+        // gzip); the app builds the same /audio/… paths. Older cached app code (no k=1) still gets the signed URLs.
+        $compact = $r->boolean('k');
+        $exp = $guest ? (int) (ceil(now()->addHours(3)->timestamp / 3600) * 3600) : 0;
+        $items = $audio->map(function ($a) use ($timings, $offsets, $sign, $compact) {
             $t = isset($timings[$a->ayah_no]) ? json_decode($timings[$a->ayah_no], true) : null;
 
             return [
                 'a' => (int) $a->ayah_no, 'd' => (int) $a->duration_ms,
-                'u' => $sign('std', $a->ayah_no),
-                'l' => $sign('low', $a->ayah_no),
+                ...($compact ? [] : ['u' => $sign('std', $a->ayah_no), 'l' => $sign('low', $a->ayah_no)]),
                 // [word, start, end, charStart, charEnd] (offsets in the DISPLAYED ayah text)
                 't' => $t ? array_map(fn ($x) => [$x[0], $x[1], $x[2], ...($offsets[$a->ayah_no][$x[0]] ?? [0, 0])], $t) : null,
             ];
@@ -132,7 +137,26 @@ class AudioController extends Controller
             'reciters' => Reciter::where('active', true)->orderBy('sort')->get(['slug', 'name_ar', 'has_word_timings', 'verified_pct'])
                 ->map(fn ($x) => [$x->slug, $x->name_ar, $x->has_word_timings, (float) $x->verified_pct >= 100, (int) floor((float) $x->verified_pct)]),
             'surah' => $surah, 'name' => app(QuranRepo::class)->name($surah), 'lite' => (bool) $lite, 'items' => $items,
-        ], 200, ['Cache-Control' => 'private, max-age=600']);
+            ...($compact ? ['src' => ['b' => '/audio/'.$rec->slug.'/', 'q' => 'e='.$exp.'&k='.self::surahToken($rec->slug, $surah, $exp)]] : []),
+        ], 200, ['Cache-Control' => 'private, max-age=600'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /** UPDATE-06 W5: per-surah access token for the audio files (all ayat, both qualities); $exp 0 = members (stable, cacheable). */
+    public static function surahToken(string $slug, int $surah, int $exp): string
+    {
+        return substr(hash_hmac('sha256', "audio|$slug|$surah|$exp", (string) config('app.key')), 0, 24);
+    }
+
+    /** a file request carries either the legacy Laravel signature or the per-surah token (k + e) */
+    private static function fileAllowed(Request $r, string $slug, int $surah): bool
+    {
+        if ($r->query('k') !== null) {
+            $exp = (int) $r->query('e', 0);
+
+            return ($exp === 0 || $exp >= now()->timestamp) && hash_equals(self::surahToken($slug, $surah, $exp), (string) $r->query('k'));
+        }
+
+        return URL::hasValidRelativeSignature($r);
     }
 
     public function setReciter(Request $r)

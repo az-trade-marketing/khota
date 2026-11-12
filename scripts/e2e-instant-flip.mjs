@@ -24,7 +24,7 @@ async function run(label, start, auth) {
       const btn = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('الصفحة الجاية') && x.offsetParent); btn.click();
       const chk = () => { const el = document.querySelector('[data-page]'); if (el && el.dataset.page !== b0) res(Math.round(performance.now() - t0)); else requestAnimationFrame(chk) }; chk(); setTimeout(() => res(9999), 8000) }));
     const reqs = net.filter((u) => !/\.mp3|\/audio\//.test(u)).length;
-    check(`${label}: flip ${i} → page ${p0 + i} local`, (await pg()) === p0 + i && ms < 100 && reqs === 0, `${ms} ms, ${reqs} req`);
+    check(`${label}: flip ${i} → page ${p0 + i} local`, (await pg()) === p0 + i && ms < 100 && reqs === 0, `${ms} ms, ${reqs} req ${net.filter((u) => !/\.mp3|\/audio\//.test(u)).map((u) => u.replace(BASE, "")).join(" ")}`);
     await p.waitForTimeout(1800); // background prefetch of the next neighbours
   }
   const top = await p.locator('[data-khota-topbar] button .truncate').first().innerText();

@@ -1,6 +1,7 @@
 // Khota app entry. Livewire (with Alpine) is bundled here so Vite transpiles it to chrome80.
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import { normalizeAr, arDigits, toWestern } from './ar';
+import './datasaver'; // UPDATE-06 W5 «توفير البيانات» (before the player / voice / Mushaf read it)
 import './offline-queue';
 import './player';
 import './mushaf'; // UPDATE-06 W4: the Mushaf reader's state lives in the cached bundle
@@ -200,7 +201,7 @@ function khotaSwReady(reg) {
     // warm the daily screens of my learners — online only, not on data-saver / lite, at most every 6 hours
     const warm = document.body && document.body.dataset.warm;
     const c = navigator.connection || {};
-    if (warm && navigator.onLine && !c.saveData && document.documentElement.dataset.lite !== '1') {
+    if (warm && navigator.onLine && !c.saveData && !window.khotaDataSaver() && document.documentElement.dataset.lite !== '1') {
         let last = 0; try { last = +(localStorage.getItem('khota-warm-at') || 0); } catch (e) { /* private */ }
         if (Date.now() - last > 6 * 3600e3) {
             const go = () => navigator.serviceWorker.ready.then((r) => { if (r.active) { r.active.postMessage({ type: 'warm', urls: JSON.parse(warm) }); try { localStorage.setItem('khota-warm-at', String(Date.now())); } catch (e) { /* ignore */ } } });

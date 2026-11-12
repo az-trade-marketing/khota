@@ -193,6 +193,7 @@
             @if ($u->hasAnyRole(['owner', 'admin', 'supervisor']))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('admin.dashboard') }}">لوحة الإدارة</a>@endif
             @if (Route::has('help'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('help', ['screen' => $tab ?? 'home']) }}">إزاي أستخدم الشاشة دي</a>@endif
             <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="w-full min-h-[48px] flex items-center px-3 rounded-btn bg-paper" x-data x-text="'وضع خفيف: ' + (document.documentElement.dataset.lite === '1' ? (document.documentElement.dataset.liteAuto ? 'شغال تلقائي' : 'شغال') : 'مقفول')">وضع خفيف: {{ $u->pref('lite') ? 'شغال' : 'مقفول' }}</button>@if ($u->pref('lite') === null)<input type="hidden" name="on" x-data :value="document.documentElement.dataset.lite === '1' ? 0 : 1">@endif</form>
+            <x-data-saver class="col-span-2" />
             <button type="button" data-install hidden class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" onclick="window.khotaDoInstall()">ثبّت التطبيق على الموبايل</button>
             @if (\App\Services\Individual\IndividualAccount::selfChild($u))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" href="{{ route('me') }}">حسابي</a>
             @elseif (Route::has('me.start'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" href="{{ route('me.start') }}">احفظ معاهم — ملفي أنا</a>@endif

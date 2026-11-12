@@ -28,6 +28,7 @@ async function sendRecording(cfg, blob, onPct) {
             const r = await fetch(cfg.chunkUrl.replace('__ID__', id), { method: 'POST', credentials: 'same-origin', body: part,
                 headers: { 'Content-Type': 'application/octet-stream', 'X-Offset': String(size), 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' } });
             const j = await r.json(); if (!r.ok) throw new Error(j.message || 'chunk');
+            if (window.khotaCountUpload) window.khotaCountUpload(part.size + 500);
             size = j.size; tries = 0; if (onPct) onPct(Math.round(size / blob.size * 100));
         } catch (e) {
             if (++tries > 8) { e.net = true; throw e; }
@@ -40,12 +41,12 @@ async function sendRecording(cfg, blob, onPct) {
 }
 /** recordings kept on the phone → uploaded when there is internet (app start, «online», visible again) */
 let sendingSaved = false;
-async function sendSaved() {
+async function sendSaved(force) {
     if (sendingSaved || !navigator.onLine) return;
+    if (force !== true && window.khotaVoiceWifiOnly && window.khotaVoiceWifiOnly()) return; // W5: waits for Wi-Fi (or «ارفعه دلوقتي»)
     sendingSaved = true;
     try {
         for (const rec of await voiceAll()) {
-            if (window.khotaVoiceWifiOnly && window.khotaVoiceWifiOnly()) break; // W5 «Wi-Fi only» option
             try {
                 await sendRecording(rec.cfg, rec.blob);
                 await voiceRemove(rec.id);
@@ -57,11 +58,13 @@ async function sendSaved() {
 }
 window.khotaVoiceSendSaved = sendSaved;
 window.addEventListener('online', sendSaved);
+window.addEventListener('khota-net', sendSaved); // connection type changed (mobile data → Wi-Fi)
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sendSaved(); });
-setTimeout(sendSaved, 2500);
+setTimeout(() => sendSaved(), 2500);
 
 window.khotaVoice = (cfg) => ({
-    cfg, st: 'idle', // idle | rec | up | wait | done | err
+    cfg, st: 'idle', wifi: false, // idle | rec | up | wait | done | err | saved
+    async sendNow() { this.wifi = false; this.st = 'up'; await sendSaved(true); const left = await voiceAll().catch(() => []); this.st = left.length ? 'saved' : 'idle'; },
     ms: 0, level: 0, pct: 0, msg: '', label: '', url: '', ahead: 0, eta: 0, waitT0: 0,
     left() { return Math.max(0, this.eta - Math.round((Date.now() - this.waitT0) / 1000)); },
     rec: null, chunks: [], stream: null, ctx: null, raf: 0, t0: 0, timer: 0,
@@ -107,6 +110,7 @@ window.khotaVoice = (cfg) => ({
             status(); this.st = 'saved';
         };
         if (!navigator.onLine) { await keep(); return; }
+        if (window.khotaVoiceWifiOnly && window.khotaVoiceWifiOnly()) { this.wifi = true; await keep(); return; } // W5 «توفير البيانات»: Wi-Fi only
         try {
             const r = await sendRecording(this.cfg, blob, (p) => { this.pct = p; });
             this.url = r.url; this.st = 'wait'; this.eta = Math.max(10, Math.round(this.ms / 1000 * 0.8) + 8); this.waitT0 = Date.now(); this.poll(this.cfg.statusUrl.replace('__ID__', r.id));

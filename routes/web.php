@@ -52,7 +52,11 @@ Route::post('/prefs/theme', function (Request $r) {
 Route::get('/r/{report}', [WeeklyReportController::class, 'public'])->middleware('signed')->name('reports.public');
 
 // Recitation audio (signed, cacheable, Range) + manifest/log for logged-in users or kid sessions
-Route::get('/audio/{slug}/{q}/{surah}/{ayah}.mp3', [AudioController::class, 'file'])->whereNumber(['surah', 'ayah'])->middleware(['signed:relative', 'throttle:audio'])->name('audio.file');
+// UPDATE-06 W5: immutable files need no session — no Set-Cookie (≈ 0.6 KB) on every ayah / pack / silence response
+$stateless = [\Illuminate\Session\Middleware\StartSession::class, \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+    \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+    \App\Http\Middleware\SetActiveGroup::class, \App\Http\Middleware\EnsurePasswordChanged::class, \App\Http\Middleware\EnsureTwoFactor::class];
+Route::get('/audio/{slug}/{q}/{surah}/{ayah}.mp3', [AudioController::class, 'file'])->whereNumber(['surah', 'ayah'])->middleware(['throttle:audio'])->withoutMiddleware($stateless)->name('audio.file'); // access: signature OR per-surah token (W5)
 Route::get('/audio-manifest/{surah}', [AudioController::class, 'manifest'])->whereNumber('surah')->middleware('throttle:audio')->name('audio.manifest');
 // UPDATE-03 W3: the Mushaf for everyone (no login). Everything else stays behind login + permissions.
 Route::middleware('throttle:public-mushaf')->group(function () {
@@ -64,11 +68,11 @@ Route::middleware('throttle:public-mushaf')->group(function () {
 // UPDATE-03 W1: one continuous track per playback session (background / locked-screen safe)
 Route::post('/audio-range', [AudioController::class, 'range'])->middleware('throttle:30,1')->name('audio.range');
 Route::post('/sync', [\App\Http\Controllers\SyncController::class, 'push'])->middleware('throttle:120,1')->name('sync.push'); // UPDATE-06 W3 outbox (members + kid sessions)
-Route::get('/quran-pack/manifest.json', [\App\Http\Controllers\QuranPackController::class, 'manifest'])->name('quran.pack'); // UPDATE-06 W1
-Route::get('/quran-pack/{v}/text.json', [\App\Http\Controllers\QuranPackController::class, 'text'])->where('v', 'q[0-9]+')->name('quran.pack.text');
+Route::get('/quran-pack/manifest.json', [\App\Http\Controllers\QuranPackController::class, 'manifest'])->withoutMiddleware($stateless)->name('quran.pack'); // UPDATE-06 W1
+Route::get('/quran-pack/{v}/text.json', [\App\Http\Controllers\QuranPackController::class, 'text'])->where('v', 'q[0-9]+')->withoutMiddleware($stateless)->name('quran.pack.text');
 Route::get('/quran-search', \App\Http\Controllers\QuranSearchController::class)->middleware('throttle:60,1')->name('quran.search'); // UPDATE-05-ADD1 (guests too)
-Route::get('/audio-silence/{q}/{ms}.mp3', [AudioController::class, 'silence'])->whereNumber('ms')->middleware('throttle:120,1')->name('audio.silence');
-Route::get('/audio-range/{hash}.mp3', [AudioController::class, 'rangeFile'])->middleware(['signed:relative', 'throttle:audio'])->name('audio.range.file');
+Route::get('/audio-silence/{q}/{ms}.mp3', [AudioController::class, 'silence'])->whereNumber('ms')->middleware('throttle:120,1')->withoutMiddleware($stateless)->name('audio.silence');
+Route::get('/audio-range/{hash}.mp3', [AudioController::class, 'rangeFile'])->middleware(['signed:relative', 'throttle:audio'])->withoutMiddleware($stateless)->name('audio.range.file');
 Route::post('/audio-log', [AudioController::class, 'log'])->middleware('throttle:120,1')->name('audio.log');
 Route::post('/audio-error', [AudioController::class, 'error'])->middleware('throttle:60,1')->name('audio.error');
 Route::post('/audio-reciter', [AudioController::class, 'setReciter'])->name('audio.reciter');
