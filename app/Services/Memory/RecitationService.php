@@ -226,6 +226,11 @@ class RecitationService
                 'child_id' => $child->id, 'surah' => $surah, 'range' => "$from-$to", 'auto' => $auto, 'final' => $final, 'role' => $role,
             ])->log('recitation recorded');
             RecitationChanged::dispatch($r->id);
+            try {
+                \App\Services\Plan\PlanMarks::fromRecitation($r); // UPDATE-05 W1: a tasmee covering a plan item marks it done
+            } catch (\Throwable $e) {
+                report($e); // never block saving a tasmee
+            }
 
             return $r;
         });

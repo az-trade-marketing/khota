@@ -83,16 +83,43 @@ class Plan extends Component
             'strength' => $mem->isNotEmpty() ? (int) round($mem->avg('s') * 100) : null];
     }
 
+    /** learner himself (adult own record), guardian, teacher, admin — not a supervisor (read only) */
+    private function canMark(): bool
+    {
+        $u = auth()->user();
+
+        return (int) $this->child->self_user_id === (int) $u->id || $u->can('teach', $this->child) || \App\Policies\ChildPolicy::guardianLink($u, $this->child) !== null;
+    }
+
+    public function markDone(string $kind, PlanService $ps): void
+    {
+        abort_unless($this->canMark() && in_array($kind, \App\Services\Plan\PlanMarks::KINDS, true), 403);
+        $items = \App\Services\Plan\PlanMarks::items($ps->today($this->child))[$kind] ?? [];
+        $u = auth()->user();
+        \App\Services\Plan\PlanMarks::mark($this->child, $kind, $items, $u, 'button', null, (int) $this->child->self_user_id === (int) $u->id ? 'self' : ($u->can('teach', $this->child) ? 'teacher' : 'parent'));
+        $this->dispatch('toast', msg: 'اتعلّمت ✓');
+    }
+
+    public function undoDone(string $kind): void
+    {
+        abort_unless($this->canMark() && in_array($kind, \App\Services\Plan\PlanMarks::KINDS, true), 403);
+        \App\Services\Plan\PlanMarks::undo($this->child, $kind, auth()->user());
+    }
+
     public function render(PlanService $ps, GoalService $gs, QuranRepo $q)
     {
         $goal = Goal::where('child_id', $this->child->id)->whereIn('status', ['active', 'paused'])->latest('id')->first()
             ?? Goal::where('child_id', $this->child->id)->where('status', 'done')->latest('id')->first();
         $f = $goal ? ($goal->forecast ?: $gs->forecast($goal)) : null;
+        $plan = $ps->today($this->child);
+        $st = \App\Services\Plan\PlanMarks::state($this->child, $plan);
 
         return view('livewire.app.plan', [
-            'plan' => $ps->today($this->child), 'goal' => $goal, 'f' => $f,
-            // a checklist card ticks itself when a tasmee of that kind was saved today
-            'doneKinds' => Recitation::where('child_id', $this->child->id)->whereDate('recorded_at', today())->pluck('kind')->unique()->flip()->map(fn () => true)->all(),
+            'plan' => $plan, 'goal' => $goal, 'f' => $f,
+            // UPDATE-05 W1: done ONLY by an explicit mark or a covering tasmee (never by time / listening)
+            'marks' => $st,
+            'doneKinds' => collect($st)->map(fn ($x) => $x['done'])->filter()->all(),
+            'canMark' => $this->canMark(),
             'canTeach' => auth()->user()->can('teach', $this->child),
             'surahs' => collect($q->surahs())->map(fn ($s) => $s['name_ar'])->all(),
             'stats' => $this->stats(),

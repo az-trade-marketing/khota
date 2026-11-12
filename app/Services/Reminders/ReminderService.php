@@ -96,12 +96,13 @@ class ReminderService
                 $out = [];
                 $plan = app(PlanService::class)->today($c);
                 $rec = DB::table('recitations')->where('child_id', $c->id)->where('recorded_at', '>=', $day)->pluck('kind');
-                if ($on('memorise') && $plan['new'] && ! $rec->contains('new')) {
+                $st = \App\Services\Plan\PlanMarks::state($c, $plan); // UPDATE-05 W1: done = marked by the user (or a covering tasmee)
+                if ($on('memorise') && $plan['new'] && ! ($st['new']['done'] ?? false)) {
                     $out[] = 'حفظ جديد ('.$plan['new']['name'].' '.Ar::digits($plan['new']['from']).'–'.Ar::digits($plan['new']['to']).')';
                     $types[] = 'memorise';
                 }
                 $rev = count($plan['near'] ?? []) + count($plan['far'] ?? []);
-                if ($on('review') && $rev && ! $rec->contains(fn ($k) => in_array($k, ['near_review', 'far_review'], true))) {
+                if ($on('review') && $rev && ! ((($st['near_review']['done'] ?? false) || ! count($plan['near'] ?? [])) && (($st['far_review']['done'] ?? false) || ! count($plan['far'] ?? [])))) {
                     $out[] = 'مراجعة '.Ar::digits($rev);
                     $types[] = 'review';
                 }

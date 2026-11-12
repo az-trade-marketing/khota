@@ -62,6 +62,16 @@
                 </div>
                 @if (! $isNext && ! $isDone && $canTeach)<a href="{{ $taskUrl([$k, $label, $kind], $it) }}" class="w-12 h-12 flex items-center justify-center text-muted" aria-label="{{ $label }}"><x-icon d="M15 6l-6 6 6 6" class="w-7 h-7" /></a>@endif
             </div>
+            {{-- UPDATE-05 W1: done ONLY by the user — the mark (who / when / how) shows on the card --}}
+            @php($mk = $marks[$kind]['mark'] ?? null)
+            @if ($isDone && $mk)
+                <div class="mt-2 flex items-center text-[13px] text-muted">
+                    <span class="flex-1">{{ $mk->how === 'tasmee' ? 'اتعلّمت بالتسميع' : 'علّمها' }} {{ $mk->marked_by ? (\App\Models\User::withoutGlobalScopes()->find($mk->marked_by)?->name ? explode(' ', \App\Models\User::withoutGlobalScopes()->find($mk->marked_by)->name)[0] : '') : $first }} {{ \App\Support\Ar::digits(\Illuminate\Support\Carbon::parse($mk->created_at)->timezone('Africa/Cairo')->format('g:i')) }} {{ \Illuminate\Support\Carbon::parse($mk->created_at)->timezone('Africa/Cairo')->format('A') === 'AM' ? 'ص' : 'م' }}</span>
+                    @if ($canMark)<button type="button" class="min-h-[44px] px-3 underline" wire:click="undoDone('{{ $kind }}')">رجّع</button>@endif
+                </div>
+            @elseif (! $isDone && $canMark)
+                <button type="button" class="mt-3 w-full min-h-[52px] rounded-[16px] border-2 border-green text-green text-[17px] font-bold" wire:click="markDone('{{ $kind }}')">علّمت إنها خلصت ✓</button>
+            @endif
             @if ($isNext)
                 <div class="grid grid-cols-2 gap-3 mt-4">
                     @if ($audioOn)

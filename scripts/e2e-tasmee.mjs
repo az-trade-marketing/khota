@@ -5,7 +5,14 @@ const { chromium } = await import('/opt/khota-playwright/node_modules/playwright
 const BASE = 'https://test.khota.app';
 const line = fs.readFileSync(new URL('../ACCOUNTS-STAGING.txt', import.meta.url), 'utf8').split('\n').find((l) => l.includes('role: teacher') && l.includes('محمود'));
 const [, login, pw] = line.match(/login: (\S+) \| password: (\S+)/);
-const childId = process.argv[2] || '1';
+// UPDATE-05 W1: never write recitations into a demo child's real history — a TEST child in «حلقة الفجر» (removed at the end)
+import { execSync } from 'node:child_process';
+const ROOT = new URL('..', import.meta.url).pathname;
+const php = (code) => { const o = execSync(`cd ${ROOT} && php artisan tinker --no-interaction`, { input: code }).toString(); const m = o.match(/R:(.*)/); return m ? m[1].trim() : o; };
+const own = !process.argv[2];
+const childId = process.argv[2] || php(`App\\Support\\GroupContext::set(1); $c = App\\Models\\Child::create(['name' => 'TEST تسميع', 'birth_date' => now()->subYears(9)->toDateString(), 'gender' => 'boy', 'halaqa_id' => 1, 'status' => 'active', 'joined_at' => now()->toDateString()]);
+DB::table('child_group')->updateOrInsert(['child_id' => $c->id, 'group_id' => 1], ['halaqa_id' => 1, 'joined_at' => now()->toDateString(), 'created_at' => now(), 'updated_at' => now()]); echo 'R:'.$c->id."\\n";`);
+process.on('exit', () => { if (own) php(`$c = App\\Models\\Child::withoutGlobalScopes()->find(${childId}); if ($c && str_starts_with($c->name, 'TEST')) { app(App\\Services\\ChildDataService::class)->purge($c, 1); } echo "R:ok\\n";`); });
 const out = process.argv[3] || 'docs/evidence/phase-3';
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'ar-EG' });

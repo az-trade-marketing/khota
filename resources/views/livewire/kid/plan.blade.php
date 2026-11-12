@@ -45,6 +45,19 @@
                     @endif
                 </div>
             @endforeach
+            {{-- UPDATE-05 W1: the child marks it himself — never by time --}}
+            @if (! $isDone)
+                <div x-data="{ ask: false }">
+                    <button type="button" x-show="!ask" class="w-full min-h-[60px] rounded-btn bg-deep text-on-deep text-xl font-bold" x-on:click="ask = true">خلصتها ✓</button>
+                    <div x-show="ask" x-cloak class="flex items-center">
+                        <span class="flex-1 text-lg font-bold">حفظت فعلًا؟</span>
+                        <button type="button" class="min-h-[56px] px-5 rounded-btn bg-green text-white text-lg font-bold" wire:click="markDone('{{ $kind }}')">أيوه ✓</button>
+                        <button type="button" class="min-h-[56px] px-4 mr-2 rounded-btn border border-pill-line text-lg" x-on:click="ask = false">لسه</button>
+                    </div>
+                </div>
+            @else
+                <button type="button" class="text-sm text-muted underline min-h-[44px]" wire:click="undoDone('{{ $kind }}')">رجّع</button>
+            @endif
         </div>
         @endif
     @endforeach
