@@ -145,7 +145,7 @@
             <div class="flex-1 min-w-0 bg-page border border-ornament rounded-[22px] px-3 sm:px-5 pt-2 pb-3 flex flex-col shadow-sm {{ $pi && ! $flow ? 'mr-2' : '' }}" data-page="{{ $pg['page'] }}">
                 <div class="flex justify-between items-center text-[13px] font-sans font-bold text-gold-ink pb-1 mb-1" aria-hidden="false">
                     <span class="kfg-alt text-accent font-bold text-[1.25em]">{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}</span><span class="kfg-inline font-sn text-accent" style="font-size: 2.1em" aria-label=""{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}">{{ $glyph($pg['surahs'][0] ?? 1) }}</span>
-                    <span class="flex items-center" aria-label="الحزب {{ $pg['hizb'] }}"><span class="kfg-alt ml-1">الحزب</span><span class="kfg-inline font-qs ml-1" style="font-size: 1.7em">{{ mb_chr($qf['symbols']['hizb']) }}</span>{{ ar($pg['hizb']) }}</span>
+                    <span class="font-sans text-muted text-[14px]" aria-label="صفحة {{ $pg['page'] }}">{{ ar($pg['page']) }}</span>
                     {{-- UPDATE-04 W2: the rub/hizb start on this page = a small Quran Symbols glyph in the header (never an inline word); the ayah itself carries ۞ from the text --}}
                     @foreach (collect($pg['quarters'])->take(1) as $qk => $qv)
                         @php($qpart = ($qv - 1) % 4)
@@ -155,7 +155,8 @@
                     @endforeach
                     <span class="flex items-center" aria-label="الجزء {{ $pg['juz'] }}"><span class="kfg-alt ml-1">الجزء</span><span class="kfg-inline font-qs ml-1" style="font-size: 1.7em">{{ mb_chr($qf['symbols']['juz']) }}</span>{{ ar($pg['juz']) }}</span>
                 </div>
-                <div class="font-quran leading-[2.05] text-justify text-quran flex-1"
+                {{-- UPDATE-04-ADD1: ONE natural inline flow (Tanzil-like): justify at the fitted size, right-aligned when bigger (no huge gaps) --}}
+                <div class="font-quran leading-[2.25] {{ $flow ? 'text-right' : 'text-justify' }} text-quran khota-flow"
                      x-on:click="const el = $event.target.closest('[data-k]'); if (el) { sel = el.dataset.k; $wire.openAyah(el.dataset.k); }">
                     @foreach ($pg['ayat'] as $a)
                         @if ($a['a'] === 1)
@@ -168,11 +169,12 @@
                         @endif
                         @php($k = $a['s'].':'.$a['a'])
                         @php($c = $overlayMap[$k] ?? 'none')
-                        <span data-k="{{ $k }}" class="cursor-pointer rounded px-[2px] {{ ! $lite ? ($tint[$c] ?? '') : '' }}"
-                              :class="sel === '{{ $k }}' ? '!bg-gold-soft shadow-[inset_0_-2px_0_#B7862B]' : ''"><span data-t>{{ $a['t'] }}</span>@if ($lite && $overlay)<span class="{{ $dot[$c] }} text-sm align-top">●</span>@endif <span class="text-ornament khota-ayah-mark" aria-label="آية {{ $a['a'] }}">۝{{ ar($a['a']) }}</span></span>
+                        {{-- the marker is glued to the last word (no-break space, no break opportunity) — it can never start a line or sit alone;
+                             «ثبات الحفظ» colours the MARKER (no background blocks, no reflow when toggled) --}}
+                        <span data-k="{{ $k }}" class="cursor-pointer"
+                              :class="sel === '{{ $k }}' ? 'khota-sel' : ''"><span data-t>{{ $a['t'] }}</span><span class="khota-ayah-mark {{ $overlay && $c !== 'none' ? $dot[$c] : 'text-ornament' }}" aria-label="آية {{ $a['a'] }}{{ $overlay && $c !== 'none' ? ' — '.['strong' => 'متين', 'review' => 'محتاجة مراجعة', 'weak' => 'بدأ ينساها'][$c] : '' }}">&nbsp;۝{{ ar($a['a']) }}</span></span>
                     @endforeach
                 </div>
-                <div class="text-center pt-2"><span class="inline-block min-w-[56px] px-4 py-0.5 rounded-full border border-gold text-gold-ink font-sans font-bold text-[14px]">{{ ar($pg['page']) }}</span></div>
             </div>
         @endforeach
         </div>

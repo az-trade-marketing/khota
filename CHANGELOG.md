@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 — 2026-11-12 (UPDATE-04-ADD1/ADD2)
+- ADD2: «سمّع» never a raw 403 — plain guardians (root cause, since 11 Nov) and supervisors get a guardian tasmee screen («سمّع بصوتك» / home recording); friendly no-learner screen; branded Arabic error pages 403/404/419/429/500/503; nav-targets-per-role gate.
+- ADD1: Mushaf page Tanzil-like — one inline flow, ayah markers glued to the last word, no gap rivers, header surah · page · juz, translucent line-following highlight (never hides letters), word = colour change, strength on the ayah marker (no reflow).
+
 ## 1.4.0 — 2026-11-12 (UPDATE-04)
 - W0 forced password change: root cause = double submit; one-tap submit, idempotent resubmission, no current password right after login, show/hide.
 - W1 Mushaf screen: one 48 px bar (surah·page sheet سورة/جزء/حزب/صفحة, child, Aa, ثبات الحفظ, ؟), sizes ص/م/ك/ك+ with «قراءة متصلة» (card grows, page dividers), inline line-following highlight, 56 px mini player, compact nav, immersive tap-to-hide.

@@ -4,3 +4,7 @@ Nasser (owner / guardian-teacher in group 9) taps «سمّع» (bottom nav raise
 - Fix so each role reaches tasmee for the learners it may see; if a user truly has no learner yet, show a friendly Arabic screen («ضيف طفل» / «فعّل ملفي أنا») instead of an error.
 - Branded Arabic error pages for 403 / 404 / 419 / 429 / 500 / 503 (product look, short Arabic message, «رجوع» + «الرئيسية»), never the raw Laravel pages.
 - Route crawler: every nav/button target per role returns 200 (no 403) — add it to the regression gate. Playwright proof at 412 px.
+
+## More (Nasser 13:45)
+- The 403 account is a REAL «عائلة عادل» guardian-teacher (Ahmed). Never log in as him: clone his exact roles/children/sub-group into a TEST- account and reproduce there.
+- He also recorded an automatic tasmee from another screen and could not find the result or its status. Fix the flow: after «خلصت» show a waiting screen «بيتحلل… حوالي N ثانية» (estimate from recording length + queue) with progress, then open the result automatically (polling/Livewire); if he leaves, push + in-app notification «نتيجة التسميع جاهزة» deep-linking to it; a permanent «تسميعاتي» list (home tile + learner page) with every session and its status (بيتحلل / جاهز للمراجعة / اتراجع / فشل التحليل + إعادة المحاولة); reviewer badge «محتاج مراجعة (n)». Check that his recording exists and was processed (queue worker «asr» running under supervisor? failed jobs?) — report what happened to it in DECISIONS.md and make it visible to him.

@@ -136,8 +136,12 @@ button { font-family: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* player sync (AUDIO.md §4) */
-.khota-playing { background: var(--playing) !important; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; } /* UPDATE-04 W1: inline highlight that follows the text lines */
-.khota-word { background: var(--word-fill, #F6D98A); border-radius: 4px; box-shadow: inset 0 -2px 0 #B7862B; transition: background-color .12s; }
+/* UPDATE-04-ADD1: highlights are TRANSLUCENT, behind the glyphs, follow the lines (clone), no padding / bars → never hide a letter */
+.khota-playing, .khota-sel { background: rgba(227, 165, 58, .22) !important; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.khota-word { color: #9A6A10; background: rgba(227, 165, 58, .30); border-radius: 3px; transition: color .12s; }
+:root[data-theme='dark'] .khota-playing, :root[data-theme='dark'] .khota-sel { background: rgba(227, 183, 90, .22) !important; }
+:root[data-theme='dark'] .khota-word { color: #F2C764; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .khota-playing, :root:not([data-theme='light']) .khota-sel { background: rgba(227, 183, 90, .22) !important; } :root:not([data-theme='light']) .khota-word { color: #F2C764; } }
 .khota-hide [data-t] { color: transparent; background: #E4E1D8; border-radius: 4px; }
 
 /* UPDATE-03 W4 «سمّع لنفسك»: hidden ayah text (revealed one by one) */
@@ -167,7 +171,8 @@ button { font-family: inherit; cursor: pointer; }
 .khota-nav-compact a.-mt-7 > span:first-child { width: 3.25rem; height: 3.25rem; }
 body.khota-immersive [data-khota-nav], body.khota-immersive [data-khota-topbar] { display: none !important; }
 body.khota-immersive [data-khota-dock] { bottom: 0 !important; }
-.khota-ayah-mark { display: inline-block; line-height: 1; vertical-align: middle; }
+.khota-ayah-mark { display: inline; white-space: nowrap; } /* UPDATE-04-ADD1: same baseline as the text, glued to the last word */
+.khota-flow { word-spacing: .14em; overflow-wrap: normal; }
 
 /* UPDATE-04 W3: countdown ring on the ayah during the repetition pause (--p = fraction left, set from the audio clock) */
 .khota-ring { display: inline-flex; align-items: center; justify-content: center; width: 2em; height: 2em; margin: 0 .25em; vertical-align: middle; border-radius: 9999px;
