@@ -88,6 +88,10 @@ class LoginController extends Controller
         RateLimiter::clear($key);
         Auth::login($user, $request->boolean('remember', true));
         $request->session()->regenerate();
+        // UPDATE-04 W0: the user just proved the temp password — the forced change screen won't ask for it again
+        if ($user->must_change_password) {
+            $request->session()->put('pw_proven_at', now()->timestamp);
+        }
         $user->forceFill(['failed_logins' => 0, 'locked_until' => null, 'last_login_at' => now()])->saveQuietly();
         activity('auth')->causedBy($user)->log('login');
 
