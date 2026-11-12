@@ -29,6 +29,9 @@ class Users extends Component
 
     public array $inviteResult = [];
 
+    /** UPDATE-05 W5: the temporary password shown ONCE (never stored in plain text, never logged) */
+    public array $tempResult = [];
+
     public function mount(): void
     {
         abort_unless(auth()->user()->can('users.manage'), 403);
@@ -72,6 +75,39 @@ class Users extends Component
         $r = $inv->issue($u, auth()->user(), 'reset');
         $this->inviteResult = ['name' => $u->name, 'url' => $r['url'], 'wa' => $r['wa'], 'existing' => true];
         $this->showInvite = true;
+    }
+
+    /**
+     * UPDATE-05 W5 «اعمل كلمة سر مؤقتة»: 8 chars (lowercase + digits, no look-alikes), shown once with copy + wa.me, forced
+     * change at the next login (no current password asked), valid 7 days, lockout cleared, audited (never the password).
+     * Group manager: members of THIS group only (not accounts in other groups too); the owner: any account.
+     */
+    public function tempPassword(int $id): void
+    {
+        abort_unless(auth()->user()->can('users.manage') || auth()->user()->isOwner(), 403);
+        $u = User::withoutGlobalScopes()->findOrFail($id);
+        $mine = in_array(GroupContext::id(), GroupContext::groupsFor($u), true);
+        abort_unless(auth()->user()->isOwner() || ($mine && count(GroupContext::groupsFor($u)) <= 1), 403, 'الحساب ده في مجموعة تانية كمان — مالك النظام بس يقدر.');
+        abort_if($u->isOwner() && ! auth()->user()->isOwner(), 403);
+        $pw = self::makeTemp();
+        $u->forceFill(['password' => $pw, 'must_change_password' => true, 'temp_password_expires_at' => now()->addDays(7),
+            'failed_logins' => 0, 'locked_until' => null])->save();
+        activity('users')->causedBy(auth()->user())->performedOn($u)->withProperties(['expires' => now()->addDays(7)->toDateString()])->log('temporary password issued');
+        $login = $u->mobile ? \App\Support\Ar::digits($u->mobile) : $u->email;
+        $msg = "السلام عليكم {$u->name} 🌱\nده دخولك على «خُطا»: ".url('/login')."\nرقم الدخول: {$login}\nكلمة السر المؤقتة: {$pw}\nأول ما تدخل هيطلب منك تختار كلمة سر جديدة (صالحة ٧ أيام).";
+        $wa = $u->mobile ? 'https://wa.me/2'.ltrim((string) $u->mobile, '+').'?text='.rawurlencode($msg) : null;
+        $this->tempResult = ['name' => $u->name, 'pw' => $pw, 'wa' => $wa, 'msg' => $msg];
+    }
+
+    public static function makeTemp(): string
+    {
+        $abc = 'abcdefghjkmnpqrstuvwxyz23456789'; // no 0/o, 1/l/i
+        $s = '';
+        for ($i = 0; $i < 8; $i++) {
+            $s .= $abc[random_int(0, strlen($abc) - 1)];
+        }
+
+        return preg_match('/\d/', $s) && preg_match('/[a-z]/', $s) ? $s : self::makeTemp();
     }
 
     /** UPDATE-03 W4: invite link for individual learners («ابدأ لوحدك») to join THIS group with their whole record. Rotating kills the old one. */

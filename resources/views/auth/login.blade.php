@@ -18,7 +18,14 @@
     </div>
     <label class="flex items-center text-sm text-muted"><input type="checkbox" name="remember" value="1" checked class="ml-2 w-5 h-5"> افتكرني على الجهاز ده</label>
     <button type="submit" class="w-full min-h-[48px] rounded-btn bg-deep text-on-deep text-base font-bold">دخول</button>
-    <p class="text-xs text-muted leading-6">نسيت كلمة السر؟ كلم إدارة الدار أو المحفظ، هيبعتلك لينك جديد على واتساب.</p>
+    {{-- UPDATE-05 W5: no SMS — the group manager makes a temporary password from «المستخدمين» --}}
+    @php($ph = preg_replace('/\D/', '', (string) app(\App\Services\Settings::class)->get('dar_phone')))
+    <details class="text-sm">
+        <summary class="min-h-[44px] flex items-center cursor-pointer font-bold text-accent">نسيت كلمة السر؟</summary>
+        <div class="text-muted leading-7 pb-1">كلم مسؤول المجموعة بتاعتك (الدار / المسجد / الأسرة) أو المحفظ: هيعملك <b>كلمة سر مؤقتة</b> من «المستخدمين» ويبعتهالك على واتساب، وأول ما تدخل بيها هتختار كلمة سر جديدة.
+            @if (strlen($ph) >= 10)<a href="https://wa.me/{{ str_starts_with($ph, '0') ? '2'.$ph : $ph }}?text={{ rawurlencode('السلام عليكم، نسيت كلمة السر بتاعتي على «خُطا» — محتاج كلمة سر مؤقتة.') }}" target="_blank" rel="noopener" class="mt-2 flex items-center justify-center min-h-[48px] rounded-btn bg-green text-white font-bold">كلّم المسؤول على واتساب</a>@endif
+        </div>
+    </details>
 </form>
 <div class="text-center mt-4">
     <a href="{{ route('public.mushaf') }}" class="flex items-center justify-center min-h-[48px] rounded-btn border-[1.5px] border-accent text-accent font-bold mb-3">افتح المصحف من غير تسجيل</a>
