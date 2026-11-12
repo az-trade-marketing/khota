@@ -23,7 +23,7 @@ check('no child data / no strength overlay', !/يوسف|ثبات الحفظ:/.te
 // navigation
 await p.click('[data-khota-topbar] button[aria-haspopup=dialog]'); await p.click('[aria-label="انتقل في المصحف"] button:text-is("صفحة")'); await p.fill('input[aria-label="اذهب لصفحة"]', '٥٠'); await p.press('input[aria-label="اذهب لصفحة"]', 'Enter'); await sleep(1200);
 check('go to page (Arabic digits) → 50', (await p.locator('[data-page]').first().getAttribute('data-page')) === '50');
-await p.click('[data-khota-topbar] button[aria-haspopup=dialog]'); await p.click('[aria-label="انتقل في المصحف"] button:text-is("جزء")'); await p.click('[aria-label="انتقل في المصحف"] button:text-is("٣٠")'); await sleep(1200);
+await p.click('[data-khota-topbar] button[aria-haspopup=dialog]'); await p.click('[aria-label="انتقل في المصحف"] button:text-is("جزء")'); await p.click('[aria-label="انتقل في المصحف"] button:text-is("الجزء ٣٠")'); await sleep(1200);
 check('juz 30 jump → page 582', (await p.locator('[data-page]').first().getAttribute('data-page')) === '582');
 await p.click('[data-khota-topbar] button[aria-haspopup=dialog]'); await sleep(600);
 const search = p.locator('input[x-ref=sq]');

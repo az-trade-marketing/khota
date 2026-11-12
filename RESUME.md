@@ -1,5 +1,13 @@
 # RESUME
 
+**ACTIVE INSTRUCTION:** TERMINAL — v1.5.1 released (UPDATE-05 W0–W7 + ADD1 done), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Staging only; production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched.
+
+## 2026-11-12 — UPDATE-05-ADD1 DONE (v1.5.1): free listening (top ▶, idle bar, ayah sheet, surah/juz ▶ chain) + /quran-search (ayah_search index, SearchIndex::ensure) + ayah-sheet root-balance fix. Proof scripts/e2e-listen-search.mjs 8/8.
+
+---
+
+# RESUME
+
 **ACTIVE INSTRUCTION:** TERMINAL — v1.5.0 released (UPDATE-05 W0–W7 done), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Staging only; production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched.
 
 ## 2026-11-12 — UPDATE-05 DONE → HANDOVER-UPDATE-05.md, VERSION 1.5.0, tag v1.5.0. W0 push per-device panel · W1 plan_marks (button / covering tasmee only) · W2 ChildPolicy::guardianTeaches (switch or no teacher) · W3 «التسميعات» (/app/{child}/tasmeeat, /tasmeeat inbox, TasmeeReady notification) · W4 one-page Mushaf (flowOpt off, justify both edges) · W5 temp password (Users::tempPassword) · W6 battery + perf green (persist player, own-record Livewire group, toast click-through).

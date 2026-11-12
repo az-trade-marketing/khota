@@ -89,6 +89,14 @@ class MushafData
         return [0 => 'الحزب ', 1 => 'ربع الحزب ', 2 => 'نصف الحزب ', 3 => 'ثلاثة أرباع الحزب '][$part].Ar::digits($h);
     }
 
+    /** UPDATE-05-ADD1: [juz => [[surah, from, to], …]] for «▶ الجزء» (a chain of surah ranges). */
+    public function juzRanges(): array
+    {
+        return Cache::rememberForever('quran:juzranges', fn () => DB::table('ayat')->selectRaw('juz, surah_no, MIN(ayah_no) f, MAX(ayah_no) t')
+            ->groupBy('juz', 'surah_no')->orderBy('juz')->orderBy('surah_no')->get()
+            ->groupBy('juz')->map(fn ($g) => $g->map(fn ($r) => [(int) $r->surah_no, (int) $r->f, (int) $r->t])->values()->all())->all());
+    }
+
     public function juzStartPage(int $juz): int
     {
         return (int) Cache::rememberForever("quran:juzpage:$juz", fn () => DB::table('ayat')->where('juz', $juz)->min('page'));

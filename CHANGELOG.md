@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 — 2026-11-12 (UPDATE-05-ADD1)
+- Free listening for every account and guests: top-bar ▶, an always-visible «استمع» bar, ayah sheet «استمع من هنا / للآية دي بس / كرّر واحفظ / ابحث / انسخ مرجع الآية», ▶ per surah and per juz (chained), surah map ▶; plain listening records nothing.
+- «ابحث في المصحف»: words/phrases without tashkeel (normalised index), «سورة X / البقرة 255 / صفحة n / جزء n», ▶ and «افتح في المصحف» per result; public, rate-limited.
+- Fix: the ayah sheet appears again (a stray closing tag had pushed it outside the Livewire component since 1.4.0).
+
 ## 1.5.0 — 2026-11-12 (UPDATE-05)
 - W0 push: per-device status panel (service worker / permission / subscribed / last push), permission asked inside the tap, every failure explained in Arabic (blocked steps, iOS install), re-subscribe.
 - W1 plan items done only by the user — «علّمت إنها خلصت ✓» (who/when shown, undo) or a tasmee covering the item; never by time or listening; kid confirm; reminders follow the marks; e2e no longer writes into demo children.

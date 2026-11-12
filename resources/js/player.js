@@ -290,6 +290,12 @@ function advance(sid) {
     if (S.i + 1 < S.q.length) { S.i++; play(sid); return; }
     S.cycle++; logListening(1);
     if (S.cycle < S.cycles) { S.i = 0; applyHide(); if (track) playTrackAt(sid, 0); else play(sid); return; }
+    finished();
+}
+/** UPDATE-05-ADD1: a juz (or any multi-surah selection) = a chain of ranges — the next one starts when this one ends. */
+function finished() {
+    const chain = S.ctx && S.ctx.chain;
+    if (chain && chain.length) { const [n, ...rest] = chain; api.start(Object.assign({}, S.ctx, n, { chain: rest, sheet: false, preset: { range: 1 } })); return; }
     stop();
 }
 function applyHide() {
@@ -337,7 +343,7 @@ if (audio) {
         if (mode === 'silence') { mode = 'chain'; S.wait = 0; if (track && S.i + 1 < S.q.length) playTrackAt(S.sid, S.i + 1); else advance(S.sid); return; }
         if (mode === 'track') { // only the LAST cycle ends (earlier cycles loop)
             played += audio.duration || 0; S.cycle++; logListening(1);
-            if (S.cycle < S.cycles) { applyHide(); playTrackAt(S.sid, 0); } else stop();
+            if (S.cycle < S.cycles) { applyHide(); playTrackAt(S.sid, 0); } else finished();
             return;
         }
         itemDone(S.sid);

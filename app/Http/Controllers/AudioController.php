@@ -193,6 +193,9 @@ class AudioController extends Controller
         }
         $d = $r->validate(['child' => 'nullable|integer', 'surah' => 'required|integer|min:1|max:114', 'from' => 'required|integer|min:1', 'to' => 'required|integer|min:1',
             'repeats' => 'required|integer|min:0|max:100', 'seconds' => 'required|integer|min:0|max:7200', 'task' => 'nullable|integer']);
+        if (empty($d['task'])) {
+            return response()->noContent(); // UPDATE-05-ADD1: plain listening records NOTHING (only an explicit listening task is logged)
+        }
         $child = $kid ?? (isset($d['child']) ? Child::find($d['child']) : null);
         if (! $child || ($u && ! $kid && ! $u->can('view', $child))) {
             return response()->noContent();

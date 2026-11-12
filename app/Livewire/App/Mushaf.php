@@ -198,6 +198,7 @@ class Mushaf extends Component
             'canTeach' => $this->child && (auth()->user()?->can('teach', $this->child) ?? false),
             'public' => $this->isPublic(), 'fromLink' => $this->fromLink,
             'audio' => Audio::available(),
+            'juzRanges' => $m->juzRanges(),
         ])->layout($this->layoutName(), ['child' => $this->child, 'kid' => $this->child, 'tab' => 'mushaf', 'title' => 'المصحف', 'quranFont' => true, 'wide' => true, 'compact' => true]);
     }
 

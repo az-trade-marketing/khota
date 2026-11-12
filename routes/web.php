@@ -63,6 +63,7 @@ Route::middleware('throttle:public-mushaf')->group(function () {
 });
 // UPDATE-03 W1: one continuous track per playback session (background / locked-screen safe)
 Route::post('/audio-range', [AudioController::class, 'range'])->middleware('throttle:30,1')->name('audio.range');
+Route::get('/quran-search', \App\Http\Controllers\QuranSearchController::class)->middleware('throttle:60,1')->name('quran.search'); // UPDATE-05-ADD1 (guests too)
 Route::get('/audio-silence/{q}/{ms}.mp3', [AudioController::class, 'silence'])->whereNumber('ms')->middleware('throttle:120,1')->name('audio.silence');
 Route::get('/audio-range/{hash}.mp3', [AudioController::class, 'rangeFile'])->middleware(['signed:relative', 'throttle:audio'])->name('audio.range.file');
 Route::post('/audio-log', [AudioController::class, 'log'])->middleware('throttle:120,1')->name('audio.log');

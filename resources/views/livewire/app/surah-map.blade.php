@@ -71,6 +71,12 @@
         @foreach ($rows as $r)
             @php($u = $stateUi[$r['state']])
             @php($active = $sel === $r['n'])
+            {{-- UPDATE-05-ADD1: ▶ listen to the whole surah from the list (never tied to a plan) --}}
+            <div class="relative" wire:key="rw-{{ $r['n'] }}">
+            @if (\App\Services\Audio\Audio::available())
+                <button type="button" class="absolute left-3 top-3 z-10 w-11 h-11 rounded-full bg-mint text-accent flex items-center justify-center" aria-label="استمع لسورة {{ $r['name'] }}"
+                    x-on:click.stop="window.dispatchEvent(new CustomEvent('khota-play', { detail: { surah: {{ $r['n'] }}, child: {{ $child->id }} } }))"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
+            @endif
             <button type="button" wire:key="row-{{ $r['n'] }}" data-n="{{ $r['n'] }}" aria-label="سورة {{ $r['name'] }} — {{ $u[0] }}"
                     class="w-full text-right rounded-[24px] p-4 bg-surface {{ $active ? 'border-2 border-green' : 'border border-line' }} {{ $r['state'] === 'none' ? 'opacity-75' : '' }}">
                 <span class="flex items-center">
@@ -90,6 +96,7 @@
                     </span>
                 @endif
             </button>
+            </div>
         @endforeach
         @if ($canMore)
             <div x-data x-init="if ('IntersectionObserver' in window) { const o = new IntersectionObserver((e) => { if (e[0].isIntersecting) { $wire.more(); } }); o.observe($el); }">

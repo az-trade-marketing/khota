@@ -9,6 +9,25 @@
         wide: false, singleFs: 0, ro: null, fsOpen: false, navOpen: false, navTab: 'surah', immersive: false,
         // UPDATE-04 W1: S (0) = the page fits the screen; M/L/XL (1–3) = bigger text in «قراءة متصلة» (the card grows, never overflows)
         sizes: ['ص', 'م', 'ك', 'ك+'],
+        // UPDATE-05-ADD1: free listening + search for everyone (never tied to a plan / goal / tasmee)
+        srOpen: false, srQ: '', srBusy: false, srRes: null, srP: 1,
+        childId: {{ ($kidMode || ! $child) ? 'null' : $child->id }},
+        listen(d) { window.dispatchEvent(new CustomEvent('khota-play', { detail: Object.assign({ child: this.childId }, d) })) },
+        playPage() {
+            if ($store.player && $store.player.on) { $store.player.toggle(); return }
+            const el = document.querySelector('[data-page] [data-k]'); if (!el) return; const [s, a] = el.dataset.k.split(':');
+            this.listen({ surah: +s, from: +a });
+        },
+        playJuz(ranges) { const [f, ...rest] = ranges; this.listen({ surah: f[0], from: f[1], to: f[2], chain: rest.map((r) => ({ surah: r[0], from: r[1], to: r[2] })) }) },
+        search(more) {
+            const q = this.srQ.trim(); if (!q) { this.srRes = null; return }
+            this.srP = more ? this.srP + 1 : 1; this.srBusy = true;
+            fetch('/quran-search?q=' + encodeURIComponent(q) + '&p=' + this.srP, { headers: { Accept: 'application/json' } }).then((r) => r.json()).then((j) => {
+                this.srRes = more && this.srRes ? Object.assign(j, { items: this.srRes.items.concat(j.items) }) : j; this.srBusy = false;
+            }).catch(() => { this.srBusy = false });
+        },
+        goNav(n) { this.srOpen = false; if (n.type === 'page') manual(() => $wire.goPage(n.page)); else if (n.type === 'juz') manual(() => $wire.goJuz(n.juz)); else if (n.type === 'surah') manual(() => $wire.goSurah(n.s)); else manual(() => $wire.goAyah(n.s, n.a)) },
+        copyRef(t) { try { navigator.clipboard.writeText(t).then(() => window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'اتنسخ: ' + t } }))) } catch (e) {} },
         // UPDATE-05 W4: ONE page per screen always; «قراءة متصلة» (pages one after another) is a separate option, OFF by default
         flowOpt: (() => { try { return localStorage.getItem('khota-flowopt') === '1' } catch (e) { return false } })(),
         toggleFlowOpt() { this.flowOpt = !this.flowOpt; try { localStorage.setItem('khota-flowopt', this.flowOpt ? '1' : '0') } catch (e) {} $wire.setFlow(this.flowOpt); this.$nextTick(() => this.fit()) },
@@ -87,6 +106,13 @@
         @if ($child && ! $kidMode)
             <button type="button" class="w-10 h-10 mr-1.5 rounded-full bg-gold text-on-gold font-bold flex-shrink-0" x-on:click="$dispatch('khota-open-sheet')" aria-label="اختار الطفل — {{ $child->name }}">{{ $child->initial() }}</button>
         @endif
+        @if ($audio)
+            <button type="button" class="w-10 h-10 mr-1.5 rounded-full bg-gold text-on-gold flex items-center justify-center flex-shrink-0" x-on:click="playPage()" :aria-label="$store.player && $store.player.playing ? 'وقّف' : 'استمع من الصفحة دي'">
+                <svg x-show="!($store.player && $store.player.playing)" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+                <svg x-show="$store.player && $store.player.playing" x-cloak width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+        @endif
+        <button type="button" class="w-10 h-10 mr-1.5 rounded-[12px] bg-surface border border-line flex items-center justify-center flex-shrink-0" x-on:click="srOpen = true; $nextTick(() => $refs.srq && $refs.srq.focus())" aria-label="ابحث في المصحف">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
         <div class="relative mr-1.5">
             <button type="button" class="w-10 h-10 rounded-[12px] bg-surface border border-line text-[15px] font-bold" x-on:click="fsOpen = !fsOpen" :aria-expanded="fsOpen ? 'true' : 'false'" aria-label="حجم الخط">Aa</button>
             <div x-show="fsOpen" x-cloak x-on:click.outside="fsOpen = false" class="absolute left-0 top-12 z-30 bg-surface border border-line rounded-[16px] shadow-lg p-3 w-[230px]">
@@ -114,6 +140,42 @@
         <x-help screen="mushaf" class="mr-1.5 !w-10 !h-10" />
     </div>
 
+    {{-- UPDATE-05-ADD1 «ابحث في المصحف» --}}
+    <div x-show="srOpen" x-cloak class="fixed inset-0 z-40 bg-ink bg-opacity-40" x-on:click="srOpen = false"></div>
+    <div x-show="srOpen" x-cloak role="dialog" aria-modal="true" aria-label="ابحث في المصحف" x-on:keydown.escape.window="srOpen = false"
+         class="fixed bottom-0 inset-x-0 z-50 bg-surface rounded-t-[22px] max-h-[88vh] flex flex-col max-w-[680px] mx-auto">
+        <form class="p-3 flex border-b border-line" x-on:submit.prevent="search()">
+            <input x-ref="srq" x-model="srQ" type="search" enterkeyhint="search" placeholder="كلمة أو جملة · سورة الكهف · البقرة ٢٥٥ · صفحة ٥٠" aria-label="ابحث في المصحف" class="flex-1 min-h-[48px] rounded-btn border border-pill-line px-3 text-[16px]" x-on:input.debounce.400ms="search()">
+            <button class="mr-2 min-h-[48px] px-4 rounded-btn bg-deep text-on-deep font-bold">ابحث</button>
+        </form>
+        <div class="overflow-y-auto p-3 space-y-2">
+            <div x-show="srBusy" class="text-sm text-muted">بيدوّر…</div>
+            <template x-if="srRes && srRes.nav">
+                <button type="button" class="w-full min-h-[52px] rounded-btn bg-mint text-accent font-bold text-right px-4" x-on:click="goNav(srRes.nav)" x-text="'افتح ' + srRes.nav.label + (srRes.nav.page ? ' · ص ' + window.khotaDigits(srRes.nav.page) : '')"></button>
+            </template>
+            <template x-for="it in (srRes ? srRes.items : [])" :key="it.s + ':' + it.a">
+                <div class="bg-paper rounded-btn p-3">
+                    <div class="font-quran text-[20px] leading-[2] text-quran" style="word-spacing: .18em" dir="rtl"><template x-for="(w, i) in it.w" :key="i"><span :class="it.hl.indexOf(i) !== -1 ? 'khota-sel rounded' : ''" x-text="w + ' '"></span></template></div>
+                    <div class="flex items-center mt-1 text-[13px]">
+                        <span class="flex-1 text-muted" x-text="it.name + ' ' + window.khotaDigits(it.a) + ' · ص ' + window.khotaDigits(it.page)"></span>
+                        @if ($audio)<button type="button" class="min-h-[40px] px-3 rounded-btn text-accent font-bold" :aria-label="'استمع ' + it.name + ' ' + it.a" x-on:click="listen({ surah: it.s, from: it.a, to: it.a })">▶</button>@endif
+                        <button type="button" class="min-h-[40px] px-3 rounded-btn border border-accent text-accent font-bold" x-on:click="srOpen = false; manual(() => $wire.goAyah(it.s, it.a))">افتح في المصحف</button>
+                    </div>
+                </div>
+            </template>
+            <div x-show="srRes && !srBusy && !srRes.nav && srRes.items.length === 0" class="text-sm text-muted">مفيش نتايج — جرّب كلمة تانية.</div>
+            <button type="button" x-show="srRes && srRes.more" class="w-full min-h-[48px] rounded-btn border border-pill-line font-bold" x-on:click="search(true)">نتايج أكتر</button>
+        </div>
+    </div>
+
+    {{-- UPDATE-05-ADD1: the player is ALWAYS reachable — collapsed «استمع» bar while nothing plays (phones, tablets, desktop) --}}
+    @if ($audio)
+        <div x-show="!($store.player && $store.player.on)" x-cloak data-khota-idle class="fixed z-30 left-2 right-2 sm:left-3 sm:right-[124px] bottom-[calc(66px+env(safe-area-inset-bottom))] sm:bottom-3">
+            <button type="button" class="w-full sm:w-auto sm:min-w-[260px] min-h-[48px] rounded-[16px] bg-deep text-on-deep font-bold flex items-center justify-center px-4 shadow-lg" x-on:click="playPage()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="ml-2" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>استمع من الصفحة دي</button>
+        </div>
+    @endif
+
     {{-- immersive: tap the page outside the ayat (margins, header band, page number) hides the bars; this pill (or another tap) brings them back --}}
     <button type="button" x-show="immersive" x-cloak x-on:click="immersive = false; document.body.classList.remove('khota-immersive')" x-on:keydown.escape.window="immersive = false; document.body.classList.remove('khota-immersive')"
         class="fixed z-30 bottom-[76px] left-3 h-10 px-3 rounded-full bg-surface border border-line shadow text-[13px] font-bold opacity-90" style="margin-bottom: env(safe-area-inset-bottom)">إظهار الأزرار</button>
@@ -131,13 +193,21 @@
             <div class="p-3"><input x-model="q" type="search" placeholder="ابحث باسم السورة أو رقمها" class="w-full min-h-[48px] rounded-btn border border-pill-line px-3" x-ref="sq"></div>
             <div class="overflow-y-auto px-2 pb-4 grid grid-cols-2 gap-1">
                 <template x-for="s in names.filter(s => !q || String(s.n) === window.khotaWestern(q) || window.khotaNorm(s.name).indexOf(window.khotaNorm(q)) !== -1)" :key="s.n">
-                    <button type="button" class="min-h-[48px] rounded-btn text-right px-3 hover:bg-paper" x-on:click="navOpen = false; manual(() => $wire.goSurah(s.n))">
-                        <span class="text-muted text-xs ml-1" x-text="window.khotaDigits(s.n)"></span><span x-text="s.name"></span></button>
+                    <div class="flex items-center rounded-btn hover:bg-paper">
+                        <button type="button" class="flex-1 min-h-[48px] text-right px-3" x-on:click="navOpen = false; manual(() => $wire.goSurah(s.n))">
+                            <span class="text-muted text-xs ml-1" x-text="window.khotaDigits(s.n)"></span><span x-text="s.name"></span></button>
+                        @if ($audio)<button type="button" class="w-11 h-11 flex items-center justify-center text-accent" :aria-label="'استمع لسورة ' + s.name" x-on:click="navOpen = false; listen({ surah: s.n })">▶</button>@endif
+                    </div>
                 </template>
             </div>
         </div>
-        <div x-show="navTab === 'juz'" class="overflow-y-auto p-3 grid grid-cols-5 gap-2">
-            @for ($j = 1; $j <= 30; $j++)<button type="button" class="min-h-[48px] rounded-btn bg-paper font-bold" x-on:click="navOpen = false; manual(() => $wire.goJuz({{ $j }}))">{{ ar($j) }}</button>@endfor
+        <div x-show="navTab === 'juz'" class="overflow-y-auto p-3 grid grid-cols-2 gap-2">
+            @for ($j = 1; $j <= 30; $j++)
+                <div class="flex items-center rounded-btn bg-paper">
+                    <button type="button" class="flex-1 min-h-[48px] text-right px-3 font-bold" x-on:click="navOpen = false; manual(() => $wire.goJuz({{ $j }}))">الجزء {{ ar($j) }}</button>
+                    @if ($audio)<button type="button" class="w-11 h-11 flex items-center justify-center text-accent" aria-label="استمع للجزء {{ ar($j) }}" x-on:click="navOpen = false; playJuz(@js($juzRanges[$j] ?? []))">▶</button>@endif
+                </div>
+            @endfor
         </div>
         <div x-show="navTab === 'hizb'" class="overflow-y-auto p-3 grid grid-cols-6 gap-2">
             @for ($h = 1; $h <= 60; $h++)<button type="button" class="min-h-[48px] rounded-btn bg-paper font-bold" x-on:click="navOpen = false; manual(() => $wire.goHizb({{ $h }}))">{{ ar($h) }}</button>@endfor
@@ -224,10 +294,6 @@
         </div>
     @endif
     <p class="text-xs text-muted leading-[1.7]">نص المصحف: مشروع تنزيل <a href="http://tanzil.net" target="_blank" rel="noopener" class="underline">tanzil.net</a> — نُسخ كما هو بدون تعديل. الخط: Digital Khatt · خطوط مجمع الملك فهد لطباعة المصحف الشريف (<a href="{{ route('about') }}#rights" class="underline">الحقوق</a>). الآيات في كل صفحة زي مصحف المدينة؛ تقسيم السطور بيتلف طبيعي.</p>
-
-                </div>
-            </div>
-        </div>
     </template>
 
     {{-- Ayah sheet --}}
@@ -254,14 +320,16 @@
                 @endforelse
             </div>
             @endif
-            @if ($audio)
-            <div class="flex">
-                <button type="button" class="flex-1 min-h-[48px] rounded-btn border-[1.5px] border-accent text-accent text-sm font-bold" wire:click="$set('sheet', null)"
-                        x-on:click="sel = null; $dispatch('khota-play', { surah: {{ $info['s'] }}, from: {{ $info['a'] }}, child: {{ ($kidMode || ! $child) ? 'null' : $child->id }} })">▶ اسمع</button>
-                <button type="button" class="flex-1 mr-2 min-h-[48px] rounded-btn border-[1.5px] border-accent text-accent text-sm font-bold" wire:click="$set('sheet', null)"
-                        x-on:click="sel = null; $dispatch('khota-play', { surah: {{ $info['s'] }}, from: {{ $info['a'] }}, to: {{ $info['a'] }}, child: {{ ($kidMode || ! $child) ? 'null' : $child->id }}, sheet: true, preset: { each: 5, pause: 1 } })">كرّر واحفظ</button>
+            @php($ref = 'سورة '.$quran->name($info['s']).' — آية '.ar($info['a']))
+            <div class="grid grid-cols-2 gap-2">
+                @if ($audio)
+                    <button type="button" class="min-h-[48px] rounded-btn bg-gold text-on-gold text-sm font-bold" wire:click="$set('sheet', null)" x-on:click="sel = null; listen({ surah: {{ $info['s'] }}, from: {{ $info['a'] }} })">▶ استمع من هنا</button>
+                    <button type="button" class="min-h-[48px] rounded-btn border-[1.5px] border-accent text-accent text-sm font-bold" wire:click="$set('sheet', null)" x-on:click="sel = null; listen({ surah: {{ $info['s'] }}, from: {{ $info['a'] }}, to: {{ $info['a'] }} })">استمع للآية دي بس</button>
+                    <button type="button" class="min-h-[48px] rounded-btn border-[1.5px] border-accent text-accent text-sm font-bold" wire:click="$set('sheet', null)" x-on:click="sel = null; listen({ surah: {{ $info['s'] }}, from: {{ $info['a'] }}, to: {{ $info['a'] }}, sheet: true, preset: { each: 5, pause: 1 } })">كرّر واحفظ</button>
+                @endif
+                <button type="button" class="min-h-[48px] rounded-btn border-[1.5px] border-pill-line text-sm font-bold" wire:click="$set('sheet', null)" x-on:click="sel = null; srOpen = true; $nextTick(() => $refs.srq && $refs.srq.focus())">🔍 ابحث</button>
+                <button type="button" class="min-h-[48px] rounded-btn border-[1.5px] border-pill-line text-sm font-bold col-span-2" x-on:click="copyRef(@js($ref))">انسخ مرجع الآية</button>
             </div>
-            @endif
             <div class="flex">
                 @if (! $kidMode && $canTeach && \Illuminate\Support\Facades\Route::has('app.tasmee'))
                     <a href="{{ route('app.tasmee', [$child, 'surah' => $info['s'], 'from' => $info['a']]) }}" class="flex-1 min-h-[48px] flex items-center justify-center rounded-btn bg-deep text-on-deep text-sm font-bold">سمّع من هنا</a>
