@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @push('head')
-    @vite(['resources/js/tasmee.js'])
+    @vite(['resources/js/tasmee.js', 'resources/js/voice.js'])
 @endpush
 @section('content')
 <script type="application/json" id="tasmee-cfg">@json($cfg)</script>
@@ -127,6 +127,39 @@
                 <audio x-show="url" x-cloak :src="url" controls class="m-1 max-w-full"></audio>
             </div>
         </div>
+    @endif
+    @if ($voice)
+        {{-- UPDATE-04 W7 «سمّع بصوتك»: record from memory (text hidden) → our server evaluates → a human reviews --}}
+        <script type="application/json" id="voice-cfg">@json($voice)</script>
+        <details class="bg-surface rounded-card border border-line" x-data="khotaVoice(JSON.parse(document.getElementById('voice-cfg').textContent))">
+            <summary class="min-h-[56px] px-4 flex items-center cursor-pointer font-bold text-[16px]">🎙 سمّع بصوتك <span class="text-xs text-muted font-normal mr-2">— البرنامج يصحّح، وبعدين {{ $selfMode ? 'تراجع بنفسك' : 'المحفظ أو ولي الأمر يراجع' }}</span></summary>
+            <div class="px-4 pb-4 space-y-3">
+                @if (! $voice['consent'])
+                    <div class="bg-gold-soft rounded-btn p-3 text-sm leading-6">
+                        تسجيل صوت {{ $child->name }} محتاج موافقة ولي الأمر. الصوت بيفضل على سيرفر «خُطا» بس (مش بيتبعت لأي جهة)، وبيتمسح بعد ٣٠ يوم، ويفضل التصحيح بس.
+                        @if ($voice['guardian'])
+                            <form method="POST" action="{{ $voice['consentUrl'] }}" class="mt-2">@csrf<input type="hidden" name="on" value="1">
+                                <button class="min-h-[48px] px-4 rounded-btn bg-deep text-on-deep font-bold">أوافق</button></form>
+                        @else
+                            <div class="mt-1 font-bold">اطلب من ولي الأمر يوافق من الشاشة دي.</div>
+                        @endif
+                    </div>
+                @else
+                    <template x-if="!supported()"><div class="text-sm text-red">الموبايل ده مش بيدعم التسجيل من المتصفح.</div></template>
+                    <div x-show="st === 'idle' || st === 'err'" class="text-sm text-muted leading-6">الآيات هتستخبى. اضغط «ابدأ» وسمّع من حفظك ({{ $multi ? 'كل الأجزاء ورا بعض' : 'المدى ده' }})، وبعدين «خلصت». أقصى حاجة ١٠ دقايق.</div>
+                    <button type="button" x-show="(st === 'idle' || st === 'err') && supported()" class="w-full min-h-[60px] rounded-btn bg-deep text-on-deep text-[18px] font-bold" x-on:click="hideTxt = true; start()">🎙 ابدأ</button>
+                    <div x-show="st === 'rec'" x-cloak class="space-y-2">
+                        <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-red animate-pulse ml-2"></span><span class="font-bold text-[20px]" x-text="clock()"></span>
+                            <div class="flex-1 h-3 bg-track rounded-full overflow-hidden mr-3" role="meter" aria-label="مستوى الصوت"><div class="h-3 bg-green rounded-full transition-all" :style="'width:' + Math.round(level * 100) + '%'"></div></div></div>
+                        <button type="button" class="w-full min-h-[60px] rounded-btn bg-red text-white text-[18px] font-bold" x-on:click="stop()">⏹ خلصت</button>
+                    </div>
+                    <div x-show="st === 'up'" x-cloak class="text-sm">بيترفع… <b x-text="ar(pct) + '٪'"></b></div>
+                    <div x-show="st === 'wait'" x-cloak class="text-sm leading-6">البرنامج بيصحح دلوقتي (<span x-text="label || 'مستني'"></span><span x-show="ahead > 0" x-text="' · قبلك ' + ar(ahead)"></span>). ممكن تقفل الشاشة — هيوصلك تنبيه أول ما يجهز.</div>
+                    <a x-show="st === 'done'" x-cloak :href="url" class="flex min-h-[56px] items-center justify-center rounded-btn bg-gold text-on-gold font-bold text-[17px]">التصحيح جاهز — راجعه</a>
+                    <div x-show="msg" x-cloak role="alert" class="text-sm text-red" x-text="msg"></div>
+                @endif
+            </div>
+        </details>
     @endif
     {{-- UPDATE-03 W7 (design/Tasmee.png): ONE ayah card — tap the wrong word, pick the error type; tools + next/previous --}}
     <div x-init="if (sel < 0) { sel = 0; expanded = 0 }">

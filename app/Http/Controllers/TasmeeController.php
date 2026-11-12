@@ -78,6 +78,14 @@ class TasmeeController extends Controller
             'selfMode' => (int) $child->self_user_id === (int) $request->user()->id,
             'surah' => $surah, 'from' => $from, 'to' => $to, 'count' => $quran->ayatCount($surah), 'name' => $quran->name($surah),
             'parts' => $parts, 'multi' => $multi, 'queue' => $queue,
+            // UPDATE-04 W7 «سمّع بصوتك»: the same parts, recorded and evaluated automatically on our server
+            'voice' => config('asr.enabled') && \App\Services\Asr\VoiceTasmeeService::canRecord($request->user(), $child) ? [
+                'items' => collect($parts)->map(fn ($p) => $p['s'].':'.$p['from'].'-'.$p['to'].':'.$p['kind'])->implode(','),
+                'startUrl' => route('app.voice.start', $child), 'chunkUrl' => url('/app/'.$child->id.'/voice/__ID__/chunk'),
+                'finishUrl' => url('/app/'.$child->id.'/voice/__ID__/finish'), 'statusUrl' => url('/app/'.$child->id.'/voice/__ID__/status'),
+                'consent' => \App\Services\Asr\VoiceTasmeeService::consented($child), 'guardian' => \App\Policies\ChildPolicy::guardianLink($request->user(), $child) !== null,
+                'consentUrl' => route('app.voice.consent', $child),
+            ] : null,
             'segments' => $segments->map(fn ($s) => ['from' => $s->ayah_from, 'to' => $s->ayah_to, 'wf' => $s->word_from, 'wt' => $s->word_to])->values(),
             'cfg' => [
                 'self' => (int) $child->self_user_id === (int) $request->user()->id, // UPDATE-03 W7/W4: text hidden per ayah

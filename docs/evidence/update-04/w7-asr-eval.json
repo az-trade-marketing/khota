@@ -1,0 +1,233 @@
+{
+    "summary": {
+        "precision": 0.833,
+        "recall": 1,
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "false_alarms_on_clean_clips": 1,
+        "avg_rtf": 0.7,
+        "model": "ggml-model-q8_0.bin",
+        "threads": 4,
+        "at": "2026-11-12 12:37:21"
+    },
+    "clips": [
+        {
+            "clip": "afasy 67:1-3",
+            "expected_words": 38,
+            "matched": 37,
+            "unsure": 0,
+            "confidence": 0.974,
+            "truth": [],
+            "found": [
+                24
+            ],
+            "tp": 0,
+            "fp": 1,
+            "secs_audio": 43.6,
+            "rtf": 0.6
+        },
+        {
+            "clip": "husary 78:1-5",
+            "expected_words": 14,
+            "matched": 14,
+            "unsure": 0,
+            "confidence": 0.938,
+            "truth": [],
+            "found": [],
+            "tp": 0,
+            "fp": 0,
+            "secs_audio": 35.3,
+            "rtf": 0.64
+        },
+        {
+            "clip": "afasy 112:1-4",
+            "expected_words": 15,
+            "matched": 15,
+            "unsure": 0,
+            "confidence": 1,
+            "truth": [],
+            "found": [],
+            "tp": 0,
+            "fp": 0,
+            "secs_audio": 13.1,
+            "rtf": 0.57
+        },
+        {
+            "clip": "husary 113:1-5",
+            "expected_words": 23,
+            "matched": 23,
+            "unsure": 0,
+            "confidence": 0.96,
+            "truth": [],
+            "found": [],
+            "tp": 0,
+            "fp": 0,
+            "secs_audio": 36.3,
+            "rtf": 1.32
+        },
+        {
+            "clip": "afasy 114:1-6",
+            "expected_words": 20,
+            "matched": 20,
+            "unsure": 0,
+            "confidence": 0.955,
+            "truth": [],
+            "found": [],
+            "tp": 0,
+            "fp": 0,
+            "secs_audio": 40.6,
+            "rtf": 0.49
+        },
+        {
+            "clip": "husary 36:1-5",
+            "expected_words": 12,
+            "matched": 11.5,
+            "unsure": 1,
+            "confidence": 0.92,
+            "truth": [],
+            "found": [],
+            "tp": 0,
+            "fp": 0,
+            "secs_audio": 30.4,
+            "rtf": 0.63
+        },
+        {
+            "clip": "afasy 55:1-6",
+            "expected_words": 13,
+            "matched": 13,
+            "unsure": 0,
+            "confidence": 0.964,
+            "truth": [],
+            "found": [],
+            "tp": 0,
+            "fp": 0,
+            "secs_audio": 32.3,
+            "rtf": 1.56
+        },
+        {
+            "clip": "husary 19:16-18",
+            "expected_words": 29,
+            "matched": 29,
+            "unsure": 0,
+            "confidence": 1,
+            "truth": [],
+            "found": [],
+            "tp": 0,
+            "fp": 0,
+            "secs_audio": 43,
+            "rtf": 0.76
+        },
+        {
+            "clip": "afasy 1:1-7",
+            "expected_words": 29,
+            "matched": 26.5,
+            "unsure": 5,
+            "confidence": 0.895,
+            "truth": [],
+            "found": [],
+            "tp": 0,
+            "fp": 0,
+            "secs_audio": 46.1,
+            "rtf": 0.53
+        },
+        {
+            "clip": "husary 103:1-3",
+            "expected_words": 14,
+            "matched": 14,
+            "unsure": 0,
+            "confidence": 0.967,
+            "truth": [],
+            "found": [],
+            "tp": 0,
+            "fp": 0,
+            "secs_audio": 29.4,
+            "rtf": 1.35
+        },
+        {
+            "clip": "afasy 67:1-2 (omit ayah 2)",
+            "expected_words": 20,
+            "matched": 18,
+            "unsure": 0,
+            "confidence": 0.9,
+            "truth": [
+                11
+            ],
+            "found": [
+                11
+            ],
+            "tp": 1,
+            "fp": 0,
+            "secs_audio": 22.5,
+            "rtf": 0.38
+        },
+        {
+            "clip": "husary 112:1-4 (omit ayah 3)",
+            "expected_words": 15,
+            "matched": 13,
+            "unsure": 0,
+            "confidence": 0.867,
+            "truth": [
+                6
+            ],
+            "found": [
+                6
+            ],
+            "tp": 1,
+            "fp": 0,
+            "secs_audio": 23.2,
+            "rtf": 0.32
+        },
+        {
+            "clip": "afasy 114:1-6 (omit ayah 4)",
+            "expected_words": 20,
+            "matched": 17.5,
+            "unsure": 1,
+            "confidence": 0.825,
+            "truth": [
+                10
+            ],
+            "found": [
+                10
+            ],
+            "tp": 1,
+            "fp": 0,
+            "secs_audio": 35.1,
+            "rtf": 0.57
+        },
+        {
+            "clip": "husary 78:1-3 (sub ayah 2)",
+            "expected_words": 9,
+            "matched": 8,
+            "unsure": 0,
+            "confidence": 0.833,
+            "truth": [
+                3
+            ],
+            "found": [
+                3
+            ],
+            "tp": 1,
+            "fp": 0,
+            "secs_audio": 20,
+            "rtf": 0.41
+        },
+        {
+            "clip": "afasy 113:1-5 (sub ayah 2)",
+            "expected_words": 23,
+            "matched": 22,
+            "unsure": 0,
+            "confidence": 0.957,
+            "truth": [
+                6
+            ],
+            "found": [
+                6
+            ],
+            "tp": 1,
+            "fp": 0,
+            "secs_audio": 23.9,
+            "rtf": 0.36
+        }
+    ]
+}

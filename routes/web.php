@@ -263,6 +263,14 @@ Route::middleware('auth')->group(function () {
             Route::get('/home-recording', Livewire\App\Recordings::class)->name('record');
             Route::get('/tasmee', [TasmeeController::class, 'show'])->name('tasmee');
             Route::post('/tasmee', [TasmeeController::class, 'store'])->name('tasmee.store')->middleware('throttle:60,1');
+            // UPDATE-04 W7 «سمّع بصوتك» (automatic tasmee): resumable upload → «asr» queue → human review
+            Route::post('/voice', [\App\Http\Controllers\VoiceController::class, 'start'])->name('voice.start')->middleware('throttle:20,1');
+            Route::post('/voice/{voice}/chunk', [\App\Http\Controllers\VoiceController::class, 'chunk'])->name('voice.chunk')->middleware('throttle:600,1');
+            Route::post('/voice/{voice}/finish', [\App\Http\Controllers\VoiceController::class, 'finish'])->name('voice.finish')->middleware('throttle:20,1');
+            Route::get('/voice/{voice}/status', [\App\Http\Controllers\VoiceController::class, 'status'])->name('voice.status');
+            Route::get('/voice/{voice}', [\App\Http\Controllers\VoiceController::class, 'show'])->name('voice.show');
+            Route::post('/voice/{voice}/review', [\App\Http\Controllers\VoiceController::class, 'review'])->name('voice.review')->middleware('throttle:60,1');
+            Route::post('/voice-consent', [\App\Http\Controllers\VoiceController::class, 'consent'])->name('voice.consent');
         });
         Route::get('/parent', Livewire\Parent\Home::class)->name('parent.home');
         Route::get('/parent/children/new', Livewire\Parent\AddChild::class)->name('parent.children.new'); // UPDATE-02 W1
@@ -271,6 +279,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/children/{child}/report.pdf', [ReportController::class, 'child'])->name('admin.children.pdf');
         Route::get('/recordings', Livewire\App\ReviewQueue::class)->name('app.recordings');
         Route::get('/recordings/{recording}/audio', [FileController::class, 'recording'])->name('recordings.audio')->middleware('signed');
+        Route::get('/voice-audio/{voice}', [\App\Http\Controllers\VoiceController::class, 'audio'])->name('voice.audio')->middleware('signed');
         Route::post('/app/recitations/{recitation}/adjust', [TasmeeController::class, 'adjust'])->name('app.recitations.adjust');
     });
 });

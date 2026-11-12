@@ -11,3 +11,7 @@ Still needed (≈ 15 min, Nasser): Android phone, Chrome → https://test.khota.
 
 ## 2026-11-12 — UPDATE-03 W5: real phone push needs Nasser's phone (headless Chromium here cannot subscribe to Google's push service)
 Proven here: server sends real encrypted VAPID pushes (mock push service), dead subscriptions removed, service worker shows the notification + in-app banner + chime. Still needed (5 min): Android Chrome → test.khota.app → القائمة → 🔔 التذكير → «فعّل التذكير على الجهاز ده» → اسمح → «جرّب دلوقتي» → a notification must arrive (also with the app closed). iPhone: Share → «إضافة إلى الشاشة الرئيسية» first (iOS 16.4+), open from the icon, then the same steps.
+
+## UPDATE-04 W7 — needs Nasser (not blocking the release)
+- Real phones: «سمّع بصوتك» on an Android phone and an iPhone (iOS records mp4/aac — supported, but only a real device proves it). 5 minutes: افتح «ملفي أنا» ← سمّع ← «سمّع بصوتك» ← سمّع آيتين ← «خلصت» ← استنى التنبيه ← راجع.
+- Speed decision: on this server the automatic evaluation takes ≈ 0.6–0.85× the recording length (1 minute of reciting ≈ 40–50 s), one at a time. If many users record at once they queue. A small separate GPU box would make it near-instant — your decision, nothing needed now.

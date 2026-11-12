@@ -158,7 +158,9 @@ class RecitationService
             return $existing; // idempotent PWA sync
         }
         $source = $data['source'] ?? 'halaqa';
-        if (! $by->can('teach', $child) && ! ($source === 'audio_review' && $by->can('recordings.review_all'))) {
+        // UPDATE-04 W7: a provisional «آلي» entry is written by the system for the learner's own recording (reviewed later)
+        $system = $source === 'auto' && ! empty($data['system']);
+        if (! $system && ! $by->can('teach', $child) && ! ($source === 'audio_review' && $by->can('recordings.review_all'))) {
             throw new AuthorizationException('مش مسموح تسجّل تسميع للطفل ده.');
         }
         $surah = (int) $data['surah'];
@@ -196,7 +198,7 @@ class RecitationService
             $sc = self::score($segArr, $errors);
             $auto = $sc['auto'];
             $final = array_key_exists('final_score', $data) && $data['final_score'] !== null ? (float) $data['final_score'] : $auto;
-            if (($data['source'] ?? '') !== 'self') { // UPDATE-03 W4: «سمّع لنفسك» — the self-adjust limit does not apply
+            if (! in_array($data['source'] ?? '', ['self', 'auto'], true)) { // «سمّع لنفسك» / «آلي»: the self-adjust limit does not apply
                 $this->checkLimit($by, $auto, $final);
             }
             $role = $this->roleFor($by, $child);
@@ -347,6 +349,58 @@ class RecitationService
             activity('recitations')->causedBy($by)->performedOn($r)->withProperties([
                 'old' => $old, 'new' => $newFinal, 'auto' => (float) $r->auto_score, 'role' => $role, 'reason' => $reason, 'note' => $note,
             ])->log('score adjusted');
+            RecitationChanged::dispatch($r->id);
+
+            return $r->fresh();
+        });
+    }
+
+    /**
+     * UPDATE-04 W7: the reviewer corrects an automatic tasmee — replace its errors (verdict toggles + tajweed), recompute
+     * auto/segment scores, optionally set the final score freely, and REPLAY every affected segment from the corrected score.
+     * Audited (old/new auto, final, who, role). Not limited by max_manual_adjust (this IS the human correction).
+     */
+    public function reviseErrors(Recitation $r, array $errors, ?float $final, User $by, ?string $note = null): Recitation
+    {
+        if ($this->evaluationLocked($r->child, $r->recorded_at)) {
+            throw ValidationException::withMessages(['final_score' => 'تقييم الشهر ده اتقفل — مينفعش تعديل.']);
+        }
+
+        return DB::transaction(function () use ($r, $errors, $final, $by, $note) {
+            $segments = Segment::withTrashed()->whereIn('id', $r->segment_ids ?? [])->get();
+            $types = ErrorType::whereIn('id', collect($errors)->pluck('type_id'))->get()->keyBy('id');
+            $clean = [];
+            foreach ($errors as $e) {
+                $t = $types->get((int) $e['type_id']);
+                if ($t && (int) $e['ayah'] >= $r->ayah_from && (int) $e['ayah'] <= $r->ayah_to) {
+                    $clean[] = ['ayah' => (int) $e['ayah'], 'word' => ! empty($e['word']) ? (int) $e['word'] : null, 'type_id' => $t->id, 'cost' => (float) $t->cost, 'note' => $e['note'] ?? null];
+                }
+            }
+            $sc = self::score($segments->map(fn ($s) => $s->only(['id', 'ayah_from', 'word_from', 'ayah_to', 'word_to']))->all(), $clean);
+            $old = ['auto' => (float) $r->auto_score, 'final' => (float) $r->final_score, 'errors' => $r->errors()->count()];
+            $final = $final === null ? $sc['auto'] : max(0, min(10, $final));
+            $role = $this->roleFor($by, $r->child);
+            $adj = abs($final - $sc['auto']) > 1e-9;
+            $r->errors()->delete();
+            foreach ($clean as $e) {
+                $r->errors()->create(['ayah_no' => $e['ayah'], 'word_no' => $e['word'], 'error_type_id' => $e['type_id'], 'cost' => $e['cost'], 'note' => $e['note']]);
+            }
+            $r->forceFill(['auto_score' => $sc['auto'], 'final_score' => $final, 'grade' => GradeScale::gradeFor($final), 'segment_scores' => $sc['segments'],
+                'adjusted_by' => $adj ? $by->id : null, 'adjusted_role' => $adj ? $role : null, 'adjusted_at' => $adj ? now() : null,
+                'adjust_reason' => $adj ? 'مراجعة التسميع الآلي' : null, 'adjust_note' => $adj ? $note : null])->save();
+            $shifted = self::shift($sc['segments'], $final - $sc['auto']);
+            foreach (SegmentReview::where('recitation_id', $r->id)->get() as $rv) {
+                $seg = $segments->firstWhere('id', $rv->segment_id);
+                if (! $seg || ! isset($shifted[$rv->segment_id])) {
+                    continue;
+                }
+                $rv->forceFill(['score_used' => $shifted[$rv->segment_id]])->save();
+                if (! $seg->trashed()) {
+                    $this->replay($seg, $rv);
+                }
+            }
+            activity('recitations')->causedBy($by)->performedOn($r)->withProperties(['old' => $old, 'new' => ['auto' => $sc['auto'], 'final' => $final, 'errors' => count($clean)], 'role' => $role])
+                ->log('automatic tasmee reviewed');
             RecitationChanged::dispatch($r->id);
 
             return $r->fresh();

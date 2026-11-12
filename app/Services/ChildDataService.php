@@ -14,6 +14,7 @@ class ChildDataService
     public const CHILD_TABLES = [
         'guardians', 'consents', 'segment_plans', 'ayah_splits', 'segments', 'recitations', 'goals', 'attendance',
         'home_recordings', 'evaluations', 'fees', 'child_badges', 'listening_tasks', 'listening_log', 'strength_snapshots', 'daily_plans',
+        'voice_tasmees', // UPDATE-04 W7 (audio files removed by purge below)
     ];
 
     public function export(Child $child): array
@@ -44,6 +45,9 @@ class ChildDataService
         }
         if (Schema::hasTable('home_recordings')) {
             $files = array_merge($files, DB::table('home_recordings')->where('child_id', $child->id)->pluck('file_path')->all());
+        }
+        if (Schema::hasTable('voice_tasmees')) {
+            $files = array_merge($files, DB::table('voice_tasmees')->where('child_id', $child->id)->whereNull('audio_deleted_at')->whereNotNull('audio_path')->pluck('audio_path')->all());
         }
         DB::transaction(function () use ($child) {
             if (Schema::hasTable('recitation_errors')) {

@@ -30,6 +30,9 @@ class Settings
         'week_start' => 6,                 // Carbon: 6 = Saturday
         'timezone' => 'Africa/Cairo',
         'max_manual_adjust' => 2.0,        // 0 = disabled, null = unlimited
+        'voice_retention_days' => 30,      // UPDATE-04 W7 automatic tasmee: recordings deleted after N days (verdicts kept)
+        'asr_daily_minutes' => 60,         // per group per day
+        'auto_review_days' => 7,           // the reviewer may correct an automatic score within N days
         'report_day' => 4,                 // Thursday
         'report_time' => '18:00',
         'audio_retention_days' => 90,
@@ -47,7 +50,8 @@ class Settings
     public const GROUP_KEYS = ['dar_name', 'dar_logo', 'dar_phone', 'default_segment_size', 'short_surah_extra', 'long_ayah_words', 'ayah_part_words',
         'min_part_words', 'far_review_daily', 'near_review_days', 'daily_new_ayat_cap', 'daily_review_segments_cap', 'week_start', 'max_manual_adjust',
         'report_day', 'report_time', 'plan_direction_default', 'setup_done', 'certificate_title', 'default_reciter',
-        'reminder_time_default', 'reminder_quiet_from', 'reminder_quiet_to', 'reminder_max_default']; // UPDATE-03 W5 group-manager defaults
+        'reminder_time_default', 'reminder_quiet_from', 'reminder_quiet_to', 'reminder_max_default', // UPDATE-03 W5 group-manager defaults
+        'voice_retention_days', 'asr_daily_minutes', 'auto_review_days']; // UPDATE-04 W7
 
     private ?array $cache = null;
 

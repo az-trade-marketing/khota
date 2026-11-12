@@ -63,6 +63,14 @@
                 <x-input type="number" step="0.25" class="max-w-xs" label="أقصى فرق مسموح (درجة لفوق أو لتحت)" model="f.max_manual_adjust" hint="الإدارة والمشرف مش ليهم حد." />
             @endif
         </x-card>
+        {{-- UPDATE-04 W7 automatic tasmee policy (per group) --}}
+        <x-card title="التسميع الآلي «سمّع بصوتك»" sub="الصوت بيتصحح على سيرفر «خُطا» بس، والدرجة الآلية مؤقتة لحد ما المحفظ أو ولي الأمر يراجعها">
+            <div class="grid gap-3 sm:grid-cols-3">
+                <x-input type="number" label="التسجيلات بتتمسح بعد (يوم)" model="f.voice_retention_days" min="1" max="365" ltr />
+                <x-input type="number" label="دقايق التصحيح الآلي في اليوم (للمجموعة)" model="f.asr_daily_minutes" min="0" max="1440" ltr />
+                <x-input type="number" label="المراجعة مسموحة لحد (يوم)" model="f.auto_review_days" min="1" max="60" ltr />
+            </div>
+        </x-card>
     @elseif ($section === 'reminders')
         <x-card title="التذكير — الافتراضي لأعضاء المجموعة" sub="كل عضو يقدر يغيّر مواعيده من «التذكير» في القائمة">
             <div class="grid gap-3 sm:grid-cols-2">

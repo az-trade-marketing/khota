@@ -73,6 +73,16 @@ return [
             'after_commit' => false,
         ],
 
+        // UPDATE-04 W7: long ASR jobs (≈ real time, max 10 min audio) on their own connection — retry_after > job timeout
+        'redis-asr' => [
+            'driver' => 'redis',
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'asr',
+            'retry_after' => 1800,
+            'block_for' => null,
+            'after_commit' => true,
+        ],
+
         'deferred' => [
             'driver' => 'deferred',
         ],
