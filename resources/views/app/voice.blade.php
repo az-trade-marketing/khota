@@ -70,7 +70,7 @@
             <span class="min-w-[60px] text-center font-bold" x-text="ar(score())"></span>
             <button type="button" x-on:click="step(0.25)" aria-label="أكتر" class="w-12 h-12 border-[1.5px] border-accent text-accent rounded-btn text-xl font-bold">+</button>
         </div>
-        <button type="button" class="w-full min-h-[56px] rounded-btn bg-deep text-on-deep font-bold text-[17px] disabled:opacity-60" :disabled="busy" x-on:click="save()">احفظ المراجعة</button>
+        <button type="button" class="w-full min-h-[56px] rounded-btn bg-deep text-on-deep font-bold text-[17px] disabled:opacity-60" :disabled="busy" x-on:click="save()">اعتمد التقييم</button>
         <div x-show="saved" x-cloak role="status" class="bg-mint text-accent rounded-btn p-3 text-sm">اتحفظت المراجعة ✓ — الخريطة والثبات اتحسبوا تاني من الدرجة المصححة.
             <a href="{{ route('app.plan', $child) }}" class="font-bold underline mr-1">رجوع للخطة</a></div>
         <div x-show="msg" x-cloak role="alert" class="bg-red-soft text-red rounded-btn p-3 text-sm" x-text="msg"></div>

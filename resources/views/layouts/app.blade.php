@@ -184,6 +184,8 @@
             <button type="button" data-install hidden class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" onclick="window.khotaDoInstall()">ثبّت التطبيق على الموبايل</button>
             @if (\App\Services\Individual\IndividualAccount::selfChild($u))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" href="{{ route('me') }}">حسابي</a>
             @elseif (Route::has('me.start'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" href="{{ route('me.start') }}">احفظ معاهم — ملفي أنا</a>@endif
+            @php($pendingV = \App\Livewire\App\Tasmeeat::pendingCount($u))
+            <a class="min-h-[48px] flex items-center px-3 rounded-btn {{ $pendingV ? 'bg-gold-soft text-gold-ink font-bold' : 'bg-paper' }}" href="{{ route('tasmeeat.inbox') }}">🎙 التسميعات @if ($pendingV)· محتاج مراجعة ({{ ar($pendingV) }})@endif</a>
             <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('reminders') }}">🔔 التذكير</a>
             <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('password.change') }}">كلمة السر</a>
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full min-h-[48px] flex items-center px-3 rounded-btn bg-paper text-red">خروج</button></form>

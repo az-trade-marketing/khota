@@ -10,7 +10,6 @@ use App\Models\Group;
 use App\Models\Recitation;
 use App\Models\User;
 use App\Models\VoiceTasmee;
-use App\Notifications\SimpleNotice;
 use App\Policies\ChildPolicy;
 use App\Services\Memory\RecitationService;
 use App\Support\Ar;
@@ -277,19 +276,37 @@ class VoiceTasmeeService
         return $v->fresh();
     }
 
+    /**
+     * UPDATE-05 W3: the RECORDER gets «نتيجة التسميع جاهزة» (deep link to the result), every reviewer (teacher(s) AND
+     * guardian(s) — Nasser's rule: either may correct; the adult learner himself) gets «تسميع محتاج مراجعة». Bell + push.
+     */
     private function notifyReviewers(VoiceTasmee $v): void
     {
         $c = $v->child;
         $url = route('app.voice.show', [$c, $v]);
-        $msg = $v->status === 'needs_review' ? 'تسميع آلي لـ'.$c->name.' محتاج مراجعة (الصوت مش واضح كفاية)'
-            : 'تسميع آلي لـ'.$c->name.' جاهز: '.Ar::num((float) $v->proposed_score).' — '.GradeScale::gradeFor((float) $v->proposed_score).' · راجعه';
-        $to = $c->self_user_id ? collect([User::find($c->self_user_id)])
-            : collect([$c->halaqa?->teacher])->merge($c->guardians);
-        foreach ($to->filter()->unique('id') as $u) {
-            if ((int) $u->id !== (int) $v->user_id || $c->self_user_id) {
-                $u->notify(new SimpleNotice($msg, $url));
+        $score = $v->status === 'needs_review' ? 'محتاج مراجعة (الصوت مش واضح كفاية)' : Ar::num((float) $v->proposed_score).' — '.GradeScale::gradeFor((float) $v->proposed_score);
+        $first = explode(' ', $c->name)[0];
+        $recorder = User::find($v->user_id);
+        $recorder?->notify(new \App\Notifications\TasmeeReady('نتيجة التسميع جاهزة', ($c->self_user_id ? '' : $first.': ').$score, $url));
+        if ($c->self_user_id) {
+            return;
+        }
+        $teachers = \Illuminate\Support\Facades\DB::table('halaqat')->where('id', $c->halaqa_id)->pluck('teacher_id')
+            ->merge(\Illuminate\Support\Facades\DB::table('halaqa_responsibles')->where('halaqa_id', $c->halaqa_id)->where('kind', 'teacher')->pluck('user_id'));
+        $to = User::withoutGlobalScopes()->whereIn('id', $teachers->merge($c->guardians->pluck('id'))->filter()->unique())->get();
+        foreach ($to as $u) {
+            if ((int) $u->id !== (int) $v->user_id && self::canReview($u, $c)) {
+                $u->notify(new \App\Notifications\TasmeeReady('تسميع محتاج مراجعة', $first.': '.$score, $url));
             }
         }
+    }
+
+    /** «حاول تاني» for a failed analysis (audio still kept). */
+    public function retry(VoiceTasmee $v): void
+    {
+        abort_unless($v->status === 'failed' && $v->audio_path && ! $v->audio_deleted_at && $v->bytes > 0, 409);
+        $v->forceFill(['status' => 'queued', 'error' => null])->save();
+        \App\Jobs\TranscribeVoice::dispatch($v->id);
     }
 
     /** Retention: delete audio after N days (group setting voice_retention_days); transcript + verdicts are kept. */

@@ -18,7 +18,8 @@ function pickMime() {
 
 window.khotaVoice = (cfg) => ({
     cfg, st: 'idle', // idle | rec | up | wait | done | err
-    ms: 0, level: 0, pct: 0, msg: '', label: '', url: '', ahead: 0,
+    ms: 0, level: 0, pct: 0, msg: '', label: '', url: '', ahead: 0, eta: 0, waitT0: 0,
+    left() { return Math.max(0, this.eta - Math.round((Date.now() - this.waitT0) / 1000)); },
     rec: null, chunks: [], stream: null, ctx: null, raf: 0, t0: 0, timer: 0,
     ar,
     supported() { return !!(navigator.mediaDevices && window.MediaRecorder); },
@@ -74,7 +75,7 @@ window.khotaVoice = (cfg) => ({
             }
             const rf = await post(this.cfg.finishUrl.replace('__ID__', id), {});
             const jf = await rf.json(); if (!rf.ok) throw new Error((jf.errors && Object.values(jf.errors)[0][0]) || jf.message || 'finish');
-            this.url = jf.url; this.st = 'wait'; this.poll(this.cfg.statusUrl.replace('__ID__', id));
+            this.url = jf.url; this.st = 'wait'; this.eta = Math.max(10, Math.round(this.ms / 1000 * 0.8) + 8); this.waitT0 = Date.now(); this.poll(this.cfg.statusUrl.replace('__ID__', id));
         } catch (e) { this.st = 'err'; this.msg = String(e.message || e) === 'Failed to fetch' ? 'النت فاصل — جرّب تاني.' : String(e.message || e); }
     },
     async poll(u) {
@@ -83,7 +84,12 @@ window.khotaVoice = (cfg) => ({
             try {
                 const j = await (await fetch(u, { credentials: 'same-origin', headers: { Accept: 'application/json' } })).json();
                 this.label = j.label; this.ahead = j.ahead || 0;
-                if (['done', 'needs_review', 'reviewed', 'failed'].includes(j.status)) { this.st = j.status === 'failed' ? 'err' : 'done'; if (j.status === 'failed') this.msg = 'محصلش تصحيح — المحفظ يقدر يسمّع يدوي.'; return; }
+                if (['done', 'needs_review', 'reviewed', 'failed'].includes(j.status)) {
+                    this.st = j.status === 'failed' ? 'err' : 'done';
+                    if (j.status === 'failed') { this.msg = 'فشل التحليل — جرّب تاني من «تسميعاتي السابقة».'; return; }
+                    window.location = j.url; // UPDATE-05 W3: the result opens by itself
+                    return;
+                }
             } catch (e) { /* keep polling */ }
         }
     },

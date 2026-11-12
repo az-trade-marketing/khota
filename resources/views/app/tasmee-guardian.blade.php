@@ -7,6 +7,7 @@
 @php($first = explode(' ', $child->name)[0])
 <div class="space-y-3.5" x-data="{ hideTxt: true }">
     <h1 class="m-0 text-xl font-bold">تسميع {{ $first }}</h1>
+    <a href="{{ route('app.tasmeeat', $child) }}" class="min-h-[44px] px-3 flex items-center text-sm font-bold text-accent underline">تسميعاتي السابقة</a>
     <div class="bg-mint rounded-card p-4 text-[15px] leading-7">
         @if ($voice)
             التصحيح بالأخطاء بيعمله المحفظ. إنت تقدر <b>تسجّل تسميع {{ $first }} بصوته</b>، والبرنامج يصححه لوحده، والمحفظ يراجع الدرجة.
@@ -51,7 +52,9 @@
                     <button type="button" class="w-full min-h-[60px] rounded-btn bg-red text-white text-[18px] font-bold" x-on:click="stop()">⏹ خلصت</button>
                 </div>
                 <div x-show="st === 'up'" x-cloak class="text-sm">بيترفع… <b x-text="ar(pct) + '٪'"></b></div>
-                <div x-show="st === 'wait'" x-cloak class="text-sm leading-6">البرنامج بيصحح دلوقتي — هيوصلك تنبيه أول ما يجهز.</div>
+                <div x-show="st === 'wait'" x-cloak class="text-sm leading-6" x-data="{ t: 0 }" x-init="setInterval(() => t++, 1000)"><b>بيتحلل…</b> <span x-text="(t, left() > 0 ? 'حوالي ' + ar(left()) + ' ثانية' : 'خلاص قرّب')"></span><span x-show="ahead > 0" x-text="' · قبلك ' + ar(ahead)"></span>
+                        <div class="h-2 bg-track rounded-full overflow-hidden mt-1"><div class="h-2 bg-green rounded-full transition-all" :style="(t, 'width:' + Math.min(95, Math.round((1 - left() / Math.max(1, eta)) * 100)) + '%')"></div></div>
+                        <div class="text-xs text-muted mt-1">النتيجة هتفتح لوحدها. لو قفلت، هيوصلك تنبيه «نتيجة التسميع جاهزة»، وتلاقيها في «تسميعاتي السابقة».</div></div>
                 <a x-show="st === 'done'" x-cloak :href="url" class="flex min-h-[56px] items-center justify-center rounded-btn bg-gold text-on-gold font-bold">التصحيح جاهز — شوفه</a>
                 <div x-show="msg" x-cloak role="alert" class="text-sm text-red" x-text="msg"></div>
             @endif

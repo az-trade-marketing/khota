@@ -270,6 +270,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/voice/{voice}/status', [\App\Http\Controllers\VoiceController::class, 'status'])->name('voice.status');
             Route::get('/voice/{voice}', [\App\Http\Controllers\VoiceController::class, 'show'])->name('voice.show');
             Route::post('/voice/{voice}/review', [\App\Http\Controllers\VoiceController::class, 'review'])->name('voice.review')->middleware('throttle:60,1');
+            Route::get('/tasmeeat', Livewire\App\Tasmeeat::class)->name('tasmeeat'); // UPDATE-05 W3
             Route::post('/voice-consent', [\App\Http\Controllers\VoiceController::class, 'consent'])->name('voice.consent');
         });
         Route::get('/parent', Livewire\Parent\Home::class)->name('parent.home');
@@ -278,6 +279,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/attendance/{halaqa}/sheet.pdf', [ReportController::class, 'attendance'])->name('attendance.pdf');
         Route::get('/children/{child}/report.pdf', [ReportController::class, 'child'])->name('admin.children.pdf');
         Route::get('/recordings', Livewire\App\ReviewQueue::class)->name('app.recordings');
+        Route::get('/tasmeeat', Livewire\App\Tasmeeat::class)->name('tasmeeat.inbox'); // UPDATE-05 W3 reviewer inbox «محتاج مراجعة»
         Route::get('/recordings/{recording}/audio', [FileController::class, 'recording'])->name('recordings.audio')->middleware('signed');
         Route::get('/voice-audio/{voice}', [\App\Http\Controllers\VoiceController::class, 'audio'])->name('voice.audio')->middleware('signed');
         Route::post('/app/recitations/{recitation}/adjust', [TasmeeController::class, 'adjust'])->name('app.recitations.adjust');

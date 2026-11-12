@@ -11,6 +11,7 @@
             <span class="text-sm text-muted">{{ $child->name }} · {{ collect($parts)->map(fn ($p) => ($multi ? $p['name'].' ' : 'آية ').ar($p['from']).($p['from'] !== $p['to'] ? '–'.ar($p['to']) : ''))->implode(' + ') }}</span>
         </div>
         <x-help screen="tasmee" class="ml-2 mr-auto" />
+    <a href="{{ route('app.tasmeeat', $child) }}" class="min-h-[44px] px-3 flex items-center text-sm font-bold text-accent underline">تسميعاتي السابقة</a>
         <div class="flex flex-col items-center text-white rounded-card px-3 py-2 min-w-[64px]" :style="'background:' + badge()" role="status" aria-live="polite">
             <span class="text-[22px] font-bold leading-7" x-text="ar(score())"></span>
             <span class="text-[11px]" x-text="grade(score())"></span>
@@ -154,7 +155,9 @@
                         <button type="button" class="w-full min-h-[60px] rounded-btn bg-red text-white text-[18px] font-bold" x-on:click="stop()">⏹ خلصت</button>
                     </div>
                     <div x-show="st === 'up'" x-cloak class="text-sm">بيترفع… <b x-text="ar(pct) + '٪'"></b></div>
-                    <div x-show="st === 'wait'" x-cloak class="text-sm leading-6">البرنامج بيصحح دلوقتي (<span x-text="label || 'مستني'"></span><span x-show="ahead > 0" x-text="' · قبلك ' + ar(ahead)"></span>). ممكن تقفل الشاشة — هيوصلك تنبيه أول ما يجهز.</div>
+                    <div x-show="st === 'wait'" x-cloak class="text-sm leading-6" x-data="{ t: 0 }" x-init="setInterval(() => t++, 1000)"><b>بيتحلل…</b> <span x-text="(t, left() > 0 ? 'حوالي ' + ar(left()) + ' ثانية' : 'خلاص قرّب')"></span><span x-show="ahead > 0" x-text="' · قبلك ' + ar(ahead)"></span>
+                        <div class="h-2 bg-track rounded-full overflow-hidden mt-1"><div class="h-2 bg-green rounded-full transition-all" :style="(t, 'width:' + Math.min(95, Math.round((1 - left() / Math.max(1, eta)) * 100)) + '%')"></div></div>
+                        <div class="text-xs text-muted mt-1">النتيجة هتفتح لوحدها. لو قفلت، هيوصلك تنبيه «نتيجة التسميع جاهزة»، وتلاقيها في «تسميعاتي السابقة».</div></div>
                     <a x-show="st === 'done'" x-cloak :href="url" class="flex min-h-[56px] items-center justify-center rounded-btn bg-gold text-on-gold font-bold text-[17px]">التصحيح جاهز — راجعه</a>
                     <div x-show="msg" x-cloak role="alert" class="text-sm text-red" x-text="msg"></div>
                 @endif

@@ -131,6 +131,7 @@
     @php($tiles = array_filter([
         ['الهدف', null, 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'bg-mint text-accent', 'goal'],
         auth()->user()->can('viewDeeds', $child) ? ['طاعاتي', route('app.deeds', $child), 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z', 'bg-gold-soft text-gold-ink', null] : null,
+        ['التسميعات'.(($pv = \App\Livewire\App\Tasmeeat::pendingCount(auth()->user(), $child)) ? ' · محتاج مراجعة ('.ar($pv).')' : ''), route('app.tasmeeat', $child), 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3', $pv ? 'bg-gold-soft text-gold-ink' : 'bg-mint text-accent', null], // UPDATE-05 W3
         ['التقارير', route('app.reports', $child), 'M4 20V10M10 20V4M16 20v-7M22 20H2', 'bg-paper text-ink', null],
         \App\Policies\ChildPolicy::guardianLink(auth()->user(), $child) && Route::has('kid.enter') ? ['البستان', route('kid.enter', $child), 'M12 22V12M12 12C12 7 8 4 4 4c0 5 3 8 8 8zM12 12c0-5 4-8 8-8 0 5-3 8-8 8z', 'bg-mint text-accent', null] : null,
     ]))
