@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0 — 2026-11-12 (UPDATE-05)
+- W0 push: per-device status panel (service worker / permission / subscribed / last push), permission asked inside the tap, every failure explained in Arabic (blocked steps, iOS install), re-subscribe.
+- W1 plan items done only by the user — «علّمت إنها خلصت ✓» (who/when shown, undo) or a tasmee covering the item; never by time or listening; kid confirm; reminders follow the marks; e2e no longer writes into demo children.
+- W2 guardian is the teacher when the child has no teacher (automatic) or by the «ولي الأمر هو المحفظ» switch — full teacher rights, «أنت المحفظ» chip; the teacher's manual scores stay protected.
+- W3 «التسميعات»: list per learner + reviewer inbox «محتاج مراجعة», home tile / menu / tasmee links with badges, result opens by itself after recording, recorder + reviewers notified (bell + push), «حاول تاني», «اعتمد التقييم».
+- W4 Mushaf: ONE page per screen (fit to screen; bigger sizes scroll inside the page), «قراءة متصلة» only as an option, swipe / ‹ › / keys with a light flip, justified on both edges.
+- W5 «اعمل كلمة سر مؤقتة» for the group manager / owner (shown once, WhatsApp, forced change, 7 days, audited) + «نسيت كلمة السر؟» on the login page.
+- W6 regression + perf gate green; the player keeps playing across screens again (wire:navigate + @persist), Livewire on a member's own record always in his personal group, toast no longer blocks taps.
+
 ## 1.4.1 — 2026-11-12 (UPDATE-04-ADD1/ADD2)
 - ADD2: «سمّع» never a raw 403 — plain guardians (root cause, since 11 Nov) and supervisors get a guardian tasmee screen («سمّع بصوتك» / home recording); friendly no-learner screen; branded Arabic error pages 403/404/419/429/500/503; nav-targets-per-role gate.
 - ADD1: Mushaf page Tanzil-like — one inline flow, ayah markers glued to the last word, no gap rivers, header surah · page · juz, translucent line-following highlight (never hides letters), word = colour change, strength on the ayah marker (no reflow).
