@@ -1,5 +1,9 @@
 # RESUME
 
+**ALSO (Nasser 09:46):** do docs/inbox/UPDATE-03-ADD1.md right after the item you are on (small, urgent, real users blocked).
+
+# RESUME
+
 **ACTIVE INSTRUCTION:** TERMINAL — v1.3.0 released (UPDATE-03 W0–W9 done, incl. UPDATE-02-ADD1), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Never run artisan optimize/config:cache on staging. Never type Quran text. Never log in as the real «عائلة عادل» accounts in automated tests (TEST- clones only). Never modify/subset/convert the KFGQPC font files.
 
 ---
