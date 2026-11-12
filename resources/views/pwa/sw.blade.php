@@ -30,8 +30,10 @@ self.addEventListener('notificationclick', (e) => {
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
-  if (/^\/(build|fonts|icons)\//.test(u.pathname)) {
-    e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => { const c = res.clone(); caches.open(SHELL).then((x) => x.put(r, c)); return res; })));
+  if (/^\/(build|fonts|icons|quran-pack)\//.test(u.pathname)) {
+    // UPDATE-06 W1: fonts + the Quran pack live in STABLE caches (khota-fonts-v1 / khota-quran-*) — never re-downloaded by an app update
+    const store = /^\/(fonts|quran-pack)\//.test(u.pathname) ? 'khota-fonts-v1' : SHELL;
+    e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => { if (res.ok) { const c = res.clone(); caches.open(store).then((x) => x.put(r, c)); } return res; })));
     return;
   }
   if (u.pathname.indexOf('/audio/') === 0) {

@@ -1,0 +1,228 @@
+{
+ "base": "https://test.khota.app",
+ "rows": [
+  {
+   "name": "first visit «home/plan» total (excl. Quran pack)",
+   "val": 149.6,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «home/plan» JS",
+   "val": 68.9,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «home/plan» CSS",
+   "val": 7.5,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «surah map» total (excl. Quran pack)",
+   "val": 151.5,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «surah map» JS",
+   "val": 68.9,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «surah map» CSS",
+   "val": 7.4,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «mushaf» total (excl. Quran pack)",
+   "val": 156.6,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «mushaf» JS",
+   "val": 68.9,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «mushaf» CSS",
+   "val": 7.4,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmee» total (excl. Quran pack)",
+   "val": 158.2,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmee» JS",
+   "val": 73.9,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmee» CSS",
+   "val": 7.5,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmeeat» total (excl. Quran pack)",
+   "val": 146.8,
+   "max": 250,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmeeat» JS",
+   "val": 68.9,
+   "max": 90,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "first visit «tasmeeat» CSS",
+   "val": 7.4,
+   "max": 30,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "render-blocking @font-face rules",
+   "val": 3,
+   "max": 0,
+   "unit": "rules",
+   "ok": false
+  },
+  {
+   "name": "repeat visit «home/plan» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «home/plan» data",
+   "val": 16.3,
+   "max": 25,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «surah map» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «surah map» data",
+   "val": 18.5,
+   "max": 25,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «mushaf» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «mushaf» data",
+   "val": 23.7,
+   "max": 25,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «tasmee» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «tasmee» data",
+   "val": 19.8,
+   "max": 25,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «tasmeeat» app shell from network",
+   "val": 0,
+   "max": 0,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "repeat visit «tasmeeat» data",
+   "val": 13.8,
+   "max": 25,
+   "unit": "KB",
+   "ok": true
+  },
+  {
+   "name": "requests during 20 s idle on home (polling)",
+   "val": 0,
+   "max": 0,
+   "unit": "req",
+   "ok": true
+  },
+  {
+   "name": "mark a plan step → UI updated (ms, server 2 s away)",
+   "val": 2227,
+   "max": 100,
+   "unit": "ms",
+   "ok": false
+  },
+  {
+   "name": "Mushaf page DOM nodes",
+   "val": 1208,
+   "max": 1500,
+   "unit": "nodes",
+   "ok": true
+  },
+  {
+   "name": "Mushaf flip (ms)",
+   "val": 755,
+   "max": 100,
+   "unit": "ms",
+   "ok": false
+  },
+  {
+   "name": "Mushaf flip network requests",
+   "val": 1,
+   "max": 0,
+   "unit": "req",
+   "ok": false
+  }
+ ],
+ "fails": [
+  "render-blocking @font-face rules",
+  "mark a plan step → UI updated (ms, server 2 s away)",
+  "Mushaf flip (ms)",
+  "Mushaf flip network requests"
+ ]
+}

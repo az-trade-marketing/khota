@@ -135,3 +135,24 @@ if ('serviceWorker' in navigator) {
         window.dispatchEvent(new CustomEvent('khota-reminder', { detail: e.data }));
     });
 }
+
+// UPDATE-06 W1 «حمّل المصحف»: the Quran pack (fonts + text of 604 pages) downloaded ONCE into its own cache, used forever
+window.khotaPack = {
+    version: null,
+    installed() { try { return !!localStorage.getItem('khota-pack') && localStorage.getItem('khota-pack') === this.version; } catch (e) { return false; } },
+    async manifest() { const m = await (await fetch('/quran-pack/manifest.json', { credentials: 'same-origin' })).json(); this.version = m.version; return m; },
+    async install(onProgress) {
+        const m = await this.manifest();
+        const cache = 'caches' in window ? await caches.open('khota-quran-' + m.version) : null;
+        let done = 0;
+        for (const f of m.files) {
+            const r = await fetch(f.url, { credentials: 'same-origin' });
+            if (!r.ok) throw new Error(f.url + ' ' + r.status);
+            if (cache) await cache.put(f.url, r.clone()); else await r.arrayBuffer();
+            done += f.bytes; if (onProgress) onProgress(done, m.bytes);
+        }
+        localStorage.setItem('khota-pack', m.version);
+        if (document.documentElement.dataset.lite !== '1') document.documentElement.classList.add('fx-rich');
+        return m;
+    },
+};

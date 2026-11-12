@@ -76,8 +76,13 @@
                 return;
             }
             const avail = Math.max(320, window.innerHeight - el.getBoundingClientRect().top - (window.innerWidth >= 600 ? 124 : 132));
-            let fs = 30; el.style.fontSize = fs + 'px';
-            while (fs > 15 && el.scrollHeight > avail) { fs--; el.style.fontSize = fs + 'px' }
+            // UPDATE-06 W1: each try is a full re-layout of shaped Arabic text (a long task on a slow phone) → try the last size
+            // first (neighbour pages: 2 layouts), else a binary search (≤ 5) instead of up to 15 linear steps
+            const fits = (f) => { el.style.fontSize = f + 'px'; return el.scrollHeight <= avail };
+            let lo = 15, hi = 30, fs = 15; const c = +(localStorage.getItem('khota-mfs') || 0);
+            if (c >= lo && c <= hi && fits(c) && (c === hi || !fits(c + 1))) fs = c;
+            else { while (lo <= hi) { const m = (lo + hi) >> 1; if (fits(m)) { fs = m; lo = m + 1 } else hi = m - 1 } }
+            el.style.fontSize = fs + 'px';
             this.singleFs = fs; try { localStorage.setItem('khota-mfs', fs) } catch (e) {}
             this.justifyLast();
         },
@@ -218,6 +223,22 @@
         </form>
     </div>
 
+    {{-- UPDATE-06 W1 «حمّل المصحف»: the full Mushaf fonts + text ONCE (then offline, never again) — never downloaded automatically --}}
+    <div wire:ignore x-data="{ v: '{{ config('quran-pack.version') }}', show: false, st: '', pct: 0, mb: '', later: false,
+            init() { setTimeout(() => this.boot(), 0) },
+            boot() { if (!window.khotaPack) return; window.khotaPack.version = this.v; try { this.later = sessionStorage.getItem('khota-pack-later') === '1' } catch (e) {} this.show = !window.khotaPack.installed() && !this.later;
+                if (this.show) fetch('/quran-pack/manifest.json').then((r) => r.json()).then((m) => this.mb = window.khotaDigits((Math.round(m.bytes * 0.8 / 104857.6) / 10).toFixed(1)).replace('.', '٫')).catch(() => {}) },
+            go() { this.st = 'run'; window.khotaPack.install((d, t) => this.pct = Math.round(d / t * 100)).then(() => { this.st = 'done'; setTimeout(() => location.reload(), 900) }).catch(() => this.st = 'err') } }"
+         x-show="show" x-cloak class="bg-mint rounded-[16px] px-3 py-2.5 text-[14px] flex items-center flex-wrap">
+        <span class="flex-1 min-w-[180px] leading-6"><b>حمّل المصحف للاستخدام بدون نت</b><span x-show="mb" x-text="' — ' + mb + ' م.ب مرة واحدة'"></span>
+            <span class="block text-[12px] text-muted">الخط الكامل وإطارات السور، ويفضل على الموبايل.</span></span>
+        <template x-if="st !== 'run'"><span class="flex">
+            <button type="button" class="min-h-[44px] px-4 rounded-btn bg-deep text-on-deep font-bold" x-on:click="go()" x-text="st === 'err' ? 'حاول تاني' : (st === 'done' ? 'اتحمّل ✓' : 'حمّل')"></button>
+            <button type="button" class="min-h-[44px] px-3 text-muted" x-on:click="show = false; try { sessionStorage.setItem('khota-pack-later', '1') } catch (e) {}">بعدين</button></span></template>
+        <div x-show="st === 'run'" class="w-full mt-1"><div class="h-2 bg-track rounded-full overflow-hidden"><div class="h-2 bg-green rounded-full transition-all" :style="'width:' + pct + '%'"></div></div>
+            <span class="text-[12px] text-muted" x-text="'بيتحمّل… ' + window.khotaDigits(pct) + '٪'"></span></div>
+    </div>
+
     {{-- Pages (RTL: the odd page on the right in a spread). Swipe: finger left→right = next page. --}}
     <div class="flex items-stretch relative khota-flip-in sm:px-9" wire:key="pages-{{ $first }}-{{ count($pages) }}"
          x-init="$nextTick(() => { fit(); if ($store.player && $store.player.on) $store.player.remark() })"
@@ -234,7 +255,8 @@
             @if ($flow && $pi)<div class="flex items-center my-3 text-[13px] text-muted font-sans" role="separator"><span class="flex-1 border-t border-line"></span><span class="mx-3">صفحة {{ ar($pg['page']) }}</span><span class="flex-1 border-t border-line"></span></div>@endif
             <div class="flex-1 min-w-0 bg-page border border-ornament rounded-[22px] px-3 sm:px-5 pt-2 pb-3 flex flex-col shadow-sm {{ $pi && ! $flow ? 'mr-2' : '' }}" data-page="{{ $pg['page'] }}">
                 <div class="flex justify-between items-center text-[13px] font-sans font-bold text-gold-ink pb-1 mb-1" aria-hidden="false">
-                    <span class="kfg-alt text-accent font-bold text-[1.25em]">{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}</span><span class="kfg-inline font-sn text-accent" style="font-size: 2.1em" aria-label=""{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}">{{ $glyph($pg['surahs'][0] ?? 1) }}</span>
+                    {{-- UPDATE-06 W1: plain text (the 1.1 MB KFGQPC surah-name font is no longer loaded for every page header) --}}
+                    <span class="text-accent font-bold text-[1.2em] truncate">{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}</span>
                     <span class="font-sans text-muted text-[14px]" aria-label="صفحة {{ $pg['page'] }}">{{ ar($pg['page']) }}</span>
                     {{-- UPDATE-04 W2: the rub/hizb start on this page = a small Quran Symbols glyph in the header (never an inline word); the ayah itself carries ۞ from the text --}}
                     @foreach (collect($pg['quarters'])->take(1) as $qk => $qv)
@@ -243,7 +265,7 @@
                             <span class="kfg-inline font-qs" style="font-size: 1.7em" aria-hidden="true">{{ mb_chr([$qf['symbols']['hizb'], $qf['symbols']['rub'], $qf['symbols']['thumn'], $qf['symbols']['rub']][$qpart]) }}</span>
                             <span class="kfg-alt text-[11px] font-normal" aria-hidden="true">۞ {{ ['حزب', 'ربع', 'نصف', '¾'][$qpart] }}</span></span>
                     @endforeach
-                    <span class="flex items-center" aria-label="الجزء {{ $pg['juz'] }}"><span class="kfg-alt ml-1">الجزء</span><span class="kfg-inline font-qs ml-1" style="font-size: 1.7em">{{ mb_chr($qf['symbols']['juz']) }}</span>{{ ar($pg['juz']) }}</span>
+                    <span class="flex items-center" aria-label="الجزء {{ $pg['juz'] }}">الجزء {{ ar($pg['juz']) }}</span>
                 </div>
                 {{-- UPDATE-04-ADD1: ONE natural inline flow (Tanzil-like): justify at the fitted size, right-aligned when bigger (no huge gaps) --}}
                 @php($lastA = end($pg['ayat']))

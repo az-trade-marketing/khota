@@ -122,9 +122,9 @@
 @font-face { font-family: 'Digital Khatt'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/digitalkhatt-v2.woff2') format('woff2'); }
 /* King Fahd Glorious Quran Printing Complex fonts — ORIGINAL files, unmodified (EULA: free use/copy/distribute, never sell/modify).
    Loaded only by the Mushaf (browsers fetch fonts lazily). block = never show a wrong fallback glyph for a symbol. */
-@font-face { font-family: 'KFGQPC SurahHeader'; font-display: block; src: url('/fonts/kfgqpc/surah-header.ttf') format('truetype'); }
-@font-face { font-family: 'KFGQPC SurahName'; font-display: block; src: url('/fonts/kfgqpc/surah-name-color-v4.ttf') format('truetype'); }
-@font-face { font-family: 'KFGQPC Symbols'; font-display: block; src: url('/fonts/kfgqpc/quran-symbols.woff2') format('woff2'); }
+@font-face { font-family: 'KFGQPC SurahHeader'; font-display: swap; src: url('/fonts/kfgqpc/surah-header.ttf') format('truetype'); }
+@font-face { font-family: 'KFGQPC SurahName'; font-display: swap; src: url('/fonts/kfgqpc/surah-name-color-v4.ttf') format('truetype'); }
+@font-face { font-family: 'KFGQPC Symbols'; font-display: swap; src: url('/fonts/kfgqpc/quran-symbols.woff2') format('woff2'); }
 .font-sh { font-family: 'KFGQPC SurahHeader'; font-weight: normal; line-height: 1; }
 .font-sn { font-family: 'KFGQPC SurahName'; font-weight: normal; line-height: 1; }
 .font-qs { font-family: 'KFGQPC Symbols'; font-weight: normal; line-height: 1; }

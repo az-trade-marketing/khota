@@ -1,7 +1,7 @@
 {{-- UPDATE-05 W3 «التسميعات»: every session + status; tap → result / review --}}
 @php($chip = ['uploading' => ['بيترفع', 'bg-paper text-muted'], 'queued' => ['بيتحلل', 'bg-gold-soft text-gold-ink'], 'processing' => ['بيتحلل', 'bg-gold-soft text-gold-ink'],
     'done' => ['جاهز للمراجعة', 'bg-mint text-accent'], 'needs_review' => ['محتاج مراجعة', 'bg-gold-soft text-gold-ink'], 'reviewed' => ['اتراجع ✓', 'bg-mint text-accent'], 'failed' => ['فشل التحليل', 'bg-red-soft text-red']])
-<div class="space-y-3" wire:poll.10s>
+<div class="space-y-3" x-data x-on:visibilitychange.document="if (document.visibilityState === 'visible') $wire.$refresh()">{{-- UPDATE-06 W1: no background polling --}}
     <div class="flex items-center justify-between">
         <h1 class="m-0 text-xl font-bold">{{ $child ? 'تسميعات '.explode(' ', $child->name)[0] : 'التسميعات' }}</h1>
         @if ($child && \Illuminate\Support\Facades\Route::has('app.tasmee'))<a href="{{ route('app.tasmee', $child) }}" class="min-h-[44px] px-4 flex items-center rounded-btn bg-deep text-on-deep font-bold text-sm">سمّع جديد</a>@endif
