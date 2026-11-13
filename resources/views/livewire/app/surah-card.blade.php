@@ -32,19 +32,13 @@
     </div>
 
     @if ($canTeach || auth()->user()->isStaffWide())
-    <details id="split" class="bg-paper rounded-tile" @if ($manual) open @endif x-init="if (location.hash === '#split') { $el.open = true; $nextTick(() => $el.scrollIntoView({ block: 'start' })) }">
-    <summary class="min-h-[48px] px-3 flex items-center cursor-pointer text-[15px] font-bold">تقسيم السورة <span class="text-xs text-muted font-normal mr-2">(إعدادات)</span></summary>
-    <div class="p-2.5 pt-0 space-y-2">
-        
-        <div class="flex items-center flex-wrap">
-            <span class="text-xs text-muted w-[70px]">حجم الجزء</span>
-            @foreach ([5, 10, 15, 20] as $k)
-                <button type="button" class="{{ $pill($plan['mode'] === 'size' && $plan['size'] === $k && ! $manual) }}" @if ($canEdit) wire:click="setSize({{ $k }})" @else disabled @endif>{{ ar($k) }} آيات</button>
-            @endforeach
-            <button type="button" class="{{ $pill($plan['mode'] === 'manual' || $manual) }}" @if ($canEdit) wire:click="openManual" @else disabled @endif>تقسيم يدوي</button>
-        </div>
-        <div class="flex items-center flex-wrap">
-            <span class="text-xs text-muted w-[70px]">مين بيحدد</span>
+    {{-- UPDATE-07 W4: ONE clear way to split — «قسّم» opens the simple screen (daily amount → preview → save; manual cuts inside) --}}
+    <div id="split" class="bg-paper rounded-tile p-2.5 space-y-2">
+        @if ($canEdit)
+            <a href="{{ route('app.split.simple', [$child, $surah]) }}" wire:navigate class="min-h-[52px] flex items-center justify-center rounded-btn bg-deep text-on-deep text-[16px] font-bold">✂ قسّم السورة <span class="text-xs font-normal opacity-80 mr-2">(كام آية في اليوم)</span></a>
+        @endif
+        <div class="flex items-center flex-wrap text-sm">
+            <span class="text-xs text-muted ml-2">مين بيحدد التقسيم</span>
             @if ($child->halaqa_id)
                 <button type="button" class="{{ $pill($owner === 'teacher') }}" @if ($canTeach) wire:click="setOwner('teacher')" @else disabled @endif>المحفظ</button>
             @endif
@@ -52,47 +46,10 @@
                 <button type="button" class="{{ $pill($owner === 'parent') }}" @if ($canTeach) wire:click="setOwner('parent')" @else disabled @endif>ولي الأمر</button>
             @endif
         </div>
-        @if ($canEdit)
-            {{-- UPDATE-04 W6 «أعد التقسيم»: on this learner's own daily amount — memorised parts are never touched --}}
-            <div class="border-t border-line pt-2 space-y-2">
-                <div class="text-[14px] font-bold">أعد التقسيم <span class="text-xs text-muted font-normal">— اللي لسه متحفظش بس</span></div>
-                <div class="flex flex-wrap -m-[3px]">
-                    @foreach (\App\Services\Memory\SegmentationService::PRESETS as $pk => [$pm, $pn, $pl])
-                        <button type="button" class="{{ $pill(false) }} m-[3px]" wire:click="resplit('{{ $pm }}', {{ $pn }})">{{ $pl }} <span class="text-[11px] font-normal mr-1">({{ $pm === 'page' ? 'صفحة' : ar($pn).' آيات' }})</span></button>
-                    @endforeach
-                </div>
-                <div class="flex items-center flex-wrap">
-                    <select wire:model.live="rMethod" aria-label="التقسيم بـ" class="min-h-[48px] rounded-btn border border-pill-line bg-surface px-2 text-sm ml-2">
-                        <option value="ayat">آيات</option><option value="lines">سطور</option><option value="half_page">نص صفحة</option><option value="page">صفحة</option>
-                    </select>
-                    @if (in_array($rMethod, ['ayat', 'lines'], true))
-                        <button type="button" class="w-11 h-11 rounded-full border border-pill-line font-bold" wire:click="$set('rN', {{ max(1, $rN - 1) }})" aria-label="أقل">−</button>
-                        <span class="min-w-[44px] text-center font-bold">{{ ar($rN) }}</span>
-                        <button type="button" class="w-11 h-11 rounded-full border border-pill-line font-bold" wire:click="$set('rN', {{ min(60, $rN + 1) }})" aria-label="أكتر">+</button>
-                    @endif
-                    <x-btn class="mr-2" wire:click="resplit('{{ $rMethod }}', {{ $rN }})">قسّم</x-btn>
-                </div>
-            </div>
-        @endif
-        @if ($manual)
-            <div class="border-t border-line pt-2">
-                <div class="text-xs text-muted mb-1.5">اضغط على رقم الآية اللي يبدأ عندها جزء جديد:</div>
-                <div class="grid gap-1" style="grid-template-columns: repeat(auto-fill, minmax(38px, 1fr))">
-                    @for ($a = 1; $a <= $ayat; $a++)
-                        <button type="button" wire:click="toggleStart({{ $a }})" class="min-h-[48px] rounded-lg text-[13px] font-bold border {{ in_array($a, $starts, true) || $a === 1 ? 'bg-deep text-on-deep border-deep' : 'bg-surface border-pill-line' }}">{{ ar($a) }}</button>
-                    @endfor
-                </div>
-                <div class="flex mt-2"><x-btn wire:click="saveManual">حفظ التقسيم</x-btn><x-btn variant="ghost" class="mr-2" wire:click="$set('manual', false)">إلغاء</x-btn></div>
-            </div>
-        @endif
         @if ($error)<div class="text-xs text-red" role="alert">{{ $error }}</div>@endif
-        <div class="text-xs text-muted leading-[1.6]">التقسيم ده خاص بـ{{ $child->name }} بس، وحدده {{ $ownerName }}. السور القصيرة بتفضل جزء واحد.
+        <div class="text-xs text-muted leading-[1.6]">التقسيم ده خاص بـ{{ $child->name }} بس، وحدده {{ $ownerName }}.
             @if ($canTeach && ! $canEdit)<span class="text-gold-ink">التقسيم دلوقتي بيحدده {{ $owner === 'parent' ? 'ولي الأمر' : 'المحفظ' }}.</span>@endif</div>
-        @if ($canEdit && \Illuminate\Support\Facades\Route::has('app.split'))
-            <a href="{{ route('app.split', [$child, $surah]) }}" class="inline-block text-xs font-bold text-green">قسّم آية طويلة بالكلمات ←</a>
-        @endif
     </div>
-    </details>
     @endif
 
 </div>

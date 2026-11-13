@@ -90,6 +90,10 @@
                     @endif
                 </div>
             @endif
+            @if ($k === 'new' && \App\Services\Memory\SegmentationService::canEdit(auth()->user(), $child))
+                {{-- UPDATE-07 W4: the split / daily amount is one tap away from today's new portion --}}
+                <a href="{{ route('app.split.simple', [$child, $it['surah']]) }}" wire:navigate class="mt-2 flex items-center justify-center min-h-[44px] text-[14px] font-bold text-accent">✂ غيّر التقسيم (كام آية في اليوم)</a>
+            @endif
         </div>
     @endforeach
     @if ($canFamily)

@@ -252,6 +252,34 @@ class SegmentationService
     public function resplitRemaining(Child $child, int $surah, string $method, int $n, User $by): array
     {
         $this->authorize($by, $child);
+        $r = $this->remainingStarts($child, $surah, $method, $n);
+        [$list, $keep] = [$r['starts'], $r['kept']];
+        $this->setPlan($child, $surah, 'manual', null, $list, $by);
+        activity('segmentation')->causedBy($by)->performedOn($child)->withProperties(['surah' => $surah, 'method' => $method, 'n' => $n,
+            'kept_segments' => $keep])->log('re-split (not memorised part only)');
+
+        return $list;
+    }
+
+    /** UPDATE-07 W4 «قسّم بإيدك»: the user's own cuts (segment starts) — only inside the not-memorised runs; kept parts never move. */
+    public function cutRemaining(Child $child, int $surah, array $cuts, User $by): array
+    {
+        $this->authorize($by, $child);
+        $r = $this->remainingStarts($child, $surah, 'cuts', 0, array_map('intval', $cuts));
+        $this->setPlan($child, $surah, 'manual', null, $r['starts'], $by);
+        activity('segmentation')->causedBy($by)->performedOn($child)->withProperties(['surah' => $surah, 'cuts' => $r['starts'], 'kept_segments' => $r['kept']])
+            ->log('manual cuts (not memorised part only)');
+
+        return $r['starts'];
+    }
+
+    /**
+     * UPDATE-07 W4: the same computation WITHOUT saving (live preview). Returns the segment starts (kept boundaries +
+     * the new split of the free runs), the free runs, and how many segments are kept. $method 'none' = kept boundaries only;
+     * 'cuts' = $extra are the user's own cut starts (only inside free runs).
+     */
+    public function remainingStarts(Child $child, int $surah, string $method, int $n, array $extra = []): array
+    {
         $count = $this->quran->ayatCount($surah);
         $segs = $this->segments($child, $surah);
         $splits = $this->splitsFor($child, $surah);
@@ -291,18 +319,24 @@ class SegmentationService
         $wc = $this->quran->wordCounts($surah);
         $pages = DB::table('ayat')->where('surah_no', $surah)->pluck('page', 'ayah_no')->map(fn ($p) => (int) $p)->all();
         foreach ($runs as [$x, $y]) {
-            foreach (self::runStarts($x, $y, $method, max(1, $n), $wc, $pages) as $st) {
-                $starts[$st] = true;
+            if ($method === 'cuts') {
+                $starts[$x] = true;
+                foreach ($extra as $st) {
+                    if ((int) $st > $x && (int) $st <= $y) {
+                        $starts[(int) $st] = true;
+                    }
+                }
+            } elseif ($method !== 'none') {
+                foreach (self::runStarts($x, $y, $method, max(1, $n), $wc, $pages) as $st) {
+                    $starts[$st] = true;
+                }
             }
         }
         $list = array_keys($starts);
         sort($list);
-        $list = array_values(array_filter($list, fn ($a) => $a >= 1 && $a <= $count));
-        $this->setPlan($child, $surah, 'manual', null, $list, $by);
-        activity('segmentation')->causedBy($by)->performedOn($child)->withProperties(['surah' => $surah, 'method' => $method, 'n' => $n,
-            'kept_segments' => $keep->count()])->log('re-split (not memorised part only)');
 
-        return $list;
+        return ['starts' => array_values(array_filter($list, fn ($a) => $a >= 1 && $a <= $count)), 'runs' => $runs, 'kept' => $keep->count(),
+            'locked' => array_keys($locked), 'count' => $count];
     }
 
     /** Segment starts inside one free run [x..y] by the chosen daily amount. Pure (unit-tested). */
