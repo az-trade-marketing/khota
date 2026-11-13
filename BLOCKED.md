@@ -26,3 +26,7 @@ Proven here: server sends real encrypted VAPID pushes (mock push service), dead 
 ## 2026-11-13 — UPDATE-06 (needs Nasser, not blocking the release)
 - Real-phone offline run (5 min): log in online → Mushaf «حمّل» → airplane mode → plan step, Mushaf flips, tasmee → online → «✓ متزامن». Steps in HANDOVER-UPDATE-06.md «مفتوح».
 - Dynamic HTML brotli = server-wide LSWS setting (static brotli already on) — only with Nasser's OK.
+
+## 2026-11-13 — UPDATE-07 (needs Nasser, not blocking the release)
+- «عائلة عادل»: one member has no child linked — link from «كل المستخدمين» → the member → «اربطه بطفل» (HANDOVER-UPDATE-07 §1).
+- Surah title font: kept the Mushaf text font (light); the board's «أسماء السور» font is 1.1 MB — only with Nasser's OK (would go into «حمّل المصحف», +~0.85 MB once).

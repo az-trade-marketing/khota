@@ -1,15 +1,12 @@
 # RESUME
 
-**URGENT FIRST (Nasser):** rename «خُطا» → «خُطى» — DONE 2026-11-13 (commits 0af2eb2, c941b4b; DECISIONS «RENAME»).
+**ACTIVE INSTRUCTION:** TERMINAL — v1.7.0 released (UPDATE-07 W0–W7 done + the «خُطى» rename), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Staging only; production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. NEVER touch user #1 (Nasser's own owner login, his mobile — never in git/docs).
 
----
+## 2026-11-13 — UPDATE-07 DONE → HANDOVER-UPDATE-07.md, VERSION 1.7.0, tag v1.7.0.
+Rename «خُطى» (Brand::DEFAULT_NAME; IdentityTest guards against «خُطا»; SW pages cache v2) · W0 owner panel (/admin/owner/users|users/{id}|groups/{id}|children, /admin/features; force logout = force_logout_at pref vs session auth_at in EnsurePasswordChanged; admin layout with x-admin-group-chip) · W1 Mushaf per-surah runs (.khota-flow per surah, data-end centred) + waqf marks U+202F · W2 x-surah-frame (SVG frame A; surah-header.ttf dropped; title in the Quran text font — SN 1.1 MB font NOT shipped, open question for Nasser) · W3 PlanSetup (/app/{child}/plan-setup; child prefs plan_days → Calendar + review_only plan days; GoalWizard removed) · W4 SplitSimple (/app/{child}/split-simple[/{surah}]; SegmentationService remainingStarts / cutRemaining / 'weighted'; SplitDefaults) · W5 MedalService + config/medals.php + certificates table + pdf/certificate-{formal,kids} (title = resources/pdf/cert-title.png pre-rendered: mPDF cannot shape Aref Ruqaa / Amiri), /app/{child}/medals, /c/{code}, admin «الأوسمة والشهادات», nightly 04:25 · W6 regression (w6-regression.txt).
+Proof scripts (TEST clones / temporary TEST owner, cleaned): e2e-owner-panel, e2e-plan-setup, e2e-split-simple, shots-surah-start, shots-medals + the UPDATE-06 offline battery. Perf gate flips are load-sensitive — measure on a quiet box (load < 1).
+Open (Nasser, BLOCKED.md): link a child to the «عائلة عادل» member who has none; surah-title font decision; earlier items (real-phone offline/push/voice tests, launch, «عائلة عادل» move, BACKUP_REMOTE, WhatsApp numbers, GPU box).
 
-# RESUME
-
-**DO THIS NOW:** execute docs/inbox/UPDATE-07.md items W0→W7 in order (Nasser words: docs/inbox/update-07-ref/). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W7 is done: HANDOVER-UPDATE-07.md, VERSION 1.7.0, tag, rewrite this file, recreate ALL_DONE.flag.
-
-
-## 2026-11-13 — UPDATE-07 progress: W0 ✓ (owner panel /admin/owner/*, /admin/features, new admin layout + group chip, force logout via auth_at cut-off; six #3 members fine, ids-only report in DECISIONS) · W1 ✓ (one justified run per surah, surah last line centred, basmala natural aspect, waqf marks glued U+202F) · W2 ✓ (x-surah-frame SVG, title in the Quran text font — SN 1.1 MB font NOT shipped (logged), surah-header.ttf dropped, pack 818→686 KB) · W3 ✓ (PlanSetup /app/{child}/plan-setup, plan_days → review-only days, SplitDefaults weighted split, old wizard removed, 3 taps) · W4 ✓ (SplitSimple /app/{child}/split-simple, remainingStarts preview, cutRemaining, old card panel removed, 3 taps) · W5 ✓ (MedalService + config/medals.php, certificates table + PDFs formal/kids, /app/{child}/medals, /c/{code}, admin «الأوسمة والشهادات», nightly 04:25) · W6 ✓ (offline manual tasmee proven, regression all green, gate green) · NEXT: W7 release v1.7.0
 ---
 
 # RESUME

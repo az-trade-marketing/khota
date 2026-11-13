@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0 — 2026-11-13 (UPDATE-07 + rename «خُطى»)
+- Rename: the product is «خُطى» everywhere users see it; service-worker caches bumped.
+- W0 «لوحة المالك»: all users / groups / children across groups (never the active group), user page (roles per group, guardian-is-teacher, «ملفي أنا», temporary password, suspend, force logout, push devices, audit), group page, «الخصائص» per group (automatic tasmee on/off + minutes + retention, review window, guardian-teacher default, reminder defaults, storage quota, platform sign-up); admin rebuilt in the new design with the group chip «بدّل المجموعة»; «المجموعات الفرعية» wording.
+- W1 Mushaf surah start: one justified run per surah (a surah's last line centred, never stretched), basmala at its natural aspect, waqf marks glued to their word, compact rhythm.
+- W2 surah head = gold frame A (inline SVG, light + dark); the 386 KB surah-header font is no longer loaded (Quran pack 818 → 686 KB).
+- W3 «خطة الحفظ»: one simple screen (what / how fast / which days), live summary, several children at once, review-only days; the old goal wizard is gone.
+- W4 «قسّم السورة»: how many ayat a day → live preview → save (long ayat weighted, memorised parts never change), ✂ manual cuts; one tap from today's plan and every surah card.
+- W5 certificates + 8 medals: auto-issued (surah / juz / khatm / streaks / perfect tasmee / retention), formal + kids PDFs with QR check /c/{code}, learner medals page with progress, admin texts / on-off / manual issue / revoke.
+- W6 regression: offline manual tasmee confirmed through the outbox; suite, crawler, offline battery, background playback, word highlight, push, perf gate green.
+
 ## 1.6.0 — 2026-11-13 (UPDATE-06 light + offline-first)
 - W0 measured: the Quran fonts added in 1.3.0 (1.1 MB surah-name font in EVERY Mushaf page header) + Mushaf CPU + a server round-trip per tap made it heavy; JS was not the cause.
 - W1 hard budgets + `scripts/perf-gate-w1.mjs` (fails the build); «حمّل المصحف» Quran pack (fonts + text once, cached forever, never automatic); plain-text page header; all fonts swap. Mushaf cold 1.58 MB → 219 KB.
