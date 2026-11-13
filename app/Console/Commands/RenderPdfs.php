@@ -21,7 +21,10 @@ class RenderPdfs extends Command
         file_put_contents("$d/khota-child.pdf", $p->childReport($c, $period));
         file_put_contents("$d/khota-halaqa.pdf", $p->halaqaReport($period, (string) $c->halaqa_id));
         file_put_contents("$d/khota-att.pdf", $p->attendanceSheet($c->halaqa, $period));
-        file_put_contents("$d/khota-cert.pdf", $p->certificate($c, 'الجزء ٣٠'));
+        // UPDATE-07 W5: both certificate designs from an in-memory sample (nothing written)
+        $base = ['code' => 'KH-2026-00001', 'issued_at' => now(), 'revoked_at' => null, 'teacher_name' => 'المحفظ', 'manager_name' => null, 'grade' => 'ممتاز', 'avg_score' => 9.4, 'medal_key' => null];
+        file_put_contents("$d/khota-cert.pdf", $p->award($c, (object) ($base + ['kind' => 'juz', 'achievement' => 'جزء عمّ كاملًا', 'detail' => json_encode(['juz' => 30, 'surahs' => range(78, 114)]), 'style' => 'formal'])));
+        file_put_contents("$d/khota-cert-kids.pdf", $p->award($c, (object) ($base + ['kind' => 'surah', 'achievement' => 'سورة الملك', 'detail' => json_encode(['surah' => 67, 'surahs' => [67]]), 'style' => 'kids'])));
         $this->info("rendered for {$c->name} / $period into $d");
 
         return self::SUCCESS;

@@ -179,6 +179,7 @@
         <div class="border-t border-line mt-4 pt-3 grid grid-cols-2 gap-2 text-sm">
             @if ($child && Route::has('app.plan'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.plan', $child) }}">خطة النهارده والهدف</a>@endif
             @if ($child)<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.reports', $child) }}">التقارير الأسبوعية</a>@endif
+            @if ($child && Route::has('app.medals'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.medals', $child) }}">🏅 الأوسمة والشهادات</a>@endif
             @if ($child && $u->can('viewDeeds', $child))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.deeds', $child) }}">طاعات {{ explode(' ', $child->name)[0] }}</a>@endif
             @if ($child && $u->can('setGoal', $child))<a href="{{ route('app.plan.setup', $child->id) }}" wire:navigate class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold">حدد هدف لـ{{ explode(' ', $child->name)[0] }}</a>@endif
             @if ($child && Route::has('kid.enter') && \App\Policies\ChildPolicy::guardianLink($u, $child) && (! $child->self_user_id || ($child->prefs['garden'] ?? false)))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('kid.enter', $child) }}">افتح بستان {{ $child->name }}</a>@endif

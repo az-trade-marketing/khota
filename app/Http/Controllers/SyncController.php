@@ -70,6 +70,11 @@ class SyncController extends Controller
                     $items = $plan ? (PlanMarks::items($plan)[$b['kind']] ?? []) : array_map(fn ($k) => self::itemFromKey($k), (array) ($b['items'] ?? []));
                     $role = $asKid ? 'child' : ((int) $c->self_user_id === (int) $u->id ? 'self' : ($u->can('teach', $c) ? 'teacher' : 'parent'));
                     PlanMarks::mark($c, $b['kind'], array_values(array_filter($items)), $u, 'button', null, $role, $day);
+                    try { // UPDATE-07 W5: a streak medal may be earned by marking the plan
+                        app(\App\Services\Kid\MedalService::class)->check($c);
+                    } catch (\Throwable $x) {
+                        report($x);
+                    }
 
                     return ['ok', null, $c->id];
                 }

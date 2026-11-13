@@ -38,7 +38,7 @@ class Nav
                 ['التقييمات الشهرية', 'admin.evaluations', 'evaluations.view_all', 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
                 ['التقارير', 'admin.reports', 'reports.view', 'M6 2h9l5 5v15H6zM14 2v6h6'],
                 ['الدرجات المعدّلة', 'admin.adjusted', 'reports.view', 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'],
-                ['الشهادات', 'admin.certificates', 'certificates.manage', 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9 14l-2 7 5-3 5 3-2-7'],
+                ['الأوسمة والشهادات', 'admin.certificates', 'certificates.manage', 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9 14l-2 7 5-3 5 3-2-7'],
             ]],
             ['label' => 'إعدادات المجموعة', 'items' => [
                 ['الإعدادات', 'admin.settings', 'settings.manage', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-2-4-2 1-2-1V5h-4v2l-2 1-2-1-2 4 2 1v2l-2 1 2 4 2-1 2 1v2h4v-2l2-1 2 1 2-4-2-1z'],

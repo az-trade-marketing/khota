@@ -23,3 +23,16 @@ Schedule::call(fn () => RangeTrack::prune())->dailyAt('04:50')->name('audio-rang
 Schedule::command('khota:reminders')->everyFiveMinutes()->name('reminders')->withoutOverlapping(); // UPDATE-03 W5
 Schedule::call(fn () => \App\Services\Asr\VoiceTasmeeService::prune())->dailyAt('04:55')->name('voice-retention'); // UPDATE-04 W7: audio after N days
 Schedule::command('khota:disk-check')->hourly()->name('disk-check')->withoutOverlapping(); // UPDATE-02 W3: 80 % disk alert
+
+// UPDATE-07 W5: time-based medals («ثبات الحفظ», streaks) + any missed certificate — every active learner, per group
+Schedule::call(function () {
+    \App\Support\GroupContext::eachGroup(function () {
+        foreach (\App\Models\Child::where('status', 'active')->get() as $c) {
+            try {
+                app(\App\Services\Kid\MedalService::class)->check($c);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+    });
+})->name('medals-nightly')->dailyAt('04:25')->withoutOverlapping();

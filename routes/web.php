@@ -68,6 +68,8 @@ Route::middleware('throttle:public-mushaf')->group(function () {
 // UPDATE-03 W1: one continuous track per playback session (background / locked-screen safe)
 Route::post('/audio-range', [AudioController::class, 'range'])->middleware('throttle:30,1')->name('audio.range');
 Route::post('/sync', [\App\Http\Controllers\SyncController::class, 'push'])->middleware('throttle:120,1')->name('sync.push'); // UPDATE-06 W3 outbox (members + kid sessions)
+// UPDATE-07 W5: public certificate check (QR) — initial of the name + achievement + date only
+Route::get('/c/{code}', [\App\Http\Controllers\CertificateController::class, 'verify'])->where('code', 'KH-\d{4}-\d{5}')->middleware('throttle:60,1')->name('certificate.verify');
 Route::get('/quran-pack/manifest.json', [\App\Http\Controllers\QuranPackController::class, 'manifest'])->withoutMiddleware($stateless)->name('quran.pack'); // UPDATE-06 W1
 Route::get('/quran-pack/{v}/text.json', [\App\Http\Controllers\QuranPackController::class, 'text'])->where('v', 'q[0-9]+')->withoutMiddleware($stateless)->name('quran.pack.text');
 Route::get('/quran-search', \App\Http\Controllers\QuranSearchController::class)->middleware('throttle:60,1')->name('quran.search'); // UPDATE-05-ADD1 (guests too)
@@ -240,13 +242,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/rubric', Livewire\Admin\Rubric::class)->name('rubric');
         Route::get('/reports/halaqa.pdf', [ReportController::class, 'halaqa'])->name('evaluations.pdf');
         Route::get('/certificates', Livewire\Admin\Certificates::class)->name('certificates');
-        Route::get('/certificates/print.pdf', function (Request $r, PdfReports $p) {
-            abort_unless($r->user()->can('certificates.manage'), 403);
-            $c = Child::findOrFail((int) $r->query('child'));
-            activity('certificates')->causedBy($r->user())->performedOn($c)->withProperties(['what' => $r->query('what')])->log('certificate printed');
-
-            return response($p->certificate($c, mb_substr((string) $r->query('what'), 0, 60)), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="certificate.pdf"']);
-        })->name('certificates.pdf');
+        // UPDATE-07 W5: certificates are issued records now (/app/{child}/certificates/{id}.pdf) — the old ad-hoc print route is gone
         Route::get('/reports', Livewire\Admin\Reports::class)->name('reports');
         Route::get('/export/{list}', ExportController::class)->name('export');
         Route::get('/audio', Livewire\Admin\AudioLibrary::class)->name('audio');
@@ -270,6 +266,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/plan-setup', Livewire\App\PlanSetup::class)->name('plan.setup'); // UPDATE-07 W3 «خطة الحفظ»
             Route::get('/split-simple/{surah}', Livewire\App\SplitSimple::class)->whereNumber('surah')->name('split.simple'); // UPDATE-07 W4 «قسّم السورة»
             Route::get('/split-simple', Livewire\App\SplitSimple::class)->name('split.today'); // today's new surah
+            Route::get('/medals', Livewire\App\Medals::class)->name('medals'); // UPDATE-07 W5 «أوسمة» + certificates
+            Route::get('/certificates/{cert}.pdf', [\App\Http\Controllers\CertificateController::class, 'pdf'])->whereNumber('cert')->name('certificate.pdf');
             Route::get('/prior', Livewire\App\PriorBalance::class)->name('prior'); // UPDATE-02 W1 «حافظ إيه قبل كده؟»
             Route::get('/deeds', function (Child $child) {
                 abort_unless(auth()->user()->can('viewDeeds', $child), 403);

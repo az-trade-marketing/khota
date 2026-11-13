@@ -98,9 +98,24 @@ class PdfReports
             'children' => $h->children()->where('children.status', 'active')->orderBy('children.name')->get(), 'docTitle' => 'كشف حضور'], ['format' => 'A4-L']);
     }
 
-    public function certificate(Child $child, string $what, ?string $title = null): string
+    /** UPDATE-07 W5 issued certificate (A4 landscape): «formal» (Certificate board) or «kids» (CertKids board). */
+    public function award(Child $child, object $c): string
     {
-        return $this->render('pdf.certificate', ['child' => $child->load('halaqa.teacher'), 'what' => $what,
-            'title' => $title ?: (string) $this->settings->get('certificate_title', 'شهادة تقدير'), 'docTitle' => 'شهادة'], ['format' => 'A4-L']);
+        $detail = json_decode((string) $c->detail, true) ?: [];
+        $medal = $c->medal_key ? (\App\Services\Kid\MedalService::catalogue()[$c->medal_key] ?? null) : null;
+        $qr = 'data:image/svg+xml;base64,'.base64_encode((string) \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(220)->margin(0)
+            ->generate(route('certificate.verify', $c->code)));
+        $seal = match (true) {
+            (bool) $medal => [$medal['name'], config('medals.tiers')[$medal['tier']]['name'] ?? ''],
+            isset($detail['juz']) => [$detail['juz'] === 30 ? 'جزء عمّ' : ($detail['juz'] === 29 ? 'جزء تبارك' : 'الجزء '.\App\Support\Ar::digits($detail['juz'])), \App\Support\Ar::digits(count($detail['surahs'] ?? [])).' سورة'],
+            $c->kind === 'khatm' => ['القرآن', 'كاملًا'],
+            default => ['بطل', 'الحفظ'],
+        };
+
+        return $this->render($c->style === 'kids' ? 'pdf.certificate-kids' : 'pdf.certificate-formal', [
+            'child' => $child, 'c' => $c, 'qr' => $qr, 'seal' => $seal, 'medal' => $medal, 'first' => explode(' ', $child->name)[0],
+            'docTitle' => 'شهادة '.$child->name,
+        ], ['format' => 'A4-L', 'margin_top' => 0, 'margin_bottom' => 0, 'margin_left' => 0, 'margin_right' => 0, 'margin_footer' => 0]);
     }
+
 }

@@ -17,6 +17,11 @@ class OnRecitationChanged
             RecalcEvaluation::dispatch($r->child_id, $r->recorded_at->format('Y-m'))->afterCommit();
             if ($r->child) {
                 app(Garden::class)->awardBadges($r->child);
+                try { // UPDATE-07 W5 medals + certificates (never break a recitation for them)
+                    app(\App\Services\Kid\MedalService::class)->check($r->child);
+                } catch (\Throwable $x) {
+                    report($x);
+                }
             }
         }
     }

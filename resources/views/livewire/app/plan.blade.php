@@ -165,6 +165,7 @@
             <span x-show="st === 'err'" class="text-red">التنزيل فشل — جرّب تاني.</span>
         </div>
     @endif
+    <x-medal-strip :child="$child" />
     <button type="button" wire:click="refreshPlan" class="text-sm text-accent font-bold min-h-[48px]">تحديث الخطة</button>
     <div class="text-xs text-muted">الاتجاه: {{ $plan['direction'] === 'forward' ? 'من الفاتحة للأمام' : 'من الناس للبقرة' }} · الخطة بتتحسب كل يوم الساعة ٣ الفجر.</div>
 
