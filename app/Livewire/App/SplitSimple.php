@@ -39,7 +39,8 @@ class SplitSimple extends Component
     {
         abort_unless(SegmentationService::canEdit(auth()->user(), $child), 403);
         $this->child = $child;
-        $this->surah = $surah ?: ($this->surah ?: (int) (app(PlanService::class)->build($child, now(), false)['new']['surah'] ?? 0));
+        // no surah → today's new surah, else the first surah in the learner's order (never a dead end)
+        $this->surah = $surah ?: ($this->surah ?: (int) (app(PlanService::class)->build($child, now(), false)['new']['surah'] ?? \App\Services\Plan\QuranOrder::surahs($child)[0]));
         abort_unless($this->surah >= 1 && $this->surah <= 114, 404);
         $goal = Goal::where('child_id', $child->id)->where('status', 'active')->first();
         $this->n = (int) ($goal?->daily_ayat ?: app(PlanService::class)->dailyNewAyat($child, now()));

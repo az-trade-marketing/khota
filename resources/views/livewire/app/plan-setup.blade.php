@@ -110,8 +110,8 @@
                 <span class="w-10 text-center font-bold text-lg">{{ ar($far) }}</span>
                 <button type="button" wire:click="$set('far', {{ min(20, $far + 1) }})" class="w-11 h-11 rounded-btn border border-pill-line text-xl" aria-label="أكتر">+</button>
             </div>
-            @if (\Illuminate\Support\Facades\Route::has('app.split.simple'))
-                <a href="{{ route('app.split.simple', $child) }}" wire:navigate class="flex min-h-[44px] items-center justify-center rounded-btn border border-accent text-accent font-bold">✂ غيّر التقسيم بإيدك</a>
+            @if (\Illuminate\Support\Facades\Route::has('app.split.today'))
+                <a href="{{ route('app.split.today', $child) }}" wire:navigate class="flex min-h-[44px] items-center justify-center rounded-btn border border-accent text-accent font-bold">✂ غيّر التقسيم بإيدك</a>
             @endif
             @if ($existing)
                 <div class="flex border-t border-line pt-3 [&>*]:m-1">

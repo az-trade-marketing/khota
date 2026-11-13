@@ -268,7 +268,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/split/{surah}', Livewire\App\SplitEditor::class)->whereNumber('surah')->name('split');
             Route::get('/plan', Livewire\App\Plan::class)->name('plan');
             Route::get('/plan-setup', Livewire\App\PlanSetup::class)->name('plan.setup'); // UPDATE-07 W3 «خطة الحفظ»
-            Route::get('/split-simple/{surah?}', Livewire\App\SplitSimple::class)->whereNumber('surah')->name('split.simple'); // UPDATE-07 W4 «قسّم السورة»
+            Route::get('/split-simple/{surah}', Livewire\App\SplitSimple::class)->whereNumber('surah')->name('split.simple'); // UPDATE-07 W4 «قسّم السورة»
+            Route::get('/split-simple', Livewire\App\SplitSimple::class)->name('split.today'); // today's new surah
             Route::get('/prior', Livewire\App\PriorBalance::class)->name('prior'); // UPDATE-02 W1 «حافظ إيه قبل كده؟»
             Route::get('/deeds', function (Child $child) {
                 abort_unless(auth()->user()->can('viewDeeds', $child), 403);
