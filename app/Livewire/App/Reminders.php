@@ -49,7 +49,7 @@ class Reminders extends Component
     public function test(ReminderService $svc): void
     {
         $u = auth()->user();
-        $b = $svc->bundle($u, now(), $this->p) ?? ['title' => 'خُطا — تذكير تجربة', 'body' => 'التذكير شغال ✓ — خلّصت كل حاجة النهارده.', 'url' => route('home'), 'types' => ['test']];
+        $b = $svc->bundle($u, now(), $this->p) ?? ['title' => 'خُطى — تذكير تجربة', 'body' => 'التذكير شغال ✓ — خلّصت كل حاجة النهارده.', 'url' => route('home'), 'types' => ['test']];
         $svc->send($u, $b);
         $this->dispatch('toast', msg: 'اتبعت تذكير تجربة');
     }

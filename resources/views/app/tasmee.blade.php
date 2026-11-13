@@ -137,7 +137,7 @@
             <div class="px-4 pb-4 space-y-3">
                 @if (! $voice['consent'])
                     <div class="bg-gold-soft rounded-btn p-3 text-sm leading-6">
-                        تسجيل صوت {{ $child->name }} محتاج موافقة ولي الأمر. الصوت بيفضل على سيرفر «خُطا» بس (مش بيتبعت لأي جهة)، وبيتمسح بعد ٣٠ يوم، ويفضل التصحيح بس.
+                        تسجيل صوت {{ $child->name }} محتاج موافقة ولي الأمر. الصوت بيفضل على سيرفر «خُطى» بس (مش بيتبعت لأي جهة)، وبيتمسح بعد ٣٠ يوم، ويفضل التصحيح بس.
                         @if ($voice['guardian'])
                             <form method="POST" action="{{ $voice['consentUrl'] }}" class="mt-2">@csrf<input type="hidden" name="on" value="1">
                                 <button class="min-h-[48px] px-4 rounded-btn bg-deep text-on-deep font-bold">أوافق</button></form>

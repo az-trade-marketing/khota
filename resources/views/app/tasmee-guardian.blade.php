@@ -35,7 +35,7 @@
             <div class="font-bold text-[17px]">🎙 سمّع بصوتك — {{ collect($parts)->map(fn ($p) => $p['name'].' '.ar($p['from']).'–'.ar($p['to']))->implode(' + ') }}</div>
             @if (! $voice['consent'])
                 <div class="bg-gold-soft rounded-btn p-3 text-sm leading-6">
-                    الصوت بيتصحح على سيرفر «خُطا» بس (مش بيتبعت لأي جهة)، وبيتمسح بعد ٣٠ يوم، ويفضل التصحيح بس.
+                    الصوت بيتصحح على سيرفر «خُطى» بس (مش بيتبعت لأي جهة)، وبيتمسح بعد ٣٠ يوم، ويفضل التصحيح بس.
                     @if ($voice['guardian'])
                         <form method="POST" action="{{ $voice['consentUrl'] }}" class="mt-2">@csrf<input type="hidden" name="on" value="1">
                             <button class="min-h-[48px] px-4 rounded-btn bg-deep text-on-deep font-bold">أوافق على تسجيل صوت {{ $first }}</button></form>

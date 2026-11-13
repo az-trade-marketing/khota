@@ -20,7 +20,7 @@ class ServiceWorkerController extends Controller
             }
         }
         $assets = array_values(array_unique(array_merge($assets, ['/fonts/cairo/cairo-arabic-400-normal.woff2', '/fonts/cairo/cairo-arabic-700-normal.woff2', '/fonts/cairo/cairo-latin-400-normal.woff2', '/offline', '/icons/icon-192.png'])));
-        $version = substr(md5(json_encode($assets).config('app.version')), 0, 10);
+        $version = substr(md5(json_encode($assets).config('app.version').'|brand-khota-2'), 0, 10); // salt bumped for the «خُطى» rename
         $js = view('pwa.sw', ['assets' => $assets, 'version' => $version])->render();
 
         return response($js, 200, ['Content-Type' => 'application/javascript; charset=utf-8', 'Cache-Control' => 'no-cache', 'Service-Worker-Allowed' => '/']);

@@ -23,7 +23,7 @@
     <details class="text-sm">
         <summary class="min-h-[44px] flex items-center cursor-pointer font-bold text-accent">نسيت كلمة السر؟</summary>
         <div class="text-muted leading-7 pb-1">كلم مسؤول المجموعة بتاعتك (الدار / المسجد / الأسرة) أو المحفظ: هيعملك <b>كلمة سر مؤقتة</b> من «المستخدمين» ويبعتهالك على واتساب، وأول ما تدخل بيها هتختار كلمة سر جديدة.
-            @if (strlen($ph) >= 10)<a href="https://wa.me/{{ str_starts_with($ph, '0') ? '2'.$ph : $ph }}?text={{ rawurlencode('السلام عليكم، نسيت كلمة السر بتاعتي على «خُطا» — محتاج كلمة سر مؤقتة.') }}" target="_blank" rel="noopener" class="mt-2 flex items-center justify-center min-h-[48px] rounded-btn bg-green text-white font-bold">كلّم المسؤول على واتساب</a>@endif
+            @if (strlen($ph) >= 10)<a href="https://wa.me/{{ str_starts_with($ph, '0') ? '2'.$ph : $ph }}?text={{ rawurlencode('السلام عليكم، نسيت كلمة السر بتاعتي على «خُطى» — محتاج كلمة سر مؤقتة.') }}" target="_blank" rel="noopener" class="mt-2 flex items-center justify-center min-h-[48px] rounded-btn bg-green text-white font-bold">كلّم المسؤول على واتساب</a>@endif
         </div>
     </details>
 </form>

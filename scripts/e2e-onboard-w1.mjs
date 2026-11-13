@@ -39,7 +39,7 @@ for (let i = 0; i < cred.members.length; i++) {
   await p.fill('#current_password', cred.password); await p.fill('#password', newPw); await p.fill('#password_confirmation', newPw);
   await Promise.all([p.waitForNavigation(), p.click('button[type=submit]')]);
   await p.waitForLoadState('networkidle');
-  check(`m${i + 1} after change → «أولادي» empty state`, new URL(p.url()).pathname === '/parent' && await p.getByText('أهلًا بيك في «خُطا»').isVisible());
+  check(`m${i + 1} after change → «أولادي» empty state`, new URL(p.url()).pathname === '/parent' && await p.getByText('أهلًا بيك في «خُطى»').isVisible());
   const tour = p.locator('[aria-label="جولة سريعة"] button:has-text("تخطّي")');
   if (await tour.isVisible()) { await shot(p, `w1-00-tour-${tag}.png`); await tour.click(); }
   await shot(p, `w1-01-empty-${tag}.png`);

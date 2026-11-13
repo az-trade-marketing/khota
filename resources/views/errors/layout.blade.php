@@ -3,7 +3,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-    <title>@yield('title') — خُطا</title>
+    <title>@yield('title') — خُطى</title>
     @php
         try { $css = \Illuminate\Support\Facades\Vite::asset('resources/css/app.css'); } catch (\Throwable $e) { $css = null; }
     @endphp
@@ -12,7 +12,7 @@
 </head>
 <body>
 <main class="k-card" role="main">
-    <div class="k-mark">خُطا</div>
+    <div class="k-mark">خُطى</div>
     <div class="k-code" dir="ltr">@yield('code')</div>
     <p class="k-msg">@yield('message')</p>
     <p class="k-sub">@yield('sub')</p>

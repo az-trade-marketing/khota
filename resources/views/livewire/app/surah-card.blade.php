@@ -12,7 +12,7 @@
             @php($pct = $g['s'] === null ? 0 : (int) round($g['s'] * 100))
             @php($cat = \App\Services\Memory\Strength::CATS[$g['c']])
             <div class="flex items-center text-[13px]" wire:key="sg-{{ $g['id'] }}">
-                <span class="w-[88px] flex-shrink-0 text-text-2 leading-4 ml-2">{{ $g['label'] }}@if (! empty($g['prior']))<span class="block text-[10px] text-accent font-bold" title="رصيد سابق: كان حافظه قبل «خُطا»">رصيد سابق</span>@endif</span>
+                <span class="w-[88px] flex-shrink-0 text-text-2 leading-4 ml-2">{{ $g['label'] }}@if (! empty($g['prior']))<span class="block text-[10px] text-accent font-bold" title="رصيد سابق: كان حافظه قبل «خُطى»">رصيد سابق</span>@endif</span>
                 <div class="flex-1 h-2 bg-track rounded overflow-hidden"><div class="h-2" style="width: {{ $pct }}%; background: {{ $cat['color'] }}"></div></div>
                 <span class="w-[72px] flex-shrink-0 text-xs font-bold mr-2" style="color: {{ $cat['text'] }}">{{ $g['s'] === null ? 'لسه' : $cat['label'].' '.ar($pct).'٪' }}</span>
                 @if ($audio)<button type="button" class="w-8 h-8 flex-shrink-0 text-accent" aria-label="اسمع الجزء وكرّره"

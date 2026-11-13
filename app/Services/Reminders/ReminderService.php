@@ -146,7 +146,7 @@ class ReminderService
             return null;
         }
 
-        return ['title' => 'خُطا — تذكير', 'body' => mb_substr(implode(' · ', $parts), 0, 180), 'url' => $url ?? route('home'), 'types' => array_values(array_unique($types))];
+        return ['title' => 'خُطى — تذكير', 'body' => mb_substr(implode(' · ', $parts), 0, 180), 'url' => $url ?? route('home'), 'types' => array_values(array_unique($types))];
     }
 
     public function send(User $u, array $b): int

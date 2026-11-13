@@ -18,7 +18,7 @@ await Promise.all([p.waitForNavigation(), p.click('button[type=submit]')]);
 await p.goto(`${BASE}/app/1/plan`, { waitUntil: 'networkidle' });
 await p.waitForFunction(() => navigator.serviceWorker.controller !== null || true);
 await p.reload({ waitUntil: 'networkidle' });
-const warmed = async () => p.evaluate(async () => { const c = await caches.open('khota-pages-v1'); return (await c.keys()).map((r) => new URL(r.url).pathname); });
+const warmed = async () => p.evaluate(async () => { const c = await caches.open('khota-pages-v2'); return (await c.keys()).map((r) => new URL(r.url).pathname); });
 const done = () => p.evaluate(async () => !!(await (await caches.open('khota-meta')).match('/__khota/warm-done')));
 let keys = []; for (let i = 0; i < 90; i++) { if (await done()) break; await p.waitForTimeout(500); } keys = await warmed(); // W6: wait for the whole warm-up
 check('online: the daily screens of the learners were warmed into the offline cache', keys.filter((k) => k.startsWith('/app/')).length >= 8, keys.length + ' pages');

@@ -64,7 +64,7 @@
             @endif
         </x-card>
         {{-- UPDATE-04 W7 automatic tasmee policy (per group) --}}
-        <x-card title="التسميع الآلي «سمّع بصوتك»" sub="الصوت بيتصحح على سيرفر «خُطا» بس، والدرجة الآلية مؤقتة لحد ما المحفظ أو ولي الأمر يراجعها">
+        <x-card title="التسميع الآلي «سمّع بصوتك»" sub="الصوت بيتصحح على سيرفر «خُطى» بس، والدرجة الآلية مؤقتة لحد ما المحفظ أو ولي الأمر يراجعها">
             <div class="grid gap-3 sm:grid-cols-3">
                 <x-input type="number" label="التسجيلات بتتمسح بعد (يوم)" model="f.voice_retention_days" min="1" max="365" ltr />
                 <x-input type="number" label="دقايق التصحيح الآلي في اليوم (للمجموعة)" model="f.asr_daily_minutes" min="0" max="1440" ltr />

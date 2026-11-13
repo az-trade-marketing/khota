@@ -58,7 +58,7 @@ test('branded Arabic error pages (404 / 403) — never the raw Laravel screen', 
     World::quran();
     $w = World::make();
     $this->withoutVite();
-    $this->get('/no-such-page-xyz')->assertNotFound()->assertSee('خُطا')->assertSee('الصفحة دي مش موجودة')->assertSee('الرئيسية')->assertDontSee('NOT FOUND');
+    $this->get('/no-such-page-xyz')->assertNotFound()->assertSee('خُطى')->assertSee('الصفحة دي مش موجودة')->assertSee('الرئيسية')->assertDontSee('NOT FOUND');
     w4_fresh_redirector();
     $this->actingAs($w->parentB)->get(route('app.voice.consent', $w->childA))->assertStatus(405);
     $r = $this->actingAs($w->teacherA)->post(route('app.voice.consent', $w->childA), ['on' => 1]);

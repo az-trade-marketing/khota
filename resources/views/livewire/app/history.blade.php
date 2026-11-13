@@ -17,7 +17,7 @@
     {{ $rows->links() }}
     @if ($prior->isNotEmpty())
         <details class="border-t border-line pt-2">
-            <summary class="text-sm font-bold min-h-[44px] flex items-center cursor-pointer">رصيد سابق ({{ ar($prior->count()) }} سورة) — كان حافظه قبل «خُطا»</summary>
+            <summary class="text-sm font-bold min-h-[44px] flex items-center cursor-pointer">رصيد سابق ({{ ar($prior->count()) }} سورة) — كان حافظه قبل «خُطى»</summary>
             <ul class="text-xs space-y-1 pt-1">
                 @foreach ($prior as $e)
                     @php($n = app(\App\Services\Quran\QuranRepo::class)->ayatCount($e->surah_no))

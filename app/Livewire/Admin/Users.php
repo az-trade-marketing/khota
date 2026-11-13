@@ -100,7 +100,7 @@ class Users extends Component
             'failed_logins' => 0, 'locked_until' => null])->save();
         activity('users')->causedBy($by)->performedOn($u)->withProperties(['expires' => now()->addDays(7)->toDateString()])->log('temporary password issued');
         $login = $u->mobile ? \App\Support\Ar::digits($u->mobile) : $u->email;
-        $msg = "السلام عليكم {$u->name} 🌱\nده دخولك على «خُطا»: ".url('/login')."\nرقم الدخول: {$login}\nكلمة السر المؤقتة: {$pw}\nأول ما تدخل هيطلب منك تختار كلمة سر جديدة (صالحة ٧ أيام).";
+        $msg = "السلام عليكم {$u->name} 🌱\nده دخولك على «خُطى»: ".url('/login')."\nرقم الدخول: {$login}\nكلمة السر المؤقتة: {$pw}\nأول ما تدخل هيطلب منك تختار كلمة سر جديدة (صالحة ٧ أيام).";
         $wa = $u->mobile ? 'https://wa.me/2'.ltrim((string) $u->mobile, '+').'?text='.rawurlencode($msg) : null;
 
         return ['name' => $u->name, 'pw' => $pw, 'wa' => $wa, 'msg' => $msg];

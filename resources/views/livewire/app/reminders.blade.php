@@ -2,7 +2,7 @@
     <h1 class="text-xl font-bold">التذكير</h1>
     <div class="bg-mint rounded-card p-4 text-sm leading-7 space-y-2" >
         <p><b>إزاي بيشتغل؟</b> في المعاد اللي تختاره، لو لسه في حاجة متعملتش النهارده (حفظ، مراجعة، ورد، طاعات…) هيوصلك تذكير واحد بيلم كل حاجة — حتى لو البرنامج مقفول. ولو كله خلص، مش هيضايقك.</p>
-        <p class="text-xs text-muted">الصوت: جوه البرنامج بتسمع نغمة «خُطا» المميزة. برّه البرنامج الموبايل بيستخدم صوت التنبيهات بتاعه (المتصفحات مش بتسمح بصوت مخصوص)، مع اهتزاز مميز. على الآيفون: لازم تضيف البرنامج للشاشة الرئيسية الأول (iOS 16.4 أو أحدث).</p>
+        <p class="text-xs text-muted">الصوت: جوه البرنامج بتسمع نغمة «خُطى» المميزة. برّه البرنامج الموبايل بيستخدم صوت التنبيهات بتاعه (المتصفحات مش بتسمح بصوت مخصوص)، مع اهتزاز مميز. على الآيفون: لازم تضيف البرنامج للشاشة الرئيسية الأول (iOS 16.4 أو أحدث).</p>
         {{-- UPDATE-05 W0: per-DEVICE status (not per account) — the button always appears when THIS phone is not subscribed --}}
         <div wire:ignore x-data="{ s: null, busy: false, res: null,
                 load() { window.khotaPush.status().then((x) => this.s = x) },
@@ -16,7 +16,7 @@
                 <ol class="list-decimal pr-5 mt-1 leading-7"><li>دوس على 🔒 (أو ⓘ) جنب العنوان فوق</li><li>«الأذونات» أو «إعدادات الموقع»</li><li>«الإشعارات» ← «سماح»</li><li>ارجع هنا ودوس «فعّل» تاني</li></ol>
                 <div class="text-xs text-muted mt-1">لو ظهر جرس صغير عليه شرطة في شريط العنوان، دوس عليه واختار «سماح».</div>
             </div>
-            <div x-show="(s && s.reason === 'ios-not-installed') || (res && res.reason === 'ios-not-installed')" x-cloak class="bg-surface rounded-btn p-3 text-ink">على الآيفون التذكير بيشتغل بس لما «خُطا» يبقى على الشاشة الرئيسية: Share ⬆ ← «إضافة إلى الشاشة الرئيسية» ← افتحه من الأيقونة ← فعّل من هنا (iOS 16.4 أو أحدث).</div>
+            <div x-show="(s && s.reason === 'ios-not-installed') || (res && res.reason === 'ios-not-installed')" x-cloak class="bg-surface rounded-btn p-3 text-ink">على الآيفون التذكير بيشتغل بس لما «خُطى» يبقى على الشاشة الرئيسية: Share ⬆ ← «إضافة إلى الشاشة الرئيسية» ← افتحه من الأيقونة ← فعّل من هنا (iOS 16.4 أو أحدث).</div>
             <div x-show="(s && s.reason === 'unsupported') || (res && res.reason === 'unsupported')" x-cloak class="text-red font-bold">المتصفح ده مش بيدعم الإشعارات — جرّب Chrome، والتذكير هيفضل يظهر في الجرس جوه البرنامج.</div>
             <div x-show="res && res.reason === 'dismissed'" x-cloak class="text-gold-ink font-bold">قفلت رسالة الإذن من غير ما تختار — دوس «فعّل» تاني واختار «سماح».</div>
             <div x-show="res && (res.reason === 'subscribe' || res.reason === 'server')" x-cloak class="text-red font-bold">محصلش اشتراك (<span x-text="res && res.detail"></span>) — دوس «اعمل اشتراك من جديد».</div>

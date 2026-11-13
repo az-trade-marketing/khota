@@ -11,21 +11,21 @@ use Tests\Support\World;
 test('owner sets product identity (name, logo → icon set, colour); admin cannot; manifest + login follow it', function () {
     $w = World::make();
     $this->withoutVite();
-    expect(Brand::name())->toBe('خُطا');
+    expect(Brand::name())->toBe('خُطى');
     $this->actingAs($w->admin)->get('/admin/identity')->assertForbidden();
     $png = UploadedFile::fake()->image('logo.png', 600, 600);
-    Livewire::actingAs($w->owner)->test(Identity::class)->set('nameAr', 'خُطا')->set('nameEn', 'Khota')->set('primary', '#1E6B47')->set('logo', $png)->call('save')->assertHasNoErrors();
+    Livewire::actingAs($w->owner)->test(Identity::class)->set('nameAr', 'خُطى')->set('nameEn', 'Khota')->set('primary', '#1E6B47')->set('logo', $png)->call('save')->assertHasNoErrors();
     foreach (['favicon-16', 'favicon-32', 'apple-touch-icon', 'icon-192', 'icon-512', 'icon-maskable-512'] as $i) {
         expect(is_file(storage_path("app/public/brand/$i.png")))->toBeTrue();
     }
     [$wd] = getimagesize(storage_path('app/public/brand/icon-maskable-512.png'));
     expect($wd)->toBe(512);
     $m = $this->get('/manifest.webmanifest')->json();
-    expect($m['name'])->toBe('خُطا')->and($m['icons'][0]['src'])->toContain('/storage/brand/icon-192.png');
+    expect($m['name'])->toBe('خُطى')->and($m['icons'][0]['src'])->toContain('/storage/brand/icon-192.png');
     $small = UploadedFile::fake()->image('small.png', 200, 200);
     Livewire::actingAs($w->owner)->test(Identity::class)->set('logo', $small)->call('save')->assertHasErrors('logo');
     auth()->logout();
-    $this->get('/login')->assertSee('خُطا')->assertSee(config('khota.dedication'));
+    $this->get('/login')->assertSee('خُطى')->assertSee(config('khota.dedication'));
     Storage::disk('public')->deleteDirectory('brand');
 });
 

@@ -62,7 +62,7 @@
 @if ($navItems)
     {{-- tablet / desktop rail --}}
     <nav data-khota-rail class="hidden sm:flex fixed top-0 bottom-0 right-0 z-30 w-[112px] bg-deep text-on-deep flex-col items-center py-5" aria-label="التنقل">
-        <a href="{{ route('home') }}" class="w-[64px] h-[64px] rounded-[20px] bg-gold text-on-gold flex items-center justify-center text-[30px] font-bold mb-6" aria-label="خُطا">خُ</a>
+        <a href="{{ route('home') }}" class="w-[64px] h-[64px] rounded-[20px] bg-gold text-on-gold flex items-center justify-center text-[30px] font-bold mb-6" aria-label="خُطى">خُ</a>
         @foreach ($navItems as [$k, $label, $href, $icon])
             <a href="{{ $href }}" wire:navigate aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif
                class="w-[92px] min-h-[88px] mb-2 rounded-[20px] flex flex-col items-center justify-center {{ ($tab ?? '') === $k ? 'bg-white bg-opacity-10 font-bold' : 'opacity-80 hover:opacity-100' }}">

@@ -150,7 +150,7 @@ window.khotaPush = {
         });
     },
 };
-// in-app banner + the distinctive «خُطا» chime when a reminder arrives while the app is open
+// in-app banner + the distinctive «خُطى» chime when a reminder arrives while the app is open
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', (e) => {
         if (!e.data || e.data.type !== 'khota-reminder') return;
@@ -186,7 +186,7 @@ function khotaUpdateBanner(reg) {
     const b = document.createElement('div');
     b.id = 'khota-update'; b.setAttribute('role', 'status');
     b.style.cssText = 'position:fixed;top:8px;left:8px;right:8px;z-index:60;max-width:460px;margin:0 auto;background:#12392C;color:#fff;border-radius:14px;padding:10px 14px;display:flex;align-items:center;font:600 14px Cairo,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.2)';
-    b.innerHTML = '<span style="flex:1">فيه تحديث جديد لـ«خُطا»</span><button type="button" style="min-height:40px;padding:0 14px;border-radius:10px;background:#E3A53A;color:#12392C;font-weight:700">حدّث</button>';
+    b.innerHTML = '<span style="flex:1">فيه تحديث جديد لـ«خُطى»</span><button type="button" style="min-height:40px;padding:0 14px;border-radius:10px;background:#E3A53A;color:#12392C;font-weight:700">حدّث</button>';
     b.querySelector('button').addEventListener('click', () => { if (reg.waiting) reg.waiting.postMessage({ type: 'skip-waiting' }); });
     document.body.appendChild(b);
 }

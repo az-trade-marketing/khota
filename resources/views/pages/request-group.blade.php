@@ -8,7 +8,7 @@
         <div class="bg-mint text-accent rounded-btn p-3 text-sm leading-6 font-bold" role="status">وصلنا طلبك ✓ — هنراجعه ونبعتلك الرد على واتساب على الرقم اللي كتبته.</div>
         <a href="{{ route('login') }}" class="block text-center text-sm font-bold text-accent min-h-[44px] leading-[44px]">رجوع لتسجيل الدخول</a>
     @else
-        <p class="text-sm text-muted leading-6">«خُطا» مجاني بالكامل لأي عدد. بعد الموافقة هيوصلك لينك تختار منه كلمة السر وتبدأ تضيف الأطفال والمحفظين.</p>
+        <p class="text-sm text-muted leading-6">«خُطى» مجاني بالكامل لأي عدد. بعد الموافقة هيوصلك لينك تختار منه كلمة السر وتبدأ تضيف الأطفال والمحفظين.</p>
         <form method="POST" action="{{ route('group-request.store') }}" class="space-y-3">
             @csrf
             <div>

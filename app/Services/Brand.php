@@ -3,12 +3,12 @@
 namespace App\Services;
 
 /**
- * Product identity (UPDATE-01 W8/W9): name «خُطا» (Latin "Khota"), optional logo + primary colour — owner only.
+ * Product identity (UPDATE-01 W8/W9): name «خُطى» (Latin "Khota"), optional logo + primary colour — owner only.
  * The Dar's own name/logo stay separate (Settings dar_*). The AZ credit + dedication lines are fixed and NOT part of this.
  */
 class Brand
 {
-    public const DEFAULT_NAME = 'خُطا';
+    public const DEFAULT_NAME = 'خُطى';
 
     public const DEFAULT_LATIN = 'Khota';
 

@@ -54,7 +54,7 @@
     @else
         @php($kidUrl = route('kid.login'))
         @php($first = explode(' ', $child->name)[0])
-        @php($msg = "السلام عليكم يا {$first} 🌱\nده بستانك في «خُطا» — ادخل من هنا: {$kidUrl}\nالكود بتاعك: {$child->code}\nالرمز السري: ".ar($pin))
+        @php($msg = "السلام عليكم يا {$first} 🌱\nده بستانك في «خُطى» — ادخل من هنا: {$kidUrl}\nالكود بتاعك: {$child->code}\nالرمز السري: ".ar($pin))
         <div class="bg-surface rounded-card border border-line p-4 space-y-3 text-center">
             <div class="text-sm text-muted">{{ $child->name }} اتضاف. ده الكود والرمز اللي هيدخل بيهم البستان بتاعه:</div>
             <div class="grid grid-cols-2 gap-2">

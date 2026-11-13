@@ -1,5 +1,5 @@
 /* Khota service worker {{ $version }} */
-const V = '{{ $version }}', SHELL = 'khota-shell-' + V, PAGES = 'khota-pages-v1', AUDIO = 'khota-audio-v1';
+const V = '{{ $version }}', SHELL = 'khota-shell-' + V, PAGES = 'khota-pages-v2', AUDIO = 'khota-audio-v1';
 const PRECACHE = @json($assets);
 // UPDATE-06 W5: approximate data used per month = bytes of every response the service worker itself got from the NETWORK
 // (content-length = what travelled, compressed; else the body size). Kept in memory, flushed to the khota-meta cache.
@@ -35,18 +35,19 @@ self.addEventListener('message', (e) => {
   }
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.indexOf('khota-shell-') === 0 && k !== SHELL).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  // rename «خُطى» (2026-11-13): cached pages carry the old name → the old page store (khota-pages-v1) is dropped too
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => (k.indexOf('khota-shell-') === 0 && k !== SHELL) || (k.indexOf('khota-pages-') === 0 && k !== PAGES)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // UPDATE-03 W5 reminders: show the notification (browser + installed PWA, even closed) and tell open windows
-// (they show the in-app banner + the «خُطا» chime). Tap → the exact screen.
+// (they show the in-app banner + the «خُطى» chime). Tap → the exact screen.
 self.addEventListener('push', (e) => {
     let d = {};
-    try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'خُطا', body: e.data ? e.data.text() : '' }; }
+    try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'خُطى', body: e.data ? e.data.text() : '' }; }
     const url = (d.data && d.data.url) || '/';
     e.waitUntil(Promise.all([
         // UPDATE-05 W0: «آخر تذكير وصل» for the device status panel
         caches.open('khota-meta').then((c) => c.put('/__khota/last-push', new Response(String(Date.now())))).catch(() => {}),
-        self.registration.showNotification(d.title || 'خُطا — تذكير', { body: d.body || '', icon: d.icon || '/icons/icon-192.png', badge: d.badge || '/icons/icon-192.png',
+        self.registration.showNotification(d.title || 'خُطى — تذكير', { body: d.body || '', icon: d.icon || '/icons/icon-192.png', badge: d.badge || '/icons/icon-192.png',
             dir: 'rtl', lang: 'ar', tag: d.tag || 'khota-reminder', renotify: true, vibrate: d.vibrate || [120, 60, 120, 60, 260], data: { url } }),
         self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => cs.forEach((c) => c.postMessage({ type: 'khota-reminder', title: d.title, body: d.body, url }))),
     ]));

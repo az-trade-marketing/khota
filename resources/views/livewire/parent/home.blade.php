@@ -44,7 +44,7 @@
         @if ($canAdd)
             <div class="bg-surface rounded-card border border-line p-5 text-center space-y-3">
                 <div class="text-4xl" aria-hidden="true">🌱</div>
-                <div class="font-bold">أهلًا بيك في «خُطا»</div>
+                <div class="font-bold">أهلًا بيك في «خُطى»</div>
                 <p class="text-sm text-muted leading-6">ضيف أولادك واحد واحد: الاسم والسن، وبعدين اللي حافظينه قبل كده، وبعدين الهدف — وإحنا هنعمل خطة كل يوم.</p>
                 <a href="{{ route('parent.children.new') }}" class="w-full inline-flex items-center justify-center min-h-[52px] rounded-btn bg-deep text-on-deep font-bold">+ أضف طفل</a>
             </div>

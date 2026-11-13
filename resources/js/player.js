@@ -169,7 +169,7 @@ function meta(a) {
     try {
         // eslint-disable-next-line compat/compat -- feature-detected above
         navigator.mediaSession.metadata = new MediaMetadata({ title: `سورة ${S.m.name} — آية ${ar(a)}`, artist: S.m.reciter.name,
-            album: 'خُطا', artwork: ic ? [{ src: ic.href, sizes: '180x180', type: 'image/png' }] : [] });
+            album: 'خُطى', artwork: ic ? [{ src: ic.href, sizes: '180x180', type: 'image/png' }] : [] });
     } catch (e) { /* ignore */ }
     position();
 }
