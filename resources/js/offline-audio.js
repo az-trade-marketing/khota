@@ -12,7 +12,18 @@ export function withUrls(m) {
 }
 const path = (u) => String(u).split('?')[0];
 const has = (o, u) => { const p = path(u); return !!o[p] || Object.keys(o).some((k) => path(k) === p); };
-const manifest = async (surah, child) => withUrls(await (await fetch(`/audio-manifest/${surah}?k=1` + (child ? `&child=${child}` : ''), { credentials: 'same-origin' })).json());
+// UPDATE-06 W6: a downloaded surah keeps its manifest too (durations, word timings, URLs) → it PLAYS with no internet
+const manifest = async (surah, child) => {
+    const m = withUrls(await (await fetch(`/audio-manifest/${surah}?k=1` + (child ? `&child=${child}` : ''), { credentials: 'same-origin' })).json());
+    try { await (await caches.open(CACHE)).put(`/__manifest/${surah}`, new Response(JSON.stringify(m), { headers: { 'Content-Type': 'application/json' } })); } catch (e) { /* no cache */ }
+    return m;
+};
+export async function savedManifest(surah, from, to) {
+    try {
+        const r = await caches.match(`/__manifest/${surah}`); if (!r) return null;
+        const m = await r.json(); m.items = m.items.filter((x) => x.a >= (from || 1) && x.a <= (to || 999)); return m.items.length ? m : null;
+    } catch (e) { return null; }
+}
 
 export function usageMb() { return Math.round(Object.values(idx()).reduce((a, x) => a + x.b, 0) / 104857.6) / 10; }
 

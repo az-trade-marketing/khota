@@ -23,8 +23,15 @@ self.addEventListener('message', (e) => {
   if (d.type === 'usage' && e.ports && e.ports[0]) usage().then((u) => e.ports[0].postMessage({ month: month(), bytes: u[month()] || 0 }));
   // warm the daily screens of the user's learners (small HTML, only when the page asks — online, not data-saver)
   if (d.type === 'warm' && Array.isArray(d.urls)) {
-    e.waitUntil(caches.open(PAGES).then((c) => Promise.all(d.urls.slice(0, 40).map((u) => net(u, { credentials: 'include', headers: { Accept: 'text/html' } })
-      .then((res) => { if (res.ok && res.headers.get('content-type') && res.headers.get('content-type').indexOf('text/html') === 0 && !res.redirected) return c.put(u, res); }).catch(() => {})))));
+    // UPDATE-06 W6: at most 3 pages at a time (40 parallel requests were a burst on the server and on a weak phone);
+    // «warm-done» is written at the end (the airplane test waits for it)
+    const list = d.urls.slice(0, 40);
+    e.waitUntil(caches.open(PAGES).then((c) => {
+      const one = (u) => net(u, { credentials: 'include', headers: { Accept: 'text/html' } })
+        .then((res) => { if (res.ok && res.headers.get('content-type') && res.headers.get('content-type').indexOf('text/html') === 0 && !res.redirected) return c.put(u, res); }).catch(() => {});
+      const lane = () => (list.length ? one(list.shift()).then(lane) : Promise.resolve());
+      return Promise.all([lane(), lane(), lane()]);
+    }).then(() => caches.open('khota-meta')).then((m) => m.put('/__khota/warm-done', new Response(String(Date.now())))).catch(() => {}));
   }
 });
 self.addEventListener('activate', (e) => {

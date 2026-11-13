@@ -282,7 +282,10 @@ class VoiceTasmeeService
      */
     private function notifyReviewers(VoiceTasmee $v): void
     {
-        $c = $v->child;
+        $c = $v->child()->withoutGlobalScopes()->first();
+        if (! $c) { // the learner was removed while the recording was being analysed — nobody to notify
+            return;
+        }
         $url = route('app.voice.show', [$c, $v]);
         $score = $v->status === 'needs_review' ? 'محتاج مراجعة (الصوت مش واضح كفاية)' : Ar::num((float) $v->proposed_score).' — '.GradeScale::gradeFor((float) $v->proposed_score);
         $first = explode(' ', $c->name)[0];

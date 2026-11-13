@@ -27,19 +27,26 @@ try {
       // listen + wait: nothing completes
       await p.click('button:has-text("اسمع")').catch(() => {});
       await p.waitForTimeout(8000);
-      await p.evaluate(() => Alpine.store('player').close());
+      await p.evaluate(() => { try { Alpine.store('player').close(); } catch (e) { /* page still loading */ } });
       await p.reload({ waitUntil: 'networkidle' });
       check('after listening + waiting: still «لسه» (0 / n)', (await p.locator('[role=img][aria-label^="خلصت 0"]').count()) === 1);
     }
     await p.screenshot({ path: `${EV}w1-before-${w}-${theme}.png` }); 
     await p.locator('button:has-text("علّمت إنها خلصت ✓")').first().click();
     await p.waitForSelector('[role=img][aria-label^="خلصت 1"]', { timeout: 30000 }).catch(() => {}); // wait for the RESULT, not a network event
-    const txt = await p.locator('body').innerText();
-    if (first) check('button → done with «علّمها …» on the card', txt.includes('علّمها') && (await p.locator('[role=img][aria-label^="خلصت 1"]').count()) === 1);
+    // UPDATE-06 W3: the tap is LOCAL first («علّمتها دلوقتي ✓»); once synced, a reload shows who / when («علّمها …»)
+    const drain = async () => { for (let i = 0; i < 30; i++) { if ((await p.evaluate(async () => (await window.khotaOutbox.status()).pending)) === 0) return; await p.waitForTimeout(500); } };
+    if (first) {
+      const local = (await p.locator('body').innerText()).includes('علّمتها دلوقتي ✓');
+      await drain(); await p.reload({ waitUntil: 'networkidle' });
+      const txt = await p.locator('body').innerText();
+      check('button → done instantly, and after sync «علّمها …» on the card', local && txt.includes('علّمها') && (await p.locator('[role=img][aria-label^="خلصت 1"]').count()) === 1);
+    }
     await p.screenshot({ path: `${EV}w1-after-${w}-${theme}.png` });
     await p.locator('button:text-is("رجّع")').first().click();
     await p.waitForSelector('[role=img][aria-label^="خلصت 0"]', { timeout: 30000 }).catch(() => {});
     if (first) check('«رجّع» → back to «لسه»', (await p.locator('[role=img][aria-label^="خلصت 0"]').count()) === 1);
+    await drain(); // the undo reaches the server before this device is thrown away
     if (first) check('no JS errors', errs.length === 0, errs[0] || '');
     first = false;
     await ctx.close();

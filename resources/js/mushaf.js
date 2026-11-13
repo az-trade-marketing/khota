@@ -71,8 +71,15 @@ window.khotaMushaf = (cfg) => ({
             if (this.$wire.spread || this.$wire.flow) { this.$wire.flip(dir); return }
             const n = this.cur.p + dir; if (n < 1 || n > 604) return;
             const h = this.pc().get(n);
-            if (!h) { this.$wire.flip(dir); return } // not fetched yet → the normal way
-            const box = this.$refs.pages; box.innerHTML = h; this.sel = null;
+            if (h) { this.swap(n, h); return }
+            if (navigator.onLine) { this.$wire.flip(dir); return } // not fetched yet → the normal way
+            // UPDATE-06 W6: no internet → the pages kept on this phone (prefetched earlier, Cache Storage)
+            this.fromStore(n).then((x) => { if (x) { this.pc().set(n, x); this.swap(n, x) } else window.dispatchEvent(new CustomEvent('toast', { detail: { msg: 'الصفحة دي مش متحمّلة على الجهاز — محتاج نت' } })) });
+        },
+        swap(n, h) {
+            const box = this.$refs.pages;
+            if (this.cur.p && !this.pc().has(this.cur.p)) this.pc().set(this.cur.p, box.innerHTML); // flipping back = local too
+            box.innerHTML = h; this.sel = null;
             if (document.documentElement.dataset.lite !== '1' && box.firstElementChild) box.firstElementChild.classList.add('khota-flip-in'); // a fresh element animates without a forced re-layout
             this.readCur(); this.$wire.$set('page', n, false); // the server learns it with the next request (or the background prefetch)
             try { const u = new URL(location.href); if (/^\/mushaf\/\d+$/.test(u.pathname)) u.pathname = '/mushaf/' + n; else u.searchParams.set('page', n); history.replaceState(history.state, '', u) } catch (e) {}
@@ -80,6 +87,10 @@ window.khotaMushaf = (cfg) => ({
             this.flipped = true; this.prefetch();
         },
         pfT: 0, flipped: false, avail: 0, availK: '', fast: false,
+        // pages are also kept on the phone for offline flips (one small HTML card each; the current child's colours)
+        pkey(n) { return '/__mushaf/' + (this.childId || 0) + (this.$wire.overlay ? 'o' : '') + '/' + n },
+        keep(n, h) { if (window.caches) caches.open('khota-mushaf-v1').then((c) => c.put(this.pkey(n), new Response(h, { headers: { 'Content-Type': 'text/html' } }))).catch(() => {}) },
+        fromStore(n) { return window.caches ? caches.open('khota-mushaf-v1').then((c) => c.match(this.pkey(n))).then((r) => (r ? r.text() : null)).catch(() => null) : Promise.resolve(null) },
         prefetch() {
             clearTimeout(this.pfT);
             this.pfT = setTimeout(() => {
@@ -88,7 +99,7 @@ window.khotaMushaf = (cfg) => ({
                 // the first time only the NEXT page (reading forward); after a flip the neighbours in both directions
                 const want = (!this.flipped ? [p + 1] : ds ? [p + 1, p - 1] : [p + 1, p - 1, p + 2]).filter((x) => x >= 1 && x <= 604 && !m.has(x));
                 if (!want.length && p === this.$wire.page) return;
-                this.$wire.pagesHtml(p, want).then((r) => { for (const k in (r || {})) m.set(+k, r[k]); if (m.size > 14) for (const k of [...m.keys()]) if (Math.abs(k - this.cur.p) > 4) m.delete(k) }).catch(() => {});
+                this.$wire.pagesHtml(p, want).then((r) => { for (const k in (r || {})) { m.set(+k, r[k]); this.keep(+k, r[k]) } if (m.size > 14) for (const k of [...m.keys()]) if (Math.abs(k - this.cur.p) > 4) m.delete(k) }).catch(() => {});
             }, 700);
         },
         fit() {

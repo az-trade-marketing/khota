@@ -6,7 +6,7 @@
 import { Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import { buildQueue } from './queue';
 import { post } from './offline-queue';
-import { cachedUrl, withUrls } from './offline-audio';
+import { cachedUrl, withUrls, savedManifest } from './offline-audio';
 
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const ar = (n) => String(n).replace(/[0-9]/g, (d) => AR[d]);
@@ -116,8 +116,8 @@ async function loadManifest(sid, slug) {
         const r = await fetch(u, { credentials: 'same-origin', headers: { Accept: 'application/json' }, signal: signal() });
         if (sid !== S.sid) return null;
         if (r.status === 409) { const j = await r.json().catch(() => ({})); S.err = j.message || 'التلاوة دي لسه بتتجهز'; return null; }
-        return r.ok ? withUrls(await r.json()) : null;
-    } catch (e) { return null; }
+        return r.ok ? withUrls(await r.json()) : (sid === S.sid ? await savedManifest(d.surah, d.from, d.to) : null);
+    } catch (e) { return sid === S.sid ? savedManifest(d.surah, d.from, d.to) : null; } // W6: no internet → a downloaded surah still plays
 }
 
 function build() {

@@ -70,12 +70,14 @@ class SegmentationService
         $rows = Segment::where('child_id', $child->id)->whereIn('surah_no', $surahs)->orderBy('surah_no')->orderBy('idx')->get()->groupBy('surah_no');
         $missing = array_values(array_diff($surahs, $rows->keys()->all()));
         if ($missing) {
-            DB::transaction(function () use ($child, $missing) {
+            // UPDATE-06 W6: ONE builder per child at a time — parallel first views (e.g. the offline warm-up) used to deadlock on the
+            // gap locks of lockForUpdate() on rows that did not exist yet → 500. Cache lock + plain existence check + retry.
+            \Illuminate\Support\Facades\Cache::lock('segments-build:'.$child->id, 30)->block(20, fn () => DB::transaction(function () use ($child, $missing) {
                 $now = now();
                 $insert = [];
                 foreach ($missing as $s) {
                     // lock guard: another request may have created them meanwhile
-                    if (Segment::where('child_id', $child->id)->where('surah_no', $s)->lockForUpdate()->exists()) {
+                    if (Segment::where('child_id', $child->id)->where('surah_no', $s)->exists()) {
                         continue;
                     }
                     // UPDATE-04 W6: a new learner's default split follows his age band — under 8 → 5 ayat (سهل), written as an
@@ -90,7 +92,7 @@ class SegmentationService
                 foreach (array_chunk($insert, 500) as $c) {
                     Segment::insert($c);
                 }
-            });
+            }, 3));
             $rows = Segment::where('child_id', $child->id)->whereIn('surah_no', $surahs)->orderBy('surah_no')->orderBy('idx')->get()->groupBy('surah_no');
         }
 
