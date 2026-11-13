@@ -12,7 +12,7 @@
         <div class="bg-surface rounded-tile border border-line p-3"><div class="text-xl font-bold">{{ ar((int) ($tot->u ?? 0)) }} / {{ ar((int) ($tot->n ?? 0)) }}</div><div class="text-xs text-muted">لسه مدفعوش</div></div>
     </div>
     <x-table>
-        <thead class="bg-paper text-muted"><tr><th class="text-right p-3">الطفل</th><th class="text-right p-3">الحلقة</th><th class="text-right p-3">المطلوب</th><th class="text-right p-3">المدفوع</th><th class="text-right p-3">الطريقة</th><th class="text-right p-3">الإيصال</th><th class="p-3"></th></tr></thead>
+        <thead class="bg-paper text-muted"><tr><th class="text-right p-3">الطفل</th><th class="text-right p-3">المجموعة الفرعية</th><th class="text-right p-3">المطلوب</th><th class="text-right p-3">المدفوع</th><th class="text-right p-3">الطريقة</th><th class="text-right p-3">الإيصال</th><th class="p-3"></th></tr></thead>
         <tbody>
         @forelse ($rows as $f)
             <tr class="border-t border-line">

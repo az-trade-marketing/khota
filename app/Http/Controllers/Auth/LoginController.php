@@ -88,6 +88,7 @@ class LoginController extends Controller
         RateLimiter::clear($key);
         Auth::login($user, $request->boolean('remember', true));
         $request->session()->regenerate();
+        $request->session()->put('auth_at', time()); // UPDATE-07 W0: compared with the owner's «force logout» cut-off
         // UPDATE-04 W0: the user just proved the temp password — the forced change screen won't ask for it again
         if ($user->must_change_password) {
             $request->session()->put('pw_proven_at', now()->timestamp);

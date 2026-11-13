@@ -14,7 +14,7 @@
                     <div><label class="block text-sm font-bold mb-1" for="sg">النوع</label>
                         <select id="sg" wire:model="f.gender" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"><option value="boy">ولد</option><option value="girl">بنت</option></select></div>
                 </div>
-                <div><div class="text-sm font-bold mb-1">الحلقة</div><x-searchable-select wire:model="f.halaqa_id" :options="$halaqat" placeholder="بدون حلقة (مع الأسرة)" />
+                <div><div class="text-sm font-bold mb-1">المجموعة الفرعية</div><x-searchable-select wire:model="f.halaqa_id" :options="$halaqat" placeholder="من غير مجموعة فرعية (مع الأسرة)" />
                     <div class="text-xs text-muted mt-1">نقل الطفل بيحتفظ بكل تاريخه، والمحفظ القديم بيفقد الوصول فورًا.</div></div>
                 <div class="grid grid-cols-2 gap-3">
                     <x-input type="date" label="تاريخ الانضمام" model="f.joined_at" />

@@ -44,6 +44,9 @@ class Settings
         'policy_version' => '1',
         'setup_done' => false,
         'default_reciter' => 'husary',
+        'voice_enabled' => true,           // UPDATE-07 W0 per-group switch for «سمّع بصوتك»
+        'guardian_teacher_default' => false, // UPDATE-07 W0 a newly linked guardian starts as «ولي الأمر هو المحفظ»
+        'self_signup' => true,             // UPDATE-07 W0 platform: «ابدأ لوحدك» open
     ];
 
     /** UPDATE-02 W2: keys a group may override (everything else is platform-level, owner only). */
@@ -51,7 +54,8 @@ class Settings
         'min_part_words', 'far_review_daily', 'near_review_days', 'daily_new_ayat_cap', 'daily_review_segments_cap', 'week_start', 'max_manual_adjust',
         'report_day', 'report_time', 'plan_direction_default', 'setup_done', 'certificate_title', 'default_reciter',
         'reminder_time_default', 'reminder_quiet_from', 'reminder_quiet_to', 'reminder_max_default', // UPDATE-03 W5 group-manager defaults
-        'voice_retention_days', 'asr_daily_minutes', 'auto_review_days']; // UPDATE-04 W7
+        'voice_retention_days', 'asr_daily_minutes', 'auto_review_days', // UPDATE-04 W7
+        'voice_enabled', 'guardian_teacher_default']; // UPDATE-07 W0
 
     private ?array $cache = null;
 

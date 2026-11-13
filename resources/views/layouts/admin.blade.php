@@ -18,43 +18,46 @@
 @php($navGroups = \App\Support\Nav::admin(auth()->user()))
 <div class="lg:flex min-h-screen">
     {{-- Sidebar: fixed on desktop, drawer < 1024px --}}
-    <aside class="bg-deep text-on-deep w-64 flex-shrink-0 fixed top-0 bottom-0 right-0 z-40 overflow-y-auto hidden lg:block lg:static"
+    {{-- UPDATE-07 W0: the admin in the NEW design language (light surface sidebar on the app tokens — dark mode follows),
+         the active group + «بدّل المجموعة» on top, «لوحة المالك» first for the platform owner --}}
+    <aside class="bg-surface border-l border-line w-72 flex-shrink-0 fixed top-0 bottom-0 right-0 z-40 overflow-y-auto hidden lg:block lg:sticky lg:h-screen"
            :class="{ '!block': nav }">
-        <div class="px-5 pt-5 pb-3 border-b border-white border-opacity-10">
-            <x-wordmark :size="24" color="#F7F5EF" :with-dar="false" />
-            <div class="text-sm text-head-sub mt-1">{{ $settings->get('dar_name') }}</div>
-            <x-group-switcher :dark="true" class="mt-3" />
+        <div class="px-4 pt-4 pb-3 border-b border-line space-y-3">
+            <div class="flex items-center"><x-wordmark :size="24" :with-dar="false" /><span class="mr-auto text-[11px] text-muted">لوحة الإدارة</span></div>
+            <x-admin-group-chip />
         </div>
-        <nav class="py-3" aria-label="القائمة">
+        <nav class="py-2" aria-label="القائمة">
             @foreach ($navGroups as $g)
-                <div class="px-5 pt-3 pb-1 text-xs text-head-sub">{{ $g['label'] }}</div>
+                <div class="{{ $g['owner'] ? 'mx-2 mt-2 mb-1 rounded-card bg-gold-soft bg-opacity-60 pb-1' : '' }}">
+                <div class="px-5 pt-3 pb-1 text-xs font-bold {{ $g['owner'] ? 'text-gold-ink' : 'text-muted' }}">{{ $g['owner'] ? '★ ' : '' }}{{ $g['label'] }}</div>
                 @foreach ($g['items'] as $it)
                     @php($on = request()->routeIs($it['route'].'*'))
-                    <a href="{{ route($it['route']) }}" wire:navigate.hover
-                       class="flex items-center mx-2 px-3 min-h-[44px] rounded-btn text-[15px] {{ $on ? 'bg-surface bg-opacity-10 font-bold text-white' : 'text-white text-opacity-90 hover:bg-surface hover:bg-opacity-5' }}">
-                        <x-icon :d="$it['icon']" :size="19" class="ml-3 flex-shrink-0 opacity-90" />{{ $it['label'] }}
+                    <a href="{{ route($it['route']) }}" wire:navigate.hover @if ($on) aria-current="page" @endif
+                       class="flex items-center mx-2 px-3 min-h-[44px] rounded-btn text-[15px] {{ $on ? 'bg-mint font-bold text-accent' : 'text-ink hover:bg-paper' }}">
+                        <x-icon :d="$it['icon']" :size="19" class="ml-3 flex-shrink-0 {{ $on ? '' : 'text-muted' }}" />{{ $it['label'] }}
                     </a>
                 @endforeach
+                </div>
             @endforeach
         </nav>
-        <div class="px-4 pt-3"><x-theme-switch :dark="true" /></div>
-        <div class="px-5 py-4 border-t border-white border-opacity-10 text-sm">
+        <div class="px-4 pt-3"><x-theme-switch /></div>
+        <div class="px-5 py-4 border-t border-line text-sm mt-2">
             <div class="font-bold">{{ auth()->user()->name }}</div>
-            <div class="text-head-sub text-xs">{{ auth()->user()->roleLabel() }}</div>
-            <div class="mt-3 flex items-center space-x-reverse space-x-3">
-                @if (auth()->user()->hasAnyRole(['teacher', 'parent']))
-                    <a href="{{ route('app.home') }}" class="underline text-white">التطبيق</a>
+            <div class="text-muted text-xs">{{ auth()->user()->roleLabel() }}</div>
+            <div class="mt-3 flex flex-wrap items-center [&>*]:m-1">
+                @if (auth()->user()->hasAnyRole(['teacher', 'parent']) || \App\Services\Individual\IndividualAccount::selfChild(auth()->user()))
+                    <a href="{{ route('app.home') }}" class="text-accent font-bold">التطبيق</a>
                 @endif
-                <a href="{{ route('password.change') }}" class="underline text-white">كلمة السر</a>
-                <a href="{{ route('guide.pdf', 'admin') }}" target="_blank" class="underline text-white">الدليل</a>
-                <form method="POST" action="{{ route('logout') }}" class="inline">@csrf<button class="underline text-white">خروج</button></form>
+                <a href="{{ route('password.change') }}" class="text-accent">كلمة السر</a>
+                <a href="{{ route('guide.pdf', 'admin') }}" target="_blank" class="text-accent">الدليل</a>
+                <form method="POST" action="{{ route('logout') }}" class="inline">@csrf<button class="text-accent">خروج</button></form>
             </div>
         </div>
     </aside>
     <div x-show="nav" x-cloak class="fixed top-0 bottom-0 left-0 right-0 bg-ink bg-opacity-40 z-30 lg:hidden" @click="nav = false"></div>
 
     <div class="flex-1 min-w-0 flex flex-col">
-        <header class="bg-surface border-b border-line h-14 flex items-center px-4 lg:px-8">
+        <header class="bg-paper border-b border-line h-14 flex items-center px-4 lg:px-8 sticky top-0 z-20">
             <button class="lg:hidden w-11 h-11 -mr-2 ml-2 flex items-center justify-center rounded-btn" @click="nav = true" aria-label="القائمة">
                 <x-icon d="M4 6h16M4 12h16M4 18h16" />
             </button>

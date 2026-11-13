@@ -1,8 +1,8 @@
 <div class="space-y-4">
     <div class="flex flex-wrap items-center -m-1">
         <div class="m-1 flex-1 min-w-[220px]"><x-search placeholder="ابحث بالاسم أو الكود" /></div>
-        <select wire:model.live="halaqa" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="الحلقة">
-            <option value="">كل الحلقات</option><option value="none">بدون حلقة (مع الأسرة)</option>
+        <select wire:model.live="halaqa" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="المجموعة الفرعية">
+            <option value="">كل المجموعات الفرعية</option><option value="none">من غير مجموعة فرعية (مع الأسرة)</option>
             @foreach ($halaqat as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach
         </select>
         <select wire:model.live="status" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="الحالة">
@@ -19,7 +19,7 @@
             <th class="text-right p-3"><button wire:click="sortBy('code')">الكود</button></th>
             <th class="text-right p-3"><button wire:click="sortBy('name')">الاسم</button></th>
             <th class="text-right p-3"><button wire:click="sortBy('birth_date')">السن</button></th>
-            <th class="text-right p-3">الحلقة</th><th class="text-right p-3">ولي الأمر</th><th class="p-3"></th>
+            <th class="text-right p-3">المجموعة الفرعية</th><th class="text-right p-3">ولي الأمر</th><th class="p-3"></th>
         </tr></thead>
         <tbody>
         @forelse ($rows as $c)
@@ -48,7 +48,7 @@
                     <select id="cg" wire:model="f.gender" class="w-full min-h-[44px] rounded-btn border border-pill-line bg-surface px-3"><option value="boy">ولد</option><option value="girl">بنت</option></select>
                 </div>
             </div>
-            <div><div class="text-sm font-bold mb-1">الحلقة (سيبها فاضية لو بيحفظ مع أسرته بس)</div><x-searchable-select wire:model="f.halaqa_id" :options="$halaqat" placeholder="بدون حلقة" /></div>
+            <div><div class="text-sm font-bold mb-1">المجموعة الفرعية (سيبها فاضية لو بيحفظ مع أسرته بس)</div><x-searchable-select wire:model="f.halaqa_id" :options="$halaqat" placeholder="من غير مجموعة فرعية" /></div>
             <x-input type="date" label="تاريخ الانضمام" model="f.joined_at" />
             <x-btn type="submit" class="w-full">حفظ</x-btn>
         </form>

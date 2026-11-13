@@ -201,6 +201,10 @@ Route::middleware('auth')->group(function () {
         $r->session()->put('group_id', $id);
         $r->user()->setPref('group_id', $id);
         $r->user()->setPref('last_child_id', null);
+        // UPDATE-07 W0: switching from the admin area stays in the admin area (owner «ادخل كمالك», the sidebar chip)
+        if ($r->input('to') === 'admin' && $r->user()->isStaffWide()) {
+            return redirect()->route('admin.dashboard');
+        }
 
         return redirect()->route('home');
     })->middleware('throttle:30,1')->name('group.switch');
@@ -216,6 +220,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/', Livewire\Admin\Dashboard::class)->name('dashboard');
         Route::get('/groups', Livewire\Admin\Groups::class)->name('groups'); // UPDATE-02 W2 (platform owner)
         Route::get('/usage', Livewire\Admin\Usage::class)->name('usage'); // UPDATE-02 W3 (platform owner)
+        // UPDATE-07 W0 «لوحة المالك» — platform owner only (checked in each component); never depends on the active group
+        Route::get('/owner/users', Livewire\Owner\Users::class)->name('owner.users');
+        Route::get('/owner/users/{user}', Livewire\Owner\UserShow::class)->whereNumber('user')->name('owner.user');
+        Route::get('/owner/groups/{group}', Livewire\Owner\GroupShow::class)->whereNumber('group')->name('owner.group');
+        Route::get('/owner/children', Livewire\Owner\Children::class)->name('owner.children');
+        Route::get('/features', Livewire\Admin\Features::class)->name('features');
         Route::get('/halaqat', Livewire\Admin\Halaqat::class)->name('halaqat');
         Route::get('/teachers', Livewire\Admin\Teachers::class)->name('teachers');
         Route::get('/children', Livewire\Admin\Children::class)->name('children');

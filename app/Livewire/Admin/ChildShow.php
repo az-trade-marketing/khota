@@ -38,6 +38,7 @@ class ChildShow extends Component
     {
         abort_unless(auth()->user()->can('children.view_all'), 403);
         $this->child = $child;
+        $this->g['family_teacher'] = (bool) app(\App\Services\Settings::class)->get('guardian_teacher_default', false); // UPDATE-07 W0
         $this->fill_();
     }
 
@@ -97,7 +98,7 @@ class ChildShow extends Component
         $isFirst = $this->child->guardians()->count() === 0;
         $this->child->guardians()->syncWithoutDetaching([$user->id => ['relation' => $g['relation'], 'family_teacher' => (bool) $g['family_teacher'], 'is_primary' => $isFirst]]);
         activity('guardians')->causedBy(auth()->user())->performedOn($this->child)->withProperties(['user_id' => $user->id, 'family_teacher' => (bool) $g['family_teacher']])->log('guardian linked');
-        $this->g = ['mode' => 'existing', 'user_id' => null, 'name' => '', 'mobile' => '', 'relation' => 'father', 'family_teacher' => false];
+        $this->g = ['mode' => 'existing', 'user_id' => null, 'name' => '', 'mobile' => '', 'relation' => 'father', 'family_teacher' => (bool) app(\App\Services\Settings::class)->get('guardian_teacher_default', false)];
         $this->child->refresh();
     }
 

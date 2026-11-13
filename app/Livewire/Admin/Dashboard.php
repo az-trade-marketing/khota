@@ -60,10 +60,17 @@ class Dashboard extends Component
         }
 
         return view('livewire.admin.dashboard', [
+            // UPDATE-07 W0: cards of the ACTIVE group (scopes follow the group chip)
             'counts' => [
-                'الأطفال' => Child::where('status', 'active')->count(), 'الحلقات' => $halaqat->count(),
-                'تسميع النهارده' => Recitation::whereDate('recorded_at', $today)->count(), 'تسجيلات مستنية' => HomeRecording::where('status', 'pending')->count(),
+                'الأطفال' => Child::where('status', 'active')->count(), 'المجموعات الفرعية' => $halaqat->count(),
+                'تسميع النهارده' => Recitation::whereDate('recorded_at', $today)->count(),
+                'تسميع محتاج مراجعة' => \App\Models\VoiceTasmee::whereIn('status', ['done', 'needs_review'])->whereIn('child_id', Child::query()->select('children.id'))->count(),
+                'تسجيلات البيت مستنية' => HomeRecording::where('status', 'pending')->count(),
+                'مزامنة اترفضت (٧ أيام)' => \Illuminate\Support\Facades\DB::table('sync_events')->where('status', 'rejected')->where('created_at', '>=', now()->subDays(7))
+                    ->whereIn('child_id', Child::query()->select('children.id'))->count(),
             ],
+            'owner' => auth()->user()->isOwner() ? ['users' => User::withoutGlobalScopes()->count(), 'groups' => \App\Models\Group::where('type', '!=', 'individual')->count(),
+                'individual' => \App\Models\Group::where('type', 'individual')->count(), 'never' => User::withoutGlobalScopes()->whereNull('last_login_at')->count()] : null,
             'sessions' => $sessions, 'att' => $att, 'halaqat' => $halaqat, 'byHalaqa' => $byHalaqa, 'lastPeriod' => $lastPeriod,
             'family' => $byHalaqa->get(null) ?? $byHalaqa->get(''),
             'risk' => $risk->take(12), 'storageMb' => round($bytes / 1048576, 1), 'alerts' => $alerts,

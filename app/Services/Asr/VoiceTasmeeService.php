@@ -30,6 +30,10 @@ class VoiceTasmeeService
     /** Who may record a voice tasmee for this learner: the learner himself (adult own record), a guardian, the halaqa teacher. */
     public static function canRecord(User $u, Child $c): bool
     {
+        if (! app(\App\Services\Settings::class)->get('voice_enabled', true)) { // UPDATE-07 W0: switched off for this group
+            return false;
+        }
+
         return (int) $c->self_user_id === (int) $u->id || ChildPolicy::guardianLink($u, $c) !== null || $u->can('teach', $c);
     }
 

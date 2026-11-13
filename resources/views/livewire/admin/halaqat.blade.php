@@ -1,11 +1,11 @@
 <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between">
-        <x-search placeholder="ابحث باسم الحلقة" />
-        <div class="flex mt-2 lg:mt-0"><x-btn variant="ghost" :href="route('admin.export', ['list' => 'halaqat'])">تصدير Excel</x-btn>@can('halaqat.manage')<x-btn wire:click="create" class="mr-2">+ حلقة جديدة</x-btn>@endcan</div>
+        <x-search placeholder="ابحث باسم المجموعة الفرعية" />
+        <div class="flex mt-2 lg:mt-0"><x-btn variant="ghost" :href="route('admin.export', ['list' => 'halaqat'])">تصدير Excel</x-btn>@can('halaqat.manage')<x-btn wire:click="create" class="mr-2">+ مجموعة فرعية جديدة</x-btn>@endcan</div>
     </div>
     <x-table>
         <thead class="bg-paper text-muted"><tr>
-            <th class="text-right p-3"><button wire:click="sortBy('name')">الحلقة</button></th><th class="text-right p-3">المحفظ</th>
+            <th class="text-right p-3"><button wire:click="sortBy('name')">المجموعة الفرعية</button></th><th class="text-right p-3">المحفظ</th>
             <th class="text-right p-3">المواعيد</th><th class="text-right p-3">النوع</th><th class="text-right p-3"><button wire:click="sortBy('children_count')">الأطفال</button></th><th class="p-3"></th>
         </tr></thead>
         <tbody>
@@ -19,15 +19,15 @@
                 <td class="p-3 text-left">@can('halaqat.manage')<x-btn variant="ghost" wire:click="edit({{ $h->id }})">تعديل</x-btn>@endcan</td>
             </tr>
         @empty
-            <tr><td colspan="6" class="p-6 text-center text-muted">مفيش حلقات لسه.</td></tr>
+            <tr><td colspan="6" class="p-6 text-center text-muted">مفيش مجموعات فرعية لسه.</td></tr>
         @endforelse
         </tbody>
     </x-table>
     {{ $rows->links() }}
 
-    <x-modal show="showForm" :title="$editing ? 'تعديل الحلقة' : 'حلقة جديدة'">
+    <x-modal show="showForm" :title="$editing ? 'تعديل المجموعة الفرعية' : 'مجموعة فرعية جديدة'">
         <form wire:submit="save" class="space-y-4">
-            <x-input label="اسم الحلقة" model="f.name" />
+            <x-input label="اسم المجموعة الفرعية" model="f.name" />
             <div>
                 <div class="text-sm font-bold mb-1">المحفظ</div>
                 <x-searchable-select wire:model="f.teacher_id" :options="$teachers" placeholder="اختار المحفظ" />
@@ -42,7 +42,7 @@
                 <div class="text-xs text-muted mt-1">كل مسؤول بيشوف أطفال المجموعة دي ويقدر يسمّع ويحدد خططهم وأهدافهم.</div>
             </div>
             <div>
-                <div class="text-sm font-bold mb-1">أيام الحلقة</div>
+                <div class="text-sm font-bold mb-1">أيام المجموعة</div>
                 <div class="flex flex-wrap -m-1">
                     @foreach (\App\Livewire\Admin\Halaqat::DAYS as $d => $l)
                         <label class="m-1 min-h-[40px] px-3 rounded-full border border-pill-line flex items-center text-sm"><input type="checkbox" value="{{ $d }}" wire:model="f.days" class="ml-1.5 w-4 h-4">{{ $l }}</label>

@@ -6,7 +6,7 @@
     <x-table>
         <thead class="bg-paper text-muted"><tr>
             <th class="text-right p-3"><button wire:click="sortBy('name')">الاسم</button></th><th class="text-right p-3">الموبايل</th>
-            <th class="text-right p-3">{{ $kind === 'teacher' ? 'الحلقات' : 'الأطفال' }}</th>
+            <th class="text-right p-3">{{ $kind === 'teacher' ? 'المجموعات الفرعية' : 'الأطفال' }}</th>
             <th class="text-right p-3"><button wire:click="sortBy('last_login_at')">آخر دخول</button></th><th class="p-3"></th>
         </tr></thead>
         <tbody>

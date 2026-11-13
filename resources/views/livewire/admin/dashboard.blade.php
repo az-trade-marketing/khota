@@ -5,18 +5,31 @@
             <ol class="list-decimal pr-5 text-sm leading-8">
                 <li><a class="text-green font-bold" href="{{ route('admin.settings') }}">اسم الدار واللوجو والتليفون</a></li>
                 <li><a class="text-green font-bold" href="{{ route('admin.teachers') }}">ضيف المحفظين</a></li>
-                <li><a class="text-green font-bold" href="{{ route('admin.halaqat') }}">اعمل الحلقات</a></li>
+                <li><a class="text-green font-bold" href="{{ route('admin.halaqat') }}">اعمل المجموعات الفرعية</a></li>
                 <li><a class="text-green font-bold" href="{{ route('admin.children') }}">ضيف الأطفال (أو ارفع ملف Excel)</a></li>
             </ol>
         </x-card>
     @endif
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    @if ($owner)
+        {{-- UPDATE-07 W0: the platform owner's shortcuts (whole platform, not the open group) --}}
+        <div class="bg-gold-soft bg-opacity-60 rounded-card p-4">
+            <div class="font-bold text-gold-ink mb-2">★ المنصة كلها</div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                <a href="{{ route('admin.owner.users') }}" wire:navigate class="bg-surface rounded-tile border border-line p-3"><div class="text-2xl font-bold">{{ ar($owner['users']) }}</div>كل المستخدمين ‹</a>
+                <a href="{{ route('admin.groups') }}" wire:navigate class="bg-surface rounded-tile border border-line p-3"><div class="text-2xl font-bold">{{ ar($owner['groups']) }}</div>مجموعة ‹</a>
+                <a href="{{ route('admin.owner.users', ['only' => 'individual']) }}" wire:navigate class="bg-surface rounded-tile border border-line p-3"><div class="text-2xl font-bold">{{ ar($owner['individual']) }}</div>حساب فردي ‹</a>
+                <a href="{{ route('admin.owner.users', ['only' => 'never']) }}" wire:navigate class="bg-surface rounded-tile border border-line p-3"><div class="text-2xl font-bold">{{ ar($owner['never']) }}</div>عمرهم ما دخلوا ‹</a>
+            </div>
+        </div>
+    @endif
+    <div class="font-bold text-muted text-sm">{{ \App\Support\GroupContext::group()?->name }}</div>
+    <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
         @foreach ($counts as $label => $n)
             <div class="bg-surface rounded-tile border border-line p-4"><div class="text-2xl font-bold">{{ ar($n) }}</div><div class="text-sm text-muted">{{ $label }}</div></div>
         @endforeach
     </div>
     <div class="grid lg:grid-cols-2 gap-4">
-        <x-card title="حلقات النهارده" :sub="\App\Support\Ar::date(now(), true)">
+        <x-card title="مواعيد النهارده" :sub="\App\Support\Ar::date(now(), true)">
             @forelse ($sessions as $h)
                 @php($s = ($att[$h->id] ?? collect())->pluck('n', 'status'))
                 @php($marked = $s->sum())
@@ -30,7 +43,7 @@
                     <x-btn variant="ghost" :href="route('attendance.sheet', $h)">الكشف</x-btn>
                 </div>
             @empty
-                <div class="text-sm text-muted">مفيش حلقات النهارده.</div>
+                <div class="text-sm text-muted">مفيش مواعيد النهارده.</div>
             @endforelse
         </x-card>
         <x-card title="أطفال محتاجين متابعة">
@@ -45,7 +58,7 @@
             @endforelse
         </x-card>
     </div>
-    <x-card title="مقارنة الحلقات" :sub="$lastPeriod ? 'متوسط التقييم — '.\App\Support\Ar::MONTHS[(int) substr($lastPeriod, 5, 2) - 1].' '.\App\Support\Ar::digits(substr($lastPeriod, 0, 4)) : 'لسه مفيش تقييمات'">
+    <x-card title="مقارنة المجموعات الفرعية" :sub="$lastPeriod ? 'متوسط التقييم — '.\App\Support\Ar::MONTHS[(int) substr($lastPeriod, 5, 2) - 1].' '.\App\Support\Ar::digits(substr($lastPeriod, 0, 4)) : 'لسه مفيش تقييمات'">
         <div class="space-y-3">
             @foreach ($halaqat as $h)
                 @php($v = $byHalaqa->get($h->id))

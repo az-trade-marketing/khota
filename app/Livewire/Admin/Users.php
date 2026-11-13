@@ -89,14 +89,21 @@ class Users extends Component
         $mine = in_array(GroupContext::id(), GroupContext::groupsFor($u), true);
         abort_unless(auth()->user()->isOwner() || ($mine && count(GroupContext::groupsFor($u)) <= 1), 403, 'الحساب ده في مجموعة تانية كمان — مالك النظام بس يقدر.');
         abort_if($u->isOwner() && ! auth()->user()->isOwner(), 403);
+        $this->tempResult = self::issueTemp($u, auth()->user());
+    }
+
+    /** Issue + audit a temporary password (shared by the group «المستخدمين» screen and the owner's user page). */
+    public static function issueTemp(User $u, User $by): array
+    {
         $pw = self::makeTemp();
         $u->forceFill(['password' => $pw, 'must_change_password' => true, 'temp_password_expires_at' => now()->addDays(7),
             'failed_logins' => 0, 'locked_until' => null])->save();
-        activity('users')->causedBy(auth()->user())->performedOn($u)->withProperties(['expires' => now()->addDays(7)->toDateString()])->log('temporary password issued');
+        activity('users')->causedBy($by)->performedOn($u)->withProperties(['expires' => now()->addDays(7)->toDateString()])->log('temporary password issued');
         $login = $u->mobile ? \App\Support\Ar::digits($u->mobile) : $u->email;
         $msg = "السلام عليكم {$u->name} 🌱\nده دخولك على «خُطا»: ".url('/login')."\nرقم الدخول: {$login}\nكلمة السر المؤقتة: {$pw}\nأول ما تدخل هيطلب منك تختار كلمة سر جديدة (صالحة ٧ أيام).";
         $wa = $u->mobile ? 'https://wa.me/2'.ltrim((string) $u->mobile, '+').'?text='.rawurlencode($msg) : null;
-        $this->tempResult = ['name' => $u->name, 'pw' => $pw, 'wa' => $wa, 'msg' => $msg];
+
+        return ['name' => $u->name, 'pw' => $pw, 'wa' => $wa, 'msg' => $msg];
     }
 
     public static function makeTemp(): string

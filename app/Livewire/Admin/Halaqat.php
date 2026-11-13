@@ -9,7 +9,7 @@ use App\Support\Form;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-#[Layout('layouts.admin', ['title' => 'الحلقات'])]
+#[Layout('layouts.admin', ['title' => 'المجموعات الفرعية'])]
 class Halaqat extends Component
 {
     use WithListing;
@@ -64,7 +64,7 @@ class Halaqat extends Component
             'f.time' => ['nullable', 'regex:/^\d{2}:\d{2}$/'],
             'f.duration' => 'nullable|integer|min:15|max:300',
             'f.resp' => 'array',
-        ], [], ['f.name' => 'اسم الحلقة']);
+        ], [], ['f.name' => 'اسم المجموعة الفرعية']);
         // UPDATE-02 W2: teacher + responsible people must be members of this group
         $members = User::query()->pluck('id')->map(fn ($i) => (int) $i)->all();
         $resp = array_values(array_intersect(array_map('intval', $d['resp'] ?? []), $members));
@@ -82,7 +82,7 @@ class Halaqat extends Component
         $h->responsibles()->sync($sync);
         activity('groups')->causedBy(auth()->user())->performedOn($h)->withProperties(['old' => $old, 'new' => array_keys($sync)])->log('sub-group responsibles changed');
         $this->showForm = false;
-        $this->dispatch('toast', msg: 'اتحفظت الحلقة ✓');
+        $this->dispatch('toast', msg: 'اتحفظت المجموعة الفرعية ✓');
     }
 
     public function render()

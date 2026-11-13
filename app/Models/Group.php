@@ -23,8 +23,9 @@ class Group extends Model
     /** Wording per type (same features). */
     public const WORDS = [
         'family' => ['sub' => 'مجموعة', 'subs' => 'المجموعات الفرعية', 'icon' => '🏡'],
-        'mosque' => ['sub' => 'حلقة', 'subs' => 'الحلقات', 'icon' => '🕌'],
-        'dar' => ['sub' => 'حلقة', 'subs' => 'الحلقات', 'icon' => '📖'],
+        // UPDATE-07 W0: one wording everywhere (Nasser) — «المجموعات الفرعية»
+        'mosque' => ['sub' => 'مجموعة فرعية', 'subs' => 'المجموعات الفرعية', 'icon' => '🕌'],
+        'dar' => ['sub' => 'مجموعة فرعية', 'subs' => 'المجموعات الفرعية', 'icon' => '📖'],
         'individual' => ['sub' => 'مجموعتي', 'subs' => 'مجموعتي', 'icon' => '🧭'],
     ];
 

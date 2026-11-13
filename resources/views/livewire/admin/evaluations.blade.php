@@ -4,21 +4,21 @@
         <select wire:model.live="period" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="الشهر">
             @foreach ($periods->push($period)->unique()->sortDesc() as $p)<option value="{{ $p }}">{{ $pLabel($p) }}</option>@endforeach
         </select>
-        <select wire:model.live="halaqa" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="الحلقة">
-            <option value="">كل الحلقات</option><option value="none">مع الأسرة</option>@foreach ($halaqat as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach
+        <select wire:model.live="halaqa" class="m-1 min-h-[44px] rounded-btn border border-pill-line bg-surface px-3" aria-label="المجموعة الفرعية">
+            <option value="">كل المجموعات الفرعية</option><option value="none">مع الأسرة</option>@foreach ($halaqat as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach
         </select>
         @can('evaluations.manage')
             <x-btn class="m-1" wire:click="calculate" wire:loading.attr="disabled">احسب / أعد الحساب</x-btn>
             <x-btn class="m-1" variant="outline" wire:click="lockAll">اقفل الشهر</x-btn>
         @endcan
-        @if (Route::has('admin.evaluations.pdf'))<x-btn class="m-1" variant="outline" :href="route('admin.evaluations.pdf', ['period' => $period, 'halaqa' => $halaqa])">تقرير الحلقة PDF</x-btn>@endif
+        @if (Route::has('admin.evaluations.pdf'))<x-btn class="m-1" variant="outline" :href="route('admin.evaluations.pdf', ['period' => $period, 'halaqa' => $halaqa])">تقرير المجموعة الفرعية PDF</x-btn>@endif
         @if (Route::has('admin.export'))<x-btn class="m-1" variant="ghost" :href="route('admin.export', ['list' => 'evaluations', 'period' => $period])">Excel</x-btn>@endif
     </div>
     <x-table>
         <thead class="bg-paper text-muted"><tr>
-            <th class="text-right p-3">الطفل</th><th class="text-right p-3">الحلقة</th>
+            <th class="text-right p-3">الطفل</th><th class="text-right p-3">المجموعة الفرعية</th>
             @foreach ($comps as $k => $n)<th class="text-right p-3 whitespace-nowrap">{{ $n }}</th>@endforeach
-            <th class="text-right p-3">النهائي</th><th class="text-right p-3">السن/الحلقة/الدار</th><th class="p-3"></th>
+            <th class="text-right p-3">النهائي</th><th class="text-right p-3">السن/المجموعة الفرعية/المجموعة</th><th class="p-3"></th>
         </tr></thead>
         <tbody>
         @forelse ($rows as $e)

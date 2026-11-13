@@ -44,8 +44,9 @@
                     <div class="bg-paper rounded-tile py-2"><div class="font-bold">{{ \App\Support\Ar::num(round($s['storage'] / 1048576, 1)) }} م.ب</div><div class="text-[11px] text-muted">من {{ \App\Support\Ar::num(round($g->storage_quota_mb / 1024, 1)) }} ج.ب</div></div>
                 </div>
                 <div class="flex flex-wrap -m-1">
-                    <form method="POST" action="{{ route('group.switch') }}" class="m-1">@csrf<input type="hidden" name="group_id" value="{{ $g->id }}">
-                        <x-btn type="submit" variant="outline" :disabled="$g->status !== 'active'">ادخل المجموعة</x-btn></form>
+                    <x-btn class="m-1" :href="route('admin.owner.group', $g->id)">افتح (الأعضاء والأطفال والخصائص)</x-btn>
+                    <form method="POST" action="{{ route('group.switch') }}" class="m-1">@csrf<input type="hidden" name="group_id" value="{{ $g->id }}"><input type="hidden" name="to" value="admin">
+                        <x-btn type="submit" variant="outline" :disabled="$g->status !== 'active'">ادخل المجموعة كمالك</x-btn></form>
                     <x-btn variant="ghost" class="m-1" wire:click="edit({{ $g->id }})">تعديل</x-btn>
                     <x-btn variant="ghost" class="m-1" wire:click="$set('open', {{ $open === $g->id ? 'null' : $g->id }})">لسه ما دخلوش</x-btn>
                     <span x-data="{ c: false }" class="m-1">

@@ -16,6 +16,7 @@ class SignupController extends Controller
 {
     public function show(Request $r)
     {
+        abort_unless(app(\App\Services\Settings::class)->get('self_signup', true), 404); // UPDATE-07 W0: the owner can close it
         $r->session()->put('su_shown', time());
 
         return view('auth.signup');
@@ -23,6 +24,7 @@ class SignupController extends Controller
 
     public function store(Request $r, IndividualAccount $acc)
     {
+        abort_unless(app(\App\Services\Settings::class)->get('self_signup', true), 404);
         $shown = (int) $r->session()->pull('su_shown', 0);
         if ($r->filled('website') || ($shown && time() - $shown < 4)) {
             return redirect()->route('signup.show'); // bots: silently nothing
