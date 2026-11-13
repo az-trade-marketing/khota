@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0 — 2026-11-13 (UPDATE-06 light + offline-first)
+- W0 measured: the Quran fonts added in 1.3.0 (1.1 MB surah-name font in EVERY Mushaf page header) + Mushaf CPU + a server round-trip per tap made it heavy; JS was not the cause.
+- W1 hard budgets + `scripts/perf-gate-w1.mjs` (fails the build); «حمّل المصحف» Quran pack (fonts + text once, cached forever, never automatic); plain-text page header; all fonts swap. Mushaf cold 1.58 MB → 219 KB.
+- W2 offline-first shell: navigation never waits > 2.5 s (cached page), «فيه تحديث جديد — حدّث» instead of silent reloads, daily screens warmed for airplane mode, «محتاج نت» for online-only actions, «حمّل جزء عمّ / خطة النهارده» audio.
+- W3 local writes: IndexedDB outbox + idempotent POST /sync (plan marks, worship log), «سمّع بصوتك» recordings kept on the phone and uploaded later, sync chip.
+- W4 instant Mushaf flip (neighbour pages fetched once in the background, swapped locally: 0 requests, ~85 ms at 4× CPU), Mushaf state in the cached bundle, Mushaf HTML 26.9 → 19 KB, one-layout fit, automatic «وضع خفيف» on weak / saving devices; footer «ما الجديد» only the latest release.
+- W5 «توفير البيانات» per device (auto with Save-Data / 2G-3G): 32 kbps audio, one ayah ahead, recordings wait for Wi-Fi, help pictures on tap, data used this month; compact audio manifest (one token per surah); no cookies on immutable files; immutable /build cache headers.
+- W6 offline battery: Mushaf pages kept on the phone (flip with no internet), a downloaded surah plays with no internet (manifest kept with the audio); full offline battery 13/13, suite + crawler + background playback + word highlight + push green, perf gate green. Fixes: segment-build deadlock on a new learner's parallel first views (500), Mushaf header overflow with 3 surahs on a page, voice notification for a learner removed mid-analysis.
+
 ## 1.5.1 — 2026-11-12 (UPDATE-05-ADD1)
 - Free listening for every account and guests: top-bar ▶, an always-visible «استمع» bar, ayah sheet «استمع من هنا / للآية دي بس / كرّر واحفظ / ابحث / انسخ مرجع الآية», ▶ per surah and per juz (chained), surah map ▶; plain listening records nothing.
 - «ابحث في المصحف»: words/phrases without tashkeel (normalised index), «سورة X / البقرة 255 / صفحة n / جزء n», ▶ and «افتح في المصحف» per result; public, rate-limited.

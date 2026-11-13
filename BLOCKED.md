@@ -22,3 +22,7 @@ Proven here: server sends real encrypted VAPID pushes (mock push service), dead 
 3. هتظهر رسالة «السماح بالإشعارات؟» ← «سماح». (لو ماظهرتش: هتلاقي الخطوات مكتوبة في الشاشة — 🔒 جنب العنوان ← الأذونات ← الإشعارات ← سماح.)
 4. افتح «حالة التذكير على الجهاز ده» ← لازم تشوف: شغال ✓ / مسموح / مشترك ✓.
 5. دوس «جرّب دلوقتي» واقفل الشاشة — المفروض يوصلك إشعار خلال ثواني، و«آخر تذكير وصل» يتحدّث.
+
+## 2026-11-13 — UPDATE-06 (needs Nasser, not blocking the release)
+- Real-phone offline run (5 min): log in online → Mushaf «حمّل» → airplane mode → plan step, Mushaf flips, tasmee → online → «✓ متزامن». Steps in HANDOVER-UPDATE-06.md «مفتوح».
+- Dynamic HTML brotli = server-wide LSWS setting (static brotli already on) — only with Nasser's OK.
