@@ -29,10 +29,13 @@ test('owner sets product identity (name, logo → icon set, colour); admin canno
     Storage::disk('public')->deleteDirectory('brand');
 });
 
-test('dedication line on every page footer and every PDF footer; old name gone', function () {
+test('dedication line on every page footer and every PDF footer; the old name «خُطا» gone from everything users see', function () {
     expect(Pdf::footerHtml())->toContain(e(config('khota.dedication')))
         ->and(config('khota.dedication'))->toContain('نسألكم');
     $this->get('/privacy')->assertSee(config('khota.dedication'));
-    $out = shell_exec('grep -rl --exclude-dir=vendor --exclude-dir=node_modules --exclude-dir=storage --exclude-dir=inbox --exclude-dir=.git --exclude-dir=build --exclude=IdentityTest.php "'.'خُ'.'طى'.'" '.base_path().' 2>/dev/null');
+    // 2026-11-13 rename back to «خُطى» (Nasser): app code, views, JS, config, tests and scripts — history files (*.md, docs) excluded
+    $out = shell_exec('grep -rl --exclude-dir=vendor --exclude-dir=node_modules --exclude-dir=storage --exclude-dir=docs --exclude-dir=.git --exclude-dir=build --exclude="*.md" --exclude=IdentityTest.php "'.'خُ'.'طا'.'" '
+        .implode(' ', array_map(fn ($d) => base_path($d), ['app', 'config', 'resources', 'routes', 'tests', 'scripts', 'database'])).' 2>/dev/null');
     expect(trim((string) $out))->toBe('');
+    expect(\App\Services\Brand::name())->toBe('خُطى');
 });
