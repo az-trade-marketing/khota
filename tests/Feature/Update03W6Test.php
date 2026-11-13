@@ -37,7 +37,9 @@ test('basmala: stripped from ayah 1 only at render (surahs ≠ 1, 9); the stored
     $t = collect($m->page(187)['ayat'])->firstWhere(fn ($a) => $a['s'] === 9 && $a['a'] === 1);
     expect($t['t'])->toBe(DB::table('ayat')->where(['surah_no' => 9, 'ayah_no' => 1])->value('text_uthmani')); // At-Tawba: none
     // the page shows the calligraphic basmala glyph for 2, never for 1 / 9
-    $this->get('/mushaf/2')->assertSee(mb_chr(0xF023), false)->assertSee(mb_chr(config('quran-fonts.surah')[2]), false);
+    // UPDATE-07 W2: the surah head is frame A (inline SVG + «سورة …» text) — the KFGQPC colour band glyph is gone
+    $this->get('/mushaf/2')->assertSee(mb_chr(0xF023), false)->assertSee('khota-sf', false)->assertSee('سورة&#x2002;البقرة', false)
+        ->assertDontSee(mb_chr(config('quran-fonts.surah')[2]), false);
     $this->get('/mushaf/1')->assertDontSee(mb_chr(0xF023), false);
     $this->get('/mushaf/187')->assertDontSee(mb_chr(0xF023), false);
 });

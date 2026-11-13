@@ -6,7 +6,7 @@ use Tests\Support\World;
 test('pack manifest + text of all 604 pages / 6236 ayat (from the table), immutable cache', function () {
     World::quran();
     $m = $this->getJson('/quran-pack/manifest.json')->assertOk()->json();
-    expect($m['version'])->toBe(config('quran-pack.version'))->and(collect($m['files'])->pluck('url')->all())->toContain('/fonts/digitalkhatt-v2.woff2', '/fonts/kfgqpc/surah-header.ttf')
+    expect($m['version'])->toBe(config('quran-pack.version'))->and(collect($m['files'])->pluck('url')->all())->toContain('/fonts/digitalkhatt-v2.woff2')
         ->and(collect($m['files'])->pluck('url')->all())->not->toContain('/fonts/kfgqpc/surah-name-color-v4.ttf'); // the 1.1 MB title font is no longer needed
     $r = $this->get('/quran-pack/'.$m['version'].'/text.json')->assertOk();
     expect($r->headers->get('Cache-Control'))->toContain('immutable');

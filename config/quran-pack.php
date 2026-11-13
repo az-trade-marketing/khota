@@ -9,7 +9,6 @@ return [
     'version' => 'q1',
     'files' => [
         '/fonts/digitalkhatt-v2.woff2',
-        '/fonts/kfgqpc/surah-header.ttf',
         '/fonts/kfgqpc/quran-symbols.woff2',
         '/quran-pack/q1/text.json',
     ],

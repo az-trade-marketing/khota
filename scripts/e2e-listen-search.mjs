@@ -47,7 +47,8 @@ try {
     await p.goto(BASE + path, { waitUntil: 'networkidle' });
     const r = { idle: await p.locator('[data-khota-idle] button').isVisible() };
     if (label === 'guest' || label === 'owner') {
-      r.band = await p.evaluate(() => { const b = document.querySelector('.khota-band .kfg-block'); return document.documentElement.classList.contains('fx-rich') && !!b && getComputedStyle(b).display !== 'none'; });
+      // UPDATE-07 W2: the surah head is frame A (inline SVG, no font needed) — visible with or without the Quran pack
+      r.band = await p.evaluate(() => { const b = document.querySelector('.khota-sf'); return !!b && b.getBoundingClientRect().height >= 40 && !!b.querySelector('svg path'); });
       await p.screenshot({ path: `${EV}add1-mushaf-1280-${label === 'guest' ? 'guest' : 'owner'}.png` });
     }
     // 1 top bar ▶

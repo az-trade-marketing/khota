@@ -1,6 +1,5 @@
 {{-- UPDATE-06 W4: ONE Mushaf page card — used by the Livewire page AND the instant client-side flip (/mushaf-page/{n}) --}}
             @php($qf = config('quran-fonts'))
-            @php($glyph = fn (int $s) => mb_chr($qf['surah'][$s] ?? 0x20))
             {{-- UPDATE-03 W6 (design/Mushaf.png): KFGQPC surah title · الحزب · الجزء; band + calligraphic basmala at surah starts --}}
             @if ($flow && $pi)<div class="flex items-center my-3 text-[13px] text-muted font-sans" role="separator"><span class="flex-1 border-t border-line"></span><span class="mx-3">صفحة {{ ar($pg['page']) }}</span><span class="flex-1 border-t border-line"></span></div>@endif
             <div class="flex-1 min-w-0 bg-page border border-ornament rounded-[22px] px-3 sm:px-5 pt-2 pb-3 flex flex-col shadow-sm {{ $pi && ! $flow ? 'mr-2' : '' }}" data-page="{{ $pg['page'] }}" data-names="{{ collect($pg['surahs'])->map(fn ($s) => $quran->name($s))->implode(' · ') }}" data-s="{{ $pg['surahs'][0] }}" data-a="{{ $pg['ayat'][0]['a'] ?? 1 }}">
@@ -30,11 +29,10 @@
                      x-on:click="const el = $event.target.closest('[data-k]'); if (el) { sel = el.dataset.k; el.classList.add('khota-sel'); $wire.openAyah(el.dataset.k); }">
                     @foreach ($runs as $run)
                         @if ($run['start'])
-                            <div class="khota-band relative text-center" role="heading" aria-level="2" aria-label="سورة {{ $quran->name($run['s']) }}">
-                                <span class="kfg-block font-sh" style="font-size: min(6.2em, 21vw)" aria-hidden="true">{{ $glyph($run['s']) }}</span>
-                                <span class="kfg-alt block bg-deep text-banner-gold rounded-[14px] py-1.5 font-bold" style="font-size: .8em">سورة {{ $quran->name($run['s']) }}</span>
-                                @if ($audio)<button type="button" class="absolute top-0 bottom-0 left-1 w-11 font-sans text-base text-deep" aria-label="شغّل السورة" x-on:click.stop="$dispatch('khota-play', { surah: {{ $run['s'] }}, child: {{ ($kidMode || ! $child) ? 'null' : $child->id }} })">▶</button>@endif
-                            </div>
+                            {{-- UPDATE-07 W2: frame A (inline SVG) — the 386 KB KFGQPC colour band font is no longer loaded --}}
+                            <x-surah-frame :name="$quran->name($run['s'])" class="khota-band">
+                                @if ($audio)<button type="button" class="absolute top-1/2 -translate-y-1/2 left-9 w-10 h-10 flex items-center justify-center font-sans text-sm khota-sf-play" aria-label="استمع للسورة" x-on:click.stop="$dispatch('khota-play', { surah: {{ $run['s'] }}, child: {{ ($kidMode || ! $child) ? 'null' : $child->id }} })">▶</button>@endif
+                            </x-surah-frame>
                             @if ($run['s'] !== 1 && $run['s'] !== 9)
                                 {{-- natural aspect, centred, ≤ ~80 % of the page width (the glyph is 8.23 em wide) — never justified / scaled --}}
                                 <div class="kfg-alt khota-basmala-alt font-quran" style="font-size: .9em">{{ $basmala }}</div>

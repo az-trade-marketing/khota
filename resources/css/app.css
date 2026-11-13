@@ -122,10 +122,8 @@
 @font-face { font-family: 'Digital Khatt'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/digitalkhatt-v2.woff2') format('woff2'); }
 /* King Fahd Glorious Quran Printing Complex fonts — ORIGINAL files, unmodified (EULA: free use/copy/distribute, never sell/modify).
    Loaded only by the Mushaf (browsers fetch fonts lazily). block = never show a wrong fallback glyph for a symbol. */
-@font-face { font-family: 'KFGQPC SurahHeader'; font-display: swap; src: url('/fonts/kfgqpc/surah-header.ttf') format('truetype'); }
 @font-face { font-family: 'KFGQPC SurahName'; font-display: swap; src: url('/fonts/kfgqpc/surah-name-color-v4.ttf') format('truetype'); }
 @font-face { font-family: 'KFGQPC Symbols'; font-display: swap; src: url('/fonts/kfgqpc/quran-symbols.woff2') format('woff2'); }
-.font-sh { font-family: 'KFGQPC SurahHeader'; font-weight: normal; line-height: 1; }
 .font-sn { font-family: 'KFGQPC SurahName'; font-weight: normal; line-height: 1; }
 .font-qs { font-family: 'KFGQPC Symbols'; font-weight: normal; line-height: 1; }
 
@@ -148,13 +146,9 @@ button { font-family: inherit; cursor: pointer; }
 .khota-blur { filter: blur(7px); user-select: none; }
 
 /* UPDATE-03 W6: the KFGQPC surah band (colour font) + calligraphic basmala stay legible on dark — a light paper backing */
-:root[data-theme='dark'] .khota-band { background: #FFFCF3; border-radius: 14px; padding: 4px 0; }
-:root[data-theme='dark'] .khota-band .font-sh { color: #123B2E; }
 @media (prefers-color-scheme: dark) {
   /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- one simple selector inside :not() (CSS3) */
-  :root:not([data-theme='light']) .khota-band { background: #FFFCF3; border-radius: 14px; padding: 4px 0; }
   /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- one simple selector inside :not() (CSS3) */
-  :root:not([data-theme='light']) .khota-band .font-sh { color: #123B2E; }
 }
 
 /* UPDATE-03 W8: rich Mushaf fonts only on good connections (html.fx-rich, set before first paint); light fallbacks otherwise */
@@ -189,6 +183,17 @@ body.khota-immersive [data-khota-dock] { bottom: 0 !important; }
    band · 4–8 px · basmala · 4–8 px · first line; the basmala keeps its natural aspect, centred, ≤ ~80 % of the width
    (the KFGQPC glyph is 8.23 em wide); the LAST line of a surah is centred, never stretched. */
 .khota-text .khota-band { margin: 6px 0 4px; text-align: center; text-align-last: center; }
+/* UPDATE-07 W2 frame A — light: frame #C9A04A, title #123B2E on paper #FFFCF3; dark: frame #D9B565, dashed #8C7440,
+   title #F1E6C8, basmala #E8E2D0 (contrast checked in DECISIONS) */
+.khota-sf { height: 54px; --sf-frame: #C9A04A; --sf-dash: #C9A04A; --sf-title: #123B2E; }
+.khota-sf-title { color: var(--sf-title); font-size: min(1.25em, 7.4vw); line-height: 1; white-space: nowrap; }
+.khota-sf-play { color: var(--sf-frame); }
+:root[data-theme='dark'] .khota-sf { --sf-frame: #D9B565; --sf-dash: #8C7440; --sf-title: #F1E6C8; }
+:root[data-theme='dark'] .khota-basmala, :root[data-theme='dark'] .khota-basmala-alt { color: #E8E2D0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .khota-sf { --sf-frame: #D9B565; --sf-dash: #8C7440; --sf-title: #F1E6C8; }
+  :root:not([data-theme='light']) .khota-basmala, :root:not([data-theme='light']) .khota-basmala-alt { color: #E8E2D0; }
+}
 .khota-basmala, .khota-basmala-alt { text-align: center; text-align-last: center; white-space: nowrap; word-spacing: normal; letter-spacing: 0; transform: none; margin: 0 auto 4px; }
 .khota-basmala { font-size: min(1.6em, calc(9.6vw - 5px)); line-height: 1.3; max-width: 100%; overflow: visible; }
 .khota-flow[data-end='1'] { text-align-last: center; }
