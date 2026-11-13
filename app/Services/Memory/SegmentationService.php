@@ -334,6 +334,20 @@ class SegmentationService
                     }
                 }
             }
+        } elseif ($method === 'weighted') {
+            // UPDATE-07 W4 «يحفظ كام آية في اليوم؟»: a day = up to N ayat, closed early when it gets as long as N AVERAGE ayat
+            // (77 430 words / 6 236 ayat ≈ 12.4 words) — so a day can be one long ayah; never less than one ayah
+            $budget = $n * 12.4;
+            [$acc, $cnt] = [0, 0];
+            for ($a = $x; $a <= $y; $a++) {
+                $w = (int) ($wc[$a] ?? 1);
+                if ($cnt > 0 && ($cnt >= $n || $acc + $w > $budget * 1.15)) {
+                    $out[] = $a;
+                    [$acc, $cnt] = [0, 0];
+                }
+                $acc += $w;
+                $cnt++;
+            }
         } else { // lines: ≈ 8.5 words per Madani line (77 430 words / 604 pages / 15 lines)
             $target = $n * 8.5;
             $acc = 0;

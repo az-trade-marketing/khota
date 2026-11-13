@@ -29,7 +29,7 @@
                 @if ($k['last'])<div class="text-muted text-xs">آخر تسميع: {{ app(\App\Services\Quran\QuranRepo::class)->name($k['last']->surah_no) }} — {{ \App\Support\Ar::num($k['last']->final_score) }} {{ $k['last']->grade }} · {{ \App\Support\Ar::date($k['last']->recorded_at) }}</div>@endif
             </div>
             @can('setGoal', $c)
-                <button type="button" class="w-full min-h-[52px] rounded-btn bg-deep text-on-deep font-bold text-[16px]" x-on:click="Livewire.dispatch('open-goal', { child: {{ $c->id }} })">{{ $k['goal'] ? 'عدّل الهدف' : 'حدد هدف' }}</button>
+                <a href="{{ route('app.plan.setup', $c->id) }}" wire:navigate class="flex items-center justify-center text-center w-full min-h-[52px] rounded-btn bg-deep text-on-deep font-bold text-[16px]">{{ $k['goal'] ? 'عدّل الهدف' : 'حدد هدف' }}</a>
             @endcan
             <div class="grid grid-cols-4 gap-1.5 text-xs font-bold text-center">
                 <a href="{{ route('app.map', $c) }}" class="min-h-[48px] flex items-center justify-center rounded-btn bg-paper">الخريطة</a>

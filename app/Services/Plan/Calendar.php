@@ -6,11 +6,24 @@ use App\Models\Child;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
-/** Working days: the halaqa's schedule days, or 6/7 (every day except Friday) for family-only children (§5.4). */
+/**
+ * Working (memorisation) days: the learner's own «أيام الحفظ» (UPDATE-07 W3, child prefs plan_days) if chosen, else the
+ * halaqa's schedule days, else 6/7 (every day except Friday) for family-only children (§5.4).
+ */
 class Calendar
 {
+    public static function chosen(Child $c): ?array
+    {
+        $d = $c->prefs['plan_days'] ?? null;
+
+        return is_array($d) && $d ? array_values(array_unique(array_map('intval', $d))) : null;
+    }
+
     public static function days(Child $c): array
     {
+        if ($own = self::chosen($c)) {
+            return $own;
+        }
         $d = $c->halaqa?->scheduleDays() ?? [];
 
         return $d ?: [0, 1, 2, 3, 4, 6];

@@ -3,7 +3,7 @@
 **DO THIS NOW:** execute docs/inbox/UPDATE-07.md items W0→W7 in order (Nasser words: docs/inbox/update-07-ref/). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W7 is done: HANDOVER-UPDATE-07.md, VERSION 1.7.0, tag, rewrite this file, recreate ALL_DONE.flag.
 
 
-## 2026-11-13 — UPDATE-07 progress: W0 ✓ (owner panel /admin/owner/*, /admin/features, new admin layout + group chip, force logout via auth_at cut-off; six #3 members fine, ids-only report in DECISIONS) · W1 ✓ (one justified run per surah, surah last line centred, basmala natural aspect, waqf marks glued U+202F) · W2 ✓ (x-surah-frame SVG, title in the Quran text font — SN 1.1 MB font NOT shipped (logged), surah-header.ttf dropped, pack 818→686 KB) · NEXT: W3 simple plan setup
+## 2026-11-13 — UPDATE-07 progress: W0 ✓ (owner panel /admin/owner/*, /admin/features, new admin layout + group chip, force logout via auth_at cut-off; six #3 members fine, ids-only report in DECISIONS) · W1 ✓ (one justified run per surah, surah last line centred, basmala natural aspect, waqf marks glued U+202F) · W2 ✓ (x-surah-frame SVG, title in the Quran text font — SN 1.1 MB font NOT shipped (logged), surah-header.ttf dropped, pack 818→686 KB) · W3 ✓ (PlanSetup /app/{child}/plan-setup, plan_days → review-only days, SplitDefaults weighted split, old wizard removed, 3 taps) · NEXT: W4 simple split
 ---
 
 # RESUME

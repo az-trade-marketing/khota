@@ -37,7 +37,7 @@
                 @php($ni = $itemsOf($next[0])[0])
                 <a href="{{ $taskUrl($next, $ni) }}" class="mt-4 w-full min-h-[60px] rounded-[18px] bg-gold text-on-gold text-[19px] font-bold flex items-center justify-center">كمّل الخطة</a>
             @elseif (! $tot)
-                @can('setGoal', $child)<button type="button" x-on:click="Livewire.dispatch('open-goal', { child: {{ $child->id }} })" class="mt-4 w-full min-h-[60px] rounded-[18px] bg-gold text-on-gold text-[19px] font-bold">حدد هدف</button>@endcan
+                @can('setGoal', $child)<a href="{{ route('app.plan.setup', $child->id) }}" wire:navigate class="flex items-center justify-center text-center mt-4 w-full min-h-[60px] rounded-[18px] bg-gold text-on-gold text-[19px] font-bold">حدد هدف</a>@endcan
             @endif
         </div>
         <div class="relative w-[120px] h-[120px] flex-shrink-0" role="img" aria-label="خلصت {{ $doneN }} من {{ $tot }}" :aria-label="'خلصت ' + doneN() + ' من ' + cfg.kinds.length">
@@ -123,7 +123,7 @@
         @else
             <div class="text-[17px]">لسه مفيش هدف لـ{{ $first }} — حدد هدف والخطة هتتظبط عليه.</div>
         @endif
-        @can('setGoal', $child)<button type="button" x-on:click="Livewire.dispatch('open-goal', { child: {{ $child->id }} })" class="w-full min-h-[52px] rounded-[16px] border-2 border-accent text-accent text-[17px] font-bold">{{ $goal && in_array($goal->status, ['active', 'paused'], true) ? 'عدّل الهدف' : 'حدد هدف' }}</button>@endcan
+        @can('setGoal', $child)<a href="{{ route('app.plan.setup', $child->id) }}" wire:navigate class="flex items-center justify-center text-center w-full min-h-[52px] rounded-[16px] border-2 border-accent text-accent text-[17px] font-bold">{{ $goal && in_array($goal->status, ['active', 'paused'], true) ? 'عدّل الهدف' : 'حدد هدف' }}</a>@endcan
     </div>
     {{-- stats --}}
     <div class="bg-surface rounded-[24px] border border-line py-5 grid grid-cols-3 divide-x divide-x-reverse divide-line text-center">
@@ -142,8 +142,8 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3">
         @foreach ($tiles as [$label, $href, $icon, $tc, $act])
             @if ($act === 'goal')
-                <button type="button" x-on:click="Livewire.dispatch('open-goal', { child: {{ $child->id }} })" class="bg-surface rounded-[22px] border border-line p-4 min-h-[112px] flex flex-col items-start justify-between text-right">
-                    <span class="w-14 h-14 rounded-[18px] {{ $tc }} flex items-center justify-center"><x-icon :d="$icon" class="w-[28px] h-[28px]" /></span><span class="text-[17px] font-bold mt-2">{{ $label }}</span></button>
+                <a href="{{ route('app.plan.setup', $child->id) }}" wire:navigate class="bg-surface rounded-[22px] border border-line p-4 min-h-[112px] flex flex-col items-start justify-between text-right">
+                    <span class="w-14 h-14 rounded-[18px] {{ $tc }} flex items-center justify-center"><x-icon :d="$icon" class="w-[28px] h-[28px]" /></span><span class="text-[17px] font-bold mt-2">{{ $label }}</span></a>
             @else
                 <a href="{{ $href }}" class="bg-surface rounded-[22px] border border-line p-4 min-h-[112px] flex flex-col items-start justify-between">
                     <span class="w-14 h-14 rounded-[18px] {{ $tc }} flex items-center justify-center"><x-icon :d="$icon" class="w-[28px] h-[28px]" /></span><span class="text-[17px] font-bold mt-2">{{ $label }}</span></a>

@@ -1,6 +1,6 @@
 <?php
 
-use App\Livewire\App\GoalWizard;
+use App\Livewire\App\PlanSetup;
 use App\Models\Goal;
 use App\Models\Segment;
 use App\Services\Memory\SegmentationService;
@@ -70,30 +70,31 @@ test('two children on Al-Mulk have DIFFERENT splits (per learner)', function () 
     expect(fn () => $svc->resplitRemaining($w->childA, 67, 'ayat', 3, $w->parentB))->toThrow(Illuminate\Auth\Access\AuthorizationException::class);
 });
 
-test('«عدّل الهدف»: date / days / fixed daily amount / pause / resume / delete — same row, audited, plan recomputed', function () {
+test('«عدّل الهدف» on «خطة الحفظ»: date / days / fixed daily amount / pause / resume / delete — same row, audited, plan recomputed', function () {
     World::quran(true);
     $w = World::make();
-    $t = Livewire::actingAs($w->parentA)->test(GoalWizard::class)->call('start', $w->childA->id)->set('what', 'juz30')->call('next')->call('next')->call('save');
+    Livewire::actingAs($w->parentA)->test(PlanSetup::class, ['child' => $w->childA])->set('what', 'juz30')->set('pace', 5)->call('save');
     $g = Goal::where('child_id', $w->childA->id)->where('status', 'active')->first();
-    $daysBefore = (int) $g->days_per_week;
     $due = now()->addMonths(5)->toDateString();
-    Livewire::actingAs($w->teacherA)->test(GoalWizard::class)->call('start', $w->childA->id)->assertSet('mode', 'edit')
-        ->set('eDue', $due)->set('eDays', 6)->set('eDaily', 7)->call('saveEdit')->assertHasNoErrors();
+    Livewire::actingAs($w->teacherA)->test(PlanSetup::class, ['child' => $w->childA])->assertSet('editId', $g->id)
+        ->set('pace', 0)->set('due', $due)->set('days', [6, 0, 1, 2, 3, 4])->call('save')->assertHasNoErrors();
     $g->refresh();
-    expect($g->due_date->toDateString())->toBe($due)->and($g->days_per_week)->toBe(6)->and($g->daily_ayat)->toBe(7)
-        ->and(app(PlanService::class)->dailyNewAyat($w->childA, now()))->toBe(7);
+    expect($g->due_date->toDateString())->toBe($due)->and($g->daily_ayat)->toBeNull()
+        ->and(\App\Models\Child::find($w->childA->id)->prefs['plan_days'])->toBe([6, 0, 1, 2, 3, 4]);
+    Livewire::actingAs($w->teacherA)->test(PlanSetup::class, ['child' => $w->childA])->set('pace', 10)->call('save');
+    expect($g->fresh()->daily_ayat)->toBe(10)->and(app(PlanService::class)->dailyNewAyat(\App\Models\Child::find($w->childA->id), now()))->toBe(10);
     $log = DB::table('activity_log')->where('log_name', 'goals')->where('description', 'goal edited')->latest('id')->first();
-    expect(json_decode($log->properties, true)['old']['days_per_week'])->toBe($daysBefore)->and(json_decode($log->properties, true)['new']['days_per_week'])->toBe(6);
+    expect(json_decode($log->properties, true)['new']['daily_ayat'])->toBe(10);
     // a past date is refused
-    Livewire::actingAs($w->teacherA)->test(GoalWizard::class)->call('start', $w->childA->id)->set('eDue', now()->subDay()->toDateString())->call('saveEdit')->assertHasErrors('eDue');
-    // pause → plan falls back to the normal rate; resume
-    Livewire::actingAs($w->teacherA)->test(GoalWizard::class)->call('start', $w->childA->id)->call('pause');
+    Livewire::actingAs($w->teacherA)->test(PlanSetup::class, ['child' => $w->childA])->set('pace', 0)->set('due', now()->subDay()->toDateString())->call('save')->assertHasErrors('due');
+    // pause → resume
+    Livewire::actingAs($w->teacherA)->test(PlanSetup::class, ['child' => $w->childA])->call('pause');
     expect($g->fresh()->status)->toBe('paused')->and($g->fresh()->paused_at)->not->toBeNull();
-    Livewire::actingAs($w->teacherA)->test(GoalWizard::class)->call('start', $w->childA->id)->assertSet('mode', 'edit')->call('pause');
+    Livewire::actingAs($w->teacherA)->test(PlanSetup::class, ['child' => $w->childA])->assertSet('editId', $g->id)->call('pause');
     expect($g->fresh()->status)->toBe('active');
     // delete asks first, keeps the row as history
-    Livewire::actingAs($w->parentA)->test(GoalWizard::class)->call('start', $w->childA->id)->call('deleteGoal')->assertSet('confirmDelete', true)->call('deleteGoal');
+    Livewire::actingAs($w->parentA)->test(PlanSetup::class, ['child' => $w->childA])->call('deleteGoal')->assertSet('confirmDelete', true)->call('deleteGoal');
     expect($g->fresh()->status)->toBe('deleted')->and(Goal::find($g->id))->not->toBeNull();
     // a stranger cannot edit
-    Livewire::actingAs($w->parentB)->test(GoalWizard::class)->call('start', $w->childA->id)->assertForbidden();
+    Livewire::actingAs($w->parentB)->test(PlanSetup::class, ['child' => $w->childA])->assertForbidden();
 });

@@ -21,7 +21,7 @@
         @foreach ([['app.plan', 'خطة النهارده'], ['app.tasmee', 'سمّع لنفسك'], ['app.mushaf', 'المصحف'], ['app.deeds', 'طاعاتي'], ['app.map', 'خريطة السور'], ['app.prior', 'رصيدي السابق']] as [$r, $l])
             <a href="{{ route($r, $c) }}" class="min-h-[56px] rounded-btn bg-surface border border-line flex items-center justify-center font-bold">{{ $l }}</a>
         @endforeach
-        <button type="button" class="col-span-2 min-h-[56px] rounded-btn bg-deep text-on-deep font-bold" x-on:click="Livewire.dispatch('open-goal', { child: {{ $c->id }} })">حدد هدفك</button>
+        <a href="{{ route('app.plan.setup', $c->id) }}" wire:navigate class="flex items-center justify-center text-center col-span-2 min-h-[56px] rounded-btn bg-deep text-on-deep font-bold">حدد هدفك</a>
     </div>
 
     <details class="bg-surface rounded-card border border-line p-4">

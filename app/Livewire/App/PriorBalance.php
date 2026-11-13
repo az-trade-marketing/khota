@@ -140,7 +140,7 @@ class PriorBalance extends Component
     {
         $res = $svc->save($this->child, auth()->user(), $this->picks);
         if ($this->onboarding) {
-            return redirect()->route('app.plan', ['child' => $this->child, 'goal' => 1]);
+            return redirect()->route('app.plan.setup', $this->child); // UPDATE-07 W3: onboarding step 3 = «خطة الحفظ»
         }
         session()->flash('status', 'اتسجل الرصيد السابق ✓ ('.Ar::digits($res['surahs']).' سورة)');
 

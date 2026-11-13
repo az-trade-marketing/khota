@@ -1,6 +1,6 @@
 <?php
 
-use App\Livewire\App\GoalWizard;
+use App\Livewire\App\PlanSetup;
 use App\Services\Individual\IndividualAccount;
 use App\Support\GroupContext;
 use Illuminate\Support\Facades\DB;
@@ -100,8 +100,7 @@ test('W4: UPDATE-01 features still work inside a second group (plan, tasmee page
     $this->actingAs($b['p'])->get(route('app.deeds', $b['c']))->assertOk();
     $this->actingAs($b['p'])->get(route('parent.home'))->assertOk()->assertSee('زياد')->assertDontSee('يوسف');
     GroupContext::set($b['g']->id);
-    Livewire::actingAs($b['t'])->test(GoalWizard::class)->call('start', $b['c']->id)->set('what', 'juz30')
-        ->call('next')->call('next')->call('save');
+    Livewire::actingAs($b['t'])->test(PlanSetup::class, ['child' => $b['c']])->set('what', 'juz30')->call('save');
     expect(DB::table('goals')->where('child_id', $b['c']->id)->value('group_id'))->toBe($b['g']->id);
 });
 

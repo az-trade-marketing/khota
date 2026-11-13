@@ -49,7 +49,9 @@ class PlanService
         }
         $amount = $this->dailyNewAyat($c, $at);
         $new = null;
-        $next = $flat[$lastIdx + 1] ?? null;
+        // UPDATE-07 W3: a day NOT among the learner's chosen «أيام الحفظ» = review only (no new portion)
+        $reviewOnly = Calendar::chosen($c) !== null && ! Calendar::isWorking($c, $at);
+        $next = $reviewOnly ? null : ($flat[$lastIdx + 1] ?? null);
         if ($next) {
             $count = $this->quran->ayatCount($next->surah_no);
             $from = $next->ayah_from;
@@ -83,7 +85,7 @@ class PlanService
 
         $item = fn ($g) => ['id' => $g->id, 'surah' => $g->surah_no, 'name' => $this->quran->name($g->surah_no), 'from' => $g->ayah_from, 'to' => $g->ayah_to,
             'wf' => $g->word_from, 'wt' => $g->word_to, 's' => Strength::of($g, $at), 'c' => Strength::category(Strength::of($g, $at))];
-        $plan = ['day' => $at->toDateString(), 'computed_at' => now()->toIso8601String(), 'new' => $new, 'new_amount' => $amount,
+        $plan = ['day' => $at->toDateString(), 'computed_at' => now()->toIso8601String(), 'new' => $new, 'new_amount' => $amount, 'review_only' => $reviewOnly,
             'near' => $near->map($item)->all(), 'far' => $far->map($item)->all(), 'direction' => QuranOrder::direction($c)];
         if ($store) {
             DB::table('daily_plans')->updateOrInsert(['child_id' => $c->id, 'day' => $at->toDateString(), 'group_id' => GroupContext::id()], ['plan' => json_encode($plan, JSON_UNESCAPED_UNICODE), 'updated_at' => now(), 'created_at' => now()]);

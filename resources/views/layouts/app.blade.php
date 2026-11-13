@@ -180,7 +180,7 @@
             @if ($child && Route::has('app.plan'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.plan', $child) }}">خطة النهارده والهدف</a>@endif
             @if ($child)<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.reports', $child) }}">التقارير الأسبوعية</a>@endif
             @if ($child && $u->can('viewDeeds', $child))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.deeds', $child) }}">طاعات {{ explode(' ', $child->name)[0] }}</a>@endif
-            @if ($child && $u->can('setGoal', $child))<button type="button" class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold" x-on:click="sheet = false; Livewire.dispatch('open-goal', { child: {{ $child->id }} })">حدد هدف لـ{{ explode(' ', $child->name)[0] }}</button>@endif
+            @if ($child && $u->can('setGoal', $child))<a href="{{ route('app.plan.setup', $child->id) }}" wire:navigate class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold">حدد هدف لـ{{ explode(' ', $child->name)[0] }}</a>@endif
             @if ($child && Route::has('kid.enter') && \App\Policies\ChildPolicy::guardianLink($u, $child) && (! $child->self_user_id || ($child->prefs['garden'] ?? false)))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('kid.enter', $child) }}">افتح بستان {{ $child->name }}</a>@endif
             @if ($u->hasRole('teacher'))
                 @foreach ($u->halaqat()->where('active', true)->get() as $h)
@@ -206,11 +206,7 @@
     </div>
 </div>
 @auth
-    <livewire:app.goal-wizard />
-    @if (request()->boolean('goal') && isset($child) && $child instanceof \App\Models\Child)
-        {{-- UPDATE-02 W1 onboarding step 3: open «حدد هدف» right after the prior balance --}}
-        <script>document.addEventListener('livewire:initialized', () => Livewire.dispatch('open-goal', { child: {{ (int) $child->id }} }));</script>
-    @endif
+    {{-- UPDATE-07 W3: «حدد هدف» is the «خطة الحفظ» screen (/app/{child}/plan-setup); the old modal wizard is gone --}}
     @auth
         <x-tour :role="auth()->user()->hasRole('teacher') ? 'teacher' : (auth()->user()->hasRole('parent') ? 'parent' : 'admin')" />
     @endauth
