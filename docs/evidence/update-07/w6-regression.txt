@@ -1,0 +1,20 @@
+suite exit 0
+  Tests:    215 passed (2216 assertions)
+== e2e-offline-battery exit 0 13/13 PASS 0 fails
+== e2e-airplane exit 0 8/8 PASS 0 fails
+== e2e-offline-sync exit 0 11/11 PASS 0 fails
+== e2e-data-saver exit 0 12/12 PASS 0 fails
+== e2e-background exit 0  0 fails
+== e2e-word-highlight exit 0 10/10 PASS 0 fails
+== e2e-push-enable exit 0 11/11 PASS 0 fails
+== e2e-reminders exit 0 7/7 PASS 0 fails
+== e2e-plan-setup exit 0 5/5 PASS 0 fails
+== e2e-split-simple exit 0 5/5 PASS 0 fails
+== e2e-owner-panel exit 0 11/11 PASS 0 fails
+== e2e-instant-flip exit 0 15/15 PASS 0 fails
+== e2e-public-mushaf exit 0 19/19 PASS 0 fails
+== e2e-tasmee exit 0  0 fails
+== e2e-plan-marks exit 0 4/4 PASS 0 fails
+== e2e-quran-pack exit 0 6/6 PASS 0 fails
+== e2e-listen-search exit 0 8/8 PASS 0 fails
+DONE
