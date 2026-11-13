@@ -6,16 +6,17 @@
             <div class="flex-1 min-w-0 bg-page border border-ornament rounded-[22px] px-3 sm:px-5 pt-2 pb-3 flex flex-col shadow-sm {{ $pi && ! $flow ? 'mr-2' : '' }}" data-page="{{ $pg['page'] }}" data-names="{{ collect($pg['surahs'])->map(fn ($s) => $quran->name($s))->implode(' · ') }}" data-s="{{ $pg['surahs'][0] }}" data-a="{{ $pg['ayat'][0]['a'] ?? 1 }}">
                 <div class="flex justify-between items-center text-[13px] font-sans font-bold text-gold-ink pb-1 mb-1" aria-hidden="false">
                     {{-- UPDATE-06 W1: plain text (the 1.1 MB KFGQPC surah-name font is no longer loaded for every page header) --}}
-                    <span class="text-accent font-bold text-[1.2em] truncate">{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}</span>
-                    <span class="font-sans text-muted text-[14px]" aria-label="صفحة {{ $pg['page'] }}">{{ ar($pg['page']) }}</span>
+                    {{-- UPDATE-06 W6: names shrink (ellipsis), page / juz never wrap — 3 short surahs on one page overflowed the phone width --}}
+                    <span class="text-accent font-bold text-[1.2em] truncate min-w-0 flex-1 ml-2" title="{{ collect($pg['surahs'])->map(fn ($s) => 'سورة '.$quran->name($s))->implode(' · ') }}">{{ count($pg['surahs']) > 1 ? collect($pg['surahs'])->map(fn ($s) => $quran->name($s))->implode(' · ') : 'سورة '.$quran->name($pg['surahs'][0]) }}</span>
+                    <span class="font-sans text-muted text-[14px] shrink-0 mx-2" aria-label="صفحة {{ $pg['page'] }}">{{ ar($pg['page']) }}</span>
                     {{-- UPDATE-04 W2: the rub/hizb start on this page = a small Quran Symbols glyph in the header (never an inline word); the ayah itself carries ۞ from the text --}}
                     @foreach (collect($pg['quarters'])->take(1) as $qk => $qv)
                         @php($qpart = ($qv - 1) % 4)
-                        <span class="flex items-center text-ornament" title="{{ \App\Services\Quran\MushafData::quarterLabel($qv) }}" aria-label="{{ \App\Services\Quran\MushafData::quarterLabel($qv) }} — آية {{ ar((int) explode(':', $qk)[1]) }}">
+                        <span class="flex items-center text-ornament shrink-0 ml-2" title="{{ \App\Services\Quran\MushafData::quarterLabel($qv) }}" aria-label="{{ \App\Services\Quran\MushafData::quarterLabel($qv) }} — آية {{ ar((int) explode(':', $qk)[1]) }}">
                             <span class="kfg-inline font-qs" style="font-size: 1.7em" aria-hidden="true">{{ mb_chr([$qf['symbols']['hizb'], $qf['symbols']['rub'], $qf['symbols']['thumn'], $qf['symbols']['rub']][$qpart]) }}</span>
                             <span class="kfg-alt text-[11px] font-normal" aria-hidden="true">۞ {{ ['حزب', 'ربع', 'نصف', '¾'][$qpart] }}</span></span>
                     @endforeach
-                    <span class="flex items-center" aria-label="الجزء {{ $pg['juz'] }}">الجزء {{ ar($pg['juz']) }}</span>
+                    <span class="flex items-center shrink-0 whitespace-nowrap" aria-label="الجزء {{ $pg['juz'] }}">الجزء {{ ar($pg['juz']) }}</span>
                 </div>
                 {{-- UPDATE-04-ADD1: ONE natural inline flow (Tanzil-like): justify at the fitted size, right-aligned when bigger (no huge gaps) --}}
                 @php($lastA = end($pg['ayat']))
