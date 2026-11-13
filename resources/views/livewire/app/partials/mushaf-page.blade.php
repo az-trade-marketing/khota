@@ -18,24 +18,39 @@
                     @endforeach
                     <span class="flex items-center shrink-0 whitespace-nowrap" aria-label="الجزء {{ $pg['juz'] }}">الجزء {{ ar($pg['juz']) }}</span>
                 </div>
-                {{-- UPDATE-04-ADD1: ONE natural inline flow (Tanzil-like): justify at the fitted size, right-aligned when bigger (no huge gaps) --}}
-                @php($lastA = end($pg['ayat']))
-                <div class="font-quran leading-[2.25] text-justify text-quran khota-flow" data-end="{{ $lastA && $lastA['a'] === $quran->ayatCount($lastA['s']) ? 1 : 0 }}"
+                {{-- W1: a small waqf mark that Tanzil writes as its own token («ۖ ۗ ۚ …») is glued to its word with U+202F (narrow
+                     no-break, NOT a justification point, same length → word-highlight offsets unchanged); the stored text is untouched. --}}
+                {{-- UPDATE-07 W1: ONE justified run PER SURAH (the band + basmala are blocks BETWEEN runs, never inside a justified
+                     flow): the surah's last line is centred, never stretched; page-internal lines stay justified (justifyLast). --}}
+                @php($runs = [])
+                @foreach ($pg['ayat'] as $a)
+                    @php($a['a'] === 1 || ! $runs ? $runs[] = ['start' => $a['a'] === 1, 's' => $a['s'], 'ayat' => [$a]] : $runs[count($runs) - 1]['ayat'][] = $a)
+                @endforeach
+                <div class="font-quran leading-[2.25] text-quran khota-text"
                      x-on:click="const el = $event.target.closest('[data-k]'); if (el) { sel = el.dataset.k; el.classList.add('khota-sel'); $wire.openAyah(el.dataset.k); }">
-                    @foreach ($pg['ayat'] as $a)
-                        @if ($a['a'] === 1)
-                            <div class="khota-band relative text-center my-2" role="heading" aria-level="2" aria-label="سورة {{ $quran->name($a['s']) }}">
-                                <span class="kfg-block font-sh" style="font-size: min(6.2em, 21vw)" aria-hidden="true">{{ $glyph($a['s']) }}</span>
-                                <span class="kfg-alt block bg-deep text-banner-gold rounded-[14px] py-1.5 font-bold" style="font-size: .8em">سورة {{ $quran->name($a['s']) }}</span>
-                                @if ($audio)<button type="button" class="absolute top-0 bottom-0 left-1 w-11 font-sans text-base text-deep" aria-label="شغّل السورة" x-on:click.stop="$dispatch('khota-play', { surah: {{ $a['s'] }}, child: {{ ($kidMode || ! $child) ? 'null' : $child->id }} })">▶</button>@endif
+                    @foreach ($runs as $run)
+                        @if ($run['start'])
+                            <div class="khota-band relative text-center" role="heading" aria-level="2" aria-label="سورة {{ $quran->name($run['s']) }}">
+                                <span class="kfg-block font-sh" style="font-size: min(6.2em, 21vw)" aria-hidden="true">{{ $glyph($run['s']) }}</span>
+                                <span class="kfg-alt block bg-deep text-banner-gold rounded-[14px] py-1.5 font-bold" style="font-size: .8em">سورة {{ $quran->name($run['s']) }}</span>
+                                @if ($audio)<button type="button" class="absolute top-0 bottom-0 left-1 w-11 font-sans text-base text-deep" aria-label="شغّل السورة" x-on:click.stop="$dispatch('khota-play', { surah: {{ $run['s'] }}, child: {{ ($kidMode || ! $child) ? 'null' : $child->id }} })">▶</button>@endif
                             </div>
-                            @if ($a['s'] !== 1 && $a['s'] !== 9)<div class="kfg-alt text-center font-quran" style="font-size: .9em">{{ $basmala }}</div><div class="kfg-block text-center font-qs text-quran khota-basmala overflow-hidden" style="font-size: min(1.7em, 8.6vw); line-height: 1.6" aria-label="بسم الله الرحمن الرحيم">{{ mb_chr($qf['symbols']['basmala']) }}</div>@endif
+                            @if ($run['s'] !== 1 && $run['s'] !== 9)
+                                {{-- natural aspect, centred, ≤ ~80 % of the page width (the glyph is 8.23 em wide) — never justified / scaled --}}
+                                <div class="kfg-alt khota-basmala-alt font-quran" style="font-size: .9em">{{ $basmala }}</div>
+                                <div class="kfg-block font-qs text-quran khota-basmala" aria-label="بسم الله الرحمن الرحيم">{{ mb_chr($qf['symbols']['basmala']) }}</div>
+                            @endif
                         @endif
-                        @php($k = $a['s'].':'.$a['a'])
-                        @php($c = $overlayMap[$k] ?? 'none')
-                        {{-- the marker is glued to the last word (no-break space, no break opportunity) — it can never start a line or sit alone;
-                             «ثبات الحفظ» colours the MARKER (no background blocks, no reflow when toggled) --}}
-                        <span data-k="{{ $k }}" class="cursor-pointer{{ ($sheet ?? null) === $k ? ' khota-sel' : '' }}"><span data-t>{{ $a['t'] }}</span><span class="khota-ayah-mark {{ $overlay && $c !== 'none' ? $dot[$c] : 'text-ornament' }}" aria-label="آية {{ $a['a'] }}{{ $overlay && $c !== 'none' ? ' — '.['strong' => 'متين', 'review' => 'محتاجة مراجعة', 'weak' => 'بدأ ينساها'][$c] : '' }}">&nbsp;۝{{ ar($a['a']) }}</span></span>
+                        @php($lastA = end($run['ayat']))
+                        <div class="khota-flow text-justify" data-end="{{ $lastA['a'] === $quran->ayatCount($lastA['s']) ? 1 : 0 }}">
+                        @foreach ($run['ayat'] as $a)
+                            @php($k = $a['s'].':'.$a['a'])
+                            @php($c = $overlayMap[$k] ?? 'none')
+                            {{-- the marker is glued to the last word (no-break space, no break opportunity) — it can never start a line or sit alone;
+                                 «ثبات الحفظ» colours the MARKER (no background blocks, no reflow when toggled) --}}
+                            <span data-k="{{ $k }}" class="cursor-pointer{{ ($sheet ?? null) === $k ? ' khota-sel' : '' }}"><span data-t>{{ preg_replace('/ (?=[\x{06D6}-\x{06DC}\x{06E9}]+(?: |$))/u', "\u{202F}", $a['t']) }}</span><span class="khota-ayah-mark {{ $overlay && $c !== 'none' ? $dot[$c] : 'text-ornament' }}" aria-label="آية {{ $a['a'] }}{{ $overlay && $c !== 'none' ? ' — '.['strong' => 'متين', 'review' => 'محتاجة مراجعة', 'weak' => 'بدأ ينساها'][$c] : '' }}">&nbsp;۝{{ ar($a['a']) }}</span></span>
+                        @endforeach
+                        </div>
                     @endforeach
                 </div>
             </div>
