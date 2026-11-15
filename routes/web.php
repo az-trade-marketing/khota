@@ -38,7 +38,8 @@ Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()])->
 Route::get('/dar-logo', [FileController::class, 'darLogo'])->name('dar.logo');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
 // UPDATE-02 W3: public group request (free platform; rate-limited, honeypot)
-Route::get('/request-group', [GroupRequestController::class, 'show'])->name('group-request.show');
+// UPDATE-08 W3: open sign-up replaced the approval request — old links land on «سجّل» (pending requests stay in the owner feed)
+Route::get('/request-group', fn () => redirect()->route('signup.show', ['type' => 'mosque']))->name('group-request.show');
 Route::post('/request-group', [GroupRequestController::class, 'store'])->middleware('throttle:5,10')->name('group-request.store');
 Route::view('/about', 'pages.about')->name('about');
 Route::post('/prefs/theme', function (Request $r) {
@@ -84,6 +85,8 @@ Route::middleware('guest')->group(function () {
     // UPDATE-03 W4 «ابدأ لوحدك» (self sign-up, 16+)
     Route::get('/start', [SignupController::class, 'show'])->name('signup.show');
     Route::post('/start', [SignupController::class, 'store'])->middleware('throttle:5,10')->name('signup.store');
+    Route::get('/start/verify', [SignupController::class, 'verifyForm'])->name('signup.verify'); // UPDATE-08 W3
+    Route::post('/start/verify', [SignupController::class, 'verify'])->middleware('throttle:12,10')->name('signup.verify.post');
     // UPDATE-08 W2 «نسيت كلمة السر» by code (e-mail now, WhatsApp when configured)
     Route::get('/password/forgot', [\App\Http\Controllers\Auth\PasswordResetController::class, 'form'])->name('password.forgot');
     Route::post('/password/forgot', [\App\Http\Controllers\Auth\PasswordResetController::class, 'send'])->middleware('throttle:6,10')->name('password.forgot.send');
@@ -232,6 +235,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/owner/users/{user}', Livewire\Owner\UserShow::class)->whereNumber('user')->name('owner.user');
         Route::get('/owner/groups/{group}', Livewire\Owner\GroupShow::class)->whereNumber('group')->name('owner.group');
         Route::get('/owner/children', Livewire\Owner\Children::class)->name('owner.children');
+        Route::get('/owner/signups', Livewire\Owner\Signups::class)->name('owner.signups'); // UPDATE-08 W3
         Route::get('/features', Livewire\Admin\Features::class)->name('features');
         Route::get('/halaqat', Livewire\Admin\Halaqat::class)->name('halaqat');
         Route::get('/teachers', Livewire\Admin\Teachers::class)->name('teachers');

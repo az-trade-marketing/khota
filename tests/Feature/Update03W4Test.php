@@ -15,10 +15,17 @@ use Tests\Support\World;
 
 function w4_signup($t, array $over = [])
 {
-    return $t->withSession(['su_shown' => time() - 10])->post('/start', array_merge([
-        'name' => 'خالد المتعلم', 'mobile' => '٠١٠٤٤٤٥٥٥٦٦', 'age' => '٢٨', 'gender' => 'boy',
+    // UPDATE-08 W3: sign-up = details (type «بحفظ لنفسي») → a code → the account (fake channel in tests)
+    config(['khota.otp_fake' => true]);
+    $r = $t->withSession(['su_shown' => now()->timestamp - 10])->post('/start', array_merge([
+        'type' => 'individual', 'name' => 'خالد المتعلم', 'mobile' => '٠١٠٤٤٤٥٥٥٦٦', 'email' => 'learner'.random_int(1000, 99999).'@example.com', 'age' => '٢٨', 'gender' => 'boy',
         'password' => 'learn2026', 'password_confirmation' => 'learn2026', 'agree' => '1',
     ], $over));
+    if ($r->headers->get('Location') !== route('signup.verify')) {
+        return $r;
+    }
+
+    return $t->post('/start/verify', ['code' => \App\Services\Auth\OtpService::fakeLast()]);
 }
 
 test('«ابدأ لوحدك»: personal group (فردي) + self record + consent; logged in → prior balance onboarding; 16+; one per mobile; honeypot', function () {

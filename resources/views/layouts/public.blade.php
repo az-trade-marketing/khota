@@ -41,7 +41,7 @@
                 x-text="'وضع خفيف (للموبايلات البسيطة): ' + (on ? 'شغال' : 'مقفول')"></button>
         </div>
         <x-data-saver class="mt-3 max-w-md mx-auto" />
-        @if (Route::has('signup.show'))<p class="text-center text-xs text-muted mt-4"><a class="underline" href="{{ route('signup.show') }}">ابدأ لوحدك: احفظ وتابع نفسك (مجاني)</a></p>@endif
+        @if (Route::has('signup.show'))<p class="text-center text-xs text-muted mt-4"><a class="underline" href="{{ route('signup.show') }}">سجّل مجانًا: ولي أمر، محفظ، مسجد، دار، أو لنفسك</a></p>@endif
         <x-az-footer class="mt-2" />
     </main>
     <x-player />

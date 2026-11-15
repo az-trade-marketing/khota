@@ -19,7 +19,8 @@ test('«اطلب مجموعة»: public form stores a request + notifies the own
     World::quran();
     $w = World::make();
     GroupContext::reset();
-    $this->get(route('group-request.show'))->assertOk()->assertSee('اطلب مجموعة')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    // UPDATE-08 W3: the page now opens the open sign-up; an old cached form still posts here and lands in the owner feed
+    $this->get(route('group-request.show'))->assertRedirect(route('signup.show', ['type' => 'mosque']));
     $this->withSession(['rg_shown' => time() - 10])->post(route('group-request.store'), ['type' => 'mosque', 'name' => 'مسجد النور', 'area' => 'المعادي',
         'manager_name' => 'أحمد', 'manager_mobile' => '٠١٠٥٥٥٤٤٤٣٣', 'expected_children' => '٤٠'])->assertRedirect(route('group-request.show'));
     $r = DB::table('group_requests')->first();

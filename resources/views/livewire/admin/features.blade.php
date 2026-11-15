@@ -55,7 +55,7 @@
             <label class="flex items-start min-h-[44px]">
                 <button type="button" role="switch" aria-checked="{{ $p['self_signup'] ? 'true' : 'false' }}" wire:click="$toggle('p.self_signup')"
                         class="w-12 h-7 rounded-full ml-3 mt-0.5 relative shrink-0 {{ $p['self_signup'] ? 'bg-green' : 'bg-track' }}"><span class="absolute top-1 w-5 h-5 rounded-full bg-surface {{ $p['self_signup'] ? 'left-1' : 'right-1' }}"></span></button>
-                <span><b>«ابدأ لوحدك» مفتوح</b><span class="block text-xs text-muted">أي حد (١٦ سنة أو أكبر) يعمل حساب فردي لنفسه من صفحة الدخول.</span></span>
+                <span><b>التسجيل مفتوح («سجّل»)</b><span class="block text-xs text-muted">أي حد يعمل حساب لنفسه أو لعيلته أو مسجده أو داره — من غير موافقة، والتسجيلات الجديدة بتوصلك في «تسجيلات جديدة».</span></span>
             </label>
             <x-btn type="submit" variant="outline">احفظ</x-btn>
         </form>
