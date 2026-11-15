@@ -26,7 +26,7 @@ function lite() {
 
 // ---------- DOM sync (pages mark ayat with data-k="s:a" and the text with data-t)
 let wrapped = null;
-function unwrapWord() { if (wrapped) { wrapped.el.textContent = wrapped.text; wrapped = null; } }
+function unwrapWord() { if (wrapped) { wrapped.el.innerHTML = wrapped.html; wrapped = null; } } // UPDATE-08 W7: restores «علّم ولوّن» marks too
 let pendingK; // UPDATE-03 W1: highlight / follow-the-recitation flip queued while the page is hidden, applied on return
 function markAyah(k) {
     if (typeof document !== 'undefined' && document.hidden && k) { pendingK = k; return; }
@@ -49,7 +49,7 @@ function markWord(k, cs, ce) {
     if (document.hidden) return;
     const host = document.querySelector(`[data-k="${k}"] [data-t]`);
     if (!host) return;
-    if (!wrapped || wrapped.el !== host) { unwrapWord(); wrapped = { el: host, text: host.textContent }; }
+    if (!wrapped || wrapped.el !== host) { unwrapWord(); wrapped = { el: host, text: host.textContent, html: host.innerHTML }; }
     const t = wrapped.text;
     host.textContent = '';
     host.append(document.createTextNode(t.slice(0, cs)));

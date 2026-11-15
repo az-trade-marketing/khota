@@ -107,6 +107,14 @@ Route::post('/kid', [KidController::class, 'login'])->name('kid.login.post')->mi
 Route::get('/feedback', Livewire\Pub\FeedbackPage::class)->name('feedback.show'); // UPDATE-08 W5 (guests too)
 Route::post('/feedback', [\App\Http\Controllers\FeedbackController::class, 'store'])->name('feedback.store')->middleware('throttle:20,1');
 Route::get('/feedback/{id}/image', [\App\Http\Controllers\FeedbackController::class, 'image'])->whereNumber('id')->name('feedback.image')->middleware('auth');
+Route::get('/hl', function (\Illuminate\Http\Request $r) { // UPDATE-08 W7 «علّم ولوّن»: my layer + my groups' layers (child view: its groups, read-only)
+    $u = $r->user();
+    $kid = ! $u && $r->session()->get('kid_child_id') ? \App\Models\Child::withoutGlobalScopes()->find($r->session()->get('kid_child_id')) : null;
+    abort_unless($u || $kid, 401);
+
+    return response()->json(['items' => app(\App\Services\Quran\HighlightService::class)->visible($u, $kid), 'write' => (bool) $u,
+        'share' => $u ? \App\Services\Quran\HighlightService::shareGroups($u) : []])->header('Cache-Control', 'private, no-store');
+})->middleware('throttle:60,1')->name('highlights');
 Route::get('/kid/q/{token}', [KidController::class, 'qr'])->name('kid.qr')->middleware('throttle:20,1'); // UPDATE-08 W4 QR sign-in
 Route::middleware('kid')->prefix('kid/home')->group(function () {
     Route::get('/', [KidController::class, 'home'])->name('kid.home');

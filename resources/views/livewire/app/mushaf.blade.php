@@ -37,6 +37,10 @@
                     <button type="button" class="w-10 h-10 rounded-full border border-pill-line font-bold" x-on:click="setZoom(1)" aria-label="أكبر">+</button>
                 </div>
                 <div class="text-[12px] text-muted mt-1" x-text="zoom === 0 ? 'الصفحة كاملة على الشاشة' : 'خط أكبر — الصفحة نفسها بتنزل لتحت'"></div>
+                @unless ($public ?? false)
+                    {{-- UPDATE-08 W7 «علّم ولوّن» (child view: shows the group's marks only) --}}
+                    <button type="button" class="mt-3 w-full min-h-[44px] rounded-btn bg-gold-soft font-bold text-[14px]" x-on:click="fsOpen = false; window.khotaHlToggle && window.khotaHlToggle()">🖍 {{ $kidMode ? 'العلامات' : 'علّم ولوّن' }}</button>
+                @endunless
                 <label class="flex items-center justify-between mt-3 pt-2 border-t border-line min-h-[44px] cursor-pointer">
                     <span class="text-[13px] font-bold">قراءة متصلة<span class="block text-[11px] font-normal text-muted">الصفحات ورا بعض لتحت</span></span>
                     <button type="button" role="switch" :aria-checked="flowOpt ? 'true' : 'false'" x-on:click="toggleFlowOpt()" class="min-h-[36px] px-3 rounded-full text-[12px] font-bold border-[1.5px]" :class="flowOpt ? 'bg-deep border-deep text-on-deep' : 'border-pill-line'" x-text="flowOpt ? 'شغالة' : 'مقفولة'"></button>

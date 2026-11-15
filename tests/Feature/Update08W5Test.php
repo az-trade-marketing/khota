@@ -47,7 +47,7 @@ test('offline: the outbox sends it once (same uuid twice = one row), never from 
     $uuid = (string) Str::uuid();
     $img = 'data:image/png;base64,'.base64_encode(w85png(300, 200));
     $item = ['uuid' => (string) Str::uuid(), 'type' => 'feedback', 'body' => ['uuid' => $uuid, 'type' => 'suggestion', 'message' => 'زودوا قارئ', 'image' => $img, 'meta' => ['viewport' => '360x800']]];
-    $this->actingAs($w->parentA)->postJson('/sync', ['items' => [$item]])->assertOk()->assertJsonPath('items.0.status', 'applied');
+    $this->actingAs($w->parentA)->postJson('/sync', ['items' => [$item]])->assertOk()->assertJsonPath('items.0.status', 'ok');
     $this->actingAs($w->parentA)->postJson('/sync', ['items' => [array_merge($item, ['uuid' => (string) Str::uuid()])]])->assertOk();
     $f = DB::table('feedback')->where('uuid', $uuid)->first();
     expect(DB::table('feedback')->count())->toBe(1)->and($f->user_id)->toBe($w->parentA->id)->and($f->image_path)->not->toBeNull()

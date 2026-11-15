@@ -26,7 +26,7 @@
                     @php($a['a'] === 1 || ! $runs ? $runs[] = ['start' => $a['a'] === 1, 's' => $a['s'], 'ayat' => [$a]] : $runs[count($runs) - 1]['ayat'][] = $a)
                 @endforeach
                 <div class="font-quran leading-[2.25] text-quran khota-text"
-                     x-on:click="const el = $event.target.closest('[data-k]'); if (el) { sel = el.dataset.k; el.classList.add('khota-sel'); $wire.openAyah(el.dataset.k); }">
+                     x-on:click="if (window.khotaHl && window.khotaHl.on) { window.khotaHl.tap($event); return; } const el = $event.target.closest('[data-k]'); if (el) { sel = el.dataset.k; el.classList.add('khota-sel'); $wire.openAyah(el.dataset.k); }">
                     @foreach ($runs as $run)
                         @if ($run['start'])
                             {{-- UPDATE-07 W2: frame A (inline SVG) — the 386 KB KFGQPC colour band font is no longer loaded --}}

@@ -96,6 +96,11 @@ window.khotaFeedback = () => ({
     },
 });
 
+// UPDATE-08 W7 «علّم ولوّن»: its own small chunk, only where a Mushaf is on screen
+const khotaHlLoad = () => { if (document.querySelector('[data-khota-topbar]')) import('./highlights'); };
+document.addEventListener('DOMContentLoaded', khotaHlLoad);
+document.addEventListener('livewire:navigated', khotaHlLoad);
+
 Livewire.start();
 
 // UPDATE-02 ADD1: no raw «PAGE EXPIRED». Keep the CSRF token fresh on long-open pages (every 10 min, and when the tab

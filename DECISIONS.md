@@ -599,3 +599,27 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
   first/last-word format, but no licence on the data (code only is MIT). KFGQPC publishes no layout data and its font EULA is restrictive.
 - Recommendation: DigitalKhatt (MIT). Take line boundaries only, mapped onto our Tanzil words with a diff test over 6236 ayat; credit
   DigitalKhatt. Optional: written confirmation e-mail. Logged in BLOCKED.md as a Nasser decision; W7 continues meanwhile.
+
+## 2026-11-16 — UPDATE-08 W7 «علّم ولوّن» (own colours + own notes; NO publisher layer)
+- Mushaf «Aa» → «🖍 علّم ولوّن» (child view: «العلامات», read-only). Tap a word = select it, tap another word (same surah, ≤ 50 ayat)
+  = extend; sheet: 6 colours of our own (أصفر أخضر أزرق وردي برتقالي بنفسجي, soft alpha, light + dark), a short note ≤ 200 chars
+  written by the user (HTML stripped), and — for teachers / managers — «ليا بس» or «لمجموعة …». Tap an existing mark = edit / delete
+  (own) or read (group's). Toolbar: layers «علاماتي» / «المجموعة» on / off (kept on the device), «اطبع» (marks print in colour;
+  chrome hidden), «خلاص». Notes show as a dotted underline + the sheet.
+- Coordinates = (surah, ayah_from, char start) → (ayah_to, char end) inside OUR displayed Tanzil ayah text (after the basmala offset
+  Tanzil keeps in each surah's first ayah). Never another source's word list, so a later page layout (W6) cannot shift them. Words are
+  split on normal spaces (waqf marks are glued with U+202F, so they stay with their word).
+- Layers: personal = author only. Group = written by a teacher / admin of that group (owner: active group); seen by its members, the
+  guardians of its learners and its child-view sessions. Table `highlights` (additive, soft deletes; predump pre-update08-w7).
+  GET /hl (member or child session; 401 for guests), writes only through the outbox (`hl_save` / `hl_del`, uuid-idempotent, author-only).
+  The list is kept on the phone → marks show and can be added offline.
+- Rendering: a separate 3.6 KB-gzip chunk (`highlights.js`), loaded only when a Mushaf is on screen (precached by the SW). A
+  MutationObserver re-applies marks after every Livewire render / page flip. The player's word-by-word highlight now restores the
+  ayah's HTML (with the marks) instead of plain text.
+- BUG found by the live run and fixed: the outbox treats only status `ok` as success. The new sync types (W5 feedback, W7 marks)
+  answered `applied`, so they were saved but showed «⚠ مشكلة». Now `ok`; both e2e scripts assert an empty failed list.
+- Not built (brief part b): a ready thematic / meanings layer needs a licensed source — Nasser decides.
+- Proof: tests/Feature/Update08W7Test.php (3); scripts/e2e-highlights.mjs 13/13 live (guardian mark + reload, offline → online,
+  survives playback, teacher group layer seen in the child view, personal not); word-highlight 10/10, instant-flip 15/15,
+  deeplink 9/9, offline battery 13/13. Screens docs/evidence/update-08/w7-*.png. (The demo guardian has a saved light theme,
+  so the «dark» captures render light; the dark-mode colours exist in the CSS but are NOT yet proven by a live capture — W9 re-captures with a dark-pref account.)

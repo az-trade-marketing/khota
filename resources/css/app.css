@@ -201,3 +201,36 @@ body.khota-immersive [data-khota-dock] { bottom: 0 !important; }
 /* UPDATE-08 W0 «افتح في المصحف»: the requested ayat stay marked (soft gold, never hides letters) */
 .khota-hl-range { background: rgb(227 165 58 / .24); border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 :root[data-theme='dark'] .khota-hl-range { background: rgb(227 165 58 / .2); }
+
+/* UPDATE-08 W7 «علّم ولوّن» — our own 6 soft colours (light + dark), never a publisher's scheme */
+.khota-mk { border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.khota-mk-1 { background: rgb(250 214 72 / .45); } .khota-mk-2 { background: rgb(92 190 120 / .38); } .khota-mk-3 { background: rgb(96 160 230 / .38); }
+.khota-mk-4 { background: rgb(240 130 170 / .38); } .khota-mk-5 { background: rgb(245 150 70 / .42); } .khota-mk-6 { background: rgb(160 120 220 / .38); }
+:root[data-theme='dark'] .khota-mk-1 { background: rgb(250 214 72 / .3); } :root[data-theme='dark'] .khota-mk-2 { background: rgb(92 190 120 / .3); }
+:root[data-theme='dark'] .khota-mk-3 { background: rgb(96 160 230 / .32); } :root[data-theme='dark'] .khota-mk-4 { background: rgb(240 130 170 / .3); }
+:root[data-theme='dark'] .khota-mk-5 { background: rgb(245 150 70 / .32); } :root[data-theme='dark'] .khota-mk-6 { background: rgb(160 120 220 / .34); }
+.khota-mk-note { text-decoration: underline dotted rgb(var(--c-muted, 85 100 93)); text-underline-offset: .35em; }
+.khota-mk-sel { outline: 2px dashed rgb(30 107 71); outline-offset: 1px; border-radius: 3px; }
+.khota-hl-on [data-k] { cursor: text; }
+.khota-hl-bar { position: fixed; z-index: 45; left: 8px; right: 8px; bottom: calc(76px + env(safe-area-inset-bottom)); max-width: 620px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center;
+  background: rgb(var(--c-surface)); border: 1px solid rgb(var(--c-line)); border-radius: 18px; padding: 6px; box-shadow: 0 6px 24px rgb(0 0 0 / .15); }
+.khota-hl-hint { flex: 1 1 100%; font-size: 13px; font-weight: 700; padding: 2px 8px 4px; }
+.khota-hl-pill { min-height: 44px; padding: 0 14px; margin: 2px; border-radius: 999px; border: 1.5px solid rgb(var(--c-pill-line)); font-weight: 700; font-size: 14px; }
+.khota-hl-pill.on { background: rgb(var(--c-deep)); border-color: rgb(var(--c-deep)); color: rgb(var(--c-on-deep)); }
+.khota-hl-done { margin-inline-start: auto; }
+.khota-hl-sheet { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; max-width: 640px; margin: 0 auto; background: rgb(var(--c-surface)); color: rgb(var(--c-ink));
+  border-radius: 22px 22px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgb(0 0 0 / .2); }
+.khota-hl-title { font-weight: 700; font-size: 16px; margin-bottom: 10px; }
+.khota-hl-dots { display: flex; justify-content: space-between; margin-bottom: 10px; }
+.khota-hl-dot { width: 44px; height: 44px; border-radius: 999px; border: 2px solid rgb(var(--c-line)); }
+.khota-hl-dot[aria-checked='true'] { border: 3px solid rgb(var(--c-ink)); }
+.khota-hl-input { width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid rgb(var(--c-pill-line)); padding: 0 12px; margin-bottom: 8px; background: rgb(var(--c-surface)); }
+.khota-hl-row { display: flex; }
+.khota-hl-btn { flex: 1; min-height: 48px; margin: 2px; border-radius: 14px; font-weight: 700; background: rgb(var(--c-deep)); color: rgb(var(--c-on-deep)); }
+.khota-hl-btn.ghost { background: transparent; color: rgb(var(--c-ink)); border: 1px solid rgb(var(--c-pill-line)); }
+.khota-hl-btn.danger { background: transparent; color: rgb(var(--c-red, 180 49 10)); border: 1px solid currentColor; }
+.khota-hl-note-view { line-height: 1.8; margin-bottom: 10px; }
+@media print {
+  .khota-hl-bar, .khota-hl-sheet, [data-khota-topbar], nav, header, footer, .khota-player, [x-data] > .fixed { display: none !important; }
+  .khota-mk-sel { outline: 0; }
+}

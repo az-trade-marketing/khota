@@ -50,6 +50,8 @@ try {
   await m.setOffline(false); await q.evaluate(() => window.dispatchEvent(new Event('online')));
   let after = '0'; for (let i = 0; i < 20 && after === '0'; i++) { await q.waitForTimeout(700); after = php(`echo 'R:'.DB::table('feedback')->where('message', 'TEST e2e offline — فكرة')->count()."\\n";`); }
   check('back online → sent once', after === '1', after);
+  await q.waitForTimeout(800);
+  check('no «مشكلة» sync chip', await q.evaluate(() => JSON.parse(localStorage.getItem('khota-sync-failed') || '[]').length) === 0);
   await q.goto(`${BASE}/app/1/plan`, { waitUntil: 'networkidle' });
   await q.click('button[aria-label="القائمة"], button:has-text("☰")').catch(() => {});
   check('menu link present', await q.locator('a[href*="/feedback"]').count() > 0);

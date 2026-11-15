@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 class SyncController extends Controller
 {
-    public const TYPES = ['mark', 'unmark', 'deed', 'feedback'];
+    public const TYPES = ['mark', 'unmark', 'deed', 'feedback', 'hl_save', 'hl_del'];
 
     public function push(Request $r)
     {
@@ -58,9 +58,24 @@ class SyncController extends Controller
                     'contact' => $b['contact'] ?? null, 'uuid' => $b['uuid'] ?? null, 'meta' => (array) ($b['meta'] ?? []) + ['offline' => true]],
                     $u, \App\Services\Feedback\FeedbackService::fromDataUrl($b['image'] ?? null), $r->ip());
 
-                return ['applied', 'feedback '.$id, null];
+                return ['ok', 'feedback '.$id, null];
             } catch (\Illuminate\Validation\ValidationException $e) {
                 return ['rejected', collect($e->errors())->flatten()->first(), null];
+            }
+        }
+        if ($type === 'hl_save' || $type === 'hl_del') { // UPDATE-08 W7 «علّم ولوّن» (members only)
+            if (! $u) {
+                return ['rejected', 'sign in', null];
+            }
+            try {
+                $svc = app(\App\Services\Quran\HighlightService::class);
+                $type === 'hl_save' ? $svc->save($u, $b) : $svc->delete($u, (string) ($b['u'] ?? ''));
+
+                return ['ok', null, null];
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                return ['rejected', collect($e->errors())->flatten()->first(), null];
+            } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+                return ['rejected', 'forbidden', null];
             }
         }
         $kidId = (int) $r->session()->get('kid_child_id');
