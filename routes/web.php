@@ -104,6 +104,9 @@ Route::post('/invite/{token}', [InviteController::class, 'accept'])->name('invit
 // Child (kid) mode: PIN login on a shared device, or entered from the parent account
 Route::get('/kid', [KidController::class, 'loginForm'])->name('kid.login');
 Route::post('/kid', [KidController::class, 'login'])->name('kid.login.post')->middleware('throttle:20,1');
+Route::get('/feedback', Livewire\Pub\FeedbackPage::class)->name('feedback.show'); // UPDATE-08 W5 (guests too)
+Route::post('/feedback', [\App\Http\Controllers\FeedbackController::class, 'store'])->name('feedback.store')->middleware('throttle:20,1');
+Route::get('/feedback/{id}/image', [\App\Http\Controllers\FeedbackController::class, 'image'])->whereNumber('id')->name('feedback.image')->middleware('auth');
 Route::get('/kid/q/{token}', [KidController::class, 'qr'])->name('kid.qr')->middleware('throttle:20,1'); // UPDATE-08 W4 QR sign-in
 Route::middleware('kid')->prefix('kid/home')->group(function () {
     Route::get('/', [KidController::class, 'home'])->name('kid.home');
@@ -243,6 +246,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/owner/groups/{group}', Livewire\Owner\GroupShow::class)->whereNumber('group')->name('owner.group');
         Route::get('/owner/children', Livewire\Owner\Children::class)->name('owner.children');
         Route::get('/owner/signups', Livewire\Owner\Signups::class)->name('owner.signups'); // UPDATE-08 W3
+        Route::get('/owner/feedback', Livewire\Owner\Feedback::class)->name('owner.feedback'); // UPDATE-08 W5
         Route::get('/features', Livewire\Admin\Features::class)->name('features');
         Route::get('/halaqat', Livewire\Admin\Halaqat::class)->name('halaqat');
         Route::get('/teachers', Livewire\Admin\Teachers::class)->name('teachers');

@@ -577,3 +577,18 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
 - Proof: tests/Feature/Update08W4Test.php (6), scripts/e2e-kid-account.mjs 14/14 live; screens docs/evidence/update-08/w4-*.png
   (kid plan / voice / medals, adult pending card, account page; light + dark, 360 + 768). Emoji ⏳ / 🎙 replaced by SVG icons on the
   new child screens (no glyph in some fonts).
+
+## 2026-11-16 — UPDATE-08 W5 «اقتراح / شكوى / مشكلة»
+- `/feedback` (public layout; guests too, not from the child view): type pills, message, optional photo, guests add an optional name +
+  mobile / e-mail. Links: footer of every page (not kid mode) with `?from=<page>`, and the ☰ menu. The form is plain HTML (works
+  without JS, multipart). With JS the photo is shrunk in the browser (≤ 1600 px JPEG 0.8, preview), and with no internet the whole
+  message (photo as data-URL) goes to the existing outbox (type `feedback` on /sync, uuid-idempotent) and is sent when back online.
+  The page is offline-capable once visited (service worker caches visited pages).
+- Server: every photo re-encoded to JPEG ≤ 1600 px (GD; strips EXIF / GPS), ≤ 5 MB, real images only; private disk; served only to the
+  owner or the sender. Attached automatically: version, page, viewport, connection type, user-agent (+ `offline` when queued).
+  Honeypot, 10 per hour per user / IP. Table `feedback` (additive migration, predump pre-update08-w5).
+- Owner inbox «★ لوحة المالك ← الاقتراحات والشكاوى (n)»: جديد / بيتشاف / اتحل, photo, meta, contact (+ wa.me for mobiles), reply →
+  in-app notice + e-mail (Notifier) to a member, or e-mail to a guest who left one; the member sees replies under «رسايلي» on /feedback.
+  The owner inbox was not screenshotted live (the only owner account is user #1 — never used by tests); covered by Update08W5Test.
+- Proof: tests/Feature/Update08W5Test.php (3), scripts/e2e-feedback.mjs 7/7 live (TEST rows deleted after); screens
+  docs/evidence/update-08/w5-feedback-*.png.

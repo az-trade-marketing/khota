@@ -95,7 +95,7 @@ export async function flush() {
     await status();
     return sent + tasmee;
 }
-window.khotaOutbox = { queue, flush, status, clearFailed, all, voiceSave, voiceAll, voiceRemove };
+window.khotaOutbox = { queue, uuid4, flush, status, clearFailed, all, voiceSave, voiceAll, voiceRemove };
 window.addEventListener('online', flush);
 window.addEventListener('offline', status);
 document.addEventListener('DOMContentLoaded', () => setTimeout(flush, 1500));

@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 class SyncController extends Controller
 {
-    public const TYPES = ['mark', 'unmark', 'deed'];
+    public const TYPES = ['mark', 'unmark', 'deed', 'feedback'];
 
     public function push(Request $r)
     {
@@ -44,6 +44,25 @@ class SyncController extends Controller
     private function apply(Request $r, string $type, array $b, Carbon $at): array
     {
         $u = $r->user();
+        if ($type === 'feedback') { // UPDATE-08 W5: written offline, sent when the internet is back (guests too; never from a kid session)
+            if (! $u && $r->session()->get('kid_child_id')) {
+                return ['rejected', 'not from the child view', null];
+            }
+            $key = 'feedback:'.($u?->id ?? $r->ip());
+            if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($key, 10)) {
+                return ['rejected', 'too many', null];
+            }
+            \Illuminate\Support\Facades\RateLimiter::hit($key, 3600);
+            try {
+                $id = app(\App\Services\Feedback\FeedbackService::class)->create(['type' => $b['type'] ?? '', 'message' => $b['message'] ?? '', 'name' => $b['name'] ?? null,
+                    'contact' => $b['contact'] ?? null, 'uuid' => $b['uuid'] ?? null, 'meta' => (array) ($b['meta'] ?? []) + ['offline' => true]],
+                    $u, \App\Services\Feedback\FeedbackService::fromDataUrl($b['image'] ?? null), $r->ip());
+
+                return ['applied', 'feedback '.$id, null];
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                return ['rejected', collect($e->errors())->flatten()->first(), null];
+            }
+        }
         $kidId = (int) $r->session()->get('kid_child_id');
         $c = Child::withoutGlobalScopes()->find((int) ($b['child'] ?? 0));
         if (! $c) {

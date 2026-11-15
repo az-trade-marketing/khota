@@ -16,6 +16,7 @@ class Nav
             // UPDATE-07 W0 «لوحة المالك» on top for the platform owner — none of it depends on the active group
             ['label' => 'لوحة المالك', 'owner' => true, 'items' => [
                 [(($n = $owner && \Illuminate\Support\Facades\Schema::hasTable('signups') ? \Illuminate\Support\Facades\DB::table('signups')->where('status', 'new')->count() : 0) ? 'تسجيلات جديدة ('.\App\Support\Ar::digits($n).')' : 'تسجيلات جديدة'), 'admin.owner.signups', null, 'M12 5v14M5 12h14'],
+                [(($nf = $owner && \Illuminate\Support\Facades\Schema::hasTable('feedback') ? \Illuminate\Support\Facades\DB::table('feedback')->where('status', 'new')->count() : 0) ? 'الاقتراحات والشكاوى ('.\App\Support\Ar::digits($nf).')' : 'الاقتراحات والشكاوى'), 'admin.owner.feedback', null, 'M4 5h16v11H8l-4 4z'], // UPDATE-08 W5
                 ['كل المستخدمين', 'admin.owner.users', null, 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6M2 21v-1a6 6 0 0 1 12 0v1M14 15a6 6 0 0 1 8 5v1'],
                 ['كل المجموعات', 'admin.groups', null, 'M3 7h7v7H3zM14 7h7v7h-7zM8 17h8'],
                 ['كل الأطفال', 'admin.owner.children', null, 'M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21v-2a6 6 0 0 1 12 0v2'],

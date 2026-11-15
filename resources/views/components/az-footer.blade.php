@@ -18,5 +18,6 @@
             @unless ($kid)<a href="{{ route('about') }}#whatsnew" class="inline-flex min-h-[44px] items-center font-bold text-accent underline">كل التحديثات</a>@endunless
         </div>
     </details>
+    @unless ($kid)<div class="mt-0.5"><a href="{{ route('feedback.show', ['from' => request()->getRequestUri()]) }}" class="inline-flex min-h-[44px] items-center font-bold text-accent underline">اقتراح / شكوى / مشكلة</a></div>@endunless {{-- UPDATE-08 W5 --}}
     <div class="mt-0.5">{{ config('khota.dedication') }}</div>
 </footer>

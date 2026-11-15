@@ -59,6 +59,43 @@ window.khotaPlanMarks = (cfg) => ({
     unmark(k) { this.done[k] = false; this.local[k] = null; window.khotaOutbox.queue('unmark', { child: this.cfg.child, day: this.cfg.day, kind: k }); },
 });
 
+// UPDATE-08 W5 «اقتراح / شكوى / مشكلة»: the photo is shrunk here (≤ 1600 px JPEG); no internet → kept in the outbox and sent later
+window.khotaFeedback = () => ({
+    busy: false, err: '', done: '', preview: '', img: null,
+    pick(e) {
+        const f = e.target.files && e.target.files[0]; this.img = null; this.preview = ''; this.err = '';
+        if (!f) return;
+        if (f.size > 5 * 1024 * 1024) { this.err = 'الصورة أكبر من ٥ ميجا.'; e.target.value = ''; return; }
+        const im = new Image(); const url = URL.createObjectURL(f);
+        im.onload = () => {
+            const k = Math.min(1, 1600 / Math.max(im.width, im.height)); const c = document.createElement('canvas');
+            c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+            const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+            this.img = c.toDataURL('image/jpeg', 0.8); this.preview = this.img; URL.revokeObjectURL(url);
+        };
+        im.onerror = () => { this.err = 'الملف ده مش صورة.'; URL.revokeObjectURL(url); };
+        im.src = url;
+    },
+    async send(e) {
+        const f = new FormData(e.target); this.err = '';
+        if (String(f.get('message') || '').trim().length < 3) { this.err = 'اكتب رسالتك الأول.'; return; }
+        const c = navigator.connection || {};
+        const body = { uuid: window.khotaOutbox.uuid4(), type: f.get('type'), message: f.get('message'), name: f.get('name') || null, contact: f.get('contact') || null,
+            website: f.get('website') || '', image: this.img,
+            meta: { page: f.get('page') || document.referrer || '', viewport: innerWidth + 'x' + innerHeight, net: c.effectiveType || '', ua: navigator.userAgent } };
+        if (body.website) { this.done = 'وصلت رسالتك ✓ — شكرًا'; return; }
+        const keep = async () => { await window.khotaOutbox.queue('feedback', body); this.done = 'اتحفظت على الموبايل ✓ — هتتبعت لوحدها أول ما النت يرجع.'; };
+        this.busy = true;
+        try {
+            if (!navigator.onLine) { await keep(); return; }
+            const r = await fetch(e.target.action, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body: JSON.stringify({ ...body, image_data: body.image, image: undefined, page: body.meta.page, viewport: body.meta.viewport, net: body.meta.net }) });
+            if (r.ok) { this.done = 'وصلت رسالتك ✓ — شكرًا، هنشوفها ونرد عليك.'; return; }
+            const j = await r.json().catch(() => ({})); this.err = (j.errors && Object.values(j.errors)[0][0]) || j.message || 'محصلش — جرّب تاني.';
+        } catch (x) { await keep(); } finally { this.busy = false; }
+    },
+});
+
 Livewire.start();
 
 // UPDATE-02 ADD1: no raw «PAGE EXPIRED». Keep the CSRF token fresh on long-open pages (every 10 min, and when the tab

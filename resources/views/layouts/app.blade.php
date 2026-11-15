@@ -189,6 +189,7 @@
             @if ($child && Route::has('app.medals'))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.medals', $child) }}">🏅 الأوسمة والشهادات</a>@endif
             @if ($child && $u->can('viewDeeds', $child))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.deeds', $child) }}">طاعات {{ explode(' ', $child->name)[0] }}</a>@endif
             @if ($child && $u->can('setGoal', $child))<a href="{{ route('app.plan.setup', $child->id) }}" wire:navigate class="min-h-[48px] flex items-center px-3 rounded-btn bg-mint text-accent font-bold">حدد هدف لـ{{ explode(' ', $child->name)[0] }}</a>@endif
+            <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('feedback.show', ['from' => request()->getRequestUri()]) }}">📩 اقتراح / شكوى / مشكلة</a>
             @if ($child && \App\Services\Kid\KidAccount::canManage($u, $child))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('app.kid-account', $child) }}">👧 حساب لـ{{ explode(' ', $child->name)[0] }}</a>@endif
             @if ($child && Route::has('kid.enter') && \App\Policies\ChildPolicy::guardianLink($u, $child) && (! $child->self_user_id || ($child->prefs['garden'] ?? false)))<a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('kid.enter', $child) }}">افتح بستان {{ $child->name }}</a>@endif
             @if ($u->hasRole('teacher'))
