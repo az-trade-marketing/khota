@@ -34,3 +34,7 @@ Proven here: server sends real encrypted VAPID pushes (mock push service), dead 
 ## 2026-11-16 — UPDATE-08 W2 (needs Nasser, not blocking)
 - WhatsApp Cloud API for OTP / notices: a verified WhatsApp Business number + Meta app token + phone_number_id, and two APPROVED templates in Arabic: «رمز التحقق» (body with {{1}} = the 6-digit code, copy-code button) and «إعادة تعيين كلمة السر». Add them in الإدارة → «ربط واتساب» (service «otp», and «alerts» for notices). Until then codes go by e-mail only (accounts without an e-mail ask the group manager for a temporary password).
 - E-mail is LIVE: no-reply@khota.app + support@khota.app created on this server (passwords in /home/nasser/.secrets/khota-mail.env, chmod 600); DKIM / SPF / DMARC / MX / mail.khota.app published and verified (DKIM pass). Read support@ in webmail (CyberPanel → Email → Access Webmail) or any IMAP client: host mail.khota.app, IMAP 993 / SMTP 587.
+
+## UPDATE-08 W6 — Madani 15-line page layout (needs Nasser's OK) — 2026-11-16
+Licence research done: docs/research/W6-MADANI-LAYOUT-LICENCE.md. Recommended source: DigitalKhatt (MIT) line boundaries.
+Reply «موافق على DigitalKhatt» (and say whether to e-mail them for written confirmation first) → import + diff test + 15-line renderer.

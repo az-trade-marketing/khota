@@ -592,3 +592,10 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
   The owner inbox was not screenshotted live (the only owner account is user #1 — never used by tests); covered by Update08W5Test.
 - Proof: tests/Feature/Update08W5Test.php (3), scripts/e2e-feedback.mjs 7/7 live (TEST rows deleted after); screens
   docs/evidence/update-08/w5-feedback-*.png.
+
+## 2026-11-16 — UPDATE-08 W6 Madani 15-line layout: RESEARCH ONLY (waiting for Nasser)
+- Report: docs/research/W6-MADANI-LAYOUT-LICENCE.md. Nothing downloaded / imported (brief: «no import until the licence is confirmed + Nasser OKs»).
+- Finding: DigitalKhatt `digitalkhatt-js` (MIT) carries the New Madina (1421H) page→line text. QUL (Tarteel) has the exact
+  first/last-word format, but no licence on the data (code only is MIT). KFGQPC publishes no layout data and its font EULA is restrictive.
+- Recommendation: DigitalKhatt (MIT). Take line boundaries only, mapped onto our Tanzil words with a diff test over 6236 ayat; credit
+  DigitalKhatt. Optional: written confirmation e-mail. Logged in BLOCKED.md as a Nasser decision; W7 continues meanwhile.
