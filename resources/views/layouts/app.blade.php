@@ -80,13 +80,20 @@
 <div class="w-full flex-1 flex flex-col {{ ! empty($wide) ? 'max-w-[760px] lg:max-w-[1180px]' : 'max-w-[760px] lg:max-w-[1120px]' }} mx-auto">
     {{-- UPDATE-04 W1: the Mushaf (compact) has its own one-row top bar — no greeting / chips here --}}
     <header class="px-4 pt-4 pb-1 {{ ! empty($compact) ? 'hidden' : '' }}">
+        {{-- UPDATE-08 W0: «رجوع» on every screen except the home roots; home + Mushaf always one tap away --}}
+        @php($isRoot = request()->routeIs('app.plan', 'parent.home', 'app.home', 'home', 'me'))
         <div class="flex items-start justify-between">
-            <div class="min-w-0">
+            @unless ($isRoot)<x-back class="ml-3" :home="$child ? route('app.plan', $child) : route('home')" />@endunless
+            <div class="min-w-0 flex-1">
                 <div class="text-[15px] text-muted">أهلًا بيك</div>
                 <div class="text-[24px] font-bold leading-tight truncate">{{ $u?->name ?? \App\Services\Brand::name() }}</div>
             </div>
             <div class="flex items-center flex-shrink-0">
                 <x-sync-chip class="ml-2" />
+                @unless ($navItems)
+                    <a href="{{ route('home') }}" class="w-12 h-12 rounded-[16px] bg-surface border border-line flex items-center justify-center ml-2" aria-label="الرئيسية"><x-icon d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5" class="w-[24px] h-[24px]" /></a>
+                    <a href="{{ route('public.mushaf') }}" class="w-12 h-12 rounded-[16px] bg-surface border border-line flex items-center justify-center ml-2" aria-label="المصحف"><x-icon d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z" class="w-[24px] h-[24px]" /></a>
+                @endunless
                 <a href="{{ route('notifications') }}" class="relative w-12 h-12 rounded-[16px] bg-surface border border-line flex items-center justify-center" aria-label="التنبيهات{{ $unreadN ? ' ('.$unreadN.' جديدة)' : '' }}">
                     <x-icon d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" class="w-[26px] h-[26px]" />
                     @if ($unreadN)<span class="absolute -top-1 -left-1 min-w-[22px] h-[22px] px-1 rounded-full bg-red text-white text-xs font-bold flex items-center justify-center">{{ ar($unreadN) }}</span>@endif

@@ -71,24 +71,19 @@
         @foreach ($rows as $r)
             @php($u = $stateUi[$r['state']])
             @php($active = $sel === $r['n'])
-            {{-- UPDATE-05-ADD1: ▶ listen to the whole surah from the list (never tied to a plan) --}}
-            <div class="relative" wire:key="rw-{{ $r['n'] }}">
-            @if (\App\Services\Audio\Audio::available())
-                <button type="button" class="absolute left-3 top-3 z-10 w-11 h-11 rounded-full bg-mint text-accent flex items-center justify-center" aria-label="استمع لسورة {{ $r['name'] }}"
-                    x-on:click.stop="window.dispatchEvent(new CustomEvent('khota-play', { detail: { surah: {{ $r['n'] }}, child: {{ $child->id }} } }))"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
-            @endif
-            <button type="button" wire:key="row-{{ $r['n'] }}" data-n="{{ $r['n'] }}" aria-label="سورة {{ $r['name'] }} — {{ $u[0] }}"
-                    class="w-full text-right rounded-[24px] p-4 bg-surface {{ $active ? 'border-2 border-green' : 'border border-line' }} {{ $r['state'] === 'none' ? 'opacity-75' : '' }}">
+            {{-- UPDATE-08 W0 row: [number] [name + status · strength bar under the name] [▶ 44 px] — ▶ opens the Mushaf AT the surah and plays it --}}
+            <div class="flex items-stretch rounded-[24px] bg-surface {{ $active ? 'border-2 border-green' : 'border border-line' }} {{ $r['state'] === 'none' ? 'opacity-75' : '' }}" wire:key="rw-{{ $r['n'] }}">
+            <button type="button" wire:key="row-{{ $r['n'] }}" data-n="{{ $r['n'] }}" aria-label="سورة {{ $r['name'] }} — {{ $u[0] }}" class="flex-1 min-w-0 text-right p-4 pl-2">
                 <span class="flex items-center">
                     <span class="w-14 h-14 rounded-[18px] flex items-center justify-center text-[19px] font-bold flex-shrink-0 ml-4 {{ $u[1] }}">{{ ar($r['n']) }}</span>
                     <span class="flex-1 min-w-0">
-                        <span class="block text-[20px] font-bold leading-tight">{{ $r['name'] }}</span>
+                        <span class="flex items-baseline"><span class="text-[20px] font-bold leading-tight truncate">{{ $r['name'] }}</span>
+                            @if ($r['avg'] !== null)<span class="mr-auto text-[14px] font-bold {{ $u[2] }}">{{ ar((int) round($r['avg'] * 100)) }}٪</span>@endif</span>
                         <span class="block text-[15px] {{ $u[2] }}">{{ $u[0] }}@if ($r['state'] === 'learning') · {{ ar($r['memAyat']) }} من {{ ar($r['ayat']) }} آية@elseif ($r['state'] === 'none') · {{ ar($r['ayat']) }} آية@endif</span>
+                        @if ($r['avg'] !== null)
+                            <span class="block w-full h-2.5 rounded-full bg-track overflow-hidden mt-1.5" aria-hidden="true"><span class="block h-2.5 rounded-full" style="width: {{ max(6, (int) round($r['avg'] * 100)) }}%; background: {{ $u[3] }}"></span></span>
+                        @endif
                     </span>
-                    @if (! $active && $r['avg'] !== null)
-                        <span class="w-[120px] h-3 rounded-full bg-track overflow-hidden flex-shrink-0 mr-2" aria-hidden="true"><span class="block h-3 rounded-full" style="width: {{ max(6, (int) round($r['avg'] * 100)) }}%; background: {{ $u[3] }}"></span></span>
-                    @endif
-                    @if ($active && $r['avg'] !== null)<span class="text-[16px] font-bold text-green mr-2">{{ ar((int) round($r['avg'] * 100)) }}٪</span>@endif
                 </span>
                 @if ($active || $r['state'] === 'learning')
                     <span class="flex mt-3 -mx-[3px]" aria-hidden="true">
@@ -96,6 +91,10 @@
                     </span>
                 @endif
             </button>
+            @if (\App\Services\Audio\Audio::available())
+                <a href="{{ \App\Support\MushafLink::url($child, $r['n']) }}" wire:navigate class="self-center ml-3 w-11 h-11 flex-shrink-0 rounded-full bg-mint text-accent flex items-center justify-center" aria-label="افتح سورة {{ $r['name'] }} في المصحف واسمعها">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></a>
+            @endif
             </div>
         @endforeach
         @if ($canMore)

@@ -80,9 +80,10 @@
             @if ($isNext)
                 <div class="grid grid-cols-2 gap-3 mt-4">
                     @if ($audioOn)
-                        <button type="button" class="min-h-[56px] rounded-[16px] border-2 border-accent text-accent text-[18px] font-bold flex items-center justify-center"
-                            x-on:click="$dispatch('khota-play', { surah: {{ $it['surah'] }}, from: {{ $it['from'] }}, to: {{ $it['to'] }}, child: {{ $child->id }}, preset: { each: {{ $k === 'new' ? 5 : 1 }}, pause: {{ $k === 'new' ? 1 : 0 }} } })">
-                            <x-icon d="M3 14v-2a9 9 0 0 1 18 0v2M3 14h3v6H3zM18 14h3v6h-3z" class="w-[26px] h-[26px] ml-2" />اسمع</button>
+                        {{-- UPDATE-08 W0: see + hear — the Mushaf at these ayat, marked, playing (×5 for the new portion) with the repeat sheet --}}
+                        <a href="{{ \App\Support\MushafLink::url($child, $it['surah'], $it['from'], $it['to'], true, ($it['wf'] ?? 1) > 1 ? $it['wf'] : null, null, $k === 'new' ? 5 : null) }}" wire:navigate
+                           class="min-h-[56px] rounded-[16px] border-2 border-accent text-accent text-[18px] font-bold flex items-center justify-center">
+                            <x-icon d="M3 14v-2a9 9 0 0 1 18 0v2M3 14h3v6H3zM18 14h3v6h-3z" class="w-[26px] h-[26px] ml-2" />اسمع</a>
                     @endif
                     @if ($canTeach)
                         <a href="{{ $taskUrl([$k, $label, $kind], $it) }}" class="{{ $audioOn ? '' : 'col-span-2' }} min-h-[56px] rounded-[16px] bg-deep text-on-deep text-[18px] font-bold flex items-center justify-center">

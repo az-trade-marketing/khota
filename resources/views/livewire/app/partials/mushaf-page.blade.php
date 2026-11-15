@@ -46,7 +46,8 @@
                             @php($c = $overlayMap[$k] ?? 'none')
                             {{-- the marker is glued to the last word (no-break space, no break opportunity) — it can never start a line or sit alone;
                                  «ثبات الحفظ» colours the MARKER (no background blocks, no reflow when toggled) --}}
-                            <span data-k="{{ $k }}" class="cursor-pointer{{ ($sheet ?? null) === $k ? ' khota-sel' : '' }}"><span data-t>{{ preg_replace('/ (?=[\x{06D6}-\x{06DC}\x{06E9}]+(?: |$))/u', "\u{202F}", $a['t']) }}</span><span class="khota-ayah-mark {{ $overlay && $c !== 'none' ? $dot[$c] : 'text-ornament' }}" aria-label="آية {{ $a['a'] }}{{ $overlay && $c !== 'none' ? ' — '.['strong' => 'متين', 'review' => 'محتاجة مراجعة', 'weak' => 'بدأ ينساها'][$c] : '' }}">&nbsp;۝{{ ar($a['a']) }}</span></span>
+                            @php($inHl = ! empty($hl) && $a['s'] === $hl['s'] && $a['a'] >= $hl['from'] && $a['a'] <= $hl['to'])
+                            <span data-k="{{ $k }}" class="cursor-pointer{{ ($sheet ?? null) === $k ? ' khota-sel' : '' }}{{ $inHl ? ' khota-hl-range' : '' }}"><span data-t>{{ preg_replace('/ (?=[\x{06D6}-\x{06DC}\x{06E9}]+(?: |$))/u', "\u{202F}", $a['t']) }}</span><span class="khota-ayah-mark {{ $overlay && $c !== 'none' ? $dot[$c] : 'text-ornament' }}" aria-label="آية {{ $a['a'] }}{{ $overlay && $c !== 'none' ? ' — '.['strong' => 'متين', 'review' => 'محتاجة مراجعة', 'weak' => 'بدأ ينساها'][$c] : '' }}">&nbsp;۝{{ ar($a['a']) }}</span></span>
                         @endforeach
                         </div>
                     @endforeach

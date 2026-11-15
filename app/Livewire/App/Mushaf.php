@@ -30,6 +30,25 @@ class Mushaf extends Component
     #[Url(except: 0)]
     public int $ayah = 0;
 
+    /** UPDATE-08 W0 deep link «افتح في المصحف»: end of the requested range (+ words of a split ayah), play it, repeat N */
+    #[Url(except: 0)]
+    public int $to = 0;
+
+    #[Url(except: 0)]
+    public int $wf = 0;
+
+    #[Url(except: 0)]
+    public int $wt = 0;
+
+    #[Url(except: 0)]
+    public int $play = 0;
+
+    #[Url(except: 0)]
+    public int $each = 0;
+
+    /** the requested range, kept for this visit only: [s, from, to, wf, wt, play, each] */
+    public ?array $hl = null;
+
     public bool $spread = false;
 
     /** UPDATE-03 W3: opened from a deep link (/mushaf/{page}, /surah/{n}, /juz/{n}) → do not jump to the guest's last page */
@@ -65,8 +84,15 @@ class Mushaf extends Component
             $last = $this->pref('mushaf_last', []);
             $this->page = (int) ($last['page'] ?? 1);
         }
+        if ($this->surah && $this->ayah) {
+            $n = app(QuranRepo::class)->ayatCount($this->surah);
+            $from = max(1, min($n, $this->ayah));
+            $this->hl = ['s' => $this->surah, 'from' => $from, 'to' => max($from, min($n, $this->to ?: $from)), 'wf' => $this->wf ?: null, 'wt' => $this->wt ?: null,
+                'play' => (bool) $this->play, 'each' => max(0, min(20, $this->each))];
+        }
         $this->surah = 0;
         $this->ayah = 0;
+        [$this->to, $this->wf, $this->wt, $this->play, $this->each] = [0, 0, 0, 0, 0]; // one-shot: a flip / refresh never replays
         $this->go($this->page);
     }
 
@@ -232,7 +258,7 @@ class Mushaf extends Component
         }
 
         return view('livewire.app.mushaf', [
-            'pages' => $pages, 'first' => $first, 'basmala' => $m->basmala(),
+            'pages' => $pages, 'first' => $first, 'basmala' => $m->basmala(), 'hl' => $this->hl,
             'overlayMap' => $this->overlay && $this->child ? $m->overlay($this->child, $surahs) : [],
             'lite' => (bool) $this->pref('lite', false), 'quran' => $quran,
             'names' => collect($quran->surahs())->map(fn ($s) => ['n' => (int) $s['id'], 'name' => $s['name_ar'], 'p' => (int) $s['page_start']])->values()->all(),

@@ -2,6 +2,8 @@
 
 **DO THIS NOW:** execute docs/inbox/UPDATE-08.md items W0→W10 in order (Nasser words: docs/inbox/update-08-ref/). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W10 is done: HANDOVER-UPDATE-08.md, VERSION 1.8.0, tag, rewrite this file, recreate ALL_DONE.flag.
 
+
+## 2026-11-16 — UPDATE-08 progress: W0 ✓ (dedication wording, MushafLink deep links + .khota-hl-range + play/sheet, «السور» row, x-back + home/Mushaf icons) · NEXT: W1 Minshawy + repeat ×7
 ---
 
 # RESUME

@@ -61,6 +61,15 @@ window.khotaMushaf = (cfg) => ({
             this.$wire.setSpread(on, true);
         },
         playing() { return this.$store.player && this.$store.player.on && this.$store.player.playing },
+        /** UPDATE-08 W0: opened «at» a range — show it (marked server-side), bring it into view, and play it with the repeat sheet open */
+        deepLink(h) {
+            if (!h) return;
+            setTimeout(() => {
+                const el = document.querySelector('.khota-hl-range');
+                if (el) el.scrollIntoView({ block: 'center' });
+                if (h.play) this.listen({ surah: h.s, from: h.from, to: h.to, wf: h.wf, wt: h.wt, sheet: true, preset: h.each ? { each: h.each, pause: 1 } : undefined });
+            }, 350);
+        },
         manual(fn) { if (this.playing()) this.$store.player.follow = false; fn() },
         // UPDATE-06 W4: INSTANT flip — the neighbour pages' HTML is kept in the browser (fetched once, in the background,
         // AFTER a flip) and swapped in locally: a flip is 0 requests and no server render. Spread / continuous → server.

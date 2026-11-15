@@ -5,7 +5,7 @@
 @endphp
 <div class="space-y-2"
      x-data="khotaMushaf({ childId: {{ ($kidMode || ! $child) ? 'null' : $child->id }}, auth: {{ auth()->check() ? 'true' : 'false' }}, public: {{ $public ? 'true' : 'false' }}, fromLink: {{ $fromLink ? 'true' : 'false' }} })"
-     x-init="if (zoom > 3) zoom = 3; if (flowOpt !== $wire.flow) $wire.setFlow(flowOpt); $nextTick(() => { watchArea(); fit(); restoreLast() })"
+     x-init="if (zoom > 3) zoom = 3; if (flowOpt !== $wire.flow) $wire.setFlow(flowOpt); $nextTick(() => { watchArea(); fit(); restoreLast(); deepLink(@js($hl)) })"
      @if ($public) x-effect="saveLast($wire.page)" @endif
      x-on:resize.window.debounce.200ms="fit()"
      x-on:khota-ayah.window="follow($event.detail.k)"
@@ -14,6 +14,7 @@
     {{-- UPDATE-04 W1: ONE 48 px row — [surah · page ▾] · child · Aa · ثبات الحفظ · صفحتين · ؟ --}}
     @php($curNames = collect($pages)->flatMap(fn ($p) => $p['surahs'])->unique()->map(fn ($s) => $quran->name($s))->implode(' · '))
     <div data-khota-topbar class="sticky top-0 z-20 bg-paper -mx-4 px-2 h-12 flex items-center" style="padding-top: env(safe-area-inset-top)">
+        <x-back class="ml-1.5 !w-10 !h-10" :home="$kidMode && $child ? route('kid.home') : ($child ? route('app.plan', $child) : route('home'))" />
         <button type="button" class="h-10 px-3 rounded-full bg-surface border border-line text-[14px] font-bold flex items-center min-w-0 flex-1" x-on:click="navOpen = true; navTab = 'surah'" aria-haspopup="dialog">
             <span class="truncate" x-text="cur.names ? cur.names + ' · ص ' + window.khotaDigits(cur.p) : $el.textContent">{{ $curNames }} · ص {{ ar($first) }}</span><span class="mr-1 text-muted" aria-hidden="true">▾</span></button>
         @if ($child && ! $kidMode)

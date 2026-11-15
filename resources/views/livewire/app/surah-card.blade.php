@@ -15,8 +15,9 @@
                 <span class="w-[88px] flex-shrink-0 text-text-2 leading-4 ml-2">{{ $g['label'] }}@if (! empty($g['prior']))<span class="block text-[10px] text-accent font-bold" title="رصيد سابق: كان حافظه قبل «خُطى»">رصيد سابق</span>@endif</span>
                 <div class="flex-1 h-2 bg-track rounded overflow-hidden"><div class="h-2" style="width: {{ $pct }}%; background: {{ $cat['color'] }}"></div></div>
                 <span class="w-[72px] flex-shrink-0 text-xs font-bold mr-2" style="color: {{ $cat['text'] }}">{{ $g['s'] === null ? 'لسه' : $cat['label'].' '.ar($pct).'٪' }}</span>
-                @if ($audio)<button type="button" class="w-8 h-8 flex-shrink-0 text-accent" aria-label="اسمع الجزء وكرّره"
-                    x-on:click="$dispatch('khota-play', { surah: {{ $surah }}, from: {{ $g['from'] }}, to: {{ $g['to'] }}, wf: {{ $g['part'] ? $g['wf'] : 'null' }}, wt: {{ $g['part'] ? $g['wt'] : 'null' }}, child: {{ $child->id }}, preset: { each: 3, pause: 1 } })">▶</button>@endif
+                {{-- UPDATE-08 W0: ▶ = the Mushaf at this part, marked, playing ×3 (see + hear, repeat sheet open) --}}
+                @if ($audio)<a href="{{ \App\Support\MushafLink::url($child, $surah, $g['from'], $g['to'], true, $g['part'] ? $g['wf'] : null, $g['part'] ? $g['wt'] : null, 3) }}" wire:navigate
+                    class="w-11 h-11 flex-shrink-0 rounded-full bg-mint text-accent flex items-center justify-center" aria-label="افتح الجزء في المصحف واسمعه وكرّره"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></a>@endif
             </div>
         @endforeach
     </div>
@@ -26,9 +27,9 @@
             <a href="{{ route('app.tasmee', [$child, 'surah' => $surah]) }}" class="min-h-[56px] flex items-center justify-center rounded-btn bg-deep text-on-deep text-[17px] font-bold">سمّع</a>
         @endif
         @if ($audio)
-            <button type="button" class="min-h-[56px] rounded-btn border-[1.5px] border-accent text-accent text-[17px] font-bold" x-on:click="$dispatch('khota-play', { surah: {{ $surah }}, child: {{ $child->id }} })">اسمع</button>
+            <a href="{{ \App\Support\MushafLink::url($child, $surah) }}" wire:navigate class="min-h-[56px] flex items-center justify-center rounded-btn border-[1.5px] border-accent text-accent text-[17px] font-bold">اسمع</a>
         @endif
-        <a href="{{ route('app.mushaf', [$child, 'surah' => $surah]) }}" class="min-h-[56px] flex items-center justify-center rounded-btn border-[1.5px] border-pill-line text-[15px] font-bold text-center leading-5">افتح في المصحف</a>
+        <a href="{{ \App\Support\MushafLink::url($child, $surah) }}" wire:navigate class="min-h-[56px] flex items-center justify-center rounded-btn border-[1.5px] border-pill-line text-[15px] font-bold text-center leading-5">افتح في المصحف</a>
     </div>
 
     @if ($canTeach || auth()->user()->isStaffWide())
