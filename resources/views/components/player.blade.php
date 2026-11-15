@@ -26,12 +26,21 @@
     <div x-show="$store.player.open && $store.player.on" role="dialog" aria-modal="true" aria-label="كرّر واحفظ" class="fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl p-4 max-w-[640px] mx-auto max-h-[80vh] overflow-y-auto space-y-3 text-ink">
         <div class="flex justify-between items-center"><strong>كرّر واحفظ</strong><button type="button" class="w-12 h-12 text-muted" x-on:click="$store.player.open = false" aria-label="إغلاق">✕</button></div>
         @php($pill = "m-[3px] min-h-[48px] px-3 rounded-full text-[13px] font-bold border-[1.5px]")
-        <template x-for="row in [['each','كرّر كل آية',[1,2,3,5,10,20,0]],['range','كرّر المدى كله',[1,2,3,5,10,20,0]]]" :key="row[0]">
-            <div><div class="text-xs text-muted mb-1" x-text="row[1]"></div>
+        {{-- UPDATE-08 W1: «٧» added (Nasser) + «رقم تاني» for any count 1–99 --}}
+        <template x-for="row in [['each','كرّر كل آية',[1,2,3,5,7,10,20,0]],['range','كرّر المدى كله',[1,2,3,5,7,10,20,0]]]" :key="row[0]">
+            <div x-data="{ other: false, n: '' }"><div class="text-xs text-muted mb-1" x-text="row[1]"></div>
                 <div class="flex flex-wrap -m-[3px]">
                     <template x-for="v in row[2]" :key="v">
                         <button type="button" class="{{ $pill }}" :class="$store.player.s[row[0]] === v ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line'" x-on:click="$store.player.set(row[0], v)"
                                 x-text="row[0] === 'pause' ? (v === 0 ? 'بدون' : $store.player.ar(v) + '×') : (row[0] === 'speed' ? $store.player.ar(v) + '×' : (v === 0 ? (row[0] === 'sleep' ? 'لا' : '∞') : $store.player.ar(v)))"></button>
+                    </template>
+                    <template x-if="row[0] === 'each' || row[0] === 'range'">
+                        <span class="inline-flex items-center">
+                            <button type="button" class="{{ $pill }}" :class="!row[2].includes($store.player.s[row[0]]) ? 'bg-deep border-deep text-on-deep' : 'bg-surface border-pill-line'" x-show="!other" x-on:click="other = true"
+                                    x-text="!row[2].includes($store.player.s[row[0]]) ? $store.player.ar($store.player.s[row[0]]) : 'رقم تاني'"></button>
+                            <span x-show="other" x-cloak class="inline-flex items-center m-[3px]"><input type="number" min="1" max="99" inputmode="numeric" x-model="n" class="w-20 min-h-[44px] rounded-btn border border-pill-line px-2 text-center" :aria-label="row[1] + ' — رقم تاني'">
+                                <button type="button" class="{{ $pill }} bg-deep border-deep text-on-deep" x-on:click="const v = Math.max(1, Math.min(99, parseInt(window.khotaWestern ? window.khotaWestern(n) : n, 10) || 0)); if (v) $store.player.set(row[0], v); other = false">تمام</button></span>
+                        </span>
                     </template>
                 </div>
             </div>

@@ -20,6 +20,7 @@ class Reciter extends Model
         'shatri' => ['أبو بكر الشاطري', 'murattal', 'Abu_Bakr_Ash-Shaatree_128kbps', 4],
         'ajmi' => ['أحمد بن علي العجمي', 'murattal', 'ahmed_ibn_ali_al_ajamy_128kbps', 5],
         'afasy' => ['مشاري العفاسي', 'murattal', 'Alafasy_128kbps', 6],
+        'minshawy-murattal' => ['محمد صدّيق المنشاوي — مرتل', 'murattal', 'Minshawy_Murattal_128kbps', 7], // UPDATE-08 W1
     ];
 
     public static function default(): ?self

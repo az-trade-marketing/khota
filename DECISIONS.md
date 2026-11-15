@@ -545,3 +545,12 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
 - Owner «تسجيلات جديدة» (/admin/owner/signups, badge with the count in «لوحة المالك», bell/push notification per sign-up): type, group, contact (mobile + e-mail), verified via, created, activity (last login, children, recitations); «تواصل واتساب» (wa.me), «اتراجع ✓», private note, «اقفل الحساب» (reason required → account suspended + sessions ended + the group he created suspended unless protected, audited, the person notified by e-mail).
 - «اطلب مجموعة» replaced: /request-group → /start?type=mosque; the POST still stores (old cached forms) and pending requests are listed in the feed under «طلبات مجموعات قديمة» (approve in «كل المجموعات») — data kept.
 - Proof: Pest Update08W3Test 3 (5 org types + individual, wrong code refused, roles / group type / home per type, owner notified ×5; duplicate mobile, e-mail required, old page redirect; feed: review, close = user + group suspended, manager 403); older sign-up / request tests adapted to the two-step flow; scripts/e2e-signup-live.mjs 3/3 LIVE (code mail delivered to the mailbox → verified → «ضيف طفل», signups row; all removed). Evidence w3-signup-{360,768}-{light,dark}.png (looked at 360 light after the overflow fix, 768 dark). Suite green.
+
+## 2026-11-16 — UPDATE-08 W1 Minshawy murattal + repeat ×7
+- Reciter `minshawy-murattal` «محمد صدّيق المنشاوي — مرتل» = EveryAyah `Minshawy_Murattal_128kbps` (same source/licence terms as the other six;
+  credited automatically on /about). Word timings: quran-align `Minshawy_Murattal_128kbps.json` (CC BY 4.0, Collin Fair) — 6219 of 6236 ayat
+  timed (17 have no alignment → ayah-level highlight only, like the other reciters' gaps).
+- Imported 6236 files; `quran:audio-verify` 6236/6236 (100 %) → playable. Playback proof: scripts/e2e-minshawy.mjs 7/7 (2:255, 18:10, 36:1,
+  55:13, 67:2, Al-Ikhlas) — sound + gold current word, no page errors. Screenshot docs/evidence/update-08/w1-minshawy-112.png.
+- Repeat rows (ayah / range) now offer ١ ٢ ٣ ٥ ٧ ١٠ ٢٠ ∞ plus «رقم تاني» (1–99) — ×7 is the common Egyptian «سبع مرات» habit Nasser asked for.
+- audio-import-all.sh cron self-removes only when all 7 reciters are imported.

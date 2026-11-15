@@ -22,6 +22,7 @@ class AudioVerifier
         'abdulbasit-mujawwad' => ['Abdul_Basit_Mujawwad_128kbps'],
         'shatri' => ['Abu_Bakr_Ash-Shaatree_128kbps', 'Abu_Bakr_Ash-Shaatree_64kbps'],
         'afasy' => ['Alafasy_128kbps', 'Alafasy_64kbps'],
+        'minshawy-murattal' => ['Minshawy_Murattal_128kbps'], // UPDATE-08 W1
         'ajmi' => ['ahmed_ibn_ali_al_ajamy_128kbps', 'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net', 'Ahmed_ibn_Ali_al-Ajamy_64kbps_QuranExplorer.Com'],
     ];
 
