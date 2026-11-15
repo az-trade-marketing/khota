@@ -67,6 +67,41 @@ class VoiceTasmeeService
             'mime' => mb_substr($mime ?: 'audio/webm', 0, 40), 'audio_path' => 'voice/'.$c->id.'/'.bin2hex(random_bytes(8)).'.audio']);
     }
 
+    /**
+     * UPDATE-08 W4: the CHILD records by himself (child account). Filed under the responsible adult (the review flow needs
+     * a user) with by_child = true; only parts of TODAY's plan (the child never picks / changes his plan); never scored
+     * until an adult reviews it.
+     */
+    public function startForChild(Child $c, array $items, string $mime): VoiceTasmee
+    {
+        $gid = \App\Services\Kid\KidAccount::groupId($c);
+        $on = GroupContext::run($gid, fn () => (bool) (new \App\Services\Settings)->get('voice_enabled', true));
+        $adult = \App\Services\Kid\KidAccount::responsible($c);
+        abort_unless(config('asr.enabled') && $on && $adult, 403);
+        if (! self::consented($c)) {
+            throw ValidationException::withMessages(['consent' => 'محتاج موافقة ولي الأمر على تسجيل الصوت الأول.']);
+        }
+
+        return GroupContext::run($gid, fn () => VoiceTasmee::create(['child_id' => $c->id, 'user_id' => $adult->id, 'by_child' => true, 'items' => array_values($items),
+            'status' => 'uploading', 'mime' => mb_substr($mime ?: 'audio/webm', 0, 40), 'audio_path' => 'voice/'.$c->id.'/'.bin2hex(random_bytes(8)).'.audio']));
+    }
+
+    /** Proposed score WITHOUT writing recitations (a child's recording waits for the adult): ayah-weighted 10 − Σ costs per part. */
+    public static function proposedOnly(array $items, array $exp, array $words, array $hes): float
+    {
+        $per = self::partErrors($exp, $words, $hes);
+        $costs = ErrorType::pluck('cost', 'id')->map(fn ($x) => (float) $x)->all();
+        $sum = 0;
+        $n = 0;
+        foreach ($items as $pi => $p) {
+            $k = $p['to'] - $p['from'] + 1;
+            $sum += max(0, 10 - array_sum(array_map(fn ($e) => $costs[$e['type_id']] ?? 0, $per[$pi] ?? []))) * $k;
+            $n += $k;
+        }
+
+        return round($sum / max(1, $n), 2);
+    }
+
     /** Resumable chunk upload: the chunk must start exactly at the current size (else the client resumes from `size`). */
     public function append(VoiceTasmee $v, int $offset, string $bytes): int
     {
@@ -163,6 +198,8 @@ class VoiceTasmeeService
             'alignment' => ['words' => $al['words'], 'extra' => $al['extra'], 'hes' => $al['hesitations'], 'tajweed' => []]])->save();
         if ($low) {
             $v->forceFill(['status' => 'needs_review', 'proposed_score' => null])->save();
+        } elseif ($v->by_child) { // UPDATE-08 W4: nothing counts until the adult listens and approves
+            $v->forceFill(['status' => 'needs_review', 'proposed_score' => self::proposedOnly($v->items, $exp, $al['words'], $al['hesitations'])])->save();
         } else {
             [$ids, $combined] = $this->writeRecitations($v, $exp, $al['words'], $al['hesitations'], [], null, $v->user, true);
             $v->forceFill(['status' => 'done', 'recitation_ids' => $ids, 'proposed_score' => $combined])->save();
@@ -301,6 +338,12 @@ class VoiceTasmeeService
         $url = route('app.voice.show', [$c, $v]);
         $score = $v->status === 'needs_review' ? 'محتاج مراجعة (الصوت مش واضح كفاية)' : Ar::num((float) $v->proposed_score).' — '.GradeScale::gradeFor((float) $v->proposed_score);
         $first = explode(' ', $c->name)[0];
+        if ($v->by_child) { // UPDATE-08 W4: the child recorded by himself → every responsible adult reviews it
+            $score = 'سمّع بصوته لوحده — '.($v->proposed_score !== null ? 'مقترح '.Ar::num((float) $v->proposed_score).' — اسمعه وأكّد الدرجة' : 'اسمعه وحط الدرجة');
+            \App\Services\Kid\KidAccount::notifyAdults($c, 'تسميع محتاج مراجعة', $first.': '.$score, $url);
+
+            return;
+        }
         $recorder = User::find($v->user_id);
         $recorder?->notify(new \App\Notifications\TasmeeReady('نتيجة التسميع جاهزة', ($c->self_user_id ? '' : $first.': ').$score, $url));
         if ($c->self_user_id) {

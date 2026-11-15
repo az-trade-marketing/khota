@@ -18,10 +18,22 @@ class KidMode
         GroupContext::clear(); // the child's own record only, whatever adult group is active on this device
         $id = $request->session()->get('kid_child_id');
         $child = $id ? Child::find($id) : null;
+        // UPDATE-08 W4: a PIN / QR session ends the moment the adult changes the PIN, rotates the QR or closes the account
+        if ($child && $request->session()->get('kid_via') !== 'parent' && $request->session()->has('kid_sig')
+            && ! hash_equals(\App\Services\Kid\KidAccount::deviceValue($child), (string) $request->session()->get('kid_sig'))) {
+            $child = null;
+        }
+        if ($child && $request->session()->get('kid_via') === 'qr' && ! $child->kid_account) {
+            $child = null;
+        }
+        if (! $child && ($dev = \App\Services\Kid\KidAccount::fromDevice($request->cookie(\App\Services\Kid\KidAccount::COOKIE)))) {
+            $child = $dev; // this device stays signed in (child account)
+            $request->session()->put(['kid_child_id' => $child->id, 'kid_via' => 'device', 'kid_sig' => \App\Services\Kid\KidAccount::deviceValue($child)]);
+        }
         if (! $child) {
-            $request->session()->forget('kid_child_id');
+            $request->session()->forget(['kid_child_id', 'kid_via', 'kid_sig']);
 
-            return redirect()->route('kid.login');
+            return redirect()->route('kid.login')->withoutCookie(\App\Services\Kid\KidAccount::COOKIE);
         }
         $request->attributes->set('kid', $child);
 

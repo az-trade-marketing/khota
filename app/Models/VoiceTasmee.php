@@ -15,7 +15,7 @@ class VoiceTasmee extends Model
     protected $guarded = [];
 
     protected $casts = ['items' => 'array', 'transcript' => 'array', 'alignment' => 'array', 'recitation_ids' => 'array',
-        'reviewed_at' => 'datetime', 'audio_deleted_at' => 'datetime', 'proposed_score' => 'float', 'confidence' => 'float', 'rtf' => 'float'];
+        'reviewed_at' => 'datetime', 'audio_deleted_at' => 'datetime', 'proposed_score' => 'float', 'confidence' => 'float', 'rtf' => 'float', 'by_child' => 'boolean'];
 
     public const STATUS = ['uploading' => 'بيترفع', 'queued' => 'مستني', 'processing' => 'بيتصحح', 'done' => 'جاهز للمراجعة',
         'needs_review' => 'محتاج مراجعة', 'reviewed' => 'اتراجع', 'failed' => 'محصلش'];

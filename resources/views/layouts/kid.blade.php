@@ -1,4 +1,4 @@
-{{-- Child view shell: garden background, 3-item nav. No peers, no admin links (CLAUDE.md §3). --}}
+{{-- Child view shell: garden background, 4-item nav (UPDATE-08 W4 + «سمّع»). No peers, no admin links (CLAUDE.md §3). --}}
 @php($kid = $kid ?? \App\Models\Child::find(session('kid_child_id')))
 <!doctype html>
 <html lang="ar" dir="rtl" data-lite="0" data-audio-cap="{{ (int) $settings->get('audio_offline_cap_mb', 150) }}"{!! \App\Support\Theme::attr() !!}>
@@ -36,12 +36,12 @@
                 <button class="text-xs text-muted underline">خروج</button>
             @endif
         </form>
-        <x-az-footer class="mt-2" />
+        <x-az-footer class="mt-2" :kid="true" />
     </main>
     <x-player />
     <x-tour role="kid" />
-    <nav class="grid grid-cols-3 bg-surface border-t border-line px-1.5 pt-1.5 pb-2.5 sticky bottom-0 z-20" aria-label="التنقل">
-        @foreach ([['kid.garden', 'البستان', 'M12 22V12M12 12C12 7 8 4 4 4c0 5 3 8 8 8zM12 12c0-5 4-8 8-8 0 5-3 8-8 8z'], ['kid.plan', 'خطتي', 'M9 11l3 3 8-8M4 6h4M4 12h4M4 18h16'], ['kid.mushaf', 'المصحف', 'M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zM21 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z']] as [$r, $l, $i])
+    <nav class="grid grid-cols-4 bg-surface border-t border-line px-1.5 pt-1.5 pb-2.5 sticky bottom-0 z-20" aria-label="التنقل">
+        @foreach ([['kid.garden', 'البستان', 'M12 22V12M12 12C12 7 8 4 4 4c0 5 3 8 8 8zM12 12c0-5 4-8 8-8 0 5-3 8-8 8z'], ['kid.plan', 'خطتي', 'M9 11l3 3 8-8M4 6h4M4 12h4M4 18h16'], ['kid.mushaf', 'المصحف', 'M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zM21 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z'], ['kid.voice', 'سمّع', 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3']] as [$r, $l, $i])
             <a href="{{ route($r) }}" class="min-h-[52px] rounded-btn flex flex-col items-center justify-center {{ request()->routeIs($r) ? 'bg-mint text-accent' : 'text-muted' }}"><x-icon :d="$i" /><span class="text-xs font-bold mt-0.5">{{ $l }}</span></a>
         @endforeach
     </nav>

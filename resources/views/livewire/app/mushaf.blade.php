@@ -1,7 +1,7 @@
 @php
     $tint = ['strong' => 'bg-mint', 'review' => 'bg-gold-soft', 'weak' => 'bg-red-soft', 'none' => ''];
     $dot = ['strong' => 'text-green', 'review' => 'text-gold', 'weak' => 'text-red', 'none' => 'hidden'];
-    $kidMode = ! auth()->check();
+    $kidMode ??= ! auth()->check();
 @endphp
 <div class="space-y-2"
      x-data="khotaMushaf({ childId: {{ ($kidMode || ! $child) ? 'null' : $child->id }}, auth: {{ auth()->check() ? 'true' : 'false' }}, public: {{ $public ? 'true' : 'false' }}, fromLink: {{ $fromLink ? 'true' : 'false' }} })"
@@ -194,7 +194,7 @@
             <span x-show="st === 'err'" class="text-red">التنزيل فشل — جرّب تاني.</span>
         </div>
     @endif
-    <p class="text-xs text-muted leading-[1.7]">نص المصحف: مشروع تنزيل <a href="http://tanzil.net" target="_blank" rel="noopener" class="underline">tanzil.net</a> — نُسخ كما هو بدون تعديل. الخط: Digital Khatt · خطوط مجمع الملك فهد لطباعة المصحف الشريف (<a href="{{ route('about') }}#rights" class="underline">الحقوق</a>). الآيات في كل صفحة زي مصحف المدينة؛ تقسيم السطور بيتلف طبيعي.</p>
+    <p class="text-xs text-muted leading-[1.7]">نص المصحف: مشروع تنزيل @if ($kidMode)tanzil.net @else<a href="http://tanzil.net" target="_blank" rel="noopener" class="underline">tanzil.net</a>@endif — نُسخ كما هو بدون تعديل. الخط: Digital Khatt · خطوط مجمع الملك فهد لطباعة المصحف الشريف @unless ($kidMode)(<a href="{{ route('about') }}#rights" class="underline">الحقوق</a>)@endunless. الآيات في كل صفحة زي مصحف المدينة؛ تقسيم السطور بيتلف طبيعي.</p>
     </template>
 
     {{-- Ayah sheet --}}

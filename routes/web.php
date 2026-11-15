@@ -104,11 +104,18 @@ Route::post('/invite/{token}', [InviteController::class, 'accept'])->name('invit
 // Child (kid) mode: PIN login on a shared device, or entered from the parent account
 Route::get('/kid', [KidController::class, 'loginForm'])->name('kid.login');
 Route::post('/kid', [KidController::class, 'login'])->name('kid.login.post')->middleware('throttle:20,1');
+Route::get('/kid/q/{token}', [KidController::class, 'qr'])->name('kid.qr')->middleware('throttle:20,1'); // UPDATE-08 W4 QR sign-in
 Route::middleware('kid')->prefix('kid/home')->group(function () {
     Route::get('/', [KidController::class, 'home'])->name('kid.home');
     Route::get('/garden', Livewire\Kid\Garden::class)->name('kid.garden');
     Route::get('/plan', Livewire\Kid\Plan::class)->name('kid.plan');
     Route::get('/mushaf', Livewire\Kid\Mushaf::class)->name('kid.mushaf');
+    Route::get('/medals', Livewire\Kid\Medals::class)->name('kid.medals'); // UPDATE-08 W4
+    Route::get('/voice', [KidController::class, 'voice'])->name('kid.voice');
+    Route::post('/voice', [KidController::class, 'voiceStart'])->name('kid.voice.start')->middleware('throttle:20,1');
+    Route::post('/voice/{voice}/chunk', [KidController::class, 'voiceChunk'])->name('kid.voice.chunk')->middleware('throttle:600,1');
+    Route::post('/voice/{voice}/finish', [KidController::class, 'voiceFinish'])->name('kid.voice.finish')->middleware('throttle:20,1');
+    Route::get('/voice/{voice}/status', [KidController::class, 'voiceStatus'])->name('kid.voice.status');
     Route::post('/exit', [KidController::class, 'exit'])->name('kid.exit');
 });
 
@@ -276,6 +283,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/split-simple/{surah}', Livewire\App\SplitSimple::class)->whereNumber('surah')->name('split.simple'); // UPDATE-07 W4 «قسّم السورة»
             Route::get('/split-simple', Livewire\App\SplitSimple::class)->name('split.today'); // today's new surah
             Route::get('/medals', Livewire\App\Medals::class)->name('medals'); // UPDATE-07 W5 «أوسمة» + certificates
+            Route::get('/kid-account', Livewire\App\KidAccountPage::class)->name('kid-account'); // UPDATE-08 W4 «حساب للطفل»
             Route::get('/certificates/{cert}.pdf', [\App\Http\Controllers\CertificateController::class, 'pdf'])->whereNumber('cert')->name('certificate.pdf');
             Route::get('/prior', Livewire\App\PriorBalance::class)->name('prior'); // UPDATE-02 W1 «حافظ إيه قبل كده؟»
             Route::get('/deeds', function (Child $child) {

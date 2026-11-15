@@ -127,7 +127,8 @@ window.khotaVoice = (cfg) => ({
                 this.label = j.label; this.ahead = j.ahead || 0;
                 if (['done', 'needs_review', 'reviewed', 'failed'].includes(j.status)) {
                     this.st = j.status === 'failed' ? 'err' : 'done';
-                    if (j.status === 'failed') { this.msg = 'فشل التحليل — جرّب تاني من «تسميعاتي السابقة».'; return; }
+                    if (j.status === 'failed') { this.msg = this.cfg.kid ? 'محصلش — جرّب تسجّل تاني.' : 'فشل التحليل — جرّب تاني من «تسميعاتي السابقة».'; return; }
+                    if (this.cfg.kid) return; // UPDATE-08 W4: the child's recording went to the adult — no result screen for the child
                     window.location = j.url; // UPDATE-05 W3: the result opens by itself
                     return;
                 }

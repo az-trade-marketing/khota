@@ -71,7 +71,9 @@ class MedalService
         $today = ($today ?? now())->copy()->startOfDay();
         $from = $today->copy()->subDays(120);
         $days = DB::table('recitations')->where('child_id', $c->id)->where('recorded_at', '>=', $from)->selectRaw('DATE(recorded_at) d')->distinct()->pluck('d')
-            ->merge(DB::table('plan_marks')->where('child_id', $c->id)->whereNull('undone_at')->where('day', '>=', $from->toDateString())->pluck('day'))
+            ->merge(DB::table('plan_marks')->where('child_id', $c->id)->whereNull('undone_at')->where('day', '>=', $from->toDateString())
+                ->when(\App\Services\Kid\KidAccount::needsConfirm($c), fn ($q) => $q->where(fn ($w) => $w->whereNull('marked_role')->orWhere('marked_role', '!=', 'child')->orWhereNotNull('confirmed_at'))) // UPDATE-08 W4
+                ->pluck('day'))
             ->map(fn ($d) => substr((string) $d, 0, 10))->flip();
         $n = 0;
         $d = $today->copy();

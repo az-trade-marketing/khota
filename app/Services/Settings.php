@@ -48,6 +48,7 @@ class Settings
         'guardian_teacher_default' => false, // UPDATE-07 W0 a newly linked guardian starts as «ولي الأمر هو المحفظ»
         'self_signup' => true,             // UPDATE-07 W0 platform: «ابدأ لوحدك» open
         'medal_overrides' => [],           // UPDATE-07 W5 {key: {name, desc, enabled}} (platform, then group)
+        'kid_marks_need_confirm' => true,  // UPDATE-08 W4 a child's own «حفظت ✓» counts only after an adult confirms
     ];
 
     /** UPDATE-02 W2: keys a group may override (everything else is platform-level, owner only). */
@@ -57,7 +58,8 @@ class Settings
         'reminder_time_default', 'reminder_quiet_from', 'reminder_quiet_to', 'reminder_max_default', // UPDATE-03 W5 group-manager defaults
         'voice_retention_days', 'asr_daily_minutes', 'auto_review_days', // UPDATE-04 W7
         'voice_enabled', 'guardian_teacher_default', // UPDATE-07 W0
-        'medal_overrides']; // UPDATE-07 W5
+        'medal_overrides', // UPDATE-07 W5
+        'kid_marks_need_confirm']; // UPDATE-08 W4
 
     private ?array $cache = null;
 

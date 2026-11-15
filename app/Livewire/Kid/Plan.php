@@ -35,6 +35,9 @@ class Plan extends Component
         $st = PlanMarks::state($c, $plan);
 
         return view('livewire.kid.plan', ['c' => $c, 'plan' => $plan, 'marks' => $st,
-            'doneKinds' => collect($st)->map(fn ($x) => $x['done'])->filter()->all()])->layout('layouts.kid', ['kid' => $c]);
+            // UPDATE-08 W4: the child sees his own tick at once; «مستني تأكيد» until the adult confirms (group setting)
+            'doneKinds' => collect($st)->map(fn ($x) => $x['done'] || ($x['pending'] ?? false))->filter()->all(),
+            'pendKinds' => collect($st)->map(fn ($x) => $x['pending'] ?? false)->filter()->all(),
+            'confirm' => \App\Services\Kid\KidAccount::needsConfirm($c), 'adult' => \App\Services\Kid\KidAccount::responsible($c)])->layout('layouts.kid', ['kid' => $c]);
     }
 }

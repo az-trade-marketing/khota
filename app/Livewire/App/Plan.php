@@ -113,6 +113,20 @@ class Plan extends Component
         $this->dispatch('toast', msg: $on ? 'ولي الأمر بقى المحفظ ✓' : 'اتقفل');
     }
 
+    /** UPDATE-08 W4 «أكّد ✓»: an adult confirms what the child marked himself (then it counts). */
+    public function confirmMark(string $kind): void
+    {
+        abort_unless($this->canMark() && in_array($kind, \App\Services\Plan\PlanMarks::KINDS, true), 403);
+        if (\App\Services\Plan\PlanMarks::confirm($this->child, $kind, auth()->user())) {
+            try {
+                app(\App\Services\Kid\MedalService::class)->check($this->child);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+        $this->dispatch('toast', msg: 'اتأكدت ✓');
+    }
+
     public function undoDone(string $kind): void
     {
         abort_unless($this->canMark() && in_array($kind, \App\Services\Plan\PlanMarks::KINDS, true), 403);

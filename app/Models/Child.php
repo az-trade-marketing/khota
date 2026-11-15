@@ -23,9 +23,9 @@ class Child extends Model
         'child_pin_hash', 'plan_direction', 'far_review_daily', 'suggested_reciter', 'prefs',
     ];
 
-    protected $hidden = ['child_pin_hash'];
+    protected $hidden = ['child_pin_hash', 'kid_token_hash'];
 
-    protected $casts = ['birth_date' => 'date', 'joined_at' => 'date', 'prefs' => 'array', 'protected' => 'boolean'];
+    protected $casts = ['birth_date' => 'date', 'joined_at' => 'date', 'prefs' => 'array', 'protected' => 'boolean', 'kid_account' => 'boolean'];
 
     public const STATUSES = ['active' => 'منتظم', 'paused' => 'متوقف مؤقتًا', 'left' => 'ترك الدار'];
 

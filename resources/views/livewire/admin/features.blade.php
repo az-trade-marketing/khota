@@ -31,6 +31,11 @@
                         class="w-12 h-7 rounded-full ml-3 mt-0.5 relative shrink-0 {{ $f['guardian_teacher_default'] ? 'bg-green' : 'bg-track' }}"><span class="absolute top-1 w-5 h-5 rounded-full bg-surface {{ $f['guardian_teacher_default'] ? 'left-1' : 'right-1' }}"></span></button>
                 <span><b>ولي الأمر الجديد يبقى هو المحفظ من الأول</b><span class="block text-xs text-muted">لما تربط ولي أمر بطفل. (الطفل اللي مالوش محفظ، ولي أمره محفظه تلقائي في كل الأحوال.)</span></span>
             </label>
+            <label class="flex items-start">
+                <button type="button" role="switch" aria-checked="{{ $f['kid_marks_need_confirm'] ? 'true' : 'false' }}" wire:click="$toggle('f.kid_marks_need_confirm')"
+                        class="w-12 h-7 rounded-full ml-3 mt-0.5 relative shrink-0 {{ $f['kid_marks_need_confirm'] ? 'bg-green' : 'bg-track' }}"><span class="absolute top-1 w-5 h-5 rounded-full bg-surface {{ $f['kid_marks_need_confirm'] ? 'left-1' : 'right-1' }}"></span></button>
+                <span><b>«حفظت ✓» من حساب الطفل محتاجة تأكيد</b><span class="block text-xs text-muted">الطفل يعلّم بنفسه، وولي الأمر أو المحفظ يدوس «أكّد ✓» عشان تتحسب. (تسجيلات صوت الطفل دايمًا بتستنى مراجعة الكبار.)</span></span>
+            </label>
         </section>
         <section class="bg-surface rounded-card border border-line p-4 space-y-3">
             <h2 class="font-bold">التذكير (افتراضي للأعضاء الجداد)</h2>

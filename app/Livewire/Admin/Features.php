@@ -24,7 +24,7 @@ class Features extends Component
 
     public array $p = [];
 
-    public const KEYS = ['voice_enabled', 'asr_daily_minutes', 'voice_retention_days', 'auto_review_days', 'guardian_teacher_default',
+    public const KEYS = ['voice_enabled', 'asr_daily_minutes', 'voice_retention_days', 'auto_review_days', 'guardian_teacher_default', 'kid_marks_need_confirm',
         'reminder_time_default', 'reminder_max_default', 'reminder_quiet_from', 'reminder_quiet_to'];
 
     public function mount(): void
@@ -44,6 +44,7 @@ class Features extends Component
         });
         $this->f['voice_enabled'] = (bool) $this->f['voice_enabled'];
         $this->f['guardian_teacher_default'] = (bool) $this->f['guardian_teacher_default'];
+        $this->f['kid_marks_need_confirm'] = (bool) $this->f['kid_marks_need_confirm'];
         $this->f['storage_quota_mb'] = Group::find($this->group)->storage_quota_mb;
         $this->p['self_signup'] = (bool) GroupContext::run(null, fn () => (new Settings)->get('self_signup', true));
     }
@@ -54,7 +55,7 @@ class Features extends Component
         abort_unless($u->isOwner() || ((int) GroupContext::id() === $this->group && $u->can('settings.manage')), 403);
         $this->validate([
             'f.voice_enabled' => 'boolean', 'f.asr_daily_minutes' => 'required|integer|min:0|max:1440', 'f.voice_retention_days' => 'required|integer|min:1|max:365',
-            'f.auto_review_days' => 'required|integer|min:1|max:60', 'f.guardian_teacher_default' => 'boolean',
+            'f.auto_review_days' => 'required|integer|min:1|max:60', 'f.guardian_teacher_default' => 'boolean', 'f.kid_marks_need_confirm' => 'boolean',
             'f.reminder_time_default' => ['nullable', 'regex:/^\d{2}:\d{2}$/'], 'f.reminder_max_default' => 'nullable|integer|min:1|max:6',
             'f.reminder_quiet_from' => ['nullable', 'regex:/^\d{2}:\d{2}$/'], 'f.reminder_quiet_to' => ['nullable', 'regex:/^\d{2}:\d{2}$/'],
             'f.storage_quota_mb' => 'nullable|integer|min:50|max:100000',
@@ -62,7 +63,7 @@ class Features extends Component
         $vals = [];
         foreach (self::KEYS as $k) {
             $v = $this->f[$k] ?? null;
-            $vals[$k] = in_array($k, ['voice_enabled', 'guardian_teacher_default'], true) ? (bool) $v : (in_array($k, ['asr_daily_minutes', 'voice_retention_days', 'auto_review_days', 'reminder_max_default'], true) && $v !== null && $v !== '' ? (int) $v : ($v === '' ? null : $v));
+            $vals[$k] = in_array($k, ['voice_enabled', 'guardian_teacher_default', 'kid_marks_need_confirm'], true) ? (bool) $v : (in_array($k, ['asr_daily_minutes', 'voice_retention_days', 'auto_review_days', 'reminder_max_default'], true) && $v !== null && $v !== '' ? (int) $v : ($v === '' ? null : $v));
         }
         $old = GroupContext::run($this->group, function () use ($vals) {
             $s = new Settings;

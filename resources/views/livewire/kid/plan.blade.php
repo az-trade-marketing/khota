@@ -7,7 +7,7 @@
 @php($applicable = collect($blocks)->filter(fn ($b) => $b[0] === 'new' ? (bool) $plan['new'] : count($plan[$b[0]]) > 0))
 @php($doneN = $applicable->filter(fn ($b) => $doneKinds[$b[2]] ?? false)->count())
 {{-- UPDATE-06 W3: the child ticks his steps LOCALLY (instant, offline) — the outbox uploads them --}}
-<div class="space-y-4" x-data="khotaPlanMarks(@js(['child' => $c->id, 'day' => today()->toDateString(), 'kinds' => $applicable->pluck(2)->values(), 'done' => (object) $doneKinds, 'mins' => (object) []]))" wire:ignore.self>
+<div class="space-y-4" x-data="khotaPlanMarks(@js(['child' => $c->id, 'day' => today()->toDateString(), 'kinds' => $applicable->pluck(2)->values(), 'done' => (object) $doneKinds, 'mins' => (object) [], 'pend' => (object) $pendKinds, 'confirm' => $confirm]))" wire:ignore.self>
     <h1 class="text-2xl font-bold">خطتي النهارده</h1>
     @if ($applicable->isEmpty())
         <div class="bg-surface rounded-2xl p-5 text-lg leading-8">النهارده مفيش حاجة في خطتك. افتح <a href="{{ route('kid.mushaf') }}" class="font-bold text-green underline">المصحف</a> واسمع سورة بتحبها.</div>
@@ -55,6 +55,8 @@
                     <button type="button" class="min-h-[56px] px-4 mr-2 rounded-btn border border-pill-line text-lg" x-on:click="ask = false">لسه</button>
                 </div>
             </div>
+            @php($isPend = $pendKinds[$kind] ?? false)
+            <div x-show="isDone('{{ $kind }}') && (cfg.pend['{{ $kind }}'] || (cfg.confirm && local['{{ $kind }}']))" @if (! $isPend) x-cloak @endif class="text-[15px] text-gold-ink font-bold"><x-icon d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" class="w-5 h-5 inline-block align-[-4px] ml-1" />مستني {{ $adult ? explode(' ', $adult->name)[0] : 'الكبار' }} يأكّدها</div>
             <button type="button" x-show="isDone('{{ $kind }}')" @if (! $isDone) x-cloak @endif class="text-sm text-muted underline min-h-[44px]" x-on:click="unmark('{{ $kind }}')">رجّع</button>
         </div>
         @endif

@@ -51,7 +51,7 @@
     </div>
 
     <div class="flex flex-col">
-        <span class="text-[15px] font-bold mb-2">أوسمتك</span>
+        <a href="{{ route('kid.medals') }}" class="text-[15px] font-bold mb-2 min-h-[44px] flex items-center text-accent">أوسمتك ← كل الأوسمة 🏅</a>
         <div class="grid grid-cols-3 gap-2.5">
             @foreach ($badges as $b)
                 @php($on = isset($earned[$b->id]))

@@ -31,7 +31,11 @@ class ChildDataService
         if (Schema::hasTable('segments') && Schema::hasTable('segment_reviews')) {
             $out['segment_reviews'] = DB::table('segment_reviews')->whereIn('segment_id', DB::table('segments')->where('child_id', $child->id)->pluck('id'))->get();
         }
-        unset($out['child']->child_pin_hash);
+        unset($out['child']->child_pin_hash, $out['child']->kid_token_hash);
+        if (isset($out['child']->prefs) && is_string($out['child']->prefs) && ($p = json_decode($out['child']->prefs, true)) && isset($p['kid_qr'])) {
+            unset($p['kid_qr']); // UPDATE-08 W4: the child's sign-in QR never leaves the system
+            $out['child']->prefs = json_encode($p, JSON_UNESCAPED_UNICODE);
+        }
 
         return $out;
     }

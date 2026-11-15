@@ -554,3 +554,26 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
   55:13, 67:2, Al-Ikhlas) — sound + gold current word, no page errors. Screenshot docs/evidence/update-08/w1-minshawy-112.png.
 - Repeat rows (ayah / range) now offer ١ ٢ ٣ ٥ ٧ ١٠ ٢٠ ∞ plus «رقم تاني» (1–99) — ×7 is the common Egyptian «سبع مرات» habit Nasser asked for.
 - audio-import-all.sh cron self-removes only when all 7 reciters are imported.
+
+## 2026-11-16 — UPDATE-08 W4 child account («حساب للطفل»)
+- Adult page `/app/{child}/kid-account` (☰ «👧 حساب لـ…»): guardian with consent, the teacher, or a group manager. «افتح حساب» gives a
+  username (suggested `kid<code>`, `[a-z][a-z0-9_.]{2,19}`, unique), a 4-digit PIN (typed or random, shown ONCE; trivial PINs refused)
+  and a QR. The QR token is looked up by its sha256 hash; an encrypted copy (app key) lets the adult show / print the same QR again.
+  «غيّر الكود» rotates, «اقفل الكود بس» revokes, «اقفل الحساب» closes. Every change audited (`kid account: …`).
+- Sign-in: `/kid` accepts the username OR the old code (CH-0001) + PIN (rate limits per name and per IP); `/kid/q/{token}` = QR.
+  With an open account the device gets a 180-day HttpOnly cookie = child id + HMAC(child id, PIN hash, token hash). The session
+  stores the same signature → a new PIN, a rotated / revoked QR or a closed account signs out every device on its next request.
+- Child marks: `plan_marks.marked_role = child` stay «مستني تأكيد» (not done) until an adult taps «أكّد ✓» on the plan card, when
+  the group switch «حفظت ✓ من حساب الطفل محتاجة تأكيد» (`kid_marks_need_confirm`, default ON, «الخصائص») is on. Unconfirmed child
+  marks do not count for streak medals. The child sees his ✓ at once with «مستني … يأكّدها». Every child mark notifies the
+  guardians + halaqa teachers (bell + push).
+- Child voice («سمّع» tab): only parts of TODAY's plan (anything else 422). Filed under the responsible adult (primary guardian, else
+  teacher) with `by_child = 1`; analysis never writes recitations — always «محتاج مراجعة» with a proposed score for the adult; the
+  existing review screen writes the recitation (memory model / plan update) only when the adult reviews. The child sees «اتبعت لـ…»
+  and «مستني / اتسمع ✓» — never a score.
+- Child cannot change plan / goal / split / score (no such routes in kid mode; adult routes need an adult login). Privacy: child
+  pages have no links out — the AZ credit and the Tanzil attribution stay as plain text in kid mode (e2e checks every href).
+  New «أوسمتي» page (medals only, no print / share). The child-data export strips the token hash and the encrypted QR.
+- Proof: tests/Feature/Update08W4Test.php (6), scripts/e2e-kid-account.mjs 14/14 live; screens docs/evidence/update-08/w4-*.png
+  (kid plan / voice / medals, adult pending card, account page; light + dark, 360 + 768). Emoji ⏳ / 🎙 replaced by SVG icons on the
+  new child screens (no glyph in some fonts).

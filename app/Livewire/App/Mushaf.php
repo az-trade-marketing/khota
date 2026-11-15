@@ -174,7 +174,7 @@ class Mushaf extends Component
         return view('livewire.app.partials.mushaf-page', [
             'pg' => $pg, 'pi' => 0, 'flow' => false, 'quran' => $quran, 'basmala' => $m->basmala(),
             'overlay' => $this->overlay, 'overlayMap' => $this->overlay && $this->child ? $m->overlay($this->child, $pg['surahs']) : [],
-            'audio' => Audio::available(), 'child' => $this->child, 'kidMode' => ! auth()->check(),
+            'audio' => Audio::available(), 'child' => $this->child, 'kidMode' => $this instanceof \App\Livewire\Kid\Mushaf || ! auth()->check(),
             'dot' => ['strong' => 'text-green', 'review' => 'text-gold', 'weak' => 'text-red', 'none' => 'hidden'],
         ])->render();
     }
@@ -257,7 +257,7 @@ class Mushaf extends Component
             }
         }
 
-        return view('livewire.app.mushaf', [
+        return view('livewire.app.mushaf', ['kidMode' => $this instanceof \App\Livewire\Kid\Mushaf || ! auth()->check(),
             'pages' => $pages, 'first' => $first, 'basmala' => $m->basmala(), 'hl' => $this->hl,
             'overlayMap' => $this->overlay && $this->child ? $m->overlay($this->child, $surahs) : [],
             'lite' => (bool) $this->pref('lite', false), 'quran' => $quran,

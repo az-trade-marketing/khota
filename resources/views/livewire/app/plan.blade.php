@@ -67,7 +67,18 @@
             </div>
             {{-- UPDATE-05 W1: done ONLY by the user — the mark (who / when / how) shows on the card --}}
             @php($mk = $marks[$kind]['mark'] ?? null)
-            @if ($canMark)
+            @if ($marks[$kind]['pending'] ?? false)
+                {{-- UPDATE-08 W4: the child marked it himself — counts once an adult confirms --}}
+                <div class="mt-3 bg-gold-soft rounded-[16px] p-3">
+                    <div class="text-[15px] font-bold"><x-icon d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" class="w-5 h-5 inline-block align-[-4px] ml-1" />{{ $first }} علّمها بنفسه — مستني تأكيدك</div>
+                    @if ($canMark)
+                        <div class="flex space-x-2 space-x-reverse mt-2">
+                            <button type="button" wire:click="confirmMark('{{ $kind }}')" class="flex-1 min-h-[52px] rounded-[14px] bg-green text-white text-[17px] font-bold">أكّد ✓</button>
+                            <button type="button" wire:click="undoDone('{{ $kind }}')" class="min-h-[52px] px-4 rounded-[14px] border border-pill-line font-bold">لسه</button>
+                        </div>
+                    @endif
+                </div>
+            @elseif ($canMark)
                 <div x-show="isDone('{{ $kind }}')" @if (! $isDone) x-cloak @endif class="mt-2 flex items-center text-[13px] text-muted">
                     <span class="flex-1" x-show="!local['{{ $kind }}']">@if ($mk){{ $mk->how === 'tasmee' ? 'اتعلّمت بالتسميع' : 'علّمها' }} {{ $mk->marked_by ? (\App\Models\User::withoutGlobalScopes()->find($mk->marked_by)?->name ? explode(' ', \App\Models\User::withoutGlobalScopes()->find($mk->marked_by)->name)[0] : '') : $first }} {{ \App\Support\Ar::digits(\Illuminate\Support\Carbon::parse($mk->created_at)->timezone('Africa/Cairo')->format('g:i')) }} {{ \Illuminate\Support\Carbon::parse($mk->created_at)->timezone('Africa/Cairo')->format('A') === 'AM' ? 'ص' : 'م' }}@else اتعلّمت ✓@endif</span>
                     <span class="flex-1" x-show="local['{{ $kind }}']" x-cloak>علّمتها دلوقتي ✓</span>
