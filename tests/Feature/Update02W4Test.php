@@ -138,7 +138,8 @@ test('UPDATE-03 W8 crawler: individual learner + guest — own pages never 500, 
     auth()->logout();
     GroupContext::reset();
     $public = ['public.mushaf', 'public.mushaf.surah', 'public.mushaf.juz', 'public.mushaf.page', 'privacy', 'about', 'offline', 'manifest', 'sw', 'kid.login',
-        'group-request.show', 'signup.show', 'csrf.token', 'dar.logo', 'audio.manifest', 'audio.silence', 'help', 'quran.search', 'quran.pack', 'quran.pack.text']; // UPDATE-05-ADD1: search is public (rate-limited)
+        'group-request.show', 'signup.show', 'csrf.token', 'dar.logo', 'audio.manifest', 'audio.silence', 'help', 'quran.search', 'quran.pack', 'quran.pack.text',
+        'password.forgot', 'certificate.verify']; // UPDATE-08 W2 self-service reset · UPDATE-07 W5 QR check // UPDATE-05-ADD1: search is public (rate-limited)
     foreach (w4_routes() as $r) {
         if (in_array($r->getName(), ['login', 'logout'], true) || ! ($url = w4_url($r, ['child' => $w->childA->id, 'halaqa' => $w->halaqaA->id]))) {
             continue;

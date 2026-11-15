@@ -134,6 +134,8 @@ class UserShow extends Component
             $this->killSessions($u);
         }
         $this->log($u->is_active ? 'account activated' : 'account suspended');
+        app(\App\Services\Notify\Notifier::class)->notice($u, $u->is_active ? 'حسابك اتفتح تاني — خُطى' : 'حسابك اتوقف — خُطى',
+            $u->is_active ? 'حسابك في «خُطى» رجع يشتغل. تقدر تدخل عادي.' : 'حسابك في «خُطى» اتوقف مؤقتًا. للاستفسار ردّ على الرسالة دي.'); // UPDATE-08 W2
     }
 
     public function forceLogout(): void

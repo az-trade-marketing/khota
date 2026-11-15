@@ -276,6 +276,14 @@ class VoiceTasmeeService
             'status' => 'reviewed', 'reviewed_by' => $by->id, 'reviewed_at' => now()])->save();
         activity('voice')->causedBy($by)->performedOn($v->child)->withProperties(['voice' => $v->id, 'auto' => $v->proposed_score,
             'final' => round($recs->sum(fn ($r) => (float) $r->final_score * ($r->ayah_to - $r->ayah_from + 1)) / $n, 2)])->log('automatic tasmee reviewed');
+        // UPDATE-08 W2 optional notice outside the app (e-mail when the recorder has one) — never to the reviewer himself
+        if ($v->user_id && (int) $v->user_id !== (int) $by->id && ($rec = User::withoutGlobalScopes()->find($v->user_id))) {
+            try {
+                app(\App\Services\Notify\Notifier::class)->notice($rec, 'التسميع اتراجع — خُطى', 'تسميع '.explode(' ', (string) $v->child?->name)[0].' اتراجع ✓ وبقت الدرجة نهائية.', route('app.voice.show', [$v->child_id, $v->id]));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
 
         return $v->fresh();
     }

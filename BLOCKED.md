@@ -30,3 +30,7 @@ Proven here: server sends real encrypted VAPID pushes (mock push service), dead 
 ## 2026-11-13 — UPDATE-07 (needs Nasser, not blocking the release)
 - «عائلة عادل»: one member has no child linked — link from «كل المستخدمين» → the member → «اربطه بطفل» (HANDOVER-UPDATE-07 §1).
 - Surah title font: kept the Mushaf text font (light); the board's «أسماء السور» font is 1.1 MB — only with Nasser's OK (would go into «حمّل المصحف», +~0.85 MB once).
+
+## 2026-11-16 — UPDATE-08 W2 (needs Nasser, not blocking)
+- WhatsApp Cloud API for OTP / notices: a verified WhatsApp Business number + Meta app token + phone_number_id, and two APPROVED templates in Arabic: «رمز التحقق» (body with {{1}} = the 6-digit code, copy-code button) and «إعادة تعيين كلمة السر». Add them in الإدارة → «ربط واتساب» (service «otp», and «alerts» for notices). Until then codes go by e-mail only (accounts without an e-mail ask the group manager for a temporary password).
+- E-mail is LIVE: no-reply@khota.app + support@khota.app created on this server (passwords in /home/nasser/.secrets/khota-mail.env, chmod 600); DKIM / SPF / DMARC / MX / mail.khota.app published and verified (DKIM pass). Read support@ in webmail (CyberPanel → Email → Access Webmail) or any IMAP client: host mail.khota.app, IMAP 993 / SMTP 587.

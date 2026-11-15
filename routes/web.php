@@ -84,6 +84,11 @@ Route::middleware('guest')->group(function () {
     // UPDATE-03 W4 «ابدأ لوحدك» (self sign-up, 16+)
     Route::get('/start', [SignupController::class, 'show'])->name('signup.show');
     Route::post('/start', [SignupController::class, 'store'])->middleware('throttle:5,10')->name('signup.store');
+    // UPDATE-08 W2 «نسيت كلمة السر» by code (e-mail now, WhatsApp when configured)
+    Route::get('/password/forgot', [\App\Http\Controllers\Auth\PasswordResetController::class, 'form'])->name('password.forgot');
+    Route::post('/password/forgot', [\App\Http\Controllers\Auth\PasswordResetController::class, 'send'])->middleware('throttle:6,10')->name('password.forgot.send');
+    Route::get('/password/forgot/code', [\App\Http\Controllers\Auth\PasswordResetController::class, 'codeForm'])->name('password.forgot.code');
+    Route::post('/password/forgot/code', [\App\Http\Controllers\Auth\PasswordResetController::class, 'reset'])->middleware('throttle:12,10')->name('password.forgot.reset');
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:30,1');
 });

@@ -18,6 +18,10 @@
     </div>
     <label class="flex items-center text-sm text-muted"><input type="checkbox" name="remember" value="1" checked class="ml-2 w-5 h-5"> افتكرني على الجهاز ده</label>
     <button type="submit" class="w-full min-h-[48px] rounded-btn bg-deep text-on-deep text-base font-bold">دخول</button>
+    {{-- UPDATE-08 W2: self-service by code when a channel exists (e-mail now) --}}
+    @if (\App\Services\Notify\Notifier::mailReady() || app(\App\Services\WhatsApp\Sender::class)->configured('otp'))
+        <a href="{{ route('password.forgot') }}" class="block text-center font-bold text-accent min-h-[44px] leading-[44px]">نسيت كلمة السر؟ غيّرها برمز</a>
+    @endif
     {{-- UPDATE-05 W5: no SMS — the group manager makes a temporary password from «المستخدمين» --}}
     @php($ph = preg_replace('/\D/', '', (string) app(\App\Services\Settings::class)->get('dar_phone')))
     <details class="text-sm">

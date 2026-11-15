@@ -47,6 +47,7 @@ return [
             'password' => env('MAIL_PASSWORD'),
             'timeout' => null,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+            'verify_peer' => env('MAIL_VERIFY_PEER', true), // UPDATE-08 W2: localhost relay — the certificate is issued for the server name
         ],
 
         'ses' => [
@@ -109,6 +110,9 @@ return [
     | used globally for all emails that are sent by your application.
     |
     */
+
+    // UPDATE-08 W2: replies go to the support mailbox
+    'reply_to' => ['address' => env('MAIL_REPLY_TO'), 'name' => env('MAIL_FROM_NAME', 'خُطى')],
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
