@@ -97,6 +97,7 @@ class SignupController extends Controller
         $r->session()->put('auth_at', time());
         $r->session()->put('group_id', $res['group']->id);
         $res['user']->setPref('group_id', $res['group']->id);
+        $res['user']->setPref('terms_accepted', ['v' => config('khota.legal_version'), 'at' => now()->toIso8601String()]); // UPDATE-08 W8
 
         return redirect($res['home'])->with('status', 'أهلًا بيك في «خُطى» ✓ — حسابك جاهز.');
     }

@@ -41,7 +41,7 @@
         @endforeach
         <div aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap"><label for="su-website">website</label><input id="su-website" name="website" tabindex="-1" autocomplete="off"></div>
         <label class="flex items-start text-sm leading-6 min-h-[48px]"><input type="checkbox" name="agree" value="1" class="w-5 h-5 ml-2 mt-1 shrink-0" @checked(old('agree'))>
-            <span>قريت ووافقت على <a href="{{ Route::has('terms') ? route('terms') : route('privacy') }}" target="_blank" class="text-accent font-bold underline">الشروط</a> و<a href="{{ route('privacy') }}" target="_blank" class="text-accent font-bold underline">سياسة الخصوصية</a>.</span></label>
+            <span>قريت ووافقت على <a href="{{ Route::has('terms') ? route('terms') : route('privacy') }}" target="_blank" class="text-accent font-bold underline">الشروط</a> و<a href="{{ route('privacy') }}" target="_blank" class="text-accent font-bold underline">سياسة الخصوصية</a> <span class="text-muted">(نسخة <span dir="ltr">{{ config('khota.legal_version') }}</span>)</span>.</span></label>
         <x-field-error name="agree" />
         <button type="submit" class="w-full min-h-[52px] rounded-btn bg-deep text-on-deep font-bold">ابعت رمز التأكيد</button>
     </div>

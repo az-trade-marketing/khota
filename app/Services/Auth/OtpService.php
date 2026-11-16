@@ -46,7 +46,7 @@ class OtpService
         DB::table('otp_codes')->where('purpose', $purpose)->where('destination', $dest)->whereNull('used_at')->update(['used_at' => now()]); // one live code
         DB::table('otp_codes')->insert(['purpose' => $purpose, 'destination' => $dest, 'channel' => $channel, 'code_hash' => Hash::make($code), 'user_id' => $userId,
             'expires_at' => now()->addSeconds(self::TTL), 'ip' => $ip, 'created_at' => now(), 'updated_at' => now()]);
-        $what = ['reset' => 'رمز تغيير كلمة السر', 'signup' => 'رمز تأكيد التسجيل'][$purpose] ?? 'رمز التحقق';
+        $what = ['reset' => 'رمز تغيير كلمة السر', 'signup' => 'رمز تأكيد التسجيل', 'delete' => 'رمز تأكيد حذف الحساب'][$purpose] ?? 'رمز التحقق';
         if (config('khota.otp_fake') || $channel === 'fake') {
             self::$fakeLast = $code;
 

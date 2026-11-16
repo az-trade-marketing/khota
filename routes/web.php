@@ -36,7 +36,15 @@ Route::view('/offline', 'pwa.offline')->name('offline');
 // UPDATE-02 ADD1: keep-alive for long-open pages (fresh CSRF token + touches the session)
 Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store'))->middleware('throttle:30,1')->name('csrf.token');
 Route::get('/dar-logo', [FileController::class, 'darLogo'])->name('dar.logo');
-Route::view('/privacy', 'pages.privacy')->name('privacy');
+Route::get('/privacy', [\App\Http\Controllers\LegalController::class, 'page'])->defaults('page', 'privacy')->name('privacy'); // UPDATE-08 W8 legal pages (AR + EN, versioned)
+Route::get('/terms', [\App\Http\Controllers\LegalController::class, 'page'])->defaults('page', 'terms')->name('terms');
+Route::get('/rights', [\App\Http\Controllers\LegalController::class, 'page'])->defaults('page', 'rights')->name('rights');
+Route::get('/contact', [\App\Http\Controllers\LegalController::class, 'page'])->defaults('page', 'contact')->name('contact');
+Route::get('/account/delete', [\App\Http\Controllers\LegalController::class, 'deletion'])->name('legal.delete');
+Route::post('/account/delete', [\App\Http\Controllers\LegalController::class, 'deleteMine'])->middleware(['auth', 'throttle:5,10'])->name('legal.delete.mine');
+Route::post('/account/delete/code', [\App\Http\Controllers\LegalController::class, 'sendCode'])->middleware('throttle:5,10')->name('legal.delete.code');
+Route::post('/account/delete/confirm', [\App\Http\Controllers\LegalController::class, 'confirmCode'])->middleware('throttle:10,10')->name('legal.delete.confirm');
+Route::post('/account/delete/restart', [\App\Http\Controllers\LegalController::class, 'restart'])->name('legal.delete.restart');
 // UPDATE-02 W3: public group request (free platform; rate-limited, honeypot)
 // UPDATE-08 W3: open sign-up replaced the approval request — old links land on «سجّل» (pending requests stay in the owner feed)
 Route::get('/request-group', fn () => redirect()->route('signup.show', ['type' => 'mosque']))->name('group-request.show');

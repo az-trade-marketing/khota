@@ -132,6 +132,8 @@ class UserShow extends Component
         $u->forceFill(['is_active' => ! $u->is_active])->save();
         if (! $u->is_active) {
             $this->killSessions($u);
+        } else {
+            \App\Services\Account\AccountDeletion::cancelFor($u, auth()->user()); // UPDATE-08 W8: re-activating cancels a pending deletion
         }
         $this->log($u->is_active ? 'account activated' : 'account suspended');
         app(\App\Services\Notify\Notifier::class)->notice($u, $u->is_active ? 'حسابك اتفتح تاني — خُطى' : 'حسابك اتوقف — خُطى',

@@ -36,3 +36,6 @@ Schedule::call(function () {
         }
     });
 })->name('medals-nightly')->dailyAt('04:25')->withoutOverlapping();
+
+// UPDATE-08 W8 «حذف الحساب والبيانات»: requests past their grace days are purged nightly
+Schedule::call(fn () => app(\App\Services\Account\AccountDeletion::class)->runDue())->name('account-deletions')->dailyAt('03:40')->withoutOverlapping();

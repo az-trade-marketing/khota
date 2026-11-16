@@ -623,3 +623,19 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
   survives playback, teacher group layer seen in the child view, personal not); word-highlight 10/10, instant-flip 15/15,
   deeplink 9/9, offline battery 13/13. Screens docs/evidence/update-08/w7-*.png. (The demo guardian has a saved light theme,
   so the «dark» captures render light; the dark-mode colours exist in the CSS but are NOT yet proven by a live capture — W9 re-captures with a dark-pref account.)
+
+## 2026-11-16 — UPDATE-08 W8a legal pages + account deletion
+- /privacy · /terms · /rights · /contact · /account/delete (guest layout, wide, no JS): Arabic + an «English» section of the same
+  content, tabs, «آخر تحديث» = `config('khota.legal_version')` (2026-11-16). The texts are a DRAFT written from the system as built
+  (retention numbers read from settings). Nasser / a lawyer should review them before the store submission (listed in HANDOVER).
+  Links: login/guest footer, every page footer (not the child view), ☰ menu («الخصوصية والشروط», «حذف الحساب»), sign-up (shows the
+  version). Sign-up stores `prefs.terms_accepted = {v, at}`.
+- Account deletion (Google Play needs a public URL + in-app): in-app = password + type «احذف»; public = mobile / e-mail → 6-digit
+  code to the ACCOUNT's e-mail (or WhatsApp when configured), same answer whether the account exists (no discovery). A request
+  stops the account at once and signs out every device; the nightly job (03:40) purges after 7 grace days: account data, personal marks,
+  push devices, notifications, his own record, children followed ONLY by him (no other guardian, no teacher), his one-person group
+  (suspended). Kept: children a Dar / mosque / teacher / other guardian follows (that group's data), and the anonymous audit trail.
+  Owner re-activation = cancel. Owner and protected accounts cannot be deleted this way. Table `account_deletions` (additive).
+- Noticed (not changed): guest pages show the PLATFORM `dar_name` under the wordmark (currently a family name) — ask Nasser
+  whether public / store-facing pages should show only «خُطى».
+- Proof: tests/Feature/Update08W8Test.php (3); screens docs/evidence/update-08/w8-privacy-*, w8-account-delete-* (light + dark, 360 / 768, no overflow).

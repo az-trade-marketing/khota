@@ -211,6 +211,8 @@
             <a class="min-h-[48px] flex items-center px-3 rounded-btn {{ $pendingV ? 'bg-gold-soft text-gold-ink font-bold' : 'bg-paper' }}" href="{{ route('tasmeeat.inbox') }}">🎙 التسميعات @if ($pendingV)· محتاج مراجعة ({{ ar($pendingV) }})@endif</a>
             <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('reminders') }}">🔔 التذكير</a>
             <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('password.change') }}">كلمة السر</a>
+            <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper" href="{{ route('privacy') }}">الخصوصية والشروط</a>
+            <a class="min-h-[48px] flex items-center px-3 rounded-btn bg-paper text-red" href="{{ route('legal.delete') }}">حذف الحساب</a>
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full min-h-[48px] flex items-center px-3 rounded-btn bg-paper text-red">خروج</button></form>
         </div>
     </div>
