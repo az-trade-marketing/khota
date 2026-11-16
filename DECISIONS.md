@@ -639,3 +639,6 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
 - Noticed (not changed): guest pages show the PLATFORM `dar_name` under the wordmark (currently a family name) — ask Nasser
   whether public / store-facing pages should show only «خُطى».
 - Proof: tests/Feature/Update08W8Test.php (3); screens docs/evidence/update-08/w8-privacy-*, w8-account-delete-* (light + dark, 360 / 768, no overflow).
+- FIX 2026-11-16: the 02:30 nightly backup failed («storage tar failed») because W5 created `private/feedback/` as 0700 owned by the
+  web user; the backup runs as another user. FeedbackService now makes its dirs 0770 / files 0660 (same as voice/); existing dir
+  fixed as its owner; backup re-run OK. Test asserts the modes.

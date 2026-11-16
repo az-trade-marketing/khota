@@ -33,7 +33,10 @@ test('a guest sends a complaint with a photo (no JS): stored, re-encoded ≤ 160
     [$iw, $ih, $type] = getimagesizefromstring(Storage::disk('local')->get($f->image_path));
     expect($f->type)->toBe('complaint')->and($f->user_id)->toBeNull()->and($f->status)->toBe('new')->and($meta['version'])->toBe(config('app.version'))
         ->and($meta['page'])->toBe('/mushaf')->and([$iw, $ih, $type])->toBe([1600, 800, IMAGETYPE_JPEG])
-        ->and($w->owner->notifications()->count())->toBe(1);
+        ->and($w->owner->notifications()->count())->toBe(1)
+        // the nightly backup runs as another user: group-shared, never 0700 (the 2026-11-16 02:30 backup failed on this)
+        ->and(substr(sprintf('%o', fileperms(Storage::disk('local')->path($f->image_path))), -3))->toBe('660')
+        ->and(substr(sprintf('%o', fileperms(dirname(Storage::disk('local')->path($f->image_path)))), -3))->toBe('770');
     // not an image → refused; honeypot → nothing
     $this->post('/feedback', ['type' => 'problem', 'message' => 'xxx', 'image' => UploadedFile::fake()->createWithContent('a.png', 'not an image')])->assertSessionHasErrors('image');
     $this->post('/feedback', ['type' => 'problem', 'message' => 'spam spam', 'website' => 'x'])->assertRedirect('/feedback');

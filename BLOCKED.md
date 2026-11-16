@@ -38,3 +38,5 @@ Proven here: server sends real encrypted VAPID pushes (mock push service), dead 
 ## UPDATE-08 W6 — Madani 15-line page layout (needs Nasser's OK) — 2026-11-16
 Licence research done: docs/research/W6-MADANI-LAYOUT-LICENCE.md. Recommended source: DigitalKhatt (MIT) line boundaries.
 Reply «موافق على DigitalKhatt» (and say whether to e-mail them for written confirmation first) → import + diff test + 15-line renderer.
+- 2026-11-16 02:30:33 backup FAIL (test): storage tar failed — previous good dumps kept in storage/backups/
+  → RESOLVED 05:00: cause = UPDATE-08 W5 feedback photos dir created 0700 by the web user (backup runs as nasser). Code now 0770/0660 like voice/, existing dir fixed, backup re-run OK (tar 342 MB).

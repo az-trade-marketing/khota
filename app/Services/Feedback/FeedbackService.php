@@ -82,7 +82,13 @@ class FeedbackService
         imagedestroy($im);
         imagedestroy($out);
         $path = 'feedback/'.now()->format('Y/m').'/'.Str::random(24).'.jpg';
-        Storage::disk('local')->put($path, $jpg);
+        $disk = Storage::disk('local');
+        $disk->put($path, $jpg);
+        // written by the web user, read by the backup (another user) → group-shared 0770 / 0660 like voice/ (never the 0700 default)
+        for ($d = dirname($disk->path($path)); str_contains($d, '/feedback'); $d = dirname($d)) {
+            @chmod($d, 0770);
+        }
+        @chmod($disk->path($path), 0660);
 
         return $path;
     }
