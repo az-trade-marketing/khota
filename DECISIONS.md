@@ -642,3 +642,18 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
 - FIX 2026-11-16: the 02:30 nightly backup failed («storage tar failed») because W5 created `private/feedback/` as 0700 owned by the
   web user; the backup runs as another user. FeedbackService now makes its dirs 0770 / files 0660 (same as voice/); existing dir
   fixed as its owner; backup re-run OK. Test asserts the modes.
+
+## 2026-11-16 — UPDATE-08 W8b Android (TWA) package — built, NOT uploaded
+- Package ids: **`app.khota.twa`** (store, opens https://khota.app) and **`app.khota.twa.staging`** («خُطى تجريبي», https://test.khota.app,
+  for testing on a phone now). v1.8.0 / versionCode 10800, minSdk 24 (androidbrowserhelper 2.7.4 needs 24), targetSdk 36. Bubblewrap 1.27.
+- Toolchain only under /home/nasser/android (Temurin JDK 17, Android cmdline-tools + platform 35 + build-tools 35); `~/.bubblewrap/config.json`.
+  Bubblewrap expects `$SDK/tools` → symlink to cmdline-tools/latest. The system Java 8 is untouched.
+- Upload keystore created in /home/nasser/.secrets/khota-android/ (PKCS12 RSA-4096, alias khota-upload; passwords only in keystore.env, 600;
+  verified absent from docs/store). Fingerprint (public) in docs/store/android/README.md. Nasser must back the folder up off-server.
+- assetlinks.json: test.khota.app (`public/.well-known/`) + khota.app (ONE static file in the parked placeholder docroot, written as that site's user.
+  The brief asks for it on khota.app; the app is not deployed there). Must later add the Play «App signing» SHA-256.
+- Production twa-manifest has no `webManifestUrl` (khota.app has no manifest yet; Bubblewrap would fail syncing).
+- Store screenshots (scripts/store-screenshots.mjs, staging demo data, light): Play 8 phone 1080×1920 + 2 tablet 1600×2560; Apple 6.7" 1290×2796,
+  5.5" 1242×2208 (8 each), iPad 12.9" 2048×2732 (3). Noto Color Emoji was extracted from the distro RPM into ~/.local/share/fonts so
+  headless captures show emoji (phones have them; the server's pages are unaffected).
+- Drafts: docs/store/listing.md, data-safety.md, families-and-rating.md. Apple Kids Category not recommended for v1 (links out in adult screens).

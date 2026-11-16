@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": { "namespace": "android_app", "package_name": "app.khota.twa", "sha256_cert_fingerprints": ["14:8F:E7:7F:70:AB:0C:68:81:E1:60:FF:04:B9:AE:41:EB:EC:18:61:FE:46:8B:33:8D:DB:1D:80:15:14:DE:73"] }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": { "namespace": "android_app", "package_name": "app.khota.twa.staging", "sha256_cert_fingerprints": ["14:8F:E7:7F:70:AB:0C:68:81:E1:60:FF:04:B9:AE:41:EB:EC:18:61:FE:46:8B:33:8D:DB:1D:80:15:14:DE:73"] }
+  }
+]
