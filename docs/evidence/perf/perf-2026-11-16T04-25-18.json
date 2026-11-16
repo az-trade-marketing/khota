@@ -1,0 +1,30 @@
+{
+  "base": "https://test.khota.app",
+  "at": "2026-11-16T04:25:18.376Z",
+  "results": [
+    {
+      "name": "account-delete",
+      "path": "/account/delete",
+      "role": "guest",
+      "kind": "guest",
+      "status": 200,
+      "html": 5476,
+      "css": 8909,
+      "js": 0,
+      "fontMax": 15390,
+      "fonts": [
+        "cairo-arabic-400-normal.woff2:13416",
+        "cairo-arabic-700-normal.woff2:14043",
+        "cairo-latin-400-normal.woff2:15390",
+        "cairo-latin-700-normal.woff2:15336"
+      ],
+      "imgs": 0,
+      "requests": 6,
+      "dom": 103,
+      "ttiMs": 3419,
+      "finalUrl": "https://test.khota.app/account/delete",
+      "ttfb": 59,
+      "fails": []
+    }
+  ]
+}

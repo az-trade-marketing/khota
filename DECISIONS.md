@@ -622,7 +622,7 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
 - Proof: tests/Feature/Update08W7Test.php (3); scripts/e2e-highlights.mjs 13/13 live (guardian mark + reload, offline → online,
   survives playback, teacher group layer seen in the child view, personal not); word-highlight 10/10, instant-flip 15/15,
   deeplink 9/9, offline battery 13/13. Screens docs/evidence/update-08/w7-*.png. (The demo guardian has a saved light theme,
-  so the «dark» captures render light; the dark-mode colours exist in the CSS but are NOT yet proven by a live capture — W9 re-captures with a dark-pref account.)
+  so the «dark» captures render light; W9 then captured the marks in real dark mode in the child view: docs/evidence/update-08/w7-marks-kid-{360,768}-dark.png — legible.)
 
 ## 2026-11-16 — UPDATE-08 W8a legal pages + account deletion
 - /privacy · /terms · /rights · /contact · /account/delete (guest layout, wide, no JS): Arabic + an «English» section of the same
@@ -666,3 +666,24 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
 - Native push is NOT wired: WKWebView has no Web Push; it needs Nasser's APNs .p8 key, then a token bridge + APNs channel (plan in
   docs/store/ios/README.md). Listed as a must-do before App Review (guideline 4.2 needs the native bits to work).
 - Codemagic workflow (cloud Mac, manual upload). Store texts / privacy labels / age rating shared with Android (docs/store/*.md).
+
+## 2026-11-16 — UPDATE-08 W9 regression + perf + offline
+- Pest: suite 235 green + Update08W9Test (crawler for a child-account QR session: every child page 200, no adult page, no other child,
+  no 500 anywhere; crawler as every NEW sign-up type incl. the terms version stored) = 237.
+- New e2e: scripts/e2e-kid-voice-offline.mjs 9/9 live — the child records with NO internet → kept on the device → uploaded when online →
+  «محتاج مراجعة» under the adult, by_child, no recitation → the adult approves → only then a recitation; the child sees «اتسمع ✓».
+- Battery (live): offline-battery 13/13, airplane 8/8, offline-sync 11/11, data-saver 12/12, background (0 fails), word-highlight 10/10,
+  push-enable 11/11, reminders 7/7, plan-marks 4/4, tasmee, kid-account 14/14, highlights 13/13, feedback 8/8, minshawy 7/7, deeplink 9/9,
+  signup-live 3/3, **forgot-mail 6/6 (real mail queue → SMTP → dovecot, delivered)**, instant-flip 15/15, public-mushaf 19/19, quran-pack 6/6,
+  listen-search 8/8, owner-panel 11/11, plan-setup 5/5, split-simple 5/5. First-run log kept (docs/evidence/update-08/e2e-battery-w9-first-run.txt).
+- FOUND + FIXED (infrastructure): the default queue worker had been DOWN since ~01:20 (61 jobs waiting: mails, notifications, reminders).
+  The cron watchdog's `pgrep -f '^…artisan queue:work'` also matched the ASR worker (`queue:work redis-asr`). So after a `queue:restart`
+  the default worker was never relaunched. That is a latent bug from before UPDATE-08, and my deploy restarts exposed it. Crontab pattern now
+  `…artisan queue:work redis --queue=high`; the worker restarted and drained the backlog (reminders from that window went out late).
+  This caused the first-run failures of signup-live / forgot-mail (mail never left the queue); all green after.
+- kid-account e2e selector fixed (`.first()` hit a hidden line when an earlier e2e had already finished card 1).
+- Perf: gate W1 **GREEN** (flips 106 / 88 / 93 ms, 0 requests) on a quiet box. Under the nightly `quran:audio-verify` load (ffprobe on
+  7 reciters) the first flip fell back to the server (prefetch late) — load noise, same as documented in UPDATE-06; not the W7 chunk
+  (probe with the chunk blocked: identical). The gate now prints the URLs of any flip request. perf-check: all 24 screens OK (6 new: kid voice / medals /
+  account page, feedback, privacy, account delete); one account-delete TTFB 386 ms sample, re-measured 85 / 59 / 66 ms.
+- W7 dark-mode marks captured live (child view): w7-marks-kid-{360,768}-dark.png.

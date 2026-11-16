@@ -106,5 +106,41 @@
     "path": "/app/1/reports",
     "role": "parent",
     "kind": "mobile"
+  },
+  {
+    "name": "kid-voice",
+    "path": "/kid/home/voice",
+    "role": "child",
+    "kind": "mobile"
+  },
+  {
+    "name": "kid-medals",
+    "path": "/kid/home/medals",
+    "role": "child",
+    "kind": "mobile"
+  },
+  {
+    "name": "kid-account",
+    "path": "/app/1/kid-account",
+    "role": "parent",
+    "kind": "mobile"
+  },
+  {
+    "name": "feedback",
+    "path": "/feedback",
+    "role": "guest",
+    "kind": "guest"
+  },
+  {
+    "name": "privacy",
+    "path": "/privacy",
+    "role": "guest",
+    "kind": "guest"
+  },
+  {
+    "name": "account-delete",
+    "path": "/account/delete",
+    "role": "guest",
+    "kind": "guest"
   }
 ]

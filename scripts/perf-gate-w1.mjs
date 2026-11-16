@@ -106,7 +106,8 @@ for (const [name, path] of SCREENS) {
       const chk = () => { const el = document.querySelector('[data-page]'); if (el && el.getAttribute('data-page') !== b) requestAnimationFrame(() => res(Math.round(performance.now() - t0))); else requestAnimationFrame(chk); }; chk();
       setTimeout(() => res(9999), 15000);
     }), before));
-    await d.p.waitForTimeout(300); reqs += d.net.filter((r) => !/\.mp3/.test(r.url || '')).length;
+    await d.p.waitForTimeout(300); const rq = d.net.filter((r) => !/\.mp3/.test(r.url || '')); reqs += rq.length;
+    if (rq.length) console.log('   flip', i + 1, 'requests:', rq.map((r) => (r.url || '').replace(BASE, '')).join(' '));
   }
   console.log('   flips (ms):', times.join(', '));
   budget('Mushaf flip → next page painted (median of 3, ms)', times.slice().sort((x, y) => x - y)[1], 100, 'ms'); budget('Mushaf flip network requests (3 flips)', reqs, 0, 'req');

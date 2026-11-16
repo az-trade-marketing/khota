@@ -1,0 +1,26 @@
+OK   login                  html 4.5K css 8.7K js 0.0K font 15.0K req 6 dom 81 tti 3147ms ttfb 56ms 
+OK   kid-login              html 4.1K css 8.7K js 0.0K font 15.0K req 6 dom 72 tti 3062ms ttfb 60ms 
+OK   public-mushaf          html 17.8K css 8.7K js 81.4K font 60.9K req 13 dom 1074 tti 8244ms ttfb 77ms 
+OK   parent-home            html 7.9K css 8.6K js 77.8K font 15.0K req 8 dom 225 tti 4450ms ttfb 188ms 
+OK   admin-children         html 9.1K css 8.6K js 77.8K font 15.0K req 8 dom 403 tti 4415ms ttfb 113ms 
+OK   map-j30                html 17.6K css 8.6K js 77.9K font 15.0K req 8 dom 945 tti 4965ms ttfb 214ms 
+OK   mushaf-baqarah         html 20.2K css 8.6K js 81.3K font 60.9K req 13 dom 1186 tti 8004ms ttfb 142ms 
+OK   mushaf-page562         html 21.0K css 8.6K js 81.2K font 60.8K req 13 dom 1210 tti 8356ms ttfb 171ms 
+OK   tasmee                 html 19.6K css 8.6K js 80.4K font 60.9K req 10 dom 928 tti 6242ms ttfb 131ms 
+OK   plan                   html 16.7K css 8.6K js 77.8K font 15.0K req 8 dom 673 tti 4549ms ttfb 200ms 
+OK   attendance             html 8.7K css 8.6K js 77.8K font 15.0K req 8 dom 238 tti 4423ms ttfb 109ms 
+OK   admin-adjusted         html 7.4K css 8.6K js 77.8K font 15.0K req 8 dom 402 tti 4424ms ttfb 116ms 
+OK   eval                   html 13.0K css 8.6K js 77.8K font 15.0K req 8 dom 411 tti 4426ms ttfb 154ms 
+OK   admin-dashboard        html 7.0K css 8.6K js 77.8K font 15.0K req 8 dom 298 tti 4456ms ttfb 113ms 
+OK   admin-evaluations      html 8.9K css 8.6K js 77.8K font 15.0K req 8 dom 501 tti 4446ms ttfb 100ms 
+OK   kid-garden             html 10.8K css 8.6K js 77.8K font 15.0K req 8 dom 582 tti 4838ms ttfb 187ms 
+OK   kid-mushaf             html 16.5K css 8.6K js 81.2K font 60.8K req 12 dom 1112 tti 7559ms ttfb 100ms 
+OK   weekly-reports         html 10.1K css 8.6K js 77.8K font 15.0K req 8 dom 322 tti 4493ms ttfb 97ms 
+OK   kid-voice              html 7.8K css 8.6K js 77.8K font 15.0K req 8 dom 231 tti 4431ms ttfb 82ms 
+OK   kid-medals             html 8.9K css 8.6K js 77.8K font 15.0K req 8 dom 387 tti 4461ms ttfb 115ms 
+OK   kid-account            html 13.9K css 8.6K js 77.9K font 15.0K req 8 dom 358 tti 4421ms ttfb 138ms 
+OK   feedback               html 9.1K css 8.7K js 77.9K font 15.0K req 8 dom 236 tti 4615ms ttfb 66ms 
+OK   privacy                html 7.3K css 8.6K js 0.0K font 15.0K req 6 dom 147 tti 3190ms ttfb 51ms 
+FAIL account-delete         html 5.3K css 8.7K js 0.0K font 15.0K req 6 dom 103 tti 3127ms ttfb 386ms ttfb 386ms > 300ms
+
+PERF GATE FAILED (1 screen(s))

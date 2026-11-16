@@ -53,7 +53,7 @@ try {
   if (await btn.count()) {
     await btn.click(); await k.click('button:has-text("أيوه ✓"):visible');
     await k.waitForTimeout(600);
-    check('child sees «مستني … يأكّدها»', await k.locator('text=يأكّدها').first().isVisible());
+    check('child sees «مستني … يأكّدها»', await k.locator('text=يأكّدها >> visible=true').count() > 0);
     for (let i = 0; i < 20; i++) { await k.waitForTimeout(500); if (php(`echo 'R:'.DB::table('plan_marks')->where('child_id', ${CID})->where('day', today()->toDateString())->where('marked_role', 'child')->whereNull('undone_at')->count()."\\n";`) !== '0') break; }
   } else check('an open step to tick', false, 'none open today');
   await shots(k, kctx, `${BASE}/kid/home/plan`, 'kid-plan');
