@@ -657,3 +657,12 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
   5.5" 1242×2208 (8 each), iPad 12.9" 2048×2732 (3). Noto Color Emoji was extracted from the distro RPM into ~/.local/share/fonts so
   headless captures show emoji (phones have them; the server's pages are unaffected).
 - Drafts: docs/store/listing.md, data-safety.md, families-and-rating.md. Apple Kids Category not recommended for v1 (links out in adult screens).
+
+## 2026-11-16 — UPDATE-08 W8c iOS (Capacitor) project — generated, NOT buildable on Linux
+- docs/store/ios/khota-ios: Capacitor 7 (`npx cap add ios` works on Linux; pod install / build need a Mac). Bundle id **`app.khota.ios`**, remote
+  URL https://khota.app, `WKAppBoundDomains` + `limitsNavigationsToAppBoundDomains` (service worker → offline inside WKWebView),
+  UIBackgroundModes audio + remote-notification, Arabic permission strings (mic / camera / photos), no-encryption flag, splash #123B2E.
+- 1024 icon upscaled from the 512 web icon on the brand green (no alpha) — placeholder until Nasser provides a master.
+- Native push is NOT wired: WKWebView has no Web Push; it needs Nasser's APNs .p8 key, then a token bridge + APNs channel (plan in
+  docs/store/ios/README.md). Listed as a must-do before App Review (guideline 4.2 needs the native bits to work).
+- Codemagic workflow (cloud Mac, manual upload). Store texts / privacy labels / age rating shared with Android (docs/store/*.md).

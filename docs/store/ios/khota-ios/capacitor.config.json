@@ -1,0 +1,21 @@
+{
+  "appId": "app.khota.ios",
+  "appName": "خُطى",
+  "webDir": "www",
+  "server": {
+    "url": "https://khota.app",
+    "cleartext": false,
+    "allowNavigation": ["khota.app", "*.khota.app"],
+    "errorPath": "index.html"
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": true,
+    "backgroundColor": "#F7F5EF",
+    "scheme": "Khota"
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#123B2E", "showSpinner": false },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}
