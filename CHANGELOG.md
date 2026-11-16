@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.8.0 — 2026-11-16 (UPDATE-08)
+- W0 dedication wording; «افتح في المصحف» / ▶ open the Mushaf AT the ayat (marked, playing, repeat sheet); «السور» rows; back / home / Mushaf everywhere.
+- W1 reciter Minshawy (murattal), 6236/6236 verified, word timings (quran-align CC BY 4.0); repeat ×7 + «رقم تاني» (1–99).
+- W2 product mailbox no-reply@ / support@khota.app on this server (DKIM verified), queued Arabic mails, Notifier, one-time codes, «نسيت كلمة السر» by code.
+- W3 open sign-up for every type with a verified contact, no approval; owner «تسجيلات جديدة» feed.
+- W4 child account: username + PIN or QR (rotate / revoke), device stays signed in; child marks «مستني تأكيد» until an adult «أكّد ✓» (group switch); child voice → responsible adult reviews (no score before); «أوسمتي»; no links out in kid mode.
+- W5 «اقتراح / شكوى / مشكلة» for everyone: photo (shrunk + re-encoded), version/page/device attached, offline outbox; owner inbox + reply.
+- W6 Madani 15-line layout: licence research only (DigitalKhatt MIT recommended) — waiting for Nasser; nothing imported.
+- W7 «علّم ولوّن»: own 6 colours + own notes; personal + group layers (teacher → learners, child view read-only); offline; print; marks survive playback.
+- W8 legal pages (AR + EN, dated) + account deletion in-app and public by code (7-day grace); Android TWA app.khota.twa (+ .staging) signed AAB/APK, assetlinks on both hosts; iOS Capacitor project + steps; store screenshots, listing, data-safety, families drafts. Nothing uploaded.
+- W9 regression: suite + crawlers (child account, every new sign-up type), offline battery incl. child recording offline → adult review, background playback, word highlight, push, real e-mail delivery, perf gate. Fixes: new outbox types answered «applied» (false «مشكلة» chip); feedback photo dir 0700 broke the nightly backup.
+
 ## 1.7.0 — 2026-11-13 (UPDATE-07 + rename «خُطى»)
 - Rename: the product is «خُطى» everywhere users see it; service-worker caches bumped.
 - W0 «لوحة المالك»: all users / groups / children across groups (never the active group), user page (roles per group, guardian-is-teacher, «ملفي أنا», temporary password, suspend, force logout, push devices, audit), group page, «الخصائص» per group (automatic tasmee on/off + minutes + retention, review window, guardian-teacher default, reminder defaults, storage quota, platform sign-up); admin rebuilt in the new design with the group chip «بدّل المجموعة»; «المجموعات الفرعية» wording.
