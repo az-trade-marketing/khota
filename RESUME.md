@@ -2,6 +2,14 @@
 
 **DO THIS NOW:** execute docs/inbox/UPDATE-09.md items W0→W7 in order (Nasser words: docs/inbox/update-09-ref/). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W7 is done: HANDOVER-UPDATE-09.md, VERSION 1.9.0, tag, rewrite this file, recreate ALL_DONE.flag.
 
+## UPDATE-09 progress (2026-11-25)
+- [x] W0 baseline → docs/evidence/update-09/baseline.md (scripts/e2e-usability.mjs MODE=before; fixtures `php artisan khota:ux-fixtures create|purge`, names end «(TEST UX)»)
+- [~] W1–W3 first cut committed (c9e6d99): V2Controller (/today, /app/{c}/today|session|schedule|schedule/day|schedule.pdf, /more, /prefs/v2, /kid/home/session),
+  ScheduleService (projection + schedule_days overrides, PlanService::build honours the day's override), TodayCard, config/v2.php (rating bands/thresholds, help texts),
+  resources/js/v2.js (khotaSession, khotaSchedule), views v2/*, layout = 3 tabs + account button, focus mode for the session; sync type «sched»; tasmee store `rating`.
+  Visual check script: `node scripts/shots-v2.mjs <persona> <widths> <themes>` (OUT=/tmp/... to keep out of evidence).
+  NEXT: run Pest (fix tests broken by the new shell), unit tests for ScheduleService + rating, MODE=after usability run, evidence shots light/dark 360/412/768 next to boards, then W4 (first run, copy pass, docs/ui-copy.md, old-URL redirects), W5 audio sizes/cache, W6, W7.
+
 ---
 
 # RESUME

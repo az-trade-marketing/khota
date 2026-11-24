@@ -19,7 +19,8 @@ Schedule::command('khota:evaluate')->monthlyOn(1, '02:00')->name('monthly-evalua
 Schedule::command('khota:weekly-reports')->everyMinute()->name('weekly-reports')->withoutOverlapping();
 Schedule::command('quran:audio-verify')->dailyAt('04:40')->name('audio-verify')->withoutOverlapping();
 Schedule::command('khota:export-group --protected')->dailyAt('03:40')->name('protected-group-backup')->withoutOverlapping(); // UPDATE-02: extra nightly copy of protected groups
-Schedule::call(fn () => RangeTrack::prune())->dailyAt('04:50')->name('audio-range-prune'); // UPDATE-03 W1
+Schedule::call(fn () => RangeTrack::nightly())->dailyAt('04:50')->name('audio-range-prune'); // UPDATE-03 W1 + UPDATE-09 W5 (age + size cap, LRU)
+Schedule::command('khota:audio-sizes')->weeklyOn(1, '05:10')->name('audio-sizes'); // UPDATE-09 W5
 Schedule::command('khota:reminders')->everyFiveMinutes()->name('reminders')->withoutOverlapping(); // UPDATE-03 W5
 Schedule::call(fn () => \App\Services\Asr\VoiceTasmeeService::prune())->dailyAt('04:55')->name('voice-retention'); // UPDATE-04 W7: audio after N days
 Schedule::command('khota:disk-check')->hourly()->name('disk-check')->withoutOverlapping(); // UPDATE-02 W3: 80 % disk alert

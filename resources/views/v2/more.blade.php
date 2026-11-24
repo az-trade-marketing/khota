@@ -31,12 +31,12 @@
     ['🔑', 'كلمة السر', 'غيّر كلمة السر', route('password.change')],
     ['📜', 'الخصوصية والشروط', '', route('privacy')],
 ])))
-<div data-v2-screen="more" class="flex flex-col gap-3" x-data="{ q: '' }">
+<div data-v2-screen="more" class="flex flex-col space-y-3" x-data="{ q: '' }">
     <h1 class="text-[24px] font-bold">حسابي والمزيد</h1>
     <input type="search" x-model="q" placeholder="دوّر…" aria-label="دوّر في القائمة" class="h-[52px] rounded-[18px] border border-line bg-surface px-4 text-[17px]">
     @if (($c && $u->can('teach', $c)) || $u->hasAnyRole(['teacher', 'admin', 'owner', 'supervisor']))
         {{-- W2 «وضع المحفظ»: the detailed tasmee (error types, numeric score, adjustment) inside the session --}}
-        <form method="POST" action="{{ route('prefs.v2') }}" class="bg-surface rounded-[20px] px-4 py-3 flex items-center gap-3" x-show="!q">
+        <form method="POST" action="{{ route('prefs.v2') }}" class="bg-surface rounded-[20px] px-4 py-3 flex items-center space-x-3 space-x-reverse" x-show="!q">
             @csrf<input type="hidden" name="teacher_mode" value="{{ $teacherMode ? 0 : 1 }}">
             <div class="flex-1"><div class="text-[17px] font-bold">وضع المحفظ</div><div class="text-[14px] text-muted">أنواع الأخطاء والدرجة بالأرقام جوّه التسميع</div></div>
             <button data-teacher-mode role="switch" aria-checked="{{ $teacherMode ? 'true' : 'false' }}" class="w-16 h-9 rounded-full relative {{ $teacherMode ? 'bg-green' : 'bg-line' }}"><span class="absolute top-1 w-7 h-7 rounded-full bg-white {{ $teacherMode ? 'left-1' : 'right-1' }}"></span><span class="sr-only">{{ $teacherMode ? 'شغال' : 'مقفول' }}</span></button>
@@ -44,18 +44,18 @@
     @endif
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
         @foreach ($items as [$icon, $label, $sub, $href])
-            <a href="{{ $href }}" data-more-item x-show="!q || khotaNorm(@js($label.' '.$sub)).includes(khotaNorm(q))" class="bg-surface rounded-[20px] min-h-[64px] px-4 py-2 flex items-center gap-3">
+            <a href="{{ $href }}" data-more-item x-show="!q || khotaNorm(@js($label.' '.$sub)).includes(khotaNorm(q))" class="bg-surface rounded-[20px] min-h-[64px] px-4 py-2 flex items-center space-x-3 space-x-reverse">
                 <span class="w-11 h-11 rounded-[14px] bg-paper flex items-center justify-center text-[22px] flex-shrink-0" aria-hidden="true">{{ $icon }}</span>
                 <span class="flex-1 min-w-0"><span class="block text-[17px] font-bold truncate">{{ $label }}</span>@if ($sub)<span class="block text-[14px] text-muted truncate">{{ $sub }}</span>@endif</span>
             </a>
         @endforeach
     </div>
-    <div class="bg-surface rounded-[20px] p-3 flex flex-col gap-2" x-show="!q">
+    <div class="bg-surface rounded-[20px] p-3 flex flex-col space-y-2" x-show="!q">
         <x-data-saver />
         <button type="button" data-install hidden class="min-h-[48px] px-3 rounded-btn bg-mint text-accent font-bold" onclick="window.khotaDoInstall()">ثبّت التطبيق على الموبايل</button>
         <form method="POST" action="{{ route('prefs.lite') }}">@csrf<button class="w-full min-h-[48px] px-3 rounded-btn bg-paper text-right" x-data x-text="'وضع خفيف: ' + (document.documentElement.dataset.lite === '1' ? 'شغال' : 'مقفول')">وضع خفيف</button></form>
     </div>
-    <div class="flex gap-2" x-show="!q">
+    <div class="flex space-x-2 space-x-reverse" x-show="!q">
         <a href="{{ route('legal.delete') }}" class="flex-1 min-h-[48px] rounded-btn bg-surface text-red flex items-center justify-center">حذف الحساب</a>
         <form method="POST" action="{{ route('logout') }}" class="flex-1">@csrf<button class="w-full min-h-[48px] rounded-btn bg-surface text-red font-bold">خروج</button></form>
     </div>

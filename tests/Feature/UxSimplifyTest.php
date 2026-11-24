@@ -2,12 +2,14 @@
 
 use Tests\Support\World;
 
-test('first-time tour shows per role, is skippable and never shown again (UPDATE-01 W12)', function () {
+test('UPDATE-09 W4: no tour carousel any more — existing users get the one-time «شكل جديد أسهل» card instead (was UPDATE-01 W12 tour)', function () {
     World::quran();
     $w = World::make();
-    $this->actingAs($w->teacherA)->get(route('app.plan', $w->childA))->assertOk()->assertSee('جولة سريعة', false)->assertSee('أهلًا يا شيخنا');
-    $this->actingAs($w->teacherA)->post(route('prefs.tour', 'teacher'))->assertNoContent();
+    $w->parentA->forceFill(['created_at' => now()->subMonth()])->save();
     $this->actingAs($w->teacherA)->get(route('app.plan', $w->childA))->assertOk()->assertDontSee('أهلًا يا شيخنا');
+    $this->actingAs($w->parentA)->get(route('app.today', $w->childA))->assertOk()->assertSee('شكل جديد أسهل')->assertSee('وريني');
+    $this->actingAs($w->parentA)->postJson(route('prefs.v2'), ['intro' => 1])->assertNoContent();
+    $this->actingAs($w->parentA)->get(route('app.today', $w->childA))->assertOk()->assertDontSee('شكل جديد أسهل');
     $this->actingAs($w->teacherA)->post(route('prefs.tour', 'nope'))->assertNotFound();
 });
 

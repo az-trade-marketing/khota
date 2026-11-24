@@ -39,7 +39,7 @@ class OpenSignup
                     'gender' => $d['gender'] ?? 'boy', 'birth_date' => now()->subYears((int) ($d['age'] ?? 30))->subMonths(6)->toDateString()]);
                 $u = $r['user'];
                 $g = $r['group'];
-                $home = route('app.prior', ['child' => $r['child'], 'onboarding' => 1]);
+                $home = route('app.plan.setup', $r['child']); // UPDATE-09 W4: first run = the 3-question plan → «النهارده»
             } else {
                 $u = User::create(['name' => $d['name'], 'mobile' => $d['mobile'], 'email' => $d['email'], 'password' => $d['password'],
                     'must_change_password' => false, 'is_active' => true]);

@@ -2,7 +2,7 @@
 @extends('layouts.kid')
 @section('content')
 @php($c = $card)
-<div data-v2-screen="today" class="flex flex-col gap-3">
+<div data-v2-screen="today" class="flex flex-col space-y-3">
     <h1 class="text-[26px] font-bold">أهلًا يا {{ $c['first'] }} 🌱</h1>
     @if (in_array($c['state'], ['new', 'review'], true))
         @php($it = $c['state'] === 'new' ? $c['new'] : $c['review'])

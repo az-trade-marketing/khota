@@ -64,6 +64,7 @@
             <p class="text-xs text-muted leading-5">الرمز بيظهر مرة واحدة بس — ابعته دلوقتي أو اكتبه عندك.</p>
             <a href="https://wa.me/?text={{ rawurlencode($msg) }}" target="_blank" rel="noopener" class="w-full inline-flex items-center justify-center min-h-[48px] rounded-btn bg-green text-white font-bold">ابعت للطفل على واتساب</a>
         </div>
-        <x-btn href="{{ route('app.prior', ['child' => $child, 'onboarding' => 1]) }}" class="w-full">كمّل: {{ $first }} حافظ إيه قبل كده؟</x-btn>
+        <x-btn href="{{ route('app.plan.setup', $child) }}" class="w-full" data-primary>كمّل: نعمل خطة لـ{{ $first }}</x-btn>
+        <a href="{{ route('app.prior', ['child' => $child]) }}" class="block text-center text-accent font-bold min-h-[48px] leading-[48px]">حافظ حاجة قبل كده؟ (ممكن بعدين)</a>
     @endif
 </div>

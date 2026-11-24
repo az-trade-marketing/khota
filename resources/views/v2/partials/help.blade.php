@@ -4,7 +4,7 @@
     <div x-show="open" x-cloak role="dialog" aria-modal="true" :aria-label="all[k][0]" data-help-sheet
          class="fixed bottom-0 inset-x-0 z-[61] bg-surface rounded-t-[28px] max-w-[640px] mx-auto px-5 pt-3 pb-6">
         <div class="w-12 h-1.5 bg-line rounded-full mx-auto mb-3"></div>
-        <div class="flex items-center gap-4">
+        <div class="flex items-center space-x-4 space-x-reverse">
             <div class="w-[92px] h-[92px] rounded-[22px] bg-paper flex-shrink-0 flex items-center justify-center overflow-hidden" aria-hidden="true">
                 <svg x-show="all[k][2] === 'tap'" viewBox="0 0 92 92" width="92" height="92"><rect x="14" y="34" width="64" height="26" rx="10" class="v2h-btn"/><circle cx="54" cy="47" r="7" class="v2h-finger"/></svg>
                 <svg x-show="all[k][2] === 'word'" viewBox="0 0 92 92" width="92" height="92"><rect x="10" y="30" width="22" height="12" rx="4" fill="currentColor" opacity=".25"/><rect x="36" y="30" width="22" height="12" rx="4" class="v2h-word"/><rect x="62" y="30" width="20" height="12" rx="4" fill="currentColor" opacity=".25"/><rect x="10" y="50" width="72" height="12" rx="4" fill="currentColor" opacity=".15"/><circle cx="47" cy="40" r="7" class="v2h-finger"/></svg>

@@ -1,0 +1,248 @@
+{
+ "at": "2026-11-24T23:10:55.764Z",
+ "mode": "after",
+ "results": {
+  "a": {
+   "tasmee": {
+    "taps": 6,
+    "screens": [
+     "today",
+     "listen",
+     "memorise",
+     "recite",
+     "result"
+    ],
+    "choices": [
+     2,
+     8,
+     5,
+     5,
+     5
+    ],
+    "primaries": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "ok": true,
+    "note": "",
+    "done": true,
+    "errors": []
+   },
+   "tomorrow": {
+    "taps": 4,
+    "screens": [
+     "today",
+     "schedule"
+    ],
+    "choices": [
+     2,
+     15
+    ],
+    "primaries": [
+     1,
+     0
+    ],
+    "ok": true,
+    "note": "changed",
+    "done": true,
+    "errors": []
+   }
+  },
+  "b": {
+   "tasmee": {
+    "taps": 6,
+    "screens": [
+     "today",
+     "listen",
+     "memorise",
+     "recite",
+     "result"
+    ],
+    "choices": [
+     2,
+     8,
+     5,
+     5,
+     5
+    ],
+    "primaries": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "ok": true,
+    "note": "",
+    "done": true,
+    "errors": []
+   },
+   "tomorrow": {
+    "taps": 4,
+    "screens": [
+     "today",
+     "schedule"
+    ],
+    "choices": [
+     2,
+     15
+    ],
+    "primaries": [
+     1,
+     0
+    ],
+    "ok": true,
+    "note": "changed",
+    "done": true,
+    "errors": []
+   }
+  },
+  "c": {
+   "tasmee": {
+    "taps": 6,
+    "screens": [
+     "today",
+     "listen",
+     "memorise",
+     "recite",
+     "result"
+    ],
+    "choices": [
+     8,
+     8,
+     5,
+     5,
+     7
+    ],
+    "primaries": [
+     4,
+     1,
+     1,
+     1,
+     1
+    ],
+    "ok": true,
+    "note": "",
+    "done": true,
+    "errors": []
+   },
+   "tomorrow": {
+    "taps": 4,
+    "screens": [
+     "today",
+     "schedule"
+    ],
+    "choices": [
+     8,
+     15
+    ],
+    "primaries": [
+     4,
+     0
+    ],
+    "ok": true,
+    "note": "changed",
+    "done": true,
+    "errors": []
+   }
+  },
+  "d": {
+   "tasmee": {
+    "taps": 6,
+    "screens": [
+     "today",
+     "listen",
+     "memorise",
+     "recite",
+     "result"
+    ],
+    "choices": [
+     2,
+     8,
+     5,
+     6,
+     5
+    ],
+    "primaries": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "ok": true,
+    "note": "",
+    "done": true,
+    "errors": []
+   },
+   "tomorrow": {
+    "taps": 4,
+    "screens": [
+     "today",
+     "schedule"
+    ],
+    "choices": [
+     2,
+     15
+    ],
+    "primaries": [
+     1,
+     0
+    ],
+    "ok": true,
+    "note": "changed",
+    "done": true,
+    "errors": []
+   }
+  },
+  "e": {
+   "tasmee": {
+    "taps": 5,
+    "screens": [
+     "today",
+     "listen",
+     "memorise",
+     "recite",
+     "result"
+    ],
+    "choices": [
+     5,
+     12,
+     9,
+     10,
+     6
+    ],
+    "primaries": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "ok": true,
+    "note": "child account: step marked for the adult (no scored tasmee)",
+    "done": true,
+    "errors": []
+   },
+   "tomorrow": {
+    "taps": 0,
+    "screens": [
+     "today"
+    ],
+    "choices": [
+     4
+    ],
+    "primaries": [
+     0
+    ],
+    "ok": false,
+    "note": "child account: the schedule is read-only (by design)",
+    "done": false,
+    "errors": []
+   }
+  }
+ }
+}

@@ -184,7 +184,7 @@ Route::middleware('auth')->group(function () {
     // UPDATE-04 W4 «ملفي أنا»: any adult member memorises too — own private record (shared with a group only if he chooses)
     Route::get('/me/start', function (Request $r) {
         if ($c = IndividualAccount::selfChild($r->user())) {
-            return redirect()->route('app.plan', $c);
+            return redirect()->route('app.today', $c); // UPDATE-09 W1
         }
         abort_if($r->user()->getRoleNames()->isEmpty() && ! GroupContext::isOwner($r->user()), 403);
 
@@ -196,7 +196,7 @@ Route::middleware('auth')->group(function () {
         abort_if($r->user()->getRoleNames()->isEmpty() && ! GroupContext::isOwner($r->user()), 403);
         $c = $acc->enableSelf($r->user(), ['gender' => $d['gender'], 'birth_date' => ! empty($d['birth_year']) ? $d['birth_year'].'-07-01' : null]);
 
-        return redirect()->route('app.prior', $c)->with('status', 'ملفك جاهز — خاص بيك ومحدش شايفه ✓ قولّنا حافظ إيه قبل كده.');
+        return redirect()->route('app.plan.setup', $c)->with('status', 'ملفك جاهز — خاص بيك ومحدش شايفه ✓ نعمل خطتك؟');
     })->middleware('throttle:10,1')->name('me.start.save');
     Route::get('/me/export.json', function (Request $r, ChildDataService $svc) {
         $c = IndividualAccount::selfChild($r->user()) ?? abort(404);

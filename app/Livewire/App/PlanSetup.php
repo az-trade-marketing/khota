@@ -213,7 +213,7 @@ class PlanSetup extends Component
         }
         session()->flash('status', $kids->count() > 1 ? 'اتحفظت الخطة لـ'.Ar::digits($kids->count()).' أطفال ✓' : 'اتحفظت الخطة ✓ — خطة النهارده اتحسبت');
 
-        return redirect()->route('app.plan', $this->child);
+        return redirect()->route('app.today', $this->child); // UPDATE-09 W4: the plan lands on «النهارده»
     }
 
     public function pause()
@@ -223,7 +223,7 @@ class PlanSetup extends Component
         self::applyEditFor($g, $this->child, $paused ? ['status' => 'active', 'paused_at' => null] : ['status' => 'paused', 'paused_at' => now()], $paused ? 'resume' : 'pause');
         session()->flash('status', $paused ? 'الهدف رجع يشتغل ✓' : 'الهدف متوقف مؤقتًا — الخطة بقت بالمعدل العادي');
 
-        return redirect()->route('app.plan', $this->child);
+        return redirect()->route('app.today', $this->child); // UPDATE-09 W4: the plan lands on «النهارده»
     }
 
     public function deleteGoal()
@@ -237,7 +237,7 @@ class PlanSetup extends Component
         self::applyEditFor($g, $this->child, ['status' => 'deleted'], 'delete');
         session()->flash('status', 'اتمسح الهدف — الحفظ نفسه زي ما هو');
 
-        return redirect()->route('app.plan', $this->child);
+        return redirect()->route('app.today', $this->child); // UPDATE-09 W4: the plan lands on «النهارده»
     }
 
     public function render(QuranRepo $q, GoalService $gs)

@@ -36,14 +36,14 @@ test('«ابدأ لوحدك»: personal group (فردي) + self record + consent
     $u = User::withoutGlobalScopes()->where('mobile', '01044455566')->firstOrFail();
     $c = Child::withoutGlobalScopes()->where('self_user_id', $u->id)->firstOrFail();
     $g = Group::where('type', 'individual')->where('created_by', $u->id)->firstOrFail();
-    $res->assertRedirect(route('app.prior', ['child' => $c, 'onboarding' => 1]));
+    $res->assertRedirect(route('app.plan.setup', $c)); // UPDATE-09 W4: first run = the 3-question plan
     $this->assertAuthenticatedAs($u);
     expect(DB::table('child_group')->where(['child_id' => $c->id, 'group_id' => $g->id])->exists())->toBeTrue()
         ->and(DB::table('guardians')->where(['user_id' => $u->id, 'child_id' => $c->id, 'relation' => 'self', 'family_teacher' => true])->exists())->toBeTrue()
         ->and(DB::table('consents')->where(['user_id' => $u->id, 'child_id' => $c->id])->exists())->toBeTrue()
         ->and(GroupContext::run($g->id, fn () => $u->can('teach', $c)))->toBeTrue()
         ->and($c->prefs['garden'])->toBeFalse();
-    $this->get('/')->assertRedirect(route('app.plan', $c));
+    $this->get('/')->assertRedirect(route('app.today', $c)); // UPDATE-09 W1
     auth()->logout();
     w4_signup($this, ['name' => 'تاني'])->assertSessionHasErrors('mobile');
     w4_signup($this, ['mobile' => '01044455577', 'age' => '15'])->assertSessionHasErrors('age');

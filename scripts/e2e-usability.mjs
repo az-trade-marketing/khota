@@ -59,7 +59,7 @@ async function login(persona) {
   return { ctx, p, errs };
 }
 
-const recCount = (cid) => Number(php(`echo 'R:'.DB::table('recitations')->where('child_id', ${cid})->count()."\\n";`));
+const recCount = (cid) => Number(php(`echo 'R:'.DB::table('recitations')->whereIn('child_id', [${[].concat(cid).join(',')}])->count()."\\n";`));
 const tomorrowState = (cid) => php(`App\\Support\\GroupContext::set(null); $c = App\\Models\\Child::withoutGlobalScopes()->find(${cid}); echo 'R:'.(class_exists(App\\Services\\Plan\\ScheduleService::class) ? json_encode(app(App\\Services\\Plan\\ScheduleService::class)->day($c, today()->addDay())) : json_encode(DB::table('goals')->where('child_id', ${cid})->where('status', 'active')->value('daily_ayat')))."\\n";`);
 
 // ------------------------------------------------------------------ BEFORE (the old UI, UPDATE-08)
@@ -99,7 +99,7 @@ const before = {
 // ------------------------------------------------------------------ AFTER (v2: النهارده · الجدول · المصحف)
 const after = {
   async tasmee(persona, p, w) {
-    const cid = FX[persona].children[0];
+    const cid = FX[persona].children;
     if (persona === 'c') { await w.tap(p.locator('[data-hero-row] [data-primary]').first()); }
     else { await w.tap('[data-v2-screen="today"] [data-primary]'); }
     await w.tap('[data-v2-screen="listen"] [data-primary]');   // سمعت كفاية — التالي
@@ -119,16 +119,14 @@ const after = {
   },
   async tomorrow(persona, p, w) {
     if (persona === 'e') return { done: false, note: 'child account: the schedule is read-only (by design)' };
-    const cid = FX[persona].children[0];
-    const s0 = tomorrowState(cid);
+    const s0 = FX[persona].children.map(tomorrowState).join('|');
     await w.tap('nav[data-khota-nav] a[data-tab="schedule"]');
-    if (persona === 'c') await w.tap(p.locator('[data-kid-chip]').first());
     await w.tap('[data-day-row][data-tomorrow] , [data-day-row][data-future]');
     await w.tap('[data-sheet-plus]');
     await w.tap('[data-sheet-save]');
     await p.waitForTimeout(1500);
-    const s1 = tomorrowState(cid);
-    return { done: s0 !== s1, note: `${s0} → ${s1}` };
+    const s1 = FX[persona].children.map(tomorrowState).join('|');
+    return { done: s0 !== s1, note: s0 !== s1 ? 'changed' : 'unchanged' };
   },
 };
 

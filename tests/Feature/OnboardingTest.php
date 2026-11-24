@@ -46,7 +46,7 @@ test('child PIN login opens kid mode; weak PINs are never generated', function (
     expect(PinService::isWeak($pin))->toBeFalse();
     $w->childA->forceFill(['child_pin_hash' => Hash::make($pin)])->save();
     $this->post('/kid', ['code' => $w->childA->code, 'pin' => $pin])->assertRedirect(route('kid.home'));
-    $this->get('/kid/home')->assertRedirect(route('kid.garden'));
+    $this->get('/kid/home')->assertOk()->assertSee('data-v2-screen="today"', false); // UPDATE-09 W1: the child's «النهارده»
     $this->get('/kid/home/garden')->assertOk()->assertSee(explode(' ', $w->childA->name)[0]);
     // child session is not a user session: admin and app pages stay closed
     $this->get('/admin')->assertRedirect('/login');

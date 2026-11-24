@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 class SyncController extends Controller
 {
-    public const TYPES = ['mark', 'unmark', 'deed', 'feedback', 'hl_save', 'hl_del'];
+    public const TYPES = ['mark', 'unmark', 'deed', 'feedback', 'hl_save', 'hl_del', 'sched'];
 
     public function push(Request $r)
     {

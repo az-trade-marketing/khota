@@ -147,7 +147,7 @@ class V2Controller extends Controller
         $label = app(ScheduleService::class)->label(['s' => $s, 'from' => $it['from'], 'to' => $it['to']]);
 
         return view('v2.session', [
-            'child' => $child, 'title' => ($review ? 'مراجعة ' : 'حفظ ').$first, 'tab' => null, 'v2' => true, 'quranFont' => true, 'kid' => $kid,
+            'child' => $child, 'title' => ($review ? 'مراجعة ' : 'حفظ ').$first, 'tab' => null, 'v2' => true, 'quranFont' => true, 'kidMode' => $kid,
             'it' => $it, 'pages' => $pages, 'words' => $words, 'quran' => $quran, 'basmala' => $m->basmala(), 'label' => $label,
             'name' => $quran->name($s), 'first' => $first, 'self' => $self, 'review' => $review,
             'cfg' => [

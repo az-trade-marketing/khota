@@ -18,7 +18,7 @@ test('a guardian sets juz 29 at 5 a day on 5 days: goal, days, weighted split of
     GroupContext::set($w->group->id);
     $this->actingAs($w->parentA)->get('/app/'.$w->childA->id.'/plan-setup')->assertOk()->assertSee('يحفظ إيه؟')->assertSee('ابدأ الخطة');
     Livewire::actingAs($w->parentA)->test(PlanSetup::class, ['child' => $w->childA])
-        ->set('what', 'juz29')->set('pace', 5)->set('days', [6, 0, 1, 2, 3])->call('save')->assertRedirect('/app/'.$w->childA->id.'/plan');
+        ->set('what', 'juz29')->set('pace', 5)->set('days', [6, 0, 1, 2, 3])->call('save')->assertRedirect('/app/'.$w->childA->id.'/today');
     $g = Goal::where('child_id', $w->childA->id)->where('status', 'active')->first();
     expect($g->target_type)->toBe('juz')->and($g->target['juz'])->toBe(29)->and($g->daily_ayat)->toBe(5)
         ->and(Child::find($w->childA->id)->prefs['plan_days'])->toBe([6, 0, 1, 2, 3])

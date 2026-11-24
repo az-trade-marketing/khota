@@ -111,5 +111,5 @@ test('«حسابي» for a member: share toggles, no «امسح حسابي»; /m
     w4_fresh_redirector();
     $this->actingAs($w->parentA)->get(route('me'))->assertOk()->assertSee('اعرض حفظي في المجموعة')->assertDontSee('امسح حسابي');
     w4_fresh_redirector();
-    $this->actingAs($w->parentA)->get(route('me.start'))->assertRedirect(route('app.plan', $c));
+    $this->actingAs($w->parentA)->get(route('me.start'))->assertRedirect(route('app.today', $c));
 });

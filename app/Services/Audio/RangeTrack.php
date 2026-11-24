@@ -64,10 +64,16 @@ class RangeTrack
         $mp3 = self::dir()."/$hash.mp3";
         $json = self::dir()."/$hash.json";
         if (is_file($mp3) && is_file($json)) {
-            @touch($mp3);
+            @touch($mp3); // mtime = last access → LRU eviction (UPDATE-09 W5)
             @touch($json);
+            self::count('hit');
 
             return ['hash' => $hash] + json_decode(file_get_contents($json), true);
+        }
+
+        self::count('miss');
+        if (random_int(1, 25) === 1) {
+            self::enforceCap();
         }
 
         return Cache::lock("range-track:$hash", 120)->block(90, function () use ($q, $clean, $rows, $hash, $mp3, $json) {
@@ -149,6 +155,99 @@ class RangeTrack
         }
 
         return $f;
+    }
+
+    // ------------------------------------------------------------------ UPDATE-09 W5: cap + LRU + counters
+
+    private static function count(string $k): void
+    {
+        try {
+            Cache::increment('audio-cache:'.$k.':'.now()->format('Y-m-d'));
+        } catch (\Throwable $e) {
+            // counters never block playback
+        }
+    }
+
+    /** cap in bytes (owner setting audio_cache_cap_mb, default 2048) */
+    public static function cap(): int
+    {
+        return max(64, (int) app(\App\Services\Settings::class)->get('audio_cache_cap_mb', 2048)) * 1048576;
+    }
+
+    /** ['files' => n tracks, 'bytes' => total, 'oldest' => ts|null] */
+    public static function stats(): array
+    {
+        $n = 0;
+        $b = 0;
+        $old = null;
+        foreach (glob(self::dir().'/*.{mp3,json}', GLOB_BRACE) ?: [] as $f) {
+            $b += (int) @filesize($f);
+            if (str_ends_with($f, '.mp3')) {
+                $n++;
+                $m = (int) @filemtime($f);
+                $old = $old === null ? $m : min($old, $m);
+            }
+        }
+
+        return ['files' => $n, 'bytes' => $b, 'oldest' => $old];
+    }
+
+    /** Evict least-recently-used tracks (mp3 + json together) until the cache is under the cap. Returns the number evicted. */
+    public static function enforceCap(?int $cap = null): int
+    {
+        $cap ??= self::cap();
+        $tracks = [];
+        $total = 0;
+        foreach (glob(self::dir().'/*.mp3') ?: [] as $f) {
+            if (str_starts_with(basename($f), 'silence-')) {
+                continue;
+            }
+            $j = substr($f, 0, -4).'.json';
+            $sz = (int) @filesize($f) + (int) @filesize($j);
+            $tracks[] = [(int) @filemtime($f), $f, $j, $sz];
+            $total += $sz;
+        }
+        if ($total <= $cap) {
+            return 0;
+        }
+        usort($tracks, fn ($a, $b) => $a[0] <=> $b[0]);
+        $n = 0;
+        foreach ($tracks as [$m, $f, $j, $sz]) {
+            if ($total <= $cap * 0.9) { // leave 10 % head-room so it does not evict on every build
+                break;
+            }
+            @unlink($f);
+            @unlink($j);
+            $total -= $sz;
+            $n++;
+        }
+
+        return $n;
+    }
+
+    /** nightly: age prune + cap; the result is kept for the owner usage page */
+    public static function nightly(): array
+    {
+        $aged = self::prune();
+        $evicted = self::enforceCap();
+        $res = ['at' => now()->toIso8601String(), 'aged' => $aged, 'evicted' => $evicted] + self::stats();
+        app(\App\Services\Settings::class)->set('audio_cache_last', $res);
+
+        return $res;
+    }
+
+    /** hits / misses of the last N days */
+    public static function counters(int $days = 7): array
+    {
+        $h = 0;
+        $m = 0;
+        for ($i = 0; $i < $days; $i++) {
+            $d = now()->subDays($i)->format('Y-m-d');
+            $h += (int) Cache::get("audio-cache:hit:$d", 0);
+            $m += (int) Cache::get("audio-cache:miss:$d", 0);
+        }
+
+        return ['hit' => $h, 'miss' => $m];
     }
 
     /** Remove cached tracks not used for 7 days (scheduled daily). */
