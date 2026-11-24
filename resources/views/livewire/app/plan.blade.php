@@ -173,7 +173,7 @@
             <button type="button" class="min-h-[48px] font-bold text-accent" x-show="!st"
                     x-on:click="st = 'run'; window.khotaOffline.downloadRanges(@js(collect([$plan['new']])->filter()->merge($plan['near'] ?? [])->merge($plan['far'] ?? [])->map(fn ($x) => ['surah' => $x['surah'], 'from' => $x['from'], 'to' => $x['to']])->values()), {{ $child->id }}, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')">⬇ حمّل تلاوة خطة النهارده للاستماع بدون نت</button>
             <span x-show="st === 'run'" x-text="'بيتنزل… ' + window.khotaDigits(n) + ' من ' + window.khotaDigits(t)"></span>
-            <span x-show="!st" class="text-muted" x-data="{ z: '' }" x-init="window.khotaSizeLabel('r=' + @js(collect([$plan['new']])->filter()->merge($plan['near'] ?? [])->merge($plan['far'] ?? [])->map(fn ($x) => $x['surah'].':'.$x['from'].'-'.$x['to'])->implode(','))).then((v) => z = v)" x-text="z" data-size-label></span>
+            <span x-show="!st" class="text-muted" x-data="{ z: '' }" x-init="window.khotaSizeSeen($el, () => 'r=' + @js(collect([$plan['new']])->filter()->merge($plan['near'] ?? [])->merge($plan['far'] ?? [])->map(fn ($x) => $x['surah'].':'.$x['from'].'-'.$x['to'])->implode(',')), (v) => z = v)" x-text="z" data-size-label></span>
             <span x-show="st === 'done'" class="text-green">اتنزلت ✓</span>
             <span x-show="st === 'err'" class="text-red">التنزيل فشل — جرّب تاني.</span>
         </div>

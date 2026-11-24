@@ -39,7 +39,7 @@
         <x-az-footer class="mt-2" :kid="true" />
     </main>
     <x-player />
-    <x-tour role="kid" />
+    {{-- UPDATE-09 W4: no tour carousel --}}
     <nav class="grid grid-cols-4 bg-surface border-t border-line px-1.5 pt-1.5 pb-2.5 sticky bottom-0 z-20" aria-label="التنقل">
         @foreach ([['kid.home', 'النهارده', 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'], ['kid.garden', 'البستان', 'M12 22V12M12 12C12 7 8 4 4 4c0 5 3 8 8 8zM12 12c0-5 4-8 8-8 0 5-3 8-8 8z'], ['kid.mushaf', 'المصحف', 'M3 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zM21 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z'], ['kid.voice', 'سمّع', 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3']] as [$r, $l, $i])
             <a href="{{ route($r) }}" class="min-h-[52px] rounded-btn flex flex-col items-center justify-center {{ request()->routeIs($r) ? 'bg-mint text-accent' : 'text-muted' }}"><x-icon :d="$i" /><span class="text-xs font-bold mt-0.5">{{ $l }}</span></a>

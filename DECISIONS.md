@@ -687,3 +687,43 @@ Screenshots: docs/evidence/update-01/follow-yusuf-{start,boundary,ayah78}-{light
   (probe with the chunk blocked: identical). The gate now prints the URLs of any flip request. perf-check: all 24 screens OK (6 new: kid voice / medals /
   account page, feedback, privacy, account delete); one account-delete TTFB 386 ms sample, re-measured 85 / 59 / 66 ms.
 - W7 dark-mode marks captured live (child view): w7-marks-kid-{360,768}-dark.png.
+
+## 2026-11-25 — UPDATE-09 «خُطى v2»
+- W0 baseline: docs/evidence/update-09/baseline.md (old UI: 10–32 choices on the first screen, no per-day edit at all, teacher home =
+  surah map). The before-script counted only child #1, so persona b's save (it went to child #3) read as "not done" — noted in the table.
+- Shell: exactly three tabs (النهارده · الجدول · المصحف). The board puts the account button at the top-LEFT (end) — board wins over the word
+  "top-start". Notifications moved onto that button (unread badge) and into «حسابي والمزيد» (/more). The old 5-item nav / menu sheet entries
+  all live in /more (icons + search). Old URLs (/app/{c}, /plan, /tasmee, /evaluation, /tasmeeat, /map…) still render — nothing deleted.
+- Home landing: teachers / guardians / members with their own record → /today (one learner → /app/{c}/today; a teacher with a sub-group →
+  the list of small hero rows). Admin-only users keep the admin dashboard.
+- «النهارده» state: plan (no active goal and nothing memorised) · new · review (review-only day, or new done and a review item left) · done ·
+  off. One review item per «راجع» (the first not-yet-covered near → far item).
+- Session = one Blade page + Alpine (resources/js/v2.js) — steps switch client-side (no round-trips, works from the SW page cache offline).
+  Only the ACTIVE step's button carries data-primary (one primary per screen). Listen uses the existing player (Alpine store) with
+  preset {range: 1|3|7}; the page is our own v2 partial (same header, frame A, basmala, page number) with today's ayat as word spans
+  (ayah_words joined with ' ' / U+202F exactly like the reader → word-highlight offsets unchanged).
+- Rating mapping (config/v2.php): each tapped word = one «نسيان» error (cost 1); pre-selection 0 → ممتاز, ≤ 2 per ~3 ayat → كويس, more →
+  يعيده بكرة. Server computes final = clamp(auto, band): ممتاز [9, 10] · كويس [6.5, 8.75] · يعيده [0, 5]. q < 6 → not memorised → tomorrow's
+  part is the same part (PlanService frontier) and the rest shifts. The answer is the guardian's own judgement, so the max_manual_adjust limit
+  does not apply to it (adjust_reason «تقييم الجلسة: …»); «وضع المحفظ» numbers (stepper) keep the normal limit.
+- «وضع المحفظ»: user pref teacher_mode, default ON for teacher/admin/owner/supervisor roles, OFF otherwise; switch in /more. ON = error-type
+  chips for the last mark + live numeric score + ± 0.25 stepper on the result; the full old tasmee screen stays in /more («التسميع المفصّل»).
+- A guardian who cannot teach (child has a halaqa teacher): step 3 is practice; «تمام» marks the plan step done (outbox «mark»).
+- Child account: /kid/home = «النهارده» hero (kid layout); session = listen · memorise · «خلّصت» (marks the step as the CHILD → adult confirms,
+  existing UPDATE-08 rule) or «سمّع بصوتك» (existing kid voice).
+- Schedule = projection, not stored days (ScheduleService): units = not-memorised ayat after the furthest memorised point in the learner's
+  order (a split part alone; an own-split surah without a fixed daily amount = whole segments), daily amount = the plan's new_amount, new-part
+  days = PlanService's rule (chosen «أيام الحفظ», else every day). One override row per day (schedule_days): custom (لحد آية) · off · review ·
+  postpone · surah. «أجّله ليوم» and «مراجعة بس» both give no new part that day (the part simply moves to the next day); the label differs.
+  «إجازة» = no review either. Today's override rebuilds today's plan at once. Review line of a future day = the previous day's part (ربط);
+  review-only day = the last week's parts of the latest surah. Finish = the day the goal's last target ayah is scheduled.
+- First run: sign-up / «ضيف طفل» → «نعمل خطة؟» (3-question plan, UPDATE-07 W3) → «النهارده». «حافظ إيه قبل كده؟» is optional (link + /more).
+  No tour carousel (x-tour removed from the member shell); existing users (created before 2026-11-25) get one card «شكل جديد أسهل» with
+  «وريني» (3 lines, ~10 s) / «تمام» (pref v2_intro_seen).
+- Chrome 80 (old Android): no flex `gap` (StaticGuardsTest) → v2 views use space-x/space-y (space-x-reverse in RTL) and grid gap.
+- W5 audio: we SERVE our own per-ayah transcodes (32 kbps «خفيف» / 64 kbps), so the exact sizes come from the files on disk (stat of all
+  87,304 files, `khota:audio-sizes`, weekly) → audio_sizes; whole Quran std: Husary 1.14 GB … Abdul Basit mujawwad 1.57 GB (table in HANDOVER).
+  Upstream (HEAD, 1/s): Minshawy murattal only 128 kbps under that name (Menshawi_32kbps / _16kbps folders exist — style not verified);
+  Abdul Basit mujawwad only 128 kbps (+ AbdulSamad_64kbps_QuranExplorer.Com). Not needed: our «خفيف» 32 kbps already exists for every reciter.
+- audio-cache: owner setting audio_cache_cap_mb (default 2048); LRU by mtime (every hit touches the files), evict to 90 % of the cap; checked
+  on 1 in 25 builds + nightly 04:50 (7-day age prune + cap); hit/miss counters per day in the cache; shown on /admin/usage.

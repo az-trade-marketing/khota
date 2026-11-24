@@ -142,5 +142,29 @@
     "path": "/account/delete",
     "role": "guest",
     "kind": "guest"
+  },
+  {
+    "name": "v2-today",
+    "path": "/app/1/today",
+    "role": "parent",
+    "kind": "mobile"
+  },
+  {
+    "name": "v2-session",
+    "path": "/app/1/session",
+    "role": "parent",
+    "kind": "mobile"
+  },
+  {
+    "name": "v2-schedule",
+    "path": "/app/1/schedule",
+    "role": "parent",
+    "kind": "mobile"
+  },
+  {
+    "name": "v2-more",
+    "path": "/more",
+    "role": "parent",
+    "kind": "mobile"
   }
 ]

@@ -41,7 +41,7 @@ if (ph) { await p.goto(ph, { waitUntil: 'networkidle' }); await p.waitForTimeout
 // back + home on a sub-screen
 await p.goto(`${BASE}/app/1/medals`, { waitUntil: 'networkidle' });
 check('«رجوع» on a sub-screen; bottom nav still there', await p.locator('header button[aria-label="رجوع"]').count() === 1 && await p.locator('[data-khota-nav]').isVisible());
-await p.goto(`${BASE}/app/1/plan`, { waitUntil: 'networkidle' });
+await p.goto(`${BASE}/app/1/today`, { waitUntil: 'networkidle' }); // UPDATE-09: the home root is «النهارده»
 check('no «رجوع» on the home root', await p.locator('header button[aria-label="رجوع"]').count() === 0);
 for (const theme of ['light', 'dark']) for (const [w, h] of [[360, 800], [768, 1024]]) {
   await p.setViewportSize({ width: w, height: h }); await ctx.addCookies([{ name: 'khota_theme', value: theme, url: BASE }]);

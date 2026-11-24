@@ -97,7 +97,7 @@
                 </a>
             </div>
         </div>
-        @if (($chips->count() > 1 && $chips->count() <= 8) || ($u && \App\Policies\ChildPolicy::canAddChildren($u) && ! $selfMe && $chips->count() <= 8))
+        @if ($child && ! request()->routeIs('today')) @if (($chips->count() > 1 && $chips->count() <= 8) || ($u && \App\Policies\ChildPolicy::canAddChildren($u) && ! $selfMe && $chips->count() <= 8))
             <div class="flex items-center overflow-x-auto -mx-1 mt-3 pb-1" role="list" aria-label="الأطفال">
                 @foreach ($chips as $c)
                     @php($on = $child && $child->id === $c->id)
@@ -109,7 +109,7 @@
                     <a href="{{ route('parent.children.new') }}" class="mx-1 flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-pill-line flex items-center justify-center text-[24px] text-muted" aria-label="أضف طفل">+</a>
                 @endif
             </div>
-        @endif
+        @endif @endif
     </header>
 
     <main class="flex-1 px-4 {{ ! empty($focus) ? 'pt-3 pb-2' : 'pt-2 pb-32 sm:pb-8' }}" id="main">

@@ -23,19 +23,18 @@ try {
   await p.fill('[wire\\:model="age"], #f-age', '8').catch(() => {});
   await p.check('input[wire\\:model="agree"]');
   await p.click('button:has-text("احفظ وكمّل")'); // = «ضيف طفل»
-  await p.waitForSelector('text=حافظ إيه قبل كده؟', { timeout: 15000 });
+  await p.waitForSelector('text=نعمل خطة', { timeout: 15000 }); // UPDATE-09 W4: first run = the plan, the prior balance is optional
   let taps = 0;
   const tap = async (sel) => { taps++; await Promise.all([p.waitForLoadState('networkidle'), p.click(sel)]); await p.waitForTimeout(1200); };
-  await tap('a:has-text("حافظ إيه قبل كده؟")');
-  await tap('button:has-text("مش حافظ حاجة لسه")');
-  check('after the prior balance → «خطة الحفظ»', /plan-setup/.test(p.url()), p.url());
+  await tap('a:has-text("نعمل خطة")');
+  check('after «ضيف طفل» → «خطة الحفظ»', /plan-setup/.test(p.url()), p.url());
   cid = (p.url().match(/app\/(\d+)\//) || [])[1];
   await p.screenshot({ path: `${EV}w3-plan-setup-360-light.png`, fullPage: true });
-  await tap('button:has-text("ابدأ الخطة")'); await p.waitForURL(/\/plan$/, { timeout: 15000 }).catch(() => {});
+  await tap('button:has-text("ابدأ الخطة")'); await p.waitForURL(/\/today$/, { timeout: 15000 }).catch(() => {});
   const g = JSON.parse(php(`echo 'R:'.json_encode(DB::table('goals')->where('child_id', ${cid || 0})->where('status', 'active')->first(['target_type', 'daily_ayat']))."\\n";`));
   check('a plan exists with the default pace (متوسط ٥)', g && g.daily_ayat === 5, JSON.stringify(g));
   check(`≤ 5 taps after «ضيف طفل»`, taps <= 5, `${taps} taps`);
-  check('lands on today\'s plan', /\/plan$/.test(new URL(p.url()).pathname), p.url());
+  check('lands on «النهارده» with the hero ready', /\/today$/.test(new URL(p.url()).pathname) && (await p.locator('[data-hero] [data-primary]').count()) === 1, p.url());
   for (const theme of ['light', 'dark']) for (const [w, h] of [[360, 800], [768, 1024], [1280, 900]]) {
     await p.setViewportSize({ width: w, height: h }); await ctx.addCookies([{ name: 'khota_theme', value: theme, url: BASE }]);
     await p.goto(`${BASE}/app/${cid}/plan-setup`, { waitUntil: 'networkidle' }); await p.waitForTimeout(500);

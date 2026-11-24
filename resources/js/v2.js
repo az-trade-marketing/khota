@@ -159,3 +159,9 @@ window.khotaSizeLabel = async (q) => {
         return '≈ ' + ar(mb >= 10 ? Math.round(mb) : Math.round(mb * 10) / 10).replace('.', '٫') + ' م.ب';
     } catch (e) { return ''; }
 };
+// only when the label scrolls into view (no extra request on page load — perf gate counts requests)
+window.khotaSizeSeen = (el, q, done) => {
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { window.khotaSizeLabel(q()).then(done); } });
+    io.observe(el);
+};

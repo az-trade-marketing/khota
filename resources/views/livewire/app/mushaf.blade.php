@@ -186,7 +186,7 @@
             <button type="button" class="min-h-[48px] font-bold text-accent" x-show="!st"
                     x-on:click="st = 'run'; window.khotaOffline.downloadSurah(cur.s || {{ $pages[0]['surahs'][0] }}, {{ ($kidMode || ! $child) ? 'null' : $child->id }}, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')"><span x-text="cur.names ? '⬇ نزّل سورة ' + cur.names.split(' · ')[0] + ' للاستماع بدون نت' : $el.textContent">⬇ نزّل سورة {{ $quran->name($pages[0]['surahs'][0]) }} للاستماع بدون نت</span></button>
             <span x-show="st === 'run'" x-text="'بيتنزل… ' + window.khotaDigits(n) + ' من ' + window.khotaDigits(t)"></span>
-            <span x-show="!st" class="text-muted" x-data="{ z: '' }" x-effect="window.khotaSizeLabel('s=' + (cur.s || {{ $pages[0]['surahs'][0] }})).then((v) => z = v)" x-text="z" data-size-label></span>
+            <span x-show="!st" class="text-muted" x-data="{ z: '' }" x-init="window.khotaSizeSeen($el, () => 's=' + (cur.s || {{ $pages[0]['surahs'][0] }}), (v) => z = v)" x-text="z" data-size-label></span>
             <span x-show="st === 'done'" class="text-green" x-text="'اتنزلت ✓ — التلاوات المحفوظة: ' + window.khotaDigits(window.khotaOffline.usageMb()) + ' ميجا'"></span>
             <span x-show="st === 'err'" class="text-red">التنزيل فشل — جرّب تاني.</span>
         </div>
@@ -195,7 +195,7 @@
             <button type="button" class="min-h-[48px] font-bold text-accent" x-show="!st"
                     x-on:click="st = 'run'; window.khotaOffline.downloadRanges(@js(collect($juzRanges[30] ?? [])->map(fn ($r) => ['surah' => $r[0], 'from' => $r[1], 'to' => $r[2]])->values()), {{ ($kidMode || ! $child) ? 'null' : $child->id }}, (a, b) => { n = a; t = b }).then(() => st = 'done').catch(() => st = 'err')">⬇ حمّل جزء عمّ للاستماع بدون نت</button>
             <span x-show="st === 'run'" x-text="'بيتنزل… ' + window.khotaDigits(n) + ' من ' + window.khotaDigits(t)"></span>
-            <span x-show="!st" class="text-muted" x-data="{ z: '' }" x-init="window.khotaSizeLabel('j=30').then((v) => z = v)" x-text="z" data-size-label></span>
+            <span x-show="!st" class="text-muted" x-data="{ z: '' }" x-init="window.khotaSizeSeen($el, () => 'j=30', (v) => z = v)" x-text="z" data-size-label></span>
             <span x-show="st === 'done'" class="text-green">جزء عمّ اتنزل ✓</span>
             <span x-show="st === 'err'" class="text-red">التنزيل فشل — جرّب تاني.</span>
         </div>

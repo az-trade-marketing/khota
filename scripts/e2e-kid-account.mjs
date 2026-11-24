@@ -39,7 +39,7 @@ try {
   const kctx = await b.newContext({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true }); await kctx.addInitScript(init);
   let k = await kctx.newPage(); k.on('pageerror', (e) => errs.push(String(e)));
   await k.goto(`${BASE}/kid/q/${tok}`, { waitUntil: 'networkidle' });
-  check('QR → the garden', /\/kid\/home\/garden/.test(k.url()), k.url());
+  check('QR → the child\'s «النهارده» (UPDATE-09)', /\/kid\/home\/?$/.test(new URL(k.url()).pathname), k.url());
   const ck = (await kctx.cookies()).find((c) => c.name === 'khota_kid');
   check('device cookie kept ~180 days', ck && ck.expires * 1000 > Date.now() + 150 * 864e5);
   // «browser closed»: drop the session cookie only — the device cookie signs the child back in
