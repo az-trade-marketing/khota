@@ -76,6 +76,23 @@ Route::middleware('throttle:public-mushaf')->group(function () {
 });
 // UPDATE-03 W1: one continuous track per playback session (background / locked-screen safe)
 Route::post('/audio-range', [AudioController::class, 'range'])->middleware('throttle:30,1')->name('audio.range');
+// UPDATE-09 W5: the size of an audio download before it starts («جزء عمّ — العفاسي ≈ 45 م.ب»): ?s=67 · ?j=30 · ?r=67:1-5,68:1-3
+Route::get('/audio-sizes', function (Request $r, \App\Services\Audio\AudioSizes $sz) {
+    if ($r->query('r')) {
+        $ranges = [];
+        foreach (array_slice(explode(',', (string) $r->query('r')), 0, 12) as $p) {
+            if (preg_match('/^(\d{1,3}):(\d{1,3})-(\d{1,3})$/', $p, $m)) {
+                $ranges[] = ['surah' => (int) $m[1], 'from' => (int) $m[2], 'to' => (int) $m[3]];
+            }
+        }
+        $map = $sz->forRanges($ranges);
+    } else {
+        $map = $sz->all()[$r->query('j') ? 'juz|'.(int) $r->query('j') : 'surah|'.(int) $r->query('s')] ?? [];
+    }
+
+    return response()->json(['def' => \Illuminate\Support\Facades\DB::table('reciters')->where('is_default', true)->value('slug'), 'sizes' => $map])
+        ->header('Cache-Control', 'public, max-age=86400');
+})->middleware('throttle:120,1')->name('audio.sizes');
 Route::post('/sync', [\App\Http\Controllers\SyncController::class, 'push'])->middleware('throttle:120,1')->name('sync.push'); // UPDATE-06 W3 outbox (members + kid sessions)
 // UPDATE-07 W5: public certificate check (QR) — initial of the name + achievement + date only
 Route::get('/c/{code}', [\App\Http\Controllers\CertificateController::class, 'verify'])->where('code', 'KH-\d{4}-\d{5}')->middleware('throttle:60,1')->name('certificate.verify');

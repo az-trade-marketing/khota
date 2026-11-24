@@ -145,3 +145,17 @@ Alpine.data('khotaSchedule', (cfg) => ({
         if (window.Livewire && Livewire.navigate) Livewire.navigate(location.href); else location.reload();
     },
 }));
+
+// ------------------------------------------------------------------ W5: «≈ 45 م.ب» before a download (the reciter + quality this device uses)
+window.khotaSizeLabel = async (q) => {
+    try {
+        const r = await fetch('/audio-sizes?' + q, { credentials: 'same-origin' }); if (!r.ok) return '';
+        const j = await r.json(); let slug = null; try { slug = localStorage.getItem('khota-reciter'); } catch (e) { /* ignore */ }
+        const v = j.sizes[slug] || j.sizes[j.def] || Object.values(j.sizes)[0]; if (!v) return '';
+        // eslint-disable-next-line compat/compat
+        const c = navigator.connection || {};
+        const low = document.documentElement.dataset.lite === '1' || c.saveData || (window.khotaDataSaver && window.khotaDataSaver());
+        const mb = (low ? v[0] : v[1]) / 1048576;
+        return '≈ ' + ar(mb >= 10 ? Math.round(mb) : Math.round(mb * 10) / 10).replace('.', '٫') + ' م.ب';
+    } catch (e) { return ''; }
+};

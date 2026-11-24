@@ -193,12 +193,12 @@ class RangeTrack
     }
 
     /** Evict least-recently-used tracks (mp3 + json together) until the cache is under the cap. Returns the number evicted. */
-    public static function enforceCap(?int $cap = null): int
+    public static function enforceCap(?int $cap = null, ?string $dir = null): int
     {
         $cap ??= self::cap();
         $tracks = [];
         $total = 0;
-        foreach (glob(self::dir().'/*.mp3') ?: [] as $f) {
+        foreach (glob(($dir ?? self::dir()).'/*.mp3') ?: [] as $f) {
             if (str_starts_with(basename($f), 'silence-')) {
                 continue;
             }

@@ -114,3 +114,32 @@ test('the v2 screens: home → «النهارده», session on the Mushaf page,
     $this->actingAs($w->teacherA)->get('/today')->assertOk()->assertSee('data-hero-row', false)->assertSee('زياد');
     $this->actingAs($w->parentB)->get('/app/'.$c->id.'/today')->assertForbidden();
 });
+
+test('W5: audio-cache cap evicts the least recently used tracks (mp3 + json together) to 90 % of the cap', function () {
+    $dir = sys_get_temp_dir().'/khota-cap-'.uniqid();
+    mkdir($dir);
+    foreach (range(1, 5) as $i) {
+        file_put_contents("$dir/t$i.mp3", str_repeat('x', 1000));
+        file_put_contents("$dir/t$i.json", '{}');
+        touch("$dir/t$i.mp3", time() - (10 - $i) * 3600); // t1 = oldest
+    }
+    file_put_contents("$dir/silence-100.mp3", str_repeat('x', 1000));
+    expect(\App\Services\Audio\RangeTrack::enforceCap(5000, $dir))->toBe(1)
+        ->and(file_exists("$dir/t1.mp3"))->toBeFalse()->and(file_exists("$dir/t1.json"))->toBeFalse()
+        ->and(file_exists("$dir/t5.mp3"))->toBeTrue()->and(file_exists("$dir/silence-100.mp3"))->toBeTrue();
+    expect(\App\Services\Audio\RangeTrack::enforceCap(100000, $dir))->toBe(0);
+    array_map('unlink', glob("$dir/*"));
+    rmdir($dir);
+});
+
+test('W5: sizes before a download (endpoint) and on the owner usage page', function () {
+    $w = u09World();
+    $rid = DB::table('reciters')->insertGetId(['slug' => 'test-r', 'name_ar' => 'قارئ', 'style' => 'murattal', 'is_default' => true, 'active' => true, 'created_at' => now(), 'updated_at' => now()]);
+    DB::table('audio_sizes')->insert([['reciter_id' => $rid, 'quality' => 'low', 'scope' => 'juz', 'scope_no' => 30, 'files' => 564, 'bytes' => 12000000],
+        ['reciter_id' => $rid, 'quality' => 'std', 'scope' => 'juz', 'scope_no' => 30, 'files' => 564, 'bytes' => 24000000]]);
+    \Illuminate\Support\Facades\Cache::forget('audio-sizes:v1');
+    $this->getJson('/audio-sizes?j=30')->assertOk()->assertJsonPath('def', 'test-r')->assertJsonPath('sizes.test-r', [12000000, 24000000]);
+    expect(\App\Services\Audio\AudioSizes::mb(24000000))->toBe('٢٣ م.ب');
+    GroupContext::set(null);
+    $this->actingAs($w->owner)->get('/admin/usage')->assertOk()->assertSee('مساحة التلاوات لكل قارئ')->assertSee('كاش التلاوة المتصلة');
+});
