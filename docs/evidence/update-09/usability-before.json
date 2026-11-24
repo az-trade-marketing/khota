@@ -1,0 +1,203 @@
+{
+ "at": "2026-11-24T10:45:08.825Z",
+ "mode": "before",
+ "results": {
+  "a": {
+   "tasmee": {
+    "taps": 6,
+    "screens": [
+     "/parent",
+     "/app/192/plan",
+     "/app/192/tasmee"
+    ],
+    "choices": [
+     10,
+     16,
+     22
+    ],
+    "primaries": [
+     0,
+     0,
+     0
+    ],
+    "ok": true,
+    "note": "",
+    "done": true,
+    "errors": []
+   },
+   "tomorrow": {
+    "taps": 3,
+    "screens": [
+     "/parent",
+     "/app/192/plan-setup"
+    ],
+    "choices": [
+     10,
+     24
+    ],
+    "primaries": [
+     0,
+     0
+    ],
+    "ok": true,
+    "note": "no per-day edit: the daily pace of EVERY day changes (nearest equivalent)",
+    "done": true,
+    "errors": []
+   }
+  },
+  "b": {
+   "tasmee": {
+    "taps": 6,
+    "screens": [
+     "/parent",
+     "/app/195/plan",
+     "/app/195/tasmee"
+    ],
+    "choices": [
+     26,
+     16,
+     22
+    ],
+    "primaries": [
+     0,
+     0,
+     0
+    ],
+    "ok": false,
+    "note": "",
+    "done": false,
+    "errors": []
+   },
+   "tomorrow": {
+    "taps": 3,
+    "screens": [
+     "/parent",
+     "/app/195/plan-setup"
+    ],
+    "choices": [
+     26,
+     24
+    ],
+    "primaries": [
+     0,
+     0
+    ],
+    "ok": true,
+    "note": "no per-day edit: the daily pace of EVERY day changes (nearest equivalent)",
+    "done": true,
+    "errors": []
+   }
+  },
+  "c": {
+   "tasmee": {
+    "taps": 0,
+    "screens": [
+     "/app/198"
+    ],
+    "choices": [
+     14
+    ],
+    "primaries": [
+     0
+    ],
+    "ok": false,
+    "note": "stopped: TimeoutError: locator.waitFor: Timeout 15000ms exceeded.",
+    "done": false,
+    "errors": []
+   },
+   "tomorrow": {
+    "taps": 4,
+    "screens": [
+     "/app/199",
+     "/app/199/plan-setup"
+    ],
+    "choices": [
+     14,
+     28
+    ],
+    "primaries": [
+     0,
+     0
+    ],
+    "ok": true,
+    "note": "no per-day edit: the daily pace of EVERY day changes (nearest equivalent)",
+    "done": true,
+    "errors": []
+   }
+  },
+  "d": {
+   "tasmee": {
+    "taps": 5,
+    "screens": [
+     "/app/201/plan",
+     "/app/201/tasmee"
+    ],
+    "choices": [
+     16,
+     23
+    ],
+    "primaries": [
+     0,
+     0
+    ],
+    "ok": true,
+    "note": "",
+    "done": true,
+    "errors": []
+   },
+   "tomorrow": {
+    "taps": 2,
+    "screens": [
+     "/app/201/plan"
+    ],
+    "choices": [
+     13
+    ],
+    "primaries": [
+     0
+    ],
+    "ok": false,
+    "note": "stopped: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "done": false,
+    "errors": []
+   }
+  },
+  "e": {
+   "tasmee": {
+    "taps": 2,
+    "screens": [
+     "/kid/home/garden",
+     "/kid/home/plan"
+    ],
+    "choices": [
+     32,
+     7
+    ],
+    "primaries": [
+     0,
+     0
+    ],
+    "ok": true,
+    "note": "child account: no tasmee — ticks the step (needs an adult to confirm)",
+    "done": true,
+    "errors": []
+   },
+   "tomorrow": {
+    "taps": 0,
+    "screens": [
+     "/kid/home/garden"
+    ],
+    "choices": [
+     32
+    ],
+    "primaries": [
+     0
+    ],
+    "ok": false,
+    "note": "not possible from the child account",
+    "done": false,
+    "errors": []
+   }
+  }
+ }
+}
