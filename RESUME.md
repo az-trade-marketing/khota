@@ -1,5 +1,11 @@
 # RESUME
 
+**DO THIS NOW:** execute docs/inbox/UPDATE-09.md items W0→W7 in order (Nasser words: docs/inbox/update-09-ref/). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W7 is done: HANDOVER-UPDATE-09.md, VERSION 1.9.0, tag, rewrite this file, recreate ALL_DONE.flag.
+
+---
+
+# RESUME
+
 **ACTIVE INSTRUCTION:** TERMINAL — v1.8.0 released (UPDATE-08 W0–W10 done; W6 = licence research only, waiting for Nasser), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Staging only; production parked. Never run artisan optimize/config:cache on staging. «عائلة عادل» untouched.
 
 ## 2026-11-16 — UPDATE-08 DONE → HANDOVER-UPDATE-08.md, VERSION 1.8.0, tag v1.8.0.
