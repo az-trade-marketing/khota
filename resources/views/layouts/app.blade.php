@@ -36,7 +36,7 @@
     $warmUrls = [];
     if (! empty($switcher)) {
         foreach (collect($switcher)->flatMap(fn ($g) => $g['children'])->unique('id')->take(6) as $wc) {
-            foreach (['app.plan', 'app.map', 'app.mushaf', 'app.tasmee', 'app.tasmeeat'] as $wr) {
+            foreach (['app.today', 'app.schedule', 'app.session', 'app.mushaf', 'app.plan'] as $wr) { // UPDATE-09: the v2 daily screens
                 if (\Illuminate\Support\Facades\Route::has($wr)) { $warmUrls[] = route($wr, $wc, false); }
             }
         }
@@ -47,19 +47,19 @@
     // UPDATE-03 W7 shell (design/Main.png + Tablet.png): light header + child chips; phone bottom nav (5, raised «سمّع»);
     // ≥ 600 px a 112 px side rail; content never hidden behind the fixed nav.
     $selfMe = $u ? \App\Services\Individual\IndividualAccount::selfChild($u) : null;
-    $tabRoute = ['plan' => 'app.plan', 'map' => 'app.map', 'mushaf' => 'app.mushaf', 'tasmee' => 'app.tasmee', 'eval' => 'app.eval'][$tab ?? ''] ?? 'app.plan';
+    // UPDATE-09 W1 «خُطى v2»: exactly three tabs — النهارده · الجدول · المصحف; everything else lives in «حسابي والمزيد» (/more)
+    $tabRoute = ['today' => 'app.today', 'schedule' => 'app.schedule', 'mushaf' => 'app.mushaf'][$tab ?? ''] ?? 'app.today';
     $chips = collect($switcher ?? [])->flatMap(fn ($g) => $g['children'])->unique('id')->values();
-    $navItems = $child ? [
-        ['plan', 'الرئيسية', route('app.plan', $child), 'M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5'],
-        ['map', 'السور', route('app.map', $child), 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
-        ['tasmee', 'سمّع', route('app.tasmee', $child), 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],
-        ['mushaf', 'المصحف', route('app.mushaf', $child), 'M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z'],
-        ['eval', 'التقييم', route('app.eval', $child), 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
+    $navChild = $child ?? ($chips->firstWhere('id', $u?->pref('last_child_id')) ?? $chips->first());
+    $navItems = $navChild ? [
+        ['today', 'النهارده', ($child ? route('app.today', $navChild) : route('today')), 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
+        ['schedule', 'الجدول', route('app.schedule', $navChild), 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 2v4M16 2v4'],
+        ['mushaf', 'المصحف', route('app.mushaf', $navChild), 'M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z'],
     ] : [];
     $meIcon = 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0';
     $unreadN = $u ? $u->unreadNotifications()->count() : 0;
 @endphp
-@if ($navItems)
+@if ($navItems && empty($focus))
     {{-- tablet / desktop rail --}}
     <nav data-khota-rail class="hidden sm:flex fixed top-0 bottom-0 right-0 z-30 w-[112px] bg-deep text-on-deep flex-col items-center py-5" aria-label="التنقل">
         <a href="{{ route('home') }}" class="w-[64px] h-[64px] rounded-[20px] bg-gold text-on-gold flex items-center justify-center text-[30px] font-bold mb-6" aria-label="خُطى">خُ</a>
@@ -69,23 +69,20 @@
                 <x-icon :d="$icon" class="w-8 h-8" /><span class="text-[15px] mt-1">{{ $label }}</span></a>
         @endforeach
         <span class="flex-1"></span>
-        @if ($selfMe)
-            <a href="{{ route('me') }}" class="w-[92px] min-h-[88px] rounded-[20px] flex flex-col items-center justify-center {{ ($tab ?? '') === 'me' ? 'bg-white bg-opacity-10 font-bold' : 'opacity-80' }}"><x-icon :d="$meIcon" class="w-8 h-8" /><span class="text-[15px] mt-1">حسابي</span></a>
-        @else
-            <button type="button" @click="sheet = true" class="w-[92px] min-h-[88px] rounded-[20px] flex flex-col items-center justify-center opacity-80"><x-icon :d="$meIcon" class="w-8 h-8" /><span class="text-[15px] mt-1">حسابي</span></button>
-        @endif
+        <a href="{{ route('more') }}" class="w-[92px] min-h-[88px] rounded-[20px] flex flex-col items-center justify-center {{ ($tab ?? '') === 'more' ? 'bg-white bg-opacity-10 font-bold' : 'opacity-80' }}"><x-icon :d="$meIcon" class="w-8 h-8" /><span class="text-[15px] mt-1">حسابي</span></a>
     </nav>
 @endif
-<div class="min-h-screen flex flex-col {{ $navItems ? 'sm:pr-[112px]' : '' }}">
+<div class="min-h-screen flex flex-col {{ $navItems && empty($focus) ? 'sm:pr-[112px]' : '' }}">
 <div class="w-full flex-1 flex flex-col {{ ! empty($wide) ? 'max-w-[760px] lg:max-w-[1180px]' : 'max-w-[760px] lg:max-w-[1120px]' }} mx-auto">
     {{-- UPDATE-04 W1: the Mushaf (compact) has its own one-row top bar — no greeting / chips here --}}
-    <header class="px-4 pt-4 pb-1 {{ ! empty($compact) ? 'hidden' : '' }}">
+    <header class="px-4 pt-4 pb-1 {{ ! empty($compact) || ! empty($focus) ? 'hidden' : '' }}">
         {{-- UPDATE-08 W0: «رجوع» on every screen except the home roots; home + Mushaf always one tap away --}}
-        @php($isRoot = request()->routeIs('app.plan', 'parent.home', 'app.home', 'home', 'me'))
-        <div class="flex items-start justify-between">
-            @unless ($isRoot)<x-back class="ml-3" :home="$child ? route('app.plan', $child) : route('home')" />@endunless
+        @php($isRoot = request()->routeIs('app.today', 'today', 'app.schedule', 'more', 'parent.home', 'app.home', 'home', 'me'))
+        {{-- UPDATE-09 W1 (board V2Today): greeting + name; ONE account button (unread count on it) → «حسابي والمزيد» --}}
+        <div class="flex items-center justify-between {{ ($tab ?? '') === 'schedule' ? 'hidden' : '' }}">
+            @unless ($isRoot)<x-back class="ml-3" :home="$child ? route('app.today', $child) : route('home')" />@endunless
             <div class="min-w-0 flex-1">
-                <div class="text-[15px] text-muted">أهلًا بيك</div>
+                <div class="text-[15px] text-muted">السلام عليكم</div>
                 <div class="text-[24px] font-bold leading-tight truncate">{{ $u?->name ?? \App\Services\Brand::name() }}</div>
             </div>
             <div class="flex items-center flex-shrink-0">
@@ -94,19 +91,17 @@
                     <a href="{{ route('home') }}" class="w-12 h-12 rounded-[16px] bg-surface border border-line flex items-center justify-center ml-2" aria-label="الرئيسية"><x-icon d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5" class="w-[24px] h-[24px]" /></a>
                     <a href="{{ route('public.mushaf') }}" class="w-12 h-12 rounded-[16px] bg-surface border border-line flex items-center justify-center ml-2" aria-label="المصحف"><x-icon d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z" class="w-[24px] h-[24px]" /></a>
                 @endunless
-                <a href="{{ route('notifications') }}" class="relative w-12 h-12 rounded-[16px] bg-surface border border-line flex items-center justify-center" aria-label="التنبيهات{{ $unreadN ? ' ('.$unreadN.' جديدة)' : '' }}">
-                    <x-icon d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" class="w-[26px] h-[26px]" />
+                <a href="{{ route('more') }}" data-account class="relative w-[52px] h-[52px] rounded-[18px] bg-surface text-deep flex items-center justify-center {{ ($tab ?? '') === 'more' ? 'ring-2 ring-accent' : '' }}" aria-label="حسابي والمزيد{{ $unreadN ? ' ('.$unreadN.' تنبيه جديد)' : '' }}">
+                    <x-icon :d="$meIcon" class="w-[28px] h-[28px]" />
                     @if ($unreadN)<span class="absolute -top-1 -left-1 min-w-[22px] h-[22px] px-1 rounded-full bg-red text-white text-xs font-bold flex items-center justify-center">{{ ar($unreadN) }}</span>@endif
                 </a>
-                <button type="button" class="w-12 h-12 rounded-[16px] bg-surface border border-line flex items-center justify-center mr-2" @click="sheet = true" aria-haspopup="dialog" aria-label="القائمة">
-                    <x-icon d="M4 6h16M4 12h16M4 18h16" class="w-[26px] h-[26px]" /></button>
             </div>
         </div>
-        @if ($chips->count() > 1 || ($u && \App\Policies\ChildPolicy::canAddChildren($u) && ! $selfMe))
+        @if (($chips->count() > 1 && $chips->count() <= 8) || ($u && \App\Policies\ChildPolicy::canAddChildren($u) && ! $selfMe && $chips->count() <= 8))
             <div class="flex items-center overflow-x-auto -mx-1 mt-3 pb-1" role="list" aria-label="الأطفال">
                 @foreach ($chips as $c)
                     @php($on = $child && $child->id === $c->id)
-                    <a role="listitem" href="{{ Route::has($tabRoute) ? route($tabRoute, $c) : route('app.map', $c) }}" @if ($on) aria-current="true" @endif
+                    <a role="listitem" data-kid-chip href="{{ route($tabRoute, $c) }}" @if ($on) aria-current="true" @endif
                        class="mx-1 flex-shrink-0 h-[48px] pr-1.5 pl-4 rounded-full flex items-center font-bold text-[16px] {{ $on ? 'bg-deep text-on-deep' : 'bg-surface border-[1.5px] border-pill-line text-ink' }}">
                         <span class="w-9 h-9 rounded-full {{ $on ? 'bg-gold text-on-gold' : 'bg-mint text-accent' }} flex items-center justify-center ml-2 text-[15px]">{{ $c->initial() }}</span>{{ $u && (int) $c->self_user_id === (int) $u->id ? 'أنا' : explode(' ', $c->name)[0] }}</a>
                 @endforeach
@@ -117,7 +112,7 @@
         @endif
     </header>
 
-    <main class="flex-1 px-4 pt-2 pb-32 sm:pb-8" id="main">
+    <main class="flex-1 px-4 {{ ! empty($focus) ? 'pt-3 pb-2' : 'pt-2 pb-32 sm:pb-8' }}" id="main">
         @if ($u && $u->pref('lite') === null)
             {{-- UPDATE-06 W4: it is already ON by itself on this device — say so once, one tap to turn it off --}}
             <div x-data="{ show: false }" x-init="show = document.documentElement.dataset.liteAuto === '1' && !localStorage.getItem('khota-lite-asked')" x-show="show" x-cloak
@@ -132,33 +127,22 @@
         @endif
         {{ $slot ?? '' }}
         @yield('content')
-        <x-az-footer class="mt-6" />
+        @if (empty($focus))<x-az-footer class="mt-6" />@endif
     </main>
 </div>
-    @if ($navItems)
+    @if ($navItems && empty($focus))
         {{-- UPDATE-05 W6: one player across screens (wire:navigate on the nav keeps it playing) --}}
         @if (! empty($compact))<x-sync-chip :floating="true" />@endif
         @persist('player')
             <x-player />
         @endpersist
-        {{-- phone bottom nav: 5 items, «سمّع» raised in the centre --}}
-        <nav data-khota-nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line grid grid-cols-5 items-end px-1 pt-1 {{ ! empty($compact) ? 'khota-nav-compact' : 'pb-2' }}" style="padding-bottom: max(env(safe-area-inset-bottom), {{ ! empty($compact) ? '2px' : '8px' }})" aria-label="التنقل">
-            @foreach ([$navItems[0], $navItems[1], $navItems[2], $navItems[3]] as $i => [$k, $label, $href, $icon])
-                @if ($i === 2)
-                    <a href="{{ $href }}" wire:navigate aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif class="flex flex-col items-center -mt-7">
-                        <span class="w-16 h-16 rounded-full bg-deep text-on-deep flex items-center justify-center border-4 border-paper shadow-md"><x-icon :d="$icon" class="w-8 h-8" /></span>
-                        <span class="text-[13px] font-bold mt-0.5">{{ $label }}</span></a>
-                @else
-                    <a href="{{ $href }}" wire:navigate aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif class="min-h-[60px] flex flex-col items-center justify-center">
-                        <span class="w-14 h-9 rounded-full flex items-center justify-center {{ ($tab ?? '') === $k ? 'bg-mint text-accent' : 'text-muted' }}"><x-icon :d="$icon" class="w-[26px] h-[26px]" /></span>
-                        <span class="text-[13px] {{ ($tab ?? '') === $k ? 'font-bold text-accent' : 'text-muted' }}">{{ $label }}</span></a>
-                @endif
+        {{-- UPDATE-09 W1 phone bottom nav (board V2Today): exactly three tabs --}}
+        <nav data-khota-nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line grid grid-cols-3 items-end px-3 pt-2 {{ ! empty($compact) ? 'khota-nav-compact' : 'pb-2' }}" style="padding-bottom: max(env(safe-area-inset-bottom), {{ ! empty($compact) ? '2px' : '10px' }})" aria-label="التنقل">
+            @foreach ($navItems as [$k, $label, $href, $icon])
+                <a href="{{ $href }}" data-tab="{{ $k }}" wire:navigate aria-label="{{ $label }}" @if (($tab ?? '') === $k) aria-current="page" @endif class="min-h-[60px] flex flex-col items-center justify-center">
+                    <span class="w-[76px] h-10 rounded-full flex items-center justify-center {{ ($tab ?? '') === $k ? 'bg-mint text-accent' : 'text-muted' }}"><x-icon :d="$icon" class="w-[26px] h-[26px]" /></span>
+                    <span class="text-[15px] mt-0.5 {{ ($tab ?? '') === $k ? 'font-bold text-accent' : 'text-muted' }}">{{ $label }}</span></a>
             @endforeach
-            @if ($selfMe)
-                <a href="{{ route('me') }}" class="min-h-[60px] flex flex-col items-center justify-center {{ ($tab ?? '') === 'me' ? 'text-accent font-bold' : 'text-muted' }}"><span class="w-14 h-9 rounded-full flex items-center justify-center {{ ($tab ?? '') === 'me' ? 'bg-mint' : '' }}"><x-icon :d="$meIcon" class="w-[26px] h-[26px]" /></span><span class="text-[13px]">حسابي</span></a>
-            @else
-                <button type="button" @click="sheet = true" class="min-h-[60px] flex flex-col items-center justify-center text-muted"><span class="w-14 h-9 flex items-center justify-center"><x-icon :d="$meIcon" class="w-[26px] h-[26px]" /></span><span class="text-[13px]">حسابي</span></button>
-            @endif
         </nav>
     @endif
 </div>
@@ -217,12 +201,8 @@
         </div>
     </div>
 </div>
-@auth
-    {{-- UPDATE-07 W3: «حدد هدف» is the «خطة الحفظ» screen (/app/{child}/plan-setup); the old modal wizard is gone --}}
-    @auth
-        <x-tour :role="auth()->user()->hasRole('teacher') ? 'teacher' : (auth()->user()->hasRole('parent') ? 'parent' : 'admin')" />
-    @endauth
-@endauth
+    {{-- UPDATE-09 W4: no tour carousel any more — existing users get the one-time «شكل جديد أسهل» card on «النهارده» --}}
+
 {{-- UPDATE-03 W5: a reminder arriving while the app is open → banner (+ chime played by app.js) --}}
 <div x-data="{ show: false, d: {} }" x-on:khota-reminder.window="d = $event.detail; show = true; setTimeout(() => show = false, 12000)" x-show="show" x-cloak
      class="fixed top-2 inset-x-2 z-[80] max-w-md mx-auto bg-deep text-on-deep rounded-card shadow-lg p-3 flex items-start" role="status" aria-live="polite">

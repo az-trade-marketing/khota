@@ -202,12 +202,12 @@ class TasmeeController extends Controller
             'errors.*.ayah' => 'required|integer', 'errors.*.word' => 'nullable|integer', 'errors.*.type_id' => 'required|integer',
             'final_score' => 'nullable|numeric|min:0|max:10', 'offline_uuid' => 'nullable|uuid', 'notes' => 'nullable|string|max:1000',
             'recorded_at' => 'nullable|date', 'adjust_reason' => 'nullable|string|max:60', 'adjust_note' => 'nullable|string|max:255',
-            'recording_id' => 'nullable|integer',
+            'recording_id' => 'nullable|integer', 'rating' => 'nullable|in:excellent,good,again',
         ]);
         $recording = $request->input('recording_id') ? HomeRecording::where('child_id', $child->id)->find($request->input('recording_id')) : null;
         $r = DB::transaction(function () use ($rec, $child, $request, $recording) {
             $r = $rec->record($child, $request->user(), $request->only(['kind', 'surah', 'ayah_from', 'word_from', 'ayah_to', 'word_to', 'errors', 'final_score',
-                'adjust_reason', 'adjust_note', 'notes', 'recorded_at', 'offline_uuid', 'duration_sec']) + ['source' => $recording ? 'audio_review' : ((int) $child->self_user_id === (int) $request->user()->id ? 'self' : 'halaqa')]);
+                'adjust_reason', 'adjust_note', 'notes', 'recorded_at', 'offline_uuid', 'duration_sec', 'rating']) + ['source' => $recording ? 'audio_review' : ((int) $child->self_user_id === (int) $request->user()->id ? 'self' : 'halaqa')]);
             if ($recording && $recording->status === 'pending') {
                 $recording->forceFill(['status' => 'reviewed', 'reviewed_recitation_id' => $r->id, 'reviewed_at' => now()])->save();
                 foreach ($child->guardians as $g) {

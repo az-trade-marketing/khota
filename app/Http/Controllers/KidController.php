@@ -164,11 +164,9 @@ class KidController extends Controller
     public function home(Request $request)
     {
         $child = $request->attributes->get('kid');
-        if (Route::has('kid.garden')) {
-            return redirect()->route('kid.garden');
-        }
 
-        return view('kid.home', ['child' => $child]);
+        // UPDATE-09 W1: the child account opens on its «النهارده» (the same hero, kid look, «ابدأ» only)
+        return view('v2.kid-today', ['child' => $child, 'card' => app(\App\Services\Plan\TodayCard::class)->for($child)]);
     }
 
     /** Leaving the child view from a parent session requires the parent's password (shared phone). */

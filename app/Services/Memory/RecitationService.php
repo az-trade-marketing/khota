@@ -203,7 +203,14 @@ class RecitationService
             $sc = self::score($segArr, $errors);
             $auto = $sc['auto'];
             $final = array_key_exists('final_score', $data) && $data['final_score'] !== null ? (float) $data['final_score'] : $auto;
-            if (! in_array($data['source'] ?? '', ['self', 'auto'], true)) { // «سمّع لنفسك» / «آلي»: the self-adjust limit does not apply
+            // UPDATE-09 W2: the guardian's ONE answer «إيه رأيك في حفظه؟» = a quality band on the same score (config v2.bands)
+            $rating = in_array($data['rating'] ?? null, ['excellent', 'good', 'again'], true) ? $data['rating'] : null;
+            if ($rating) {
+                [$lo, $hi] = config('v2.bands.'.$rating);
+                $final = self::roundStep(min($hi, max($lo, $auto)));
+                $data['adjust_reason'] ??= 'تقييم الجلسة: '.['excellent' => 'ممتاز', 'good' => 'كويس', 'again' => 'يعيده بكرة'][$rating];
+            }
+            if (! $rating && ! in_array($data['source'] ?? '', ['self', 'auto'], true)) { // «سمّع لنفسك» / «آلي»: the self-adjust limit does not apply
                 $this->checkLimit($by, $auto, $final);
             }
             $role = $this->roleFor($by, $child);

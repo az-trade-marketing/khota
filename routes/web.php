@@ -127,6 +127,7 @@ Route::get('/kid/q/{token}', [KidController::class, 'qr'])->name('kid.qr')->midd
 Route::middleware('kid')->prefix('kid/home')->group(function () {
     Route::get('/', [KidController::class, 'home'])->name('kid.home');
     Route::get('/garden', Livewire\Kid\Garden::class)->name('kid.garden');
+    Route::get('/session', [\App\Http\Controllers\V2Controller::class, 'kidSession'])->name('kid.session'); // UPDATE-09 W2
     Route::get('/plan', Livewire\Kid\Plan::class)->name('kid.plan');
     Route::get('/mushaf', Livewire\Kid\Mushaf::class)->name('kid.mushaf');
     Route::get('/medals', Livewire\Kid\Medals::class)->name('kid.medals'); // UPDATE-08 W4
@@ -294,8 +295,17 @@ Route::middleware('auth')->group(function () {
     // ---------- Teacher / parent mobile app ----------
     Route::middleware('consent')->group(function () {
         Route::get('/app', [HomeController::class, 'app'])->name('app.home');
+        Route::get('/today', [\App\Http\Controllers\V2Controller::class, 'home'])->name('today'); // UPDATE-09 W1
+        Route::get('/more', [\App\Http\Controllers\V2Controller::class, 'more'])->name('more'); // UPDATE-09 W1 «حسابي والمزيد»
+        Route::post('/prefs/v2', [\App\Http\Controllers\V2Controller::class, 'prefs'])->name('prefs.v2')->middleware('throttle:30,1');
         Route::prefix('app/{child}')->name('app.')->middleware('can:view,child')->group(function () {
             Route::get('/', Livewire\App\SurahMap::class)->name('map');
+            // UPDATE-09 «خُطى v2»: النهارده · الجلسة · الجدول
+            Route::get('/today', [\App\Http\Controllers\V2Controller::class, 'today'])->name('today');
+            Route::get('/session', [\App\Http\Controllers\V2Controller::class, 'session'])->name('session');
+            Route::get('/schedule', [\App\Http\Controllers\V2Controller::class, 'schedule'])->name('schedule');
+            Route::post('/schedule/day', [\App\Http\Controllers\V2Controller::class, 'scheduleEdit'])->name('schedule.day')->middleware('throttle:60,1');
+            Route::get('/schedule.pdf', [\App\Http\Controllers\V2Controller::class, 'schedulePdf'])->name('schedule.pdf');
             Route::get('/mushaf', Livewire\App\Mushaf::class)->name('mushaf');
             Route::get('/split/{surah}', Livewire\App\SplitEditor::class)->whereNumber('surah')->name('split');
             Route::get('/plan', Livewire\App\Plan::class)->name('plan');

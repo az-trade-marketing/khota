@@ -58,7 +58,7 @@ class UxFixtures extends Command
     {
         $pw = 'ux'.Str::random(10);
         $mobile = '0109'.str_pad((string) random_int(1000000, 8999999), 7, '0', STR_PAD_LEFT);
-        $u = User::create(['name' => self::PREFIX.' '.$name, 'mobile' => $mobile, 'password' => $pw, 'must_change_password' => false, 'is_active' => true]);
+        $u = User::create(['name' => $name.' ('.self::PREFIX.')', 'mobile' => $mobile, 'password' => $pw, 'must_change_password' => false, 'is_active' => true]);
         $u->assignRole($role);
 
         return [$u, ['login' => $mobile, 'password' => $pw, 'id' => $u->id]];
@@ -66,7 +66,7 @@ class UxFixtures extends Command
 
     private function child(string $name, int $age, ?int $halaqa = null): Child
     {
-        return Child::create(['name' => self::PREFIX.' '.$name, 'birth_date' => now()->subYears($age)->toDateString(), 'gender' => 'boy', 'halaqa_id' => $halaqa,
+        return Child::create(['name' => $name.' ('.self::PREFIX.')', 'birth_date' => now()->subYears($age)->toDateString(), 'gender' => 'boy', 'halaqa_id' => $halaqa,
             'status' => 'active', 'joined_at' => now()->toDateString()]);
     }
 
@@ -111,7 +111,7 @@ class UxFixtures extends Command
         }
         // c — teacher, a sub-group of four
         [$t, $out['c']] = $this->user('محفظ', 'teacher');
-        $h = Halaqa::create(['group_id' => self::GROUP, 'name' => self::PREFIX.' حلقة', 'teacher_id' => $t->id, 'gender' => 'mixed', 'active' => true, 'schedule' => ['days' => [6, 0, 1, 2, 3, 4]]]);
+        $h = Halaqa::create(['group_id' => self::GROUP, 'name' => 'حلقة ('.self::PREFIX.')', 'teacher_id' => $t->id, 'gender' => 'mixed', 'active' => true, 'schedule' => ['days' => [6, 0, 1, 2, 3, 4]]]);
         foreach (['خالد' => 8, 'حمزة' => 9, 'آدم' => 11, 'زياد' => 13] as $n => $age) {
             $c = $this->child($n, $age, $h->id);
             $this->plan($c, $t);
@@ -130,7 +130,7 @@ class UxFixtures extends Command
         // d — individual adult (his own personal group)
         $pw = 'ux'.Str::random(10);
         $mobile = '0109'.str_pad((string) random_int(1000000, 8999999), 7, '0', STR_PAD_LEFT);
-        $r = GroupContext::run(null, fn () => app(IndividualAccount::class)->create(['name' => self::PREFIX.' فرد', 'mobile' => $mobile, 'email' => null, 'password' => $pw,
+        $r = GroupContext::run(null, fn () => app(IndividualAccount::class)->create(['name' => 'فرد ('.self::PREFIX.')', 'mobile' => $mobile, 'email' => null, 'password' => $pw,
             'birth_date' => now()->subYears(30)->toDateString(), 'gender' => 'boy']));
         GroupContext::run($r['group']->id, fn () => $this->plan($r['child'], $r['user']));
         $out['d'] = ['login' => $mobile, 'password' => $pw, 'id' => $r['user']->id, 'children' => [$r['child']->id], 'group' => $r['group']->id];
@@ -141,8 +141,8 @@ class UxFixtures extends Command
     private function purge(): void
     {
         $svc = app(ChildDataService::class);
-        $users = User::withoutGlobalScopes()->where('name', 'like', self::PREFIX.'%')->pluck('id')->all();
-        foreach (Child::withoutGlobalScopes()->where('name', 'like', self::PREFIX.'%')->get() as $c) {
+        $users = User::withoutGlobalScopes()->where('name', 'like', '%'.self::PREFIX.'%')->pluck('id')->all();
+        foreach (Child::withoutGlobalScopes()->where('name', 'like', '%'.self::PREFIX.'%')->get() as $c) {
             foreach (['plan_marks', 'child_group', 'schedule_days', 'sync_events'] as $t) {
                 if (\Illuminate\Support\Facades\Schema::hasTable($t) && \Illuminate\Support\Facades\Schema::hasColumn($t, 'child_id')) {
                     DB::table($t)->where('child_id', $c->id)->delete();
@@ -150,7 +150,7 @@ class UxFixtures extends Command
             }
             $svc->purge($c, $users[0] ?? 1);
         }
-        Halaqa::withoutGlobalScopes()->where('name', 'like', self::PREFIX.'%')->forceDelete();
+        Halaqa::withoutGlobalScopes()->where('name', 'like', '%'.self::PREFIX.'%')->forceDelete();
         foreach (DB::table('groups')->where('type', 'individual')->where('name', 'like', '%'.self::PREFIX.'%')->pluck('id') as $gid) {
             DB::table('halaqat')->where('group_id', $gid)->delete();
             DB::table('groups')->where('id', $gid)->delete();

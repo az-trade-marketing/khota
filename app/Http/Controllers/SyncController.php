@@ -84,6 +84,28 @@ class SyncController extends Controller
             return ['rejected', 'learner not found', null];
         }
         $asKid = ! $u && $kidId === $c->id;
+        if ($type === 'sched') { // UPDATE-09 W3: a schedule edit made offline (today or a future day)
+            if (! $u) {
+                return ['rejected', 'sign in', $c->id];
+            }
+            try {
+                return \App\Support\GroupContext::run(GroupContextFor::child($u, $c), function () use ($u, $c, $b) {
+                    $d = ['day' => (string) ($b['day'] ?? ''), 'action' => (string) ($b['action'] ?? ''), 'to_ayah' => $b['to_ayah'] ?? null, 'surah' => $b['surah'] ?? null,
+                        'before' => is_array($b['before'] ?? null) ? $b['before'] : null, 'group' => ! empty($b['group'])];
+                    if (! in_array($d['action'], ['custom', 'off', 'review', 'postpone', 'surah', 'clear', 'restore'], true) || ! strtotime($d['day'])) {
+                        return ['rejected', 'bad edit', $c->id];
+                    }
+                    if (Carbon::parse($d['day'])->lt(today())) {
+                        return ['rejected', 'day passed', $c->id];
+                    }
+                    \App\Http\Controllers\V2Controller::applyEdit($u, $c, $d, app(\App\Services\Plan\ScheduleService::class));
+
+                    return ['ok', null, $c->id];
+                });
+            } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+                return ['rejected', 'not allowed', $c->id];
+            }
+        }
         $day = Carbon::parse($b['day'] ?? $at->toDateString())->startOfDay();
         if ($day->gt(today()) || $day->lt(today()->subDays(7))) {
             return ['rejected', 'day out of range', $c->id];

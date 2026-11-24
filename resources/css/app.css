@@ -234,3 +234,10 @@ body.khota-immersive [data-khota-dock] { bottom: 0 !important; }
   .khota-hl-bar, .khota-hl-sheet, [data-khota-topbar], nav, header, footer, .khota-player, [x-data] > .fixed { display: none !important; }
   .khota-mk-sel { outline: 0; }
 }
+
+/* UPDATE-09 W2 guided session on the Mushaf page: today's ayat tinted, the rest dimmed, hidden words, tapped (wrong) words */
+.v2-dim { opacity: .38; }
+.v2-today { background: rgba(227, 165, 58, .16); border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.v2-hiding .v2-hid { color: transparent !important; background: rgb(var(--c-line)); border-radius: 6px; cursor: pointer; }
+.v2-err { background: rgba(180, 49, 10, .22); color: rgb(var(--c-red)); border-radius: 4px; }
+.v2-marking .v2-w { cursor: pointer; }

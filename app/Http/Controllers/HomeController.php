@@ -15,16 +15,14 @@ class HomeController extends Controller
         $u = $request->user();
         // UPDATE-03 W4: an individual learner (in his personal group) lands on his own plan
         if (GroupContext::group()?->type === 'individual' && ($self = IndividualAccount::selfChild($u))) {
-            return redirect()->route('app.plan', $self);
+            return redirect()->route('app.today', $self); // UPDATE-09 W1: «النهارده»
         }
         if ($u->hasAnyRole(['owner', 'admin', 'supervisor'])) {
             return redirect()->route('admin.dashboard');
         }
-        if ($u->hasRole('teacher')) {
-            return redirect()->route('app.home');
-        }
-        if ($u->hasRole('parent')) {
-            return redirect()->route('parent.home');
+        // UPDATE-09 W1: teachers, guardians and members with their own record land on «النهارده»
+        if ($u->hasRole('teacher') || $u->hasRole('parent') || IndividualAccount::selfChild($u)) {
+            return redirect()->route('today');
         }
         abort(403, 'الحساب ده مالوش دور في النظام لسه. كلم إدارة الدار.');
     }

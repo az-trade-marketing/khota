@@ -51,7 +51,17 @@ class PlanService
         $new = null;
         // UPDATE-07 W3: a day NOT among the learner's chosen «أيام الحفظ» = review only (no new portion)
         $reviewOnly = Calendar::chosen($c) !== null && ! Calendar::isWorking($c, $at);
+        // UPDATE-09 W3 «الجدول»: an edit of this very day wins (off / review only / postponed / «لحد آية» / another surah)
+        $ov = \Illuminate\Support\Facades\Schema::hasTable('schedule_days')
+            ? DB::table('schedule_days')->where('child_id', $c->id)->where('day', $at->toDateString())->first() : null;
+        $off = $ov && $ov->kind === 'off';
+        if ($ov) {
+            $reviewOnly = in_array($ov->kind, ['off', 'review', 'postpone'], true) ? true : ($ov->kind === 'custom' || $ov->kind === 'surah' ? false : $reviewOnly);
+        }
         $next = $reviewOnly ? null : ($flat[$lastIdx + 1] ?? null);
+        if (! $reviewOnly && $ov && $ov->kind === 'surah') { // the first part of that surah not memorised yet
+            $next = collect($flat)->first(fn ($g) => $g->surah_no === (int) $ov->surah && $g->status !== 'memorised') ?? $next;
+        }
         if ($next) {
             $count = $this->quran->ayatCount($next->surah_no);
             $from = $next->ayah_from;
@@ -62,6 +72,9 @@ class PlanService
                 $to = $next->ayah_to; // UPDATE-04 W6: the learner's OWN split of this surah = his daily portion (unless a fixed daily amount)
             } else {
                 $to = min($count, $from + $amount - 1);
+            }
+            if ($ov && $ov->kind === 'custom' && $ov->to_ayah && $next->word_from <= 1) {
+                $to = max($from, min($count, (int) $ov->to_ayah)); // «لحد آية …»
             }
             $pages = DB::table('ayat')->where('surah_no', $next->surah_no)->whereBetween('ayah_no', [$from, $to])->distinct()->count('page');
             $new = ['surah' => $next->surah_no, 'name' => $this->quran->name($next->surah_no), 'from' => $from, 'to' => $to,
@@ -85,7 +98,11 @@ class PlanService
 
         $item = fn ($g) => ['id' => $g->id, 'surah' => $g->surah_no, 'name' => $this->quran->name($g->surah_no), 'from' => $g->ayah_from, 'to' => $g->ayah_to,
             'wf' => $g->word_from, 'wt' => $g->word_to, 's' => Strength::of($g, $at), 'c' => Strength::category(Strength::of($g, $at))];
-        $plan = ['day' => $at->toDateString(), 'computed_at' => now()->toIso8601String(), 'new' => $new, 'new_amount' => $amount, 'review_only' => $reviewOnly,
+        if ($off) { // «إجازة»: nothing at all that day
+            $near = collect();
+            $far = collect();
+        }
+        $plan = ['day' => $at->toDateString(), 'computed_at' => now()->toIso8601String(), 'new' => $new, 'new_amount' => $amount, 'review_only' => $reviewOnly, 'off' => $off,
             'near' => $near->map($item)->all(), 'far' => $far->map($item)->all(), 'direction' => QuranOrder::direction($c)];
         if ($store) {
             DB::table('daily_plans')->updateOrInsert(['child_id' => $c->id, 'day' => $at->toDateString(), 'group_id' => GroupContext::id()], ['plan' => json_encode($plan, JSON_UNESCAPED_UNICODE), 'updated_at' => now(), 'created_at' => now()]);
