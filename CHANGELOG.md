@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.9.0 — 2026-11-25 (UPDATE-09 «خُطى v2»)
+- W0 usability baseline (5 personas, taps/screens/choices) — docs/evidence/update-09/baseline.md; scripts/e2e-usability.mjs + `khota:ux-fixtures`.
+- W1 new shell: exactly three tabs (النهارده · الجدول · المصحف) + account button → «حسابي والمزيد» (/more, icons + search); «النهارده» hero
+  with ONE «ابدأ», review card, «إمبارح», help line, done / off / no-plan states; teacher list of small hero rows (search, sub-group chips);
+  child account «النهارده» (kid look).
+- W2 guided session ON the Mushaf page: اسمع (repeat ×1/×3/×7, word highlight) · احفظ (hide words, tap to peek) · سمّع (tap a wrong word) →
+  «إيه رأيك في حفظه؟» ممتاز / كويس / يعيده بكرة (quality bands on the same score; «يعيده» keeps the part for tomorrow); «وضع المحفظ»
+  (error types, numeric score, stepper); review = اسمع · سمّع; offline via the outbox.
+- W3 «الجدول»: week rows, month grid, finish-date banner, edit any day from today (لحد آية ± · أجّله · إجازة · مراجعة بس · بدّل السورة ·
+  رجّع), following days re-flow (ScheduleService + schedule_days), 10-s undo, teacher «إجازة للمجموعة», PDF + WhatsApp, offline («sched»), audited.
+- W4 first run → 3-question plan → «النهارده»; one-time «شكل جديد أسهل» card (tour carousels removed); «؟» sheets with a looping gesture;
+  old screens moved under «حسابي والمزيد» (URLs unchanged); docs/ui-copy.md glossary + banned list.
+- W5 exact audio sizes per reciter × quality × quran/juz/surah (audio_sizes, `khota:audio-sizes --upstream`), shown before every download
+  and on the owner usage page; server audio-cache cap (default 2 GB) with LRU eviction, nightly cleanup, counters.
+- W6 acceptance: usability 12/12 (guardian tasmee 6 taps, tomorrow 4 taps, one primary per screen), copy check, suite, crawlers, perf 28/28 +
+  gate W1, offline battery + v2 offline 8/8, background playback, word highlight, push, child account, e-mail.
+
 ## 1.8.0 — 2026-11-16 (UPDATE-08)
 - W0 dedication wording; «افتح في المصحف» / ▶ open the Mushaf AT the ayat (marked, playing, repeat sheet); «السور» rows; back / home / Mushaf everywhere.
 - W1 reciter Minshawy (murattal), 6236/6236 verified, word timings (quran-align CC BY 4.0); repeat ×7 + «رقم تاني» (1–99).

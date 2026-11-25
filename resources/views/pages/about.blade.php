@@ -27,6 +27,10 @@
     @foreach (config('whatsnew') as $ver => $lines)
         <div class="text-muted mt-1" dir="ltr" style="text-align: right">v{{ $ver }}</div>
         <ul class="list-disc pr-5 text-sm">@foreach ($lines as $l)<li>{{ $l }}</li>@endforeach</ul>
+        @if ($ver === '1.9.0')
+            {{-- UPDATE-09 W7: pictures of the three tabs (loaded only on this page) --}}
+            <div class="grid grid-cols-3 gap-2 mt-2">@foreach (['today' => 'النهارده', 'listen' => 'ابدأ: اسمع · احفظ · سمّع', 'schedule' => 'الجدول'] as $img => $cap)<figure class="text-center text-xs text-muted"><img src="/images/whatsnew/v190-{{ $img }}.jpg" alt="{{ $cap }}" width="240" loading="lazy" class="rounded-[12px] border border-line w-full h-auto"><figcaption class="mt-1">{{ $cap }}</figcaption></figure>@endforeach</div>
+        @endif
     @endforeach
 </div>
 @endsection

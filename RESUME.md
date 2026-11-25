@@ -1,14 +1,14 @@
 # RESUME
 
-**DO THIS NOW:** execute docs/inbox/UPDATE-09.md items W0→W7 in order (Nasser words: docs/inbox/update-09-ref/). This OVERRIDES any ALL_DONE/terminal state below. Staging only, production stays parked. Never run artisan optimize/config:cache on staging. Protected group «عائلة عادل» untouched. Visual items are never done from a code test. Commit+push per item. When W7 is done: HANDOVER-UPDATE-09.md, VERSION 1.9.0, tag, rewrite this file, recreate ALL_DONE.flag.
+**ACTIVE INSTRUCTION:** TERMINAL — v1.9.0 released (UPDATE-09 W0–W7 done), ALL_DONE.flag set. Invent no new work. Only act on a new UPDATE in docs/inbox/ (or an instruction prepended above this line). Staging only; production parked. Never run artisan optimize/config:cache on staging. «عائلة عادل» untouched. Never touch user #1.
 
-## UPDATE-09 progress (2026-11-25)
-- [x] W0 baseline → docs/evidence/update-09/baseline.md (scripts/e2e-usability.mjs MODE=before; fixtures `php artisan khota:ux-fixtures create|purge`, names end «(TEST UX)»)
-- [~] W1–W3 first cut committed (c9e6d99): V2Controller (/today, /app/{c}/today|session|schedule|schedule/day|schedule.pdf, /more, /prefs/v2, /kid/home/session),
-  ScheduleService (projection + schedule_days overrides, PlanService::build honours the day's override), TodayCard, config/v2.php (rating bands/thresholds, help texts),
-  resources/js/v2.js (khotaSession, khotaSchedule), views v2/*, layout = 3 tabs + account button, focus mode for the session; sync type «sched»; tasmee store `rating`.
-  Visual check script: `node scripts/shots-v2.mjs <persona> <widths> <themes>` (OUT=/tmp/... to keep out of evidence).
-  NEXT: run Pest (fix tests broken by the new shell), unit tests for ScheduleService + rating, MODE=after usability run, evidence shots light/dark 360/412/768 next to boards, then W4 (first run, copy pass, docs/ui-copy.md, old-URL redirects), W5 audio sizes/cache, W6, W7.
+## 2026-11-25 — UPDATE-09 DONE → HANDOVER-UPDATE-09.md, VERSION 1.9.0, tag v1.9.0.
+«خُطى v2»: 3 tabs (النهارده · الجدول · المصحف) + /more · V2Controller (/today, /app/{c}/today|session|schedule|schedule/day|schedule.pdf, /more, /prefs/v2, /kid/home(+/session)) ·
+ScheduleService (projection + schedule_days overrides; PlanService::build honours the day's override) · TodayCard · config/v2.php (rating bands, thresholds, help) ·
+resources/js/v2.js (khotaSession, khotaSchedule, size labels) · tasmee store `rating` (band, no adjust limit) · sync type «sched» · W5 audio_sizes + khota:audio-sizes (weekly) + /audio-sizes, audio-cache cap/LRU (RangeTrack::nightly 04:50).
+Proof scripts (TEST clones via `php artisan khota:ux-fixtures create|purge`): e2e-usability (MODE=before|after) 12/12, e2e-copy-check, e2e-v2-offline 8/8, shots-v2. Old e2e scripts updated to the v2 landing (kid-account, plan-setup, mushaf-deeplink).
+Note: perf-gate-w1 marks today's plan steps on demo child #1 (أحمد) — undo before running e2e-mushaf-deeplink; gate runs are load/login sensitive (rerun on a quiet box).
+Open (Nasser): real-guardian usability test without explanation; help copy review; optional prior-balance step; Menshawi 32/16 upstream folders unverified; earlier items in BLOCKED.md.
 
 ---
 
